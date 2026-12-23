@@ -3,6 +3,8 @@ export const PHONE = {
   onNote: "到点由手机提醒，关掉应用也会来。",
   denied: "手机还没有允许通知",
   deniedNote: "到“设置”里打开后，提醒才会出现。",
+  waiting: (n: number) => `有 ${n} 样还没确认哪几天吃`,
+  waitingNote: "确认之前不会提醒。",
   amounts: "显示已核对的用量",
   amountsNote: "锁屏上别人也看得到。没核对过的用量不会显示。",
   note: "没核对的补剂，提醒里只能点开查看，不能一键记录。",

@@ -5,6 +5,7 @@ import { css, FieldRow, Group, NavRow, Page, SwitchRow, TextButton, TYPE } from 
 import { BACK } from "@/features/secondary/labels";
 import { REMIND } from "@/features/journal/content";
 import { useClock } from "@/features/journal/parts";
+import { needsSchedule, routineItems } from "@/lib/day";
 import { STRINGS } from "@/lib/reminders";
 import { updateProfile, type State } from "@/lib/store";
 import { onWake } from "@/lib/wake";
@@ -30,12 +31,14 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
   const [tested, setTested] = useState(false);
   const next = p.remindersOn && now ? planForPhone(s, now.date).groups.find((g) => (g.day > now.date || (g.day === now.date && g.time > now.time)) && g.items.some((x) => !x.recorded)) : undefined;
   const lock = lockOf(p);
+  const waiting = routineItems(s).filter((x) => x.lifecycle === "active" && needsSchedule(s, x.id)).length;
   const left = next?.items.filter((x) => !x.recorded) ?? [];
   return (
     <Page title={REMIND.title} back={BACK} onBack={onBack}>
       <Group className="pt-4!">
         <SwitchRow label={PHONE.on} note={PHONE.onNote} on={p.remindersOn} onChange={(remindersOn) => updateProfile({ remindersOn })} />
         {denied ? <NavRow label={PHONE.denied} note={PHONE.deniedNote} onPress={() => { void phone.openSettings(); }} /> : null}
+        {p.remindersOn && waiting > 0 ? <NavRow label={PHONE.waiting(waiting)} note={PHONE.waitingNote} href="/journal?v=plans" /> : null}
       </Group>
       {p.remindersOn ? (
         <>

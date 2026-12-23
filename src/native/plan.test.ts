@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { phonePlan } from "../lib/plan-notices.ts";
 import type { ScheduleRule } from "../lib/plan-schedule.ts";
+import { routineItems } from "../lib/day.ts";
+import { confirmPatch } from "../lib/planning-view.ts";
 import { hydrate, type State } from "../lib/store.ts";
 import { withAnswers, type Answer } from "./merge.ts";
 import { planForPhone, titleFor } from "./plan.ts";
 
 const T = "2026-12-23";
-function base(): State {
+/** As after setup, before anyone said which days. */
+function unconfirmed(): State {
   const s = hydrate({ onboarded: true, routineSince: "2026-12-01" }, T);
   return { ...s, profile: { ...s.profile, remindersOn: true } };
 }
+const base = (): State => { const s = unconfirmed(); return { ...s, profile: { ...s.profile, ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", T) } }; };
 const withRule = (s: State, id: string, rule: ScheduleRule): State => ({ ...s, profile: { ...s.profile, plans: { ...s.profile.plans, [id]: { schedule: [{ from: T, rule, source: "me" }] } } } });
 const theanineDays = (s: State) => planForPhone(s, T).groups.filter((g) => g.day >= T && g.items.some((x) => x.id === "theanine")).map((g) => g.day);
 const checked = (s: State, id: string): State => ({ ...s, items: { ...s.items, [id]: { ...s.items[id], sure: true, verified: true } } });
@@ -26,8 +30,7 @@ test("the same days, moments and supplements as the planning rules list", () => 
 
 test("a schedule that is unknown, or only when needed, never reminds", () => {
   for (const kind of ["unknown", "as-needed"] as const) assert.deepEqual(theanineDays(withRule(base(), "theanine", { kind })), []);
-  const old = base();
-  assert.deepEqual(theanineDays({ ...old, profile: { ...old.profile, plans: { theanine: { kind: "unknown" } } } }), []);
+  assert.deepEqual(planForPhone(unconfirmed(), T).groups, []);
 });
 
 test("a pause in a cycle, and a pause by hand, leave the plan", () => {

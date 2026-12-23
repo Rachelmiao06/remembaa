@@ -3,12 +3,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { phonePlanExamples } from "./phone-plan.examples.ts";
-import { afterChange, needsSchedule, notPlannedOn, slotsOf, slotsOn, versionsOf } from "./day.ts";
+import { afterChange, needsSchedule, notPlannedOn, routineItems, scheduleState, slotsOf, slotsOn, versionsOf } from "./day.ts";
 import { dayStatus, record, slotKey } from "./intake.ts";
 import { inPeriod, periodProblem, periodsOf } from "./plan.ts";
 import { askOnPatch, aheadOf, noticesOn, openNotices, phonePlan, resumeQuestions, unevenMoments } from "./plan-notices.ts";
 import { addDays, cycleDay, dayState, isDate, lastDay, nextActive, problemsOf, readVersions, turnsOf, withVersion, type ScheduleRule } from "./plan-schedule.ts";
-import { contextPatch, familyView, planOf, planPatch, schedulePatch } from "./planning-view.ts";
+import { confirmPatch, contextPatch, familyView, planOf, planPatch, schedulePatch } from "./planning-view.ts";
 import { hydrate, type State } from "./store.ts";
 
 const T = "2026-12-23"; // a Wednesday
@@ -19,6 +19,8 @@ function started(patch: Partial<State> = {}): State {
 }
 const change = (s: State, profile: Partial<State["profile"]>, today = T) => afterChange(s, { ...s, profile: { ...s.profile, ...profile } }, today);
 const plan = (s: State, id: string, rule: ScheduleRule, today = T) => change(s, schedulePatch(s, id, { rule, source: "me" }, today), today);
+/** Every supplement confirmed as daily, as after the last setup step. */
+const daily = (s: State, today = T) => change(s, confirmPatch(s, routineItems(s).map((x) => x.id), "daily", today), today);
 const ids = (s: State, date: string) => new Set(slotsOn(s, date).map((x) => x.id));
 
 test("a cycle: days on, days off, then again by itself, across the end of a month and a year", () => {
@@ -144,7 +146,7 @@ test("notices: the day before a pause, on a question's day, on the last day; eac
 
 test("the phone's list follows the plan at once, within its limit, and is empty with reminders off", () => {
   const now = { date: T, time: "00:00" };
-  const s = started();
+  const s = daily(started());
   const had = phonePlan(s, now);
   assert.ok(had.reminders.length > 0 && had.reminders.length + had.notices.length <= 56);
   assert.equal(new Set(had.reminders.map((r) => r.id)).size, had.reminders.length);
@@ -154,7 +156,7 @@ test("the phone's list follows the plan at once, within its limit, and is empty 
 });
 
 test("a moment that is not needed every day is never exported as a daily alarm", () => {
-  const s = started();
+  const s = daily(started());
   assert.deepEqual(unevenMoments(s, T), []);
   assert.deepEqual(unevenMoments(plan(s, "theanine", cycle()), T), ["afternoon"]);
   assert.deepEqual(unevenMoments(plan(s, "omega", cycle()), T), [], "others in the morning are taken every day");
@@ -201,7 +203,8 @@ test("a schedule nobody confirmed is never read as every day; every day for an u
 });
 
 test("a kind written before schedules existed is not taken for every day: it waits to be confirmed", () => {
-  const s = started();
+  const all = daily(started());
+  const s = { ...all, profile: { ...all.profile, plans: { ...all.profile.plans, theanine: {} } } };
   for (const kind of ["as-needed", "unknown", "clinician-recurring"] as const) {
     const old = change(s, planPatch(s, "theanine", { kind }));
     assert.equal(needsSchedule(old, "theanine"), true);
@@ -210,6 +213,33 @@ test("a kind written before schedules existed is not taken for every day: it wai
     assert.ok(ids(old, T).has("theanine"), "the day itself still shows it");
     assert.equal(needsSchedule(plan(old, "theanine", { kind: "daily" }), "theanine"), false);
   }
+});
+
+test("a routine from before schedules existed stays on Today, reminds of nothing, and is confirmed in one go", () => {
+  const s = started();
+  const now = { date: T, time: "00:00" };
+  assert.deepEqual(slotsOn(s, T), slotsOf(s), "nothing disappears");
+  assert.deepEqual(phonePlan(s, now).reminders, []);
+  assert.equal(unevenMoments(s, T).length, 3, "no daily calendar alarm either");
+  for (const x of routineItems(s)) assert.equal(scheduleState(s, x.id, T), "unconfirmed");
+  const done = daily(s);
+  for (const x of routineItems(done)) assert.equal(scheduleState(done, x.id, T), "due");
+  assert.ok(phonePlan(done, now).reminders.length > 0);
+  for (let d = "2026-12-01"; d < T; d = addDays(d, 1)) assert.deepEqual(slotsOn(done, d), slotsOn(s, d), d);
+  assert.equal(scheduleState(started({ onboarded: false }), "omega", T), "due", "the demo is not asked");
+});
+
+test("scheduleState: one word for each kind of day", () => {
+  const s = daily(started());
+  const on = (rule: ScheduleRule, d: string) => scheduleState(plan(s, "omega", rule), "omega", d);
+  assert.equal(on(cycle(), "2026-12-27"), "due");
+  assert.equal(on(cycle(), "2026-12-28"), "off");
+  assert.equal(on({ kind: "weekdays", days: [1] }, T), "off");
+  assert.equal(on({ kind: "fixed", start: T, end: T }, "2026-12-24"), "off");
+  assert.equal(on({ kind: "as-needed" }, T), "as-needed");
+  assert.equal(on({ kind: "unknown" }, T), "unconfirmed");
+  assert.equal(scheduleState(change(s, { lifecycle: { omega: "paused" } }), "omega", T), "off");
+  assert.equal(scheduleState(s, "nobody", T), "off");
 });
 
 test("the examples given to the phone app are what the rules say today", () => {

@@ -46,7 +46,7 @@ The store keeps a `ReminderLedger` per day and builds `ReminderState` (plan mome
 Call `nextReminders(state, now)`; show those in `dueNow(...)`; after showing one call `markDelivered`; on a snooze tap call `applySnooze`.
 
 ## Schedules, plan notices and the phone
-- A moment only reminds of what is planned that day (`planDayOf` in `src/lib/day.ts`). A pause, another weekday, an ended plan, "when needed" and an unconfirmed schedule give no intake reminder.
+- A moment only reminds of what is planned that day (`scheduleState` in `src/lib/day.ts` returns "due"). A pause, another weekday, an ended plan, "when needed" and an unconfirmed schedule, including one that was never set, give no intake reminder.
 - `src/lib/plan-notices.ts` holds the notices (`pauseStarts` the day before, `review`, `planEnds` on the last day), each with a stable id so it shows once, and the question before resuming a pause made by hand. None of them says to take or stop anything. Menstruation is not read there.
 - `phonePlan(state, now)` lists every dated notification of the coming days for a phone app. After any change the old list is cancelled whole and this one is scheduled. Examples: `docs/phone-plan-examples.json`, checked by a test.
 - The calendar file repeats daily, so what is not planned every day is left out of it and named on the page.

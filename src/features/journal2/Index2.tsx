@@ -1,206 +1,179 @@
 "use client";
+// 我的手记: the week, the plans, every supplement, how they go together, then the person's own details and settings.
+// A summary shows what one would otherwise open a page for. About health it says how much is filled in, never what.
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { DayMark, DAY_MARK_LABELS, Highlighter, Sheep, StatusMark } from "@/components/ui";
+import { DayMark, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { ABOUT, dotDate, partsOf, REMIND, zhDate } from "@/features/journal/content";
-import { slotsFor } from "@/features/journal/History";
+import { ABOUT, MOMENT_LABEL, partsOf, zhDate } from "@/features/journal/content";
 import { NoPicture } from "@/features/journal/parts";
-import { Icon, TYPE } from "@/features/today2/calm";
-import { C } from "@/features/today2/content";
 import { COMBO } from "@/features/planning/content";
+import { MARK_KIND, REST, TURN, md } from "@/features/planning/words";
+import { Chevron, css as ui, HEADING, Icon, NavRow, PLAIN, SwitchRow, TITLE, TYPE, Unverified } from "@/features/secondary/controls";
+import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { comboView } from "@/lib/combo";
-import { dayOf, isSample, routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
+import { dayOf, isSample, needsSchedule, planDayOf, routineItems, slotsOn, UNKNOWN, type RoutineItem } from "@/lib/day";
+import { explanationOf } from "@/lib/explain";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
+import { CONTEXT_KEYS } from "@/lib/plan";
+import { aheadOf } from "@/lib/plan-notices";
 import type { Moment } from "@/lib/schedule";
-import type { State } from "@/lib/store";
+import { updateProfile, type State } from "@/lib/store";
+import { byId } from "@/lib/supplements";
 import { useOnPhone } from "@/native/bridge";
 import { J } from "./content";
 import type { View2 } from "./view";
-import css from "@/features/sheep/sheep.module.css";
+import css from "./index2.module.css";
+import sheep from "@/features/sheep/sheep.module.css";
 import { useOnce } from "@/features/sheep/useOnce";
 
 type Props = { s: State; today: string | null; open: (v: View2) => void };
 
-const ROW = "flex min-h-[3.25rem] w-full items-center gap-3 rounded-flat border-0 bg-transparent p-0 text-left text-ink focus-visible:-outline-offset-2";
-const Chevron = () => <span aria-hidden="true" className="shrink-0 text-[1.375rem] leading-none text-ink-soft">›</span>;
-
-function Head({ title, children }: { title: string; children?: ReactNode }) {
+function Section({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className="flex min-h-(--tap) items-center justify-between">
-      <h2 className={TYPE.heading}>{title}</h2>
+    <section className={`pt-8 ${className}`}>
+      <div className="flex min-h-(--tap) items-center justify-between gap-3"><h2 className={HEADING}>{title}</h2>{action}</div>
       {children}
-    </div>
-  );
-}
-
-/** Seven days: weekday, date, today ringed in blue, one small mark for how the day went. A record, not a score. */
-function Week({ s, today, open }: Props) {
-  const dates = today ? lastDays(today, 7) : [];
-  const slots = today ? slotsFor(s, today) : [];
-  const done = today ? slots.filter((x) => s.intake[today]?.[slotKey(x.momentId, x.id)]).length : 0;
-  const month = today ? partsOf(today).m : 0;
-  const calendar = () => open({ name: "calendar" });
-  return (
-    <section className="pt-4">
-      <Head title={J.week}>
-        {today ? <span className={`font-brand! ${TYPE.secondary} lining-nums`}>{dotDate(dates[0])} — {dotDate(today)}</span> : null}
-      </Head>
-      {/* The strip is a tap target for touch; the button under it is the same door for keyboard and screen reader. */}
-      <ul onClick={calendar} className="mt-1 grid min-h-[5.5rem] cursor-pointer grid-cols-7 text-center">
-        {dates.map((date) => {
-          const p = partsOf(date);
-          const kind = dayStatus(s.intake, date, slotsFor(s, date));
-          const isToday = date === today;
-          return (
-            <li key={date} aria-current={isToday ? "date" : undefined} aria-label={`${zhDate(date)}，${DAY_MARK_LABELS[kind]}`} className="flex flex-col items-center">
-              <span aria-hidden="true" className={`${TYPE.meta} ${isToday ? "text-ink!" : ""}`}>{p.weekday}</span>
-              <span aria-hidden="true" className={`relative mt-1 flex size-[2.5rem] items-center justify-center font-brand text-[1.5rem] leading-none lining-nums ${kind === "none" ? "text-ink-soft" : ""}`}>
-                {isToday ? (
-                  <svg viewBox="0 0 44 44" focusable="false" className="absolute inset-0 size-full overflow-visible">
-                    <path d="M31 5.5 C 18 -1, 2 8, 2.5 23 C 3 37, 17 43, 29 40 C 41 37, 45 22, 39 12 C 35.5 6, 27 3, 20 4.5" strokeLinecap="round" className="fill-none stroke-blue stroke-2" />
-                  </svg>
-                ) : null}
-                <span className="relative">{p.d}</span>
-              </span>
-              <DayMark kind={kind} tone="sage" className="mt-1.5 size-[1rem]" />
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-1 flex min-h-(--tap) items-center justify-between gap-3">
-        {today ? <button type="button" aria-label={`${J.seeRecords}，${J.monthAria(month)}`} onClick={calendar} className={`min-h-(--tap) rounded-flat border-0 bg-transparent p-0 ${TYPE.secondary}`}>{J.seeRecords} ›</button> : null}
-        <p className={`${TYPE.secondary} lining-nums`}>{today ? (slots.length ? (done ? J.todayRecorded(done, slots.length) : J.todayPlanned(slots.length)) : J.todayNone) : ""}</p>
-      </div>
     </section>
   );
 }
 
-/** When it is taken, and only what changes that or asks for another look. What is left to check about the bottle stands on Today and on its own page. */
-function lineOf(s: State, x: RoutineItem, day: Moment[]): string {
-  const parts: string[] = [];
-  if (x.lifecycle !== "archived") {
-    const when = day.filter((m) => m.entries.some((e) => e.id === x.id)).map((m) => m.label.split("，")[0]);
-    if (when.length) parts.push(when.join("、"));
-    else if (!x.placed) parts.push(UNKNOWN.unplaced);
-  }
-  if (x.lifecycle === "paused") parts.push(J.paused);
-  if (s.profile.needsReview.includes(x.id)) parts.push(J.review);
-  if (!s.items[x.id].sure) parts.push(C.unsure);
-  return parts.join(" · ");
+/** Seven days, each with one mark for how it went, and what comes next in the plans. A record, not a score. */
+function Week({ s, today, open }: Props) {
+  const dates = today ? lastDays(today, 7) : [];
+  const slots = today ? slotsOn(s, today) : [];
+  const done = today ? slots.filter((x) => s.intake[today]?.[slotKey(x.momentId, x.id)]).length : 0;
+  const month = today ? partsOf(today).m : 0;
+  const calendar = () => open({ name: "calendar" });
+  const waiting = routineItems(s).filter((x) => x.lifecycle === "active" && (needsSchedule(s, x.id) || (today && planDayOf(s, x.id, today) === "unconfirmed"))).length;
+  /* A plan that begins today is no news to the person who just made it. */
+  const next = today ? aheadOf(s, today).find((a) => a.what !== "start" || a.date > today) : undefined;
+  return (
+    <Section title={J.record} className="pt-5!" action={today ? <button type="button" aria-label={J.monthAria(month)} onClick={calendar} className={`${PLAIN} flex min-h-(--tap) items-center gap-0.5 ${TYPE.secondary}`}>{J.month(month)}<Chevron /></button> : null}>
+      {/* The strip is a tap target for touch; the button above it is the same door for keyboard and screen reader. */}
+      <ul onClick={calendar} className="mt-1 grid min-h-[5rem] cursor-pointer grid-cols-7 text-center">
+        {dates.map((d) => {
+          const p = partsOf(d);
+          const kind = dayStatus(s.intake, d, slotsOn(s, d));
+          const now = d === today;
+          return (
+            <li key={d} aria-current={now ? "date" : undefined} aria-label={`${zhDate(d)}，${MARK_KIND[kind]}`} className="flex flex-col items-center gap-1">
+              <span aria-hidden="true" className={TYPE.meta}>{now ? "今天" : p.weekday}</span>
+              <span aria-hidden="true" className={`flex h-[2rem] w-[2.25rem] items-center justify-center font-numeral text-[1.125rem] lining-nums ${ui.pill} ${now ? "bg-blue font-medium" : ""}`}>{p.d}</span>
+              <DayMark kind={kind} tone="sage" className="size-[0.875rem]" />
+            </li>
+          );
+        })}
+      </ul>
+      <p className={`mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 ${TYPE.meta} lining-nums`}>
+        <span className={`flex-1 whitespace-nowrap ${TYPE.secondary}`}>{today ? (slots.length ? (done ? J.todayRecorded(done, slots.length) : J.todayPlanned(slots.length)) : J.todayNone) : ""}</span>
+        <span aria-hidden="true" className="flex items-center gap-1.5"><DayMark kind="complete" tone="sage" className="size-[0.8125rem]" />{J.all}</span>
+        <span aria-hidden="true" className="flex items-center gap-1.5"><DayMark kind="partial" tone="sage" className="size-[0.8125rem]" />{J.some}</span>
+      </p>
+      <div className="mt-2">
+        <NavRow label={J.plans} note={next ? `${next.date === today ? "今天" : md(next.date)} ${next.name}：${TURN[next.what]}` : J.plansNone} value={waiting ? J.plansWaiting(waiting) : undefined} onPress={() => open({ name: "plans" })} />
+      </div>
+    </Section>
+  );
 }
 
-/** Every supplement is one equal row: bottle, name, when, a chevron. */
-function List({ s, open }: Pick<Props, "s" | "open">) {
+/** When and how much. An amount nobody compared with the bottle is dotted; one nobody could read has no number at all. */
+function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
+  const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
+  const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${at[0].time}`;
+  const amount = !x.known ? (s.items[x.id].amountText?.trim() || UNKNOWN.amount)
+    : !x.verified && explanationOf(x.id)?.directionsUnread ? J.pending : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
+  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.known && x.verified ? amount : <Unverified>{amount}<span className="sr-only">，未核对</span></Unverified>}</span>;
+}
+
+function stateOf(s: State, x: RoutineItem, today: string | null): string | null {
+  if (x.lifecycle === "paused") return s.items[x.id].sure ? REST.held : `${REST.held} · ${J.confirm}`;
+  if (x.lifecycle === "archived") return null;
+  if (!s.items[x.id].sure) return J.confirm;
+  const st = today ? planDayOf(s, x.id, today) : "active";
+  if (st !== "active" && st !== "off") return REST[st];
+  return s.profile.needsReview.includes(x.id) ? J.review : null;
+}
+
+function List({ s, today, open }: Props) {
   const all = routineItems(s);
   const day = dayOf(s);
   const shown = all.filter((x) => x.lifecycle !== "archived");
   const archived = all.filter((x) => x.lifecycle === "archived");
   const row = (x: RoutineItem) => {
-    const { id } = x;
-    const line = lineOf(s, x, day);
+    const state = stateOf(s, x, today);
     return (
-      <li key={id}>
-        <button type="button" onClick={() => open({ name: "article", id })} className={`${ROW} min-h-[5rem] gap-3.5!`}>
-          {x.known ? <ProductSlot id={id} className="h-[4rem]! w-[3.125rem]!" /> : <NoPicture className="h-[4rem]! w-[3.125rem]!" />}
-          <span className="min-w-0 flex-1">
-            <span className={`block break-words ${TYPE.item}`}>{x.name}</span>
-            {line ? <span className={`mt-0.5 block ${TYPE.meta}`}>{line}</span> : null}
-          </span>
+      <li key={x.id}>
+        <button type="button" onClick={() => open({ name: "article", id: x.id })} className={`${PLAIN} flex min-h-[4.5rem] w-full items-center gap-3`}>
+          {x.known ? <ProductSlot id={x.id} className="h-[3.5rem]! w-[2.75rem]!" /> : <NoPicture className="h-[3.5rem]! w-[2.75rem]!" />}
+          <span className="min-w-0 flex-1"><span className={`block break-words ${TYPE.name}`}>{x.name}</span>{x.lifecycle === "archived" ? null : <Line s={s} x={x} day={day} />}</span>
+          {state ? <span className={`max-w-[6rem] shrink-0 text-right ${TYPE.meta}`}>{state}</span> : null}
           <Chevron />
         </button>
       </li>
     );
   };
   return (
-    <section className="pt-5">
-      <Head title={J.list}>
-        <button type="button" aria-label={J.addAria} onClick={() => open({ name: "add" })} className={`flex min-h-(--tap) items-center gap-1 rounded-flat border-0 bg-transparent p-0 ${TYPE.secondary}`}>
-          <Icon name="plus" className="size-[1.125rem]" />{J.add}
-        </button>
-      </Head>
-      {shown.length ? <ul>{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
-      {archived.length ? (
-        <>
-          <h3 className={`pt-3 ${TYPE.meta}`}>{J.archived}</h3>
-          <ul>{archived.map(row)}</ul>
-        </>
-      ) : null}
-    </section>
+    <Section title={J.list} action={<button type="button" aria-label={J.addAria} onClick={() => open({ name: "add" })} className={`${PLAIN} flex min-h-(--tap) items-center gap-1 ${TYPE.secondary} text-ink!`}><Icon name="plus" className="size-[1.125rem]" />{J.add}</button>}>
+      {shown.length ? <ul className="mt-1">{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
+      {shown.some((x) => !x.verified) ? <p className={`mt-1 ${TYPE.meta}`}><Unverified>{J.dotted}</Unverified> {J.dottedMeans}</p> : null}
+      {archived.length ? <><h3 className={`pt-4 ${TYPE.secondary}`}>{J.archived}</h3><ul>{archived.map(row)}</ul></> : null}
+    </Section>
   );
 }
 
-/** The way to the whole-routine review: how many things there are to ask, never a verdict. */
-function ReviewRow({ s, today, open }: Props) {
+/** How many things there are to ask and to check. Never a verdict, and never "nothing to worry about". */
+function Combo({ s, today, open }: Props) {
   const v = today ? comboView(s, today) : null;
+  if (!v) return null;
   return (
-    <button type="button" onClick={() => open({ name: "review" })} className={ROW}>
-      <Icon name="look" />
-      <span className={`flex-1 ${TYPE.body}`}>{COMBO.entry}</span>
-      <span className={`${TYPE.secondary} lining-nums`}>{v ? (v.findings.length ? COMBO.entryAsks(v.findings.length) : COMBO.entryNone) : ""}</span>
+    <button type="button" onClick={() => open({ name: "review" })} className={`${css.card} mt-7 flex w-full items-center gap-3 border-0 px-4 py-4 text-left text-ink`}>
+      <span className="min-w-0 flex-1">
+        <span className={`block ${HEADING}`}>{COMBO.entry}</span>
+        <span className={`mt-1.5 flex flex-wrap gap-x-4 gap-y-1 ${TYPE.secondary} text-ink! lining-nums`}>
+          {v.findings.length ? <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className={css.ask}>!</span>{COMBO.entryAsks(v.findings.length)}</span> : null}
+          {v.request ? <span>{COMBO.requestMeta(v.request.ids.length)}</span> : null}
+          <span>{COMBO.entryNone}</span>
+        </span>
+      </span>
       <Chevron />
     </button>
   );
 }
 
-/** One row that says sharing is not available yet. A note that was left stands under it. */
-function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
-  const note = s.profile.familyNote.trim();
-  return (
-    <section>
-      <button type="button" onClick={() => open({ name: "family" })} className={ROW}>
-        <Icon name="heart" />
-        <span className={`flex-1 ${TYPE.body}`}>{J.family}</span>
-        <span className={TYPE.secondary}>{J.familySoon}</span>
-        <Chevron />
-      </button>
-      {note ? (
-        <figure className="mb-2 border-l-(length:--bar) border-blue pl-3">
-          <figcaption className={TYPE.meta}>{J.familyNote}</figcaption>
-          <blockquote className={TYPE.body}>{note}</blockquote>
-        </figure>
-      ) : null}
-    </section>
-  );
+function healthSummary(s: State): string {
+  if (s.meds === null && CONTEXT_KEYS.every((k) => !s.profile.context[k])) return J.unfilled;
+  const open = s.meds === null ? 1 : s.meds === "no" ? 0 : [s.thinner, s.bp].filter((x) => x === null).length;
+  return open ? J.toFill(open) : J.filled;
 }
 
 export function Index2({ s, today, open }: Props) {
   const onPhone = useOnPhone();
   /* Nothing is planned today: the sheep looks up from its book, once. A planned day with no record gets no such look. */
-  const looksUp = useOnce("journal-empty", today !== null && slotsFor(s, today).length === 0);
+  const looksUp = useOnce("journal-empty", today !== null && slotsOn(s, today).length === 0);
+  const p = s.profile;
+  const note = p.familyNote.trim();
   return (
-    <div className="px-5 pt-[max(env(safe-area-inset-top),0.5rem)]">
-      <div className="flex min-h-[1.75rem] items-center justify-end">{isSample(s) ? <StatusMark status="sample">{J.sample}</StatusMark> : null}</div>
-      <header className="flex items-end gap-3">
-        <h1 tabIndex={-1} className={`${TYPE.masthead} outline-none!`}><Highlighter tone="blue">{J.title}</Highlighter></h1>
-        <Sheep pose="read" className={`pointer-events-none h-[5.25rem] w-[4.8rem] shrink-0${looksUp ? ` ${css.lookUp}` : ""}`} />
+    <div className={`px-5 pt-[max(env(safe-area-inset-top),0.5rem)] pb-8 ${ui.root}`}>
+      <div className="flex min-h-[1.5rem] items-center justify-end">{isSample(s) ? <StatusMark status="sample">{J.sample}</StatusMark> : null}</div>
+      <header className="flex items-end gap-1">
+        <h1 tabIndex={-1} className={`${TITLE} pb-1 outline-none!`}><span className={css.marker}>{J.title}</span></h1>
+        <Sheep pose="read" className={`pointer-events-none h-[4.75rem] w-[4.35rem] shrink-0${looksUp ? ` ${sheep.lookUp}` : ""}`} />
       </header>
       <Week s={s} today={today} open={open} />
-      <List s={s} open={open} />
-      <div className="mt-5 pb-6">
-        <ReviewRow s={s} today={today} open={open} />
-        {onPhone ? (
-          <button type="button" onClick={() => open({ name: "reminders" })} className={ROW}>
-            <Icon name="bell" />
-            <span className={`flex-1 ${TYPE.body}`}>{REMIND.title}</span>
-            <span className={TYPE.secondary}>{s.profile.remindersOn ? ABOUT.on : ABOUT.off}</span>
-            <Chevron />
-          </button>
-        ) : (
-          <Link href="/alarm-poc" className={`${ROW} no-underline`}>
-            <Icon name="bell" />
-            <span className={`flex-1 ${TYPE.body}`}>{J.phoneReminder}</span>
-            <span className={TYPE.secondary}>{J.phoneReminderHow}</span>
-            <Chevron />
-          </Link>
-        )}
-        <FamilyRow s={s} open={open} />
-        <button type="button" onClick={() => open({ name: "about" })} className={ROW}>
-          <Icon name="person" />
-          <span className={`flex-1 ${TYPE.body}`}>{J.about}</span>
-          <Chevron />
-        </button>
-      </div>
+      <List s={s} today={today} open={open} />
+      <Combo s={s} today={today} open={open} />
+      <Section title={J.personal}>
+        <NavRow label={J.about} value={`${s.who === "other" ? s.callName.trim() || J.family1 : J.self} · ${s.skipsBreakfast ? "" : `${s.breakfast} / `}${s.dinner}`} onPress={() => open({ name: "about" })} />
+        <NavRow label={J.health} value={healthSummary(s)} onPress={() => open({ name: "health" })} />
+      </Section>
+      <Section title={J.settings}>
+        <NavRow label={J.reminders} value={p.remindersOn ? (onPhone ? ABOUT.on : J.inApp) : J.off} onPress={() => open({ name: "reminders" })} />
+        {onPhone ? null : <NavRow label={J.phoneReminder} value={J.phoneReminderHow} href="/alarm-poc" />}
+        <NavRow label={J.family} value={J.familySoon} onPress={() => open({ name: "family" })} />
+        {note ? <figure className="mb-2 border-l-(length:--bar) border-blue pl-3"><figcaption className={TYPE.meta}>{J.familyNote}</figcaption><blockquote className={TYPE.body}>{note}</blockquote></figure> : null}
+        <SwitchRow label={J.tips} note={J.tipsNote} on={p.tipsOn} onChange={(tipsOn) => updateProfile({ tipsOn })} />
+        <SheepSetting s={s} />
+      </Section>
     </div>
   );
 }

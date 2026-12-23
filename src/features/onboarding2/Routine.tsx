@@ -2,8 +2,9 @@
 import { useState, type ReactNode } from "react";
 import { StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
+import { DaysAsk } from "@/features/planning/DaysAsk";
 import { subject } from "@/features/onboarding/content";
-import { answers, dayOf, included, isKnown, itemOf } from "@/lib/day";
+import { answers, dayOf, included, isKnown, itemOf, routineItems } from "@/lib/day";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type Answers, type AppliedQuestion, type QuestionCheck } from "@/lib/schedule";
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
@@ -239,6 +240,8 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
           </ul>
         </section>
       ))}
+
+      <DaysAsk s={s} ids={routineItems(s).map((x) => x.id)} />
 
       <p className={`mt-4 ${TYPE.secondary} lining-nums`}><span className="font-medium text-ink!">{c.summary(list.length + s.extras.length, moments.length)}</span>{list.length > 0 ? c.notDose : c.notDoseTyped}</p>
     </Frame>

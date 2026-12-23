@@ -36,6 +36,11 @@ export function schedulePatch(s: State, id: string, next: Omit<ScheduleEntry, "f
   return planPatch(s, id, { schedule: withVersion(versionsOf(s, id), next, today) });
 }
 
+/** For `updateProfile`: the person's own answer about which days, for one supplement or several at once. */
+export function confirmPatch(s: State, ids: string[], kind: "daily" | "as-needed" | "unknown", today: string): Partial<Profile> {
+  return { plans: Object.assign({ ...s.profile.plans }, ...ids.map((id) => schedulePatch(s, id, { rule: { kind }, source: "me" }, today).plans).map((plans, i) => ({ [ids[i]]: plans![ids[i]] }))) };
+}
+
 /** For `updateProfile`. null takes the entry away. What is written is always private: sharing it is not offered.
  * Once the routine is the person's own, the supplements with something else to ask now are marked for another look. */
 export function contextPatch<K extends ContextKey>(s: State, key: K, data: Omit<NonNullable<PersonalContext[K]>, "updatedOn" | "private"> | null, today: string): Partial<Profile> {

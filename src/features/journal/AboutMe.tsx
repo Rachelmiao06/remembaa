@@ -43,7 +43,8 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           </dl>
         </Group>
       ) : null}
-      <Group title={ABOUT.more}>
+      {/* On the Journal home these stand on the page itself. Only the earlier Journal still needs them here. */}
+      {open ? null : <><Group title={ABOUT.more}>
         <div className="mt-1">
           <NavRow label={HEALTH.title} value={told ? ABOUT.filled : ABOUT.empty} {...door("health")} />
           <NavRow label={REMIND.title} value={p.remindersOn ? ABOUT.on : ABOUT.off} {...door("reminders")} />
@@ -54,7 +55,7 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           <SwitchRow label={ABOUT.tips} note={ABOUT.tipsNote} on={p.tipsOn} onChange={(tipsOn) => updateProfile({ tipsOn })} />
           <SheepSetting s={s} />
         </div>
-      </Group>
+      </Group></>}
     </Page>
   );
 }

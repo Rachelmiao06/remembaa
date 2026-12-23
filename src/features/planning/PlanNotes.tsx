@@ -11,10 +11,16 @@ import { NOTES, REST, md } from "./words";
 
 const LINK = `inline-flex min-h-(--tap) items-center text-ink underline decoration-1 underline-offset-4 ${TYPE.secondary} text-ink!`;
 
+const CONFIRM = "confirm-days";
+/** In use, with no confirmed schedule. */
+const waitingOf = (s: State) => routineItems(s).filter((x) => x.lifecycle === "active" && needsSchedule(s, x.id));
+
 export function PlanNotes({ s, today }: { s: State; today: string }) {
   const asks = resumeQuestions(s, today);
   const notes = openNotices(s, today);
-  if (!asks.length && !notes.length) return null;
+  /* Said on top once, to someone who expects reminders. Below the list it stays until it is done. */
+  const open = s.profile.remindersOn && !(s.profile.seenNotices ?? []).includes(CONFIRM) ? waitingOf(s).length : 0;
+  if (!asks.length && !notes.length && !open) return null;
   return (
     <div className={`mx-5 mt-3 mb-1 flex flex-col gap-3 ${css.root}`}>
       {asks.map((q) => (
@@ -27,6 +33,16 @@ export function PlanNotes({ s, today }: { s: State; today: string }) {
           </Notice>
         </section>
       ))}
+      {open ? (
+        <section aria-label={NOTES.confirmTitle}>
+          <Notice>
+            <h2 className={TYPE.name}>{NOTES.confirmTitle}</h2>
+            <p className={`mt-0.5 ${TYPE.secondary} text-ink! lining-nums`}>{NOTES.confirmBody(open)}</p>
+            <Link href="/journal?v=plans" className={`${LINK} mr-6`}>{NOTES.confirm}</Link>
+            <TextButton onPress={() => updateProfile({ seenNotices: [...(s.profile.seenNotices ?? []), CONFIRM].slice(-60) })}>{NOTES.ok}</TextButton>
+          </Notice>
+        </section>
+      ) : null}
       {notes.length ? (
         <section aria-label={NOTES.today}>
           <Notice>
@@ -43,8 +59,8 @@ export function PlanNotes({ s, today }: { s: State; today: string }) {
 /** Under the list of the day: what is in the routine but not planned today, and why. Only what is taken when needed can be recorded here. */
 export function NotToday({ s, date, today, canRecord }: { s: State; date: string; today: string; canRecord: boolean }) {
   const rest = notPlannedOn(s, date);
-  const waiting = canRecord ? routineItems(s).filter((x) => x.lifecycle === "active" && needsSchedule(s, x.id) && !rest.some((r) => r.id === x.id)) : [];
-  if (!rest.length && !waiting.length) return null;
+  const waiting = canRecord ? waitingOf(s).length : 0;
+  if (!rest.length && !waiting) return null;
   const confirm = (id: string) => <Link href={`/journal?s=${encodeURIComponent(id)}`} className={`${LINK} shrink-0`}>确认日程<span className="sr-only">：{s.items[id].name}</span></Link>;
   return (
     <section aria-label={NOTES.restHead} className="px-5 pb-6">
@@ -57,12 +73,8 @@ export function NotToday({ s, date, today, canRecord }: { s: State; date: string
             {x.state === "unconfirmed" ? confirm(x.id) : null}
           </li>
         ))}
-        {waiting.map((x) => (
-          <li key={x.id} className="flex min-h-[3.25rem] items-center justify-between gap-3">
-            <span className="min-w-0"><span className={`block break-words ${TYPE.body}`}>{x.name}</span><span className={`block ${TYPE.meta}`}>日程待确认，暂不提醒</span></span>{confirm(x.id)}
-          </li>
-        ))}
       </ul>
+      {waiting ? <p className={`flex min-h-[3.25rem] items-center justify-between gap-3 ${TYPE.secondary} lining-nums`}>{NOTES.waiting(waiting)}<Link href="/journal?v=plans" className={`${LINK} shrink-0`}>{NOTES.confirm}</Link></p> : null}
     </section>
   );
 }

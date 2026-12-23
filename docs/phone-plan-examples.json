@@ -1794,6 +1794,23 @@
   }
  },
  {
+  "name": "no schedule confirmed yet",
+  "expect": "no reminders at all: state is unconfirmed",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [],
+   "notices": [],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
   "name": "as needed",
   "expect": "theanine never listed",
   "plan": {

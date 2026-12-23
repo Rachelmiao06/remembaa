@@ -8,6 +8,7 @@ import {
 } from "./day.ts";
 import { clear, dayStatus, historyOf, itemStatus, record, slotId, slotKey } from "./intake.ts";
 import { articleFor, glanceFor, sheetFor, tipsFor } from "./literacy.ts";
+import { confirmPatch } from "./planning-view.ts";
 import { dueNow, nextReminders } from "./reminders.ts";
 import { hydrate, type State } from "./store.ts";
 
@@ -144,6 +145,7 @@ test("reminders name it with the others, and leave it out once it is recorded", 
   let s = add(started(), Q10);
   const id = idOf(s, Q10);
   s = place(s, id, "afternoon");
+  s = { ...s, profile: { ...s.profile, ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", T) } };
   const now = { date: T, time: "15:30" };
   const due = dueNow(nextReminders(reminderStateOf(s, T), now), now).find((r) => r.momentId === "afternoon")!;
   assert.ok(due.items.includes(id));

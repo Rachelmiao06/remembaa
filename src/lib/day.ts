@@ -5,7 +5,7 @@ import type { ItemState, ReminderDay, State } from "./store.ts";
 import { keepFacts, withKept, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
-import { readVersions, stateOn, type DayState, type ScheduleEntry } from "./plan-schedule.ts";
+import { entryOn, readVersions, stateOn, type DayState, type ScheduleEntry } from "./plan-schedule.ts";
 import {
   applySnooze, dueNow, emptyLedger, markDelivered, nextReminders, snoozeChoices,
   type Now, type Reminder, type ReminderState, type SnoozeChoice,
@@ -233,12 +233,24 @@ export const versionsOf = (s: State, id: string): ScheduleEntry[] => readVersion
 export const planDayOf = (s: State, id: string, date: string): DayState => stateOn(versionsOf(s, id), date);
 
 /**
- * Written down before schedules existed: 需要时, 暂不确定 or a clinician's rhythm in words. Which days that means was never
- * confirmed, so nothing reminds of it until it is.
+ * No schedule was ever confirmed. The supplement stays on Today, so nothing disappears, but it is never taken for
+ * daily: nothing reminds of it until the person says which days. The demo is not asked.
  */
 export function needsSchedule(s: State, id: string): boolean {
-  const kind = s.profile.plans[id]?.kind;
-  return s.onboarded && versionsOf(s, id).length === 0 && (kind === "as-needed" || kind === "unknown" || kind === "clinician-recurring");
+  return s.onboarded && versionsOf(s, id).length === 0;
+}
+
+/** due: confirmed for that day. off: a pause, another weekday, outside the plan, paused by hand, put away or not in the list. */
+export type ScheduleState = "due" | "off" | "as-needed" | "unconfirmed";
+
+/** The one answer for anything that reminds, counts or completes a group by itself: the phone app, the calendar, a widget. Only "due" may. */
+export function scheduleState(s: State, id: string, date: string): ScheduleState {
+  const it = s.items[id];
+  if (!it?.included || !isActive(s.profile, id)) return "off";
+  if ((s.profile.pauses?.[id] ?? []).some((p) => p.from <= date && (!p.to || date < p.to))) return "off";
+  if (s.onboarded && !entryOn(versionsOf(s, id), date)) return "unconfirmed";
+  const st = planDayOf(s, id, date);
+  return st === "active" ? "due" : st === "as-needed" || st === "unconfirmed" ? st : "off";
 }
 
 /** In the routine, but not planned that day: a pause, another weekday, only when needed, before or after the plan. */
@@ -438,8 +450,8 @@ export function reminderStateOf(s: State, date: string): ReminderState {
   const call = s.who === "other" ? s.callName.trim() : "";
   return {
     date,
-    /* Nothing planned that day, nothing to remind of. */
-    moments: dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => planDayOf(s, e.id, date) === "active" && !needsSchedule(s, e.id)) })).filter((m) => m.entries.length > 0),
+    /* Only what is confirmed for that day is reminded of. */
+    moments: dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => scheduleState(s, e.id, date) === "due") })).filter((m) => m.entries.length > 0),
     items: Object.fromEntries(routineItems(s).map((x) => [x.id, { name: x.name, food: s.items[x.id].food }])),
     lifecycle: s.profile.lifecycle,
     marks: marksFor(s, date),

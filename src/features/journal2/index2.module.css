@@ -1,0 +1,4 @@
+/* The Journal home: one marker behind its name, one card for how the supplements go together. */
+.marker { background: linear-gradient(transparent 58%, var(--color-blue) 58%, var(--color-blue) 92%, transparent 92%); padding: 0 0.12em; margin: 0 -0.12em; }
+.card { border-radius: 18px; background: color-mix(in srgb, var(--color-blue) 22%, var(--color-surface)); }
+.ask { display: inline-flex; align-items: center; justify-content: center; width: 1.0625rem; height: 1.0625rem; border-radius: var(--radius-dot); background: var(--color-butter); font-size: 0.75rem; font-weight: 700; line-height: 1; }

@@ -7,6 +7,7 @@ import { MARK_WORD, T } from "@/features/today/content";
 import { clock, type RowVM } from "@/features/today/model";
 import type { RowActions } from "@/features/today/Row";
 import { NOT_RESEARCHED_SHORT } from "@/lib/schedule";
+import { explanationOf } from "@/lib/explain";
 import { byId } from "@/lib/supplements";
 import { C } from "./content";
 import { showAsk } from "./Sheets2";
@@ -15,19 +16,19 @@ import { Quiet, TYPE } from "./calm";
 export type Row2Actions = RowActions & { onVerify: (r: RowVM) => void };
 
 /** The one thing to do about a row, in its status line. The tap area reaches down, away from the "i" beside the name. */
-function Todo({ children, name, onPress }: { children: ReactNode; name: string; onPress: () => void }) {
+function Todo({ children, name, onPress, dotted }: { children: ReactNode; name: string; onPress: () => void; dotted?: boolean }) {
   return (
     <button type="button" aria-haspopup="dialog" onClick={onPress}
-      className="relative z-[1] rounded-flat border-0 bg-transparent p-0 text-left text-inherit after:absolute after:inset-x-0 after:top-0 after:h-(--tap) after:content-['']">
-      {children}<span className="sr-only">，{name}</span><span aria-hidden="true"> ›</span>
+      className="relative z-[1] rounded-flat border-0 bg-transparent p-0 text-left text-inherit after:absolute after:-inset-x-2 after:-top-2.5 after:h-(--tap) after:content-['']">
+      <span className={dotted ? "border-b-(length:--rule) border-dotted border-current pb-px" : ""}>{children}</span><span className="sr-only">，{name}</span>{dotted ? null : <span aria-hidden="true"> ›</span>}
     </button>
   );
 }
 
 /**
- * One supplement: the bottle, its name, one status line, its own checkbox.
- * The status line says one thing: what was recorded; else that the bottle, or its amount, still has to be checked;
- * else the amount. Only an amount the person checked against the bottle reads as an instruction. A supplement the
+ * One supplement: the bottle, its name with the amount, one line under it, its own checkbox.
+ * The line says what it is, and once recorded what was recorded. An amount nobody compared with the bottle is dotted
+ * and opens the check; one nobody could read has no number, only the way to check it. A supplement the
  * person typed in has no number at all: their own words, or 照瓶身, stand there. The bottle and the name open the
  * sheet with everything else; the "i" opens it at what to ask a pharmacist.
  */
@@ -38,24 +39,27 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
   const open = () => actions.onExplain(r);
   const unrecorded = !r.known ? <><span className="break-words">{r.amountText}</span> <StatusMark status="unverified" className="ml-1" /></>
     : !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>
-    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.verify}</Todo>
-    : C.amount(r.amount, r.unit, r.how);
+    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)} dotted>{explanationOf(r.id)?.directionsUnread ? C.verify : <>{C.dose(r.amount, r.unit)}<span className="sr-only">，未核对，{C.verify}</span></>}</Todo>
+    : C.dose(r.amount, r.unit);
   return (
-    <div className="grid grid-cols-[3.5rem_1fr_3rem] items-center gap-x-3.5 py-3">
+    <div className="grid grid-cols-[2.75rem_1fr_3rem] items-center gap-x-3 py-2">
       {/* The same door as the name, for a finger only: a screen reader and the keyboard get it once, at the name. */}
-      <button type="button" aria-hidden="true" tabIndex={-1} onClick={open} className="flex h-[4.5rem] w-[3.5rem] items-center justify-center rounded-flat border-0 bg-transparent p-0">
-        {r.known ? <ProductSlot id={r.id} className="h-[4.5rem]! w-[3.5rem]!" /> : <NoPicture className="h-[4.5rem]! w-[3.5rem]!" />}
+      <button type="button" aria-hidden="true" tabIndex={-1} onClick={open} className="flex h-[3.5rem] w-[2.75rem] items-center justify-center rounded-flat border-0 bg-transparent p-0">
+        {r.known ? <ProductSlot id={r.id} className="h-[3.5rem]! w-[2.75rem]!" /> : <NoPicture className="h-[3.5rem]! w-[2.75rem]!" />}
       </button>
       <div className="relative min-w-0">
-        <h3 className={`flex items-end gap-2 ${TYPE.item}`}>
+        <div className="flex flex-wrap items-center gap-x-2.5">
+        <h3 className={`flex max-w-full items-end gap-2 ${TYPE.name}`}>
           <button type="button" aria-haspopup="dialog" aria-label={C.open(r.name)} onClick={open} className="min-w-0 rounded-flat border-0 bg-transparent p-0 text-left break-words after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']">
             {r.name}
           </button>
           {ask ? <InfoDot label={C.ask(r.name, ask)} onPress={() => { open(); requestAnimationFrame(showAsk); }} className="z-[1] mb-[0.15rem] shrink-0" /> : null}
         </h3>
+        <p className={`${TYPE.meta} lining-nums`}>{unrecorded}</p>
+        </div>
         {/* What stood here before recording keeps its room, unseen, so the next checkbox does not jump under a finger. */}
-        <div className={`mt-0.5 grid ${TYPE.secondary} lining-nums`}>
-          <p className={`col-start-1 row-start-1 min-w-0 ${rec ? "invisible" : ""}`}>{unrecorded}</p>
+        <div className={`mt-0.5 grid ${TYPE.meta} lining-nums`}>
+          <p className={`col-start-1 row-start-1 min-w-0 text-balance ${rec ? "invisible" : ""}`}>{r.glance}</p>
           {rec ? (
             <p className="col-start-1 row-start-1">{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</p>
           ) : null}

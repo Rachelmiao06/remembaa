@@ -1,13 +1,13 @@
 "use client";
 // 计划: one month of every supplement as a line, what comes next, and every plan by where it stands.
 import { useState } from "react";
-import { Chevron, Group, NavRow, PLAIN, TextLink, TYPE } from "@/features/secondary/controls";
+import { Button, Chevron, Group, NavRow, PLAIN, TextButton, TextLink, TYPE } from "@/features/secondary/controls";
 import { needsSchedule, routineItems, versionsOf, type RoutineItem } from "@/lib/day";
 import { inPeriod, periodsOf } from "@/lib/plan";
 import { aheadOf, monthRows, type MonthDay } from "@/lib/plan-notices";
 import { entryOn, lastDay } from "@/lib/plan-schedule";
-import { contextOf } from "@/lib/planning-view";
-import type { State } from "@/lib/store";
+import { confirmPatch, contextOf } from "@/lib/planning-view";
+import { updateProfile, type State } from "@/lib/store";
 import { MonthHead, monthDates } from "./Month";
 import { EDIT, PLANS, REST, TURN, md, ruleText, standing } from "./words";
 import css from "./plan.module.css";
@@ -74,22 +74,42 @@ export function PlanMonth({ s, today, openItem, openHealth }: { s: State; today:
       return p && !p.to ? `${PLANS.heldSince(md(p.from, today))}${p.askOn ? PLANS.askOn(md(p.askOn, today)) : ""}` : REST.held;
     }
     if (x.lifecycle === "archived") return "已停用";
-    return r ? [ruleText(r, today), standing(r, today)].filter(Boolean).join(" · ") : needsSchedule(s, x.id) ? "" : EDIT.legacy;
+    return r ? [ruleText(r, today), standing(r, today)].filter(Boolean).join(" · ") : "";
   };
-  const list = (k: ReturnType<typeof kindOf>, title: string, lead?: string) => {
+  const list = (k: ReturnType<typeof kindOf>, title: string) => {
     const xs = of(k);
-    return xs.length ? <Group title={title} note={lead}>{xs.map((x) => <NavRow key={x.id} label={x.name} note={<span className="lining-nums">{note(x)}</span>} onPress={() => openItem(x.id)} />)}</Group> : null;
+    return xs.length ? <Group title={title}>{xs.map((x) => <NavRow key={x.id} label={x.name} note={<span className="lining-nums">{note(x)}</span>} onPress={() => openItem(x.id)} />)}</Group> : null;
   };
+  /* Nobody confirmed these days: what lies ahead is left empty, not drawn as planned. */
+  const looksOf = (r: (typeof rows)[number]) => r.days.map((d, i) => (needsSchedule(s, r.id) && dates[i] >= today ? null : lookOf(d)));
+  const waiting = of("waiting");
+  /* 需要时 or 暂不确定 was written down for these: they are not swept into "every day" with the rest. */
+  const plain = waiting.filter((x) => { const k = s.profile.plans[x.id]?.kind; return needsSchedule(s, x.id) && k !== "as-needed" && k !== "unknown" && k !== "clinician-recurring"; });
+  const daily = (ids: string[]) => updateProfile(confirmPatch(s, ids, "daily", today));
   const has = { pause: rows.some((r) => r.days.some((d) => lookOf(d) === "pause")), end: rows.some((r) => r.end), review: rows.some((r) => r.review) };
   return (
     <>
+      {waiting.length ? (
+        <Group title={PLANS.waiting} note={PLANS.waitingNote}>
+          {plain.length > 1 ? <Button quiet onPress={() => daily(plain.map((x) => x.id))} className="mt-3 w-full">{PLANS.allDaily(plain.length)}</Button> : null}
+          <ul className="mt-1">
+            {[...plain, ...waiting.filter((x) => !plain.includes(x))].map((x) => (
+              <li key={x.id} className="flex min-h-[3.25rem] flex-wrap items-center gap-x-5">
+                <span className={`min-w-0 flex-1 break-words ${TYPE.body}`}>{x.name}</span>
+                <TextButton onPress={() => daily([x.id])}>{PLANS.daily}<span className="sr-only">：{x.name}</span></TextButton>
+                <TextButton onPress={() => openItem(x.id)}>{PLANS.other}<span className="sr-only">：{x.name}</span></TextButton>
+              </li>
+            ))}
+          </ul>
+        </Group>
+      ) : null}
       <section aria-label={PLANS.chart} className="pt-4">
         <MonthHead dates={dates} offset={offset} max={12} onMove={(by) => setOffset(offset + by)} />
         {rows.length || period.some(Boolean) ? (
           <>
             <div aria-hidden="true" className={`mt-1 flex justify-between ${TYPE.meta} lining-nums`}><span>1日</span><span>{Math.ceil(dates.length / 2)}日</span><span>{dates.length}日</span></div>
             <ul>
-              {rows.map((r) => <Strip key={r.id} name={r.name} dates={dates} days={r.days.map(lookOf)} today={today} end={r.end} review={r.review} onPress={() => openItem(r.id)} />)}
+              {rows.map((r) => <Strip key={r.id} name={r.name} dates={dates} days={looksOf(r)} today={today} end={r.end} review={r.review} onPress={() => openItem(r.id)} />)}
               {period.some(Boolean) ? <Strip name={PLANS.period} dates={dates} days={period} today={today} onPress={openHealth} /> : null}
             </ul>
             <p aria-hidden="true" className={`mt-2 flex flex-wrap gap-x-4 gap-y-1.5 ${TYPE.meta}`}>
@@ -117,7 +137,6 @@ export function PlanMonth({ s, today, openItem, openHealth }: { s: State; today:
           </ul>
         ) : <p className={`mt-1 ${TYPE.secondary}`}>{PLANS.aheadNone}</p>}
       </Group>
-      {list("waiting", PLANS.waiting, PLANS.waitingNote)}
       {list("current", PLANS.current)}
       {list("held", PLANS.held)}
       {list("ended", PLANS.ended)}
