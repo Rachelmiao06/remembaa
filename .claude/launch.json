@@ -33,6 +33,18 @@
         "cd /private/tmp/claude-501/s/598362426184/scratchpad/checker-snapshot && exec npx next dev --port 3212"
       ],
       "port": 3212
+    },
+    {
+      "name": "ux-proposal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3230"
+      ],
+      "port": 3230
     }
   ]
 }
