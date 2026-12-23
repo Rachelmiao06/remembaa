@@ -1,0 +1,26 @@
+"use client";
+import { useEffect, useState } from "react";
+import { dateKey } from "@/lib/intake";
+
+export type Now = { today: string; hhmm: string };
+
+const read = (): Now => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return { today: dateKey(d), hhmm: `${p(d.getHours())}:${p(d.getMinutes())}` };
+};
+
+/** The clock, read after mount so the server and the browser draw the same first frame. null until then. */
+export function useNow(): Now | null {
+  const [now, setNow] = useState<Now | null>(null);
+  useEffect(() => {
+    const tick = () => setNow((old) => {
+      const next = read();
+      return old && old.today === next.today && old.hhmm === next.hhmm ? old : next;
+    });
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 15000);
+    return () => { window.clearTimeout(first); window.clearInterval(id); };
+  }, []);
+  return now;
+}
