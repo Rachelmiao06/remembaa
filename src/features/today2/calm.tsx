@@ -4,7 +4,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { Highlighter, Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
-import { sheepMoves } from "@/lib/profile";
+import { sheepMoves, textScale } from "@/lib/profile";
 import { useStore } from "@/lib/store";
 
 export const TYPE = {
@@ -111,7 +111,11 @@ const SCALE = {
 export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   /* 小羊动一动 is off: every decorative motion inside looks for this mark. */
-  const still = !sheepMoves(useStore().profile);
+  const { profile } = useStore();
+  const still = !sheepMoves(profile);
+  /* 文字大小: every size of the screens is in rem, so the root carries it. */
+  const scale = textScale(profile);
+  useEffect(() => { document.documentElement.style.fontSize = scale === 1 ? "" : `${scale * 100}%`; }, [scale]);
   /*
    * A page that is left stays in the document, hidden. A sheet still open in it would keep the next page
    * from being tapped at all, so leaving closes it (its own close event then resets the page's state).

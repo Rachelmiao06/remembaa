@@ -33,7 +33,7 @@ export const T = {
   unverifiedAmount: "用量待核对",
   /** The same names as the rows of the index (src/features/journal2/content.ts). */
   about: "个人资料与作息",
-  family: "家人共享",
+  family: "分享给家人",
   paused: "提醒先停着",
   remove: "删除此补剂",
   removeAsk: (name: string) => `确定删除“${name}”？删除后，“今天”和提醒中不再显示。已有的服用记录会保留，可在月历中查看。`,
@@ -72,9 +72,15 @@ export const ABOUT = {
   who: "你在为谁管理补剂？",
   self: "自己",
   other: "家人",
-  name: "昵称",
-  nameNote: "用于问候和提醒。",
+  name: "怎么称呼",
+  nameNote: "用于问候和提醒。留空则不使用称呼。",
   nameHint: "例如：妈妈",
+  names: ["妈妈", "妈咪", "爸爸"],
+  size: "文字大小",
+  sizes: [{ id: "standard", label: "标准" }, { id: "large", label: "大" }, { id: "larger", label: "特大" }],
+  data: "数据",
+  backup: "备份与恢复",
+  notBackedUp: "还没有备份",
   meals: "用餐时间",
   mealsNote: "随餐服用的补剂将根据用餐时间安排。",
   skips: "通常不吃早餐",
@@ -103,15 +109,6 @@ export const HEALTH = {
   thinner: "抗凝药",
   bp: "降压药",
   review: "查看需要留意的项目",
-} as const;
-
-export const SHARE = {
-  lead: "此功能尚未开放。目前不会向任何人发送内容，所有数据仅保存在本机。",
-  preview: "提前看看",
-  previewHint: "开放后，需经你同意才会共享，并可随时停止。",
-  note: "家人的留言",
-  noteHint: "在这台手机上写下，显示在“今天”和“我的手记”中。目前无法从其他手机发送。",
-  noteLabel: "留言内容（最多 80 字）",
 } as const;
 
 /** Words of the reminder settings and the reminder preview. Title and body of a reminder come from src/lib/reminders.ts. */

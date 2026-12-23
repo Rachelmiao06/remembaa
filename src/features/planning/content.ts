@@ -89,13 +89,3 @@ export const CONTEXT = {
   concernHint: "应用无法判断原因。如症状严重，请立即就医。",
   result: (n: number) => (n ? `根据以上近况，增加了 ${n} 项需要咨询医生的内容。` : "以上近况暂未增加需要咨询的内容，不代表没有风险。"),
 } as const;
-
-export const FAMILY = {
-  title: "家人会看到什么",
-  demo: "预览。共享功能尚未开放，以下内容不会发送给任何人。",
-  would: "开放后，经你同意，家人将看到：",
-  hiddenHead: "不会共享的内容",
-  hidden: ["补剂名称", "当前用药及相关回答", "服用原因", "健康近况", "“我的补剂搭配”中的内容"],
-  hiddenMine: (labels: string) => `你填写的“${labels}”仅自己可见。`,
-  noticeHead: "收到家人留言时的提醒（预览）",
-} as const;

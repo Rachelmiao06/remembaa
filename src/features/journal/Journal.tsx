@@ -10,7 +10,8 @@ import { Index } from "./Index";
 import { Article } from "./Article";
 import { Calendar } from "./History";
 import { AboutMe } from "./AboutMe";
-import { Family } from "./Family";
+import { SharePage } from "@/features/share/SharePage";
+import { T } from "./content";
 import { SavedNotice } from "./SavedNotice";
 
 /** Reads ?s=<id>. Alone inside Suspense, so the rest of the page can be prerendered. */
@@ -49,7 +50,7 @@ export function Journal() {
       ) : null}
       {view.name === "calendar" ? <Calendar s={s} today={today} onBack={() => (from.name === "index" ? home() : open(from))} /> : null}
       {view.name === "about" ? <AboutMe s={s} onBack={home} /> : null}
-      {view.name === "family" ? <Family s={s} onBack={home} /> : null}
+      {view.name === "family" ? <SharePage s={s} today={today} back={T.title} onBack={home} /> : null}
     </AppShell>
   );
 }

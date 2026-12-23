@@ -8,10 +8,10 @@ import { AboutMe } from "@/features/journal/AboutMe";
 import { Article } from "@/features/journal/Article";
 import { Health } from "@/features/journal/Health";
 import { ReminderSettings } from "@/features/journal/ReminderSettings";
-import { Family } from "@/features/journal/Family";
 import { Calendar } from "@/features/journal/History";
 import { useToday } from "@/features/journal/parts";
-import { FamilyPreview } from "@/features/planning/FamilyPreview";
+import { SharePage } from "@/features/share/SharePage";
+import { BackupPage } from "@/features/backup/BackupPage";
 import { ComboPage } from "@/features/planning/ComboPage";
 import { AddMore } from "@/features/onboarding2/AddMore";
 import { Shell2, TYPE } from "@/features/today2/calm";
@@ -20,6 +20,8 @@ import { SavedNotice2 } from "@/features/today2/SavedNotice2";
 import { IdentityAsk } from "@/features/today2/Sheets2";
 import { isKnown } from "@/lib/day";
 import { useStore } from "@/lib/store";
+import { BACK } from "@/features/secondary/labels";
+import { J } from "./content";
 import { Index2 } from "./Index2";
 import { hrefOf, viewOf, type View2 } from "./view";
 
@@ -61,8 +63,8 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
       {view.name === "about" && !view.part ? <AboutMe s={s} onBack={back} open={(name) => open({ name })} openItem={openItem} /> : null}
       {view.name === "health" || (view.name === "about" && view.part) ? <Health s={s} today={today} part={view.part} onBack={back} openReview={() => open({ name: "review" })} openItem={openItem} /> : null}
       {view.name === "reminders" ? <ReminderSettings s={s} onBack={back} /> : null}
-      {view.name === "family" ? <Family s={s} onBack={back} openPreview={() => open({ name: "family-preview" })} /> : null}
-      {view.name === "family-preview" ? <FamilyPreview s={s} today={today} onBack={back} /> : null}
+      {view.name === "family" ? <SharePage s={s} today={today} back={J.title} onBack={back} /> : null}
+      {view.name === "backup" ? <BackupPage s={s} back={BACK} onBack={back} /> : null}
       {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={(part) => open({ name: "health", part })} /> : null}
       {view.name === "add" ? <AddMore s={s} done={back} /> : null}
     </Shell2>

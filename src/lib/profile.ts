@@ -25,6 +25,11 @@ export type Sharing = {
   routineChanges: boolean;
 };
 
+export type TextSize = "standard" | "large" | "larger";
+const SCALE: Record<TextSize, number> = { standard: 1, large: 1.12, larger: 1.25 };
+/** How much larger than the phone's own size the text is. */
+export const textScale = (p: Pick<Profile, "textSize">): number => SCALE[p.textSize ?? "standard"] ?? 1;
+
 export type Profile = {
   goals: string[];
   /** Why each supplement was started, by supplement id. Optional. */
@@ -51,6 +56,8 @@ export type Profile = {
   context: PersonalContext;
   /** 小羊动一动. Absent in data saved before it existed, and until the person chooses: on. Read with `sheepMoves`. */
   sheepMotion?: boolean;
+  /** 文字大小. Absent: standard. Read with `textScale`. */
+  textSize?: TextSize;
 };
 
 export function initialProfile(): Profile {

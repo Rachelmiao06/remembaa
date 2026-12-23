@@ -142,7 +142,7 @@ function ReviewRow({ s, today, open }: Props) {
   );
 }
 
-/** One row that says sharing is not available yet. A note that was left stands under it. */
+/** The way to the picture for the family. A note that was left stands under it. */
 function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
   const note = s.profile.familyNote.trim();
   return (
@@ -150,7 +150,7 @@ function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
       <button type="button" onClick={() => open({ name: "family" })} className={ROW}>
         <Icon name="heart" />
         <span className={`flex-1 ${TYPE.body}`}>{J.family}</span>
-        <span className={TYPE.secondary}>{J.familySoon}</span>
+        <span className={TYPE.secondary}>{J.familyHow}</span>
         <Chevron />
       </button>
       {note ? (

@@ -40,7 +40,7 @@ export function You({ s, back, next }: { s: State; back: () => void; next: () =>
         {who === "other" ? (
           <label className="mt-3 flex min-h-(--tap) items-center justify-between gap-4 border-b-(length:--hairline) border-line-soft">
             <span className={TYPE.secondary}>{c.call}</span>
-            <input value={s.callName} onChange={(e) => update({ callName: e.target.value })} placeholder="妈" maxLength={8}
+            <input value={s.callName} onChange={(e) => update({ callName: e.target.value })} placeholder={c.callHint} maxLength={8}
               className={`min-h-(--tap) w-[8em] min-w-0 rounded-flat border-0 bg-transparent p-0 text-right text-ink placeholder:text-ink-soft focus:outline-0 ${TYPE.body} font-medium`} />
           </label>
         ) : null}

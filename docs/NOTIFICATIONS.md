@@ -37,7 +37,7 @@ Off: moment label, count and names. `Reminder.items` always holds ids, never nam
 Snooze button labels (`actionMeal` etc.) are for in-app use; a delivery layer in privacy mode should not put them on the lock screen.
 
 ## Family
-- Greeting: with a family setup and greeting on, the title becomes "妈，早饭吃过了吗？" (meal moments) or a plain hello. Off in privacy mode.
+- Greeting: with a family setup and greeting on, the title becomes "妈咪，早饭吃好了吗？" (meal moments) or a plain hello. Off in privacy mode.
 - Summary (`summaryForFamily`): only when sharing and the daily summary are both on, only the supplements the person chose (`sharedIds`),
   counts by default and names only with `shareNames`. Same four states, with the line "没有记录只是还没记，不代表没吃。"
 

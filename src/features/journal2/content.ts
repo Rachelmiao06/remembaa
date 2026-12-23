@@ -22,8 +22,8 @@ export const J = {
   paused: "提醒先停着",
   review: "值得再看一眼",
   archived: "收起来的",
-  family: "家人共享",
-  familySoon: "预览，尚未开放",
+  family: "分享给家人",
+  familyHow: "做一张小图",
   familyNote: "家人留的话",
 } as const;
 

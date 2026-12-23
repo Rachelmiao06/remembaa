@@ -23,7 +23,7 @@ test("greeting: every hour gets the greeting of its part of the day, and the she
     ["13:00", "下午好", ""], ["17:59", "下午好", ""], ["18:00", "晚上好", ""], ["22:59", "晚上好", ""], ["23:00", "夜深了", ""], ["00:00", "夜深了", ""], ["01:28", "夜深了", ""],
   ];
   for (const [time, hello, word] of said) assert.deepEqual([time, at(time).greeting, at(time).word], [time, hello, word]);
-  assert.equal(today2.helloAt("01:28", "妈").greeting, "妈，夜深了");
+  assert.equal(today2.helloAt("01:28", "妈咪").greeting, "妈咪，夜深了");
 });
 
 test("item sheet: a typed supplement offers what a known one offers, and a recorded one can be undone there", async () => {
@@ -77,7 +77,6 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   const { T } = await import("../features/today/content.ts");
   const { J } = await import("../features/journal2/content.ts");
   const journal = await import("../features/journal/content.ts");
-  const { FAMILY } = await import("../features/planning/content.ts");
   const { STRINGS } = await import("./reminders.ts");
   const { PLAN_STATUS_LABEL } = await import("./plan.ts");
   assert.equal(today2.C.pending, J.pending);
@@ -88,15 +87,15 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   assert.equal(PLAN_STATUS_LABEL.paused, J.paused);
   assert.equal(journal.MARK_LABEL.skipped, "没吃");
   assert.match(read("features/journal/AboutMe.tsx"), /J\.about|T\.about/);
-  assert.match(read("features/journal/Family.tsx"), /T\.family\}/);
   assert.equal(journal.T.about, J.about);
   assert.equal(journal.T.family, J.family);
   /* Counts are doses everywhere. */
   assert.equal(today2.C.countAria(1, 6), "6 次里记了 1 次");
-  /* Nothing can be shared yet: every screen about it says so, and none has a switch for it. */
-  const { SHARE } = journal;
-  for (const x of [SHARE.lead, FAMILY.demo, J.familySoon]) assert.match(x, /尚未开放/);
-  assert.doesNotMatch(read("features/journal/Family.tsx") + read("features/planning/FamilyPreview.tsx"), /SwitchRow|sharing: \{/);
+  /* Sharing is a picture the person sends: the page says so, and has no switch that would suggest more. */
+  const { SHARE } = await import("../features/share/content.ts");
+  assert.equal(SHARE.title, J.family);
+  assert.match(SHARE.lead, /不会自动发送/);
+  assert.doesNotMatch(read("features/share/SharePage.tsx"), /SwitchRow|sharing/);
   assert.match(today2.C.planned(6, 3), /3 个时段/);
   assert.match(COPY.routine.summary(6, 3), /3 个时段/);
 });
