@@ -128,3 +128,5 @@ export { IndexNumeral, type IndexNumeralProps } from "./IndexNumeral";
 export { SectionHead, type SectionHeadProps } from "./SectionHead";
 export { TextAction, type TextActionProps } from "./TextAction";
 export { Sheet, type SheetProps } from "./Sheet";
+export { Highlighter, type HighlighterProps, type HighlightTone } from "./Highlighter";
+export { InfoDot, type InfoDotProps } from "./InfoDot";

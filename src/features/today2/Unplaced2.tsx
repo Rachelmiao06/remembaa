@@ -9,13 +9,13 @@ import { TYPE } from "./calm";
 export function Unplaced2({ items, moments, onPlace }: { items: UnplacedVM[]; moments: MomentChoice[]; onPlace: (id: string, to: MomentId) => void }) {
   if (items.length === 0) return null;
   return (
-    <section aria-label={T.unplaced} className="mx-5 border-b-(length:--hairline) border-line-soft pt-3 pb-4">
-      <h2 className={TYPE.section}>{T.unplaced}</h2>
+    <section aria-label={T.unplaced} className="mx-5 pt-4 pb-4">
+      <h2 className={TYPE.heading}>{T.unplaced}</h2>
       <p className={TYPE.secondary}>{T.unplacedLead}</p>
       <ul>
         {items.map((x) => (
           <li key={x.id} className="mt-3">
-            <h3 className={`break-words ${TYPE.name}`}>{x.name}<StatusMark status="unverified" className="ml-2" /></h3>
+            <h3 className={`break-words ${TYPE.item}`}>{x.name}<StatusMark status="unverified" className="ml-2" /></h3>
             <div role="group" aria-label={T.place(x.name)} className="mt-2 grid grid-cols-3 gap-2">
               {moments.map((m) => (
                 <button key={m.id} type="button" onClick={() => onPlace(x.id, m.id)}

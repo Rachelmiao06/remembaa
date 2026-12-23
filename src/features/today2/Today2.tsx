@@ -217,7 +217,6 @@ export function Today2() {
         day={day}
         mode={mode}
         topId={topId}
-        topDue={dueId !== null && dueId === topId}
         openIds={openIds}
         onToggle={(id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))}
         confirmKey={confirmKey}
@@ -226,7 +225,7 @@ export function Today2() {
         end={end}
         actions={actions}
       /> : null}
-      <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onClose={() => setExplainKey(null)} />
+      <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet
         open={snoozeFor !== null}

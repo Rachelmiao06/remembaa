@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
+import { ProductSlot } from "@/components/ProductSlot";
 import { T } from "@/features/today/content";
 import type { SheetRecord } from "@/features/today/ItemSheet";
 import type { RowVM } from "@/features/today/model";
@@ -25,14 +26,23 @@ function SourceName({ name, url }: { name: string; url: string }) {
 
 const PART = "border-t-(length:--hairline) border-line-soft py-3";
 
+/** Brings the open sheet to what to ask a pharmacist, for the "i" beside a name. */
+export function showAsk() {
+  const part = document.querySelector<HTMLElement>("dialog[open] [data-ask]");
+  const sheet = part?.closest("dialog");
+  if (!part || !sheet) return;
+  sheet.scrollTop += part.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+  part.focus({ preventScroll: true });
+}
+
 /**
  * The item's sheet, in the calm type. Same order as the current one: the quieter ways to record this
  * occurrence, what the label says and whether it was checked, the pharmacist questions in full,
  * then the 30-second explanation. A supplement in src/lib/explain.ts starts with its explanation instead,
  * because its precautions stand first.
  */
-export function ItemSheet2({ row, state, record, onVerify, onClose }: {
-  row: RowVM | null; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onClose: () => void;
+export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
+  row: RowVM | null; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onPhoto: (id: string) => void; onClose: () => void;
 }) {
   const id = row?.id ?? null;
   const known = id !== null && isKnown(id);
@@ -43,6 +53,12 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
   const unread = !confirmed && known && explanationOf(id)?.directionsUnread;
   return (
     <CalmSheet open={id !== null} onClose={onClose} title={id ? state.items[id]?.name ?? "" : ""}>
+      {id && known ? (
+        <button type="button" aria-label={T.photo(state.items[id].name)} onClick={() => onPhoto(id)} className={`flex cursor-zoom-in items-center gap-3 rounded-flat border-0 bg-transparent p-0 ${TYPE.secondary}`}>
+          <ProductSlot id={id} className="h-[4.5rem]! w-[3.5rem]!" />
+          <span className="flex items-center gap-1"><Icon name="look" className="size-[1.125rem]" />{C.zoom}</span>
+        </button>
+      ) : null}
       {id && explained ? <ExplainSheet key={id} id={id} state={state} confirmed={confirmed} /> : row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
       <ThisTime row={row} record={record} />
       {row && !known ? (
@@ -51,7 +67,7 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
             <h3 className={TYPE.secondary}>{T.unknownAmount}</h3>
             <p className="break-words text-ink-soft">{row.amountText} <StatusMark status="unverified" className="ml-1" /></p>
           </section>
-          <section className={PART}>
+          <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
             <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
             <p className="mt-1">{T.unknownAsk}。</p>
             <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
@@ -75,7 +91,7 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
         </section>
       ) : null}
       {check ? (
-        <section className={PART}>
+        <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
           <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
           <p className={`mt-1 ${TYPE.secondary}`}>{check.note}</p>
           <ul>

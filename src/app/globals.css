@@ -72,7 +72,10 @@
   --hairline: 1px; /* inner dividers */
   --pen: 1.6px; /* drawings */
   --pen-mark: 2.2px; /* dash and question mark inside a checkbox */
-  --pen-tick: 2.6px; /* the tick */
+  --pen-box: 1.5px; /* the checkbox */
+  --pen-tick: 2.2px; /* the tick */
+  --pen-ink: 3.5px; /* the coloured line drawn down the day */
+  --pen-highlight: 8.5px; /* a highlighter stroke under words */
   --pen-halo: 7px; /* white gap where a drawn line crosses type */
   --bar: 5px; /* tab indicator, today marker */
 
@@ -117,13 +120,19 @@ button, label[role="button"] { cursor: pointer; touch-action: manipulation; }
   .pen-halo { fill: none; stroke: var(--color-surface); stroke-width: var(--pen-halo); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .pen-bar { fill: none; stroke: var(--color-ink); stroke-width: var(--bar); stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .pen-mark { stroke-width: var(--pen-mark); }
+  .pen-box { stroke-width: var(--pen-box); }
   .pen-tick { stroke-width: var(--pen-tick); }
+  /* A tick made just now is written with the pen. 46 is a little more than its length. */
+  .pen-write { stroke-dasharray: 46; animation: pen-write 0.24s ease-out; }
+  [data-still] .pen-write { animation: none; }
   .pen-dots { stroke-dasharray: 0.1 4.2; }
   .pen-butter { fill: var(--color-butter); }
   .pen-blue { fill: var(--color-blue); }
   .pen-pink { fill: var(--color-pink); }
   .pen-sage { fill: var(--color-sage); }
 }
+
+@keyframes pen-write { from { stroke-dashoffset: 46; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

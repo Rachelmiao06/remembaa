@@ -6,6 +6,8 @@ export const J = {
   phoneReminder: "手机提醒",
   phoneReminderHow: "用日历",
   record: "服用记录",
+  week: "这一周",
+  seeRecords: "查看记录",
   month: (m: number) => `${m}月`,
   monthAria: (m: number) => `看 ${m} 月的整月记录，补记或改正`,
   /* Doses ("次"), the same unit and words as the summary on Today (src/features/today2/content.ts). */

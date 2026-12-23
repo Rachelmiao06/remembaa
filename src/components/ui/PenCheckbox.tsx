@@ -17,12 +17,12 @@ const MARKS: Record<CheckState, { d: string; cls: string } | null> = {
 };
 
 /** The drawn box alone, for legends and static uses. */
-export function PenCheckMark({ state, className = "size-(--tap)" }: { state: CheckState; className?: string }) {
+export function PenCheckMark({ state, className = "size-(--tap)", write = false }: { state: CheckState; className?: string; /** The tick is drawn with a short pen stroke when it appears. */ write?: boolean }) {
   const mark = MARKS[state];
   return (
     <svg viewBox="0 0 44 44" className={`block overflow-visible ${className}`} style={{ filter: penFilter("small") }} aria-hidden="true" focusable="false">
-      <path className="pen-d pen-w" d="M8.5 9.5 l26.5 -1 l1 26.5 l-27 .5 z" />
-      {mark ? <path className={`pen-d ${mark.cls}`} d={mark.d} /> : null}
+      <path className="pen-d pen-w pen-box" d="M8.5 9.5 l26.5 -1 l1 26.5 l-27 .5 z" />
+      {mark ? <path className={`pen-d ${mark.cls}${write && state === "taken" ? " pen-write" : ""}`} d={mark.d} /> : null}
     </svg>
   );
 }
@@ -36,10 +36,12 @@ export type PenCheckboxProps = {
   size?: "row" | "now";
   id?: string;
   disabled?: boolean;
+  /** Draws the tick with a short pen stroke when it appears. */
+  write?: boolean;
   className?: string;
 };
 
-export function PenCheckbox({ state, label, onPress, size = "row", id, disabled, className = "" }: PenCheckboxProps) {
+export function PenCheckbox({ state, label, onPress, size = "row", id, disabled, write, className = "" }: PenCheckboxProps) {
   return (
     <button
       type="button"
@@ -51,7 +53,7 @@ export function PenCheckbox({ state, label, onPress, size = "row", id, disabled,
       onClick={onPress}
       className={`block shrink-0 rounded-flat border-0 bg-transparent p-[2px] ${size === "now" ? "size-[64px]" : "size-[48px]"} ${className}`}
     >
-      <PenCheckMark state={state} className={size === "now" ? "size-[60px]" : "size-(--tap)"} />
+      <PenCheckMark state={state} write={write} className={size === "now" ? "size-[60px]" : "size-(--tap)"} />
     </button>
   );
 }
