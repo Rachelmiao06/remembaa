@@ -211,14 +211,14 @@ export const SUPPLEMENTS: Supplement[] = [
     unit: "片",
     prefer: "morning",
     preferReason: "什么时候吃都可以。放在早上，是为了和别的一起吃，少记一次。",
-    basis: "瓶身正面写：一天一片（One Daily）；商品页面写什么时候吃都可以",
+    basis: "瓶身正面写有用量；商品页面写什么时候吃都可以",
     facts: {
       amount: read(1, FRONT),
       perDay: read(1, FRONT),
       food: read("any", LISTING),
       servingUnits: read(1, FRONT),
       count: read(96, FRONT),
-      claim: read("瓶身写的是：一天一片的女性复合维生素，支持免疫、能量和健康老去。", FRONT),
+      claim: read("瓶身写的是：女性复合维生素，支持免疫、能量和健康老去。", FRONT),
     },
     overlap: "它可能也含少量镁（具体多少要看背面）。和甘氨酸镁加起来的数，值得带着两个瓶子问药师。",
     ingredients: [
@@ -282,8 +282,8 @@ export const SUPPLEMENTS: Supplement[] = [
     image: "/assets/supplements/biosil.jpg",
     unit: "粒",
     prefer: "morning",
-    preferReason: "一天两次，所以早晚各一次。",
-    basis: "商品页面写：每天 2 次，每次 1 粒，随不随餐都可以",
+    preferReason: "商品页面写分两次吃，所以早晚各一次。",
+    basis: "商品页面写分两次吃，随不随餐都可以",
     facts: {
       amount: read(1, LISTING),
       perDay: read(2, LISTING),
@@ -348,7 +348,7 @@ export const SUPPLEMENTS: Supplement[] = [
     unit: "粒",
     prefer: "afternoon",
     preferReason: "商品页面写空腹吃，所以放在两餐之间。",
-    basis: "瓶身正面写：每粒 200 毫克；商品页面写：每天 1 粒，空腹，用水送服",
+    basis: "瓶身正面写：每粒 200 毫克；商品页面写空腹，用水送服",
     facts: {
       amount: read(1, LISTING),
       perDay: read(1, LISTING),

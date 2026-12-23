@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { EXPLAIN, EXPLAIN_IDS, SHEET_MAX, TODAY_MAX, WHY_OFFERED, WHY_SKIPPED, arrange, explanationOf, lensKey, lineText, type Line, type TextLine } from "./explain.ts";
-import { glanceFor } from "./literacy.ts";
+import { allLiteracyText, glanceFor } from "./literacy.ts";
+import { SUPPLEMENTS } from "./supplements.ts";
 import type { WhyStarted } from "./profile.ts";
 
 /** One for each Chinese character and one for each number or Latin word, as in docs/editorial/03. */
 const count = (t: string) => (t.match(/[\u4e00-\u9fff]|[A-Za-z]+|\d+(?:[.%]\d*)?/g) ?? []).length;
+/** A number of capsules or tablets for a day or for one time. "每 2 粒含" is a strength and passes. */
+const HOW_MUCH = /(每日|每天|一天|一日|每次|一次)[^。，、；]{0,8}[0-9一二两三四五六七八九十半]+ ?[粒片颗]/;
 const isText = (l: Line): l is TextLine => !("figure" in l);
 const keysOf = (id: string): (string | null)[] => [null, ...Object.keys(explanationOf(id)!.answers)];
 
@@ -30,9 +33,10 @@ const allText = (id: string) => {
   return [e.today, e.lead, e.title, e.unread, e.ask.title, e.ask.sheet, ...e.ask.article.map(lineText), ...sentences(id, null), ...Object.values(e.answers).map((x) => x.line), ...e.sources.flatMap((s) => [s.name, s.read, s.usedFor])];
 };
 
-test("fish oil and magnesium have an explanation, and Today's line is its first depth", () => {
-  assert.deepEqual(EXPLAIN_IDS, ["omega", "magnesium"]);
-  assert.equal(explanationOf("theanine"), null);
+test("all five products have an explanation, and Today's line is its first depth", () => {
+  assert.deepEqual(EXPLAIN_IDS, ["omega", "magnesium", "multivitamin", "biosil", "theanine"]);
+  assert.deepEqual([...EXPLAIN_IDS].sort(), SUPPLEMENTS.map((s) => s.id).sort());
+  assert.equal(explanationOf("vitamin-c"), null);
   assert.equal(explanationOf("constructor"), null);
   for (const id of EXPLAIN_IDS) assert.equal(glanceFor(id)!.text, explanationOf(id)!.today);
 });
@@ -56,7 +60,7 @@ test("nine parts in the reader's order, each with a visible answer, and every so
     for (const l of [...e.ask.article, ...e.parts.flatMap((p) => [...p.open, ...p.more.filter(isText)])]) {
       for (const n of l.parts.flatMap((r) => r.s ?? [])) assert.ok(e.sources[n - 1], `${id}: source ${n}`);
     }
-    assert.match(lineText(e.parts[8].open[0]), new RegExp(`^${id === "omega" ? e.sources.length : e.sources.length - 1} 份资料`));
+    assert.match(lineText(e.parts[8].open[0]), new RegExp(`^${id === "magnesium" ? e.sources.length - 1 : e.sources.length} 份资料`));
     for (const r of e.rows) assert.ok(e.parts.some((p) => p.no === r.part), `${id} ${r.id}`);
   }
 });
@@ -102,12 +106,11 @@ test("the precautions come before everything else at both depths, and cannot be 
 test("the status of the text stays visible, and what was not verified is not stated", () => {
   assert.match(EXPLAIN.compiled, /整理于 2026-12-23，未经药师审阅/);
   assert.match(EXPLAIN.notReviewed, /尚未经药师审阅/);
-  assert.match(sheetText("omega", null), /公开标签资料.*未与你这瓶核对/);
-  assert.match(lineText(explanationOf("omega")!.parts[4].open[0]), /公开标签资料，尚未与你这一瓶核对/);
+  assert.match(lineText(explanationOf("omega")!.parts[4].open[0]), /^用量和服用方式请以瓶身为准。.*尚未与你这一瓶核对/);
   // The magnesium directions stood on a page that does not open, and what is in this bottle on its unread back.
   const mg = allText("magnesium").join("\n");
   assert.doesNotMatch(mg, /一天一次|商品页面|随餐|1800/);
-  assert.equal(explanationOf("magnesium")!.directionsUnread, true);
+  for (const id of EXPLAIN_IDS) assert.equal(explanationOf(id)!.directionsUnread, true);
 });
 
 test("no wording that recommends, promises, doses or says safe, and none of the claims rejected in the recheck", () => {
@@ -118,9 +121,32 @@ test("no wording that recommends, promises, doses or says safe, and none of the 
 test("the proposal files carry the same wording as the app", () => {
   const md = readFileSync(new URL("../../docs/editorial/03-fish-oil-and-magnesium.md", import.meta.url), "utf8");
   const text = md.slice(md.indexOf("### Full text, revision 3.3"), md.indexOf("# Revision 2, kept")).replace(/\*\*|\[[\d ]+\]|〔未核对〕|\s/g, "");
-  for (const id of EXPLAIN_IDS) {
+  for (const id of ["omega", "magnesium"]) {
     const e = explanationOf(id)!;
-    const lines = [e.today, e.lead, e.title, e.ask.sheet, ...e.ask.article.map(lineText), ...e.parts.flatMap((p) => [p.title, ...p.open.map(lineText), ...p.more.filter(isText).map(lineText)])];
+    const lines = [e.today, e.lead, e.title, e.ask.sheet, ...e.ask.article.map(lineText), ...e.parts.flatMap((p) => [p.title, ...(id === "omega" && p.no === 5 ? [] : p.open.map(lineText)), ...p.more.filter(isText).map(lineText)])];
+    // Part 5 of fish oil changed after the proposal: the owner's rule of 2026-12-23 keeps unchecked amounts out.
     for (const l of lines) assert.ok(text.includes(l.replace(/\s/g, "")), `${id}: ${l}`);
   }
+});
+
+test("sums and side facts are marked as optional, and nothing else is", () => {
+  for (const id of EXPLAIN_IDS) for (const p of arrange(id, null)!.parts) assert.equal(p.title.startsWith("选读："), p.no === 8, `${id} ${p.no}`);
+});
+
+test("a direction from a public label is marked and never presented as this bottle's", () => {
+  for (const id of ["omega", "multivitamin", "biosil", "theanine"]) {
+    const how = explanationOf(id)!.parts[4].open[0];
+    assert.ok(how.parts.some((r) => r.unverified), id);
+    assert.match(lineText(how), /^用量和服用方式请以瓶身为准。.*尚未与你这一瓶核对/, id);
+  }
+  assert.match(explanationOf("biosil")!.ask.sheet, /确认是否为 BioSil/);
+});
+
+test("no explanation says how much to take: the bottle does", () => {
+  for (const id of EXPLAIN_IDS) for (const t of allText(id)) assert.doesNotMatch(t, HOW_MUCH, `${id}: ${t}`);
+  for (const t of allLiteracyText()) assert.doesNotMatch(t, HOW_MUCH, t);
+  for (const s of SUPPLEMENTS) for (const t of [s.basis, s.claim, s.preferReason]) assert.doesNotMatch(t, HOW_MUCH, `${s.id}: ${t}`);
+  // The rule catches the old wording and leaves the strength of a product alone.
+  for (const bad of ["公开标签资料：每日两粒，随餐", "商品页面写每天 1 粒、空腹", "瓶身正面写一天一片", "每天 2 次，每次 1 粒", "一日三次，一次两片", "每次一粒"]) assert.match(bad, HOW_MUCH);
+  for (const good of ["每 2 粒含 1280 毫克", "每三粒 250 毫克", "每粒含硅 5 毫克", "如医生另有交代，请遵医嘱"]) assert.doesNotMatch(good, HOW_MUCH);
 });

@@ -1,6 +1,6 @@
-// The explanations of fish oil and magnesium glycinate, revision 3.3: the one place their wording lives.
+// The explanations of the five sample products: the one place their wording lives. Fish oil and magnesium are revision 3.3.
 // Three depths: `today` (one line), the sheet (ask.sheet, lead, rows) and the article (ask.article, nine parts).
-// Text: docs/editorial/03-fish-oil-and-magnesium.md. Why each claim is worded as it is: docs/editorial/07 and 08.
+// Text of those two: docs/editorial/03-fish-oil-and-magnesium.md. Why each claim is worded as it is: docs/editorial/07 and 08.
 //
 // Rules (tested in explain.test.ts):
 // - The safety box comes first at both depths and never folds.
@@ -8,6 +8,8 @@
 // - What was not verified is not stated: it is left out, or it is a question for a pharmacist.
 // - A source read only as an abstract never carries a finding: it is an open question, or a question for a
 //   doctor or pharmacist when it is a possible harm (tested in explain-evidence.test.ts).
+// - It never says how much to take, not even marked 未核对 (owner, 2026-12-23): the bottle says that. What a serving
+//   contains ("每 2 粒含 1280 毫克") and what a trial used describe the product and the study, and may stay.
 // - A pharmacist has not reviewed this text. That review is required before any release.
 import type { WhyStarted } from "./profile.ts";
 
@@ -21,6 +23,10 @@ export type Line = TextLine | FigureLine;
 export type RowLine = { key?: string; t: string };
 /** One tappable row of the sheet. `part`: the article part it opens. */
 export type SheetRow = { id: string; part: number; title: string; lines: RowLine[] };
+
+/** Sums and side facts. Nobody has to read them, so their titles say so. */
+export const OPTIONAL_PARTS = [8];
+export const OPTIONAL = "选读：";
 
 /** `open` is always visible; `more` opens on tap. */
 export type Part = { no: number; title: string; open: TextLine[]; more: Line[] };
@@ -38,8 +44,8 @@ export type Explanation = {
   goals: { id: string; label: string }[];
   answers: Record<string, Lens>;
   title: string;
-  /** How to take it was not verified anywhere: no number and no meal is shown until the person copied them from the bottle. */
-  directionsUnread?: true;
+  /** No amount is shown until the person checked the bottle. True for every product: a screen shows 核对用量 instead. */
+  directionsUnread: true;
   parts: Part[];
   sources: ExplainSource[];
   unread: string;
@@ -86,7 +92,7 @@ const CONTENT: Record<string, Explanation> = {
     rows: [
       { id: "ev", part: 3, title: "作用与依据", lines: [{ key: "tg", t: "甘油三酯（一种血脂）有所下降。" }, { key: "heart", t: "预防冠心病：作用很小。" }, { key: "stroke", t: "预防中风：未见明显作用。" }] },
       { id: "know", part: 4, title: "判断效果", lines: [{ t: "凭感觉无法判断，血脂需验血。" }] },
-      { id: "how", part: 5, title: "如何服用", lines: [{ t: "公开标签资料：每日两粒，随餐。未与你这瓶核对。" }] },
+      { id: "how", part: 5, title: "如何服用", lines: [{ t: "用量和服用方式请以瓶身为准。" }] },
       { id: "long", part: 7, title: "服用多久", lines: [{ t: "用新药或手术前，请先咨询。" }] },
     ],
     goals: [{ id: "heart", label: "心脏" }, { id: "tg", label: "血脂" }, { id: "memory", label: "记忆力" }, { id: "other", label: "其他" }],
@@ -101,6 +107,7 @@ const CONTENT: Record<string, Explanation> = {
       unsure: { line: "可以先了解鱼油是什么。", rows: [], parts: [1] },
     },
     title: "服用鱼油没有明显感觉，如何知道是否有用？",
+    directionsUnread: true,
     parts: [
       {
         no: 1, title: "鱼油是什么？",
@@ -150,7 +157,7 @@ const CONTENT: Record<string, Explanation> = {
       {
         no: 5, title: "如何服用？",
         open: [
-          { parts: [{ t: "公开标签库中，同名产品的记录为：每日两粒，随餐服用。", s: [3], unverified: true }, { t: "这是公开标签资料，尚未与你这一瓶核对。请以瓶身为准。" }] },
+          { parts: [{ t: "用量和服用方式请以瓶身为准。" }, { t: "公开标签库中，同名产品写明随餐服用。", s: [3], unverified: true }, { t: "这份资料尚未与你这一瓶核对。" }] },
         ],
         more: [
           { parts: [{ t: "标注“未核对”，是因为两处信息不一致。瓶身正面标注鱼明胶胶囊，记录中仅写明胶，可能不是同一版标签。请查看瓶身背面确认。" }] },
@@ -202,7 +209,7 @@ const CONTENT: Record<string, Explanation> = {
     sources: [
       { name: "NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新", url: "https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know", read: "全文已读 · 它还引了 2019 年的一份汇总，里面心梗少一些，和 2021 年的一份，里面只有两项量大的试验中风少一些，还下不了结论", usedFor: "研究得最多的是 EPA 和 DHA，甘油三酯、冠心病、中风，甘油三酯偏高或有心脏病的人，试验最长 88 个月，记性，吃鱼和吃胶囊，常见不适" },
       { name: "MedlinePlus 医学百科《Omega-3 脂肪》", url: "https://medlineplus.gov/ency/patientinstructions/000767.htm", read: "全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐，这几条跟第 1、5 份走", usedFor: "需要从饮食摄入。原文提到构成脑细胞需要它，这里未引用，以免误解为可以补脑" },
-      { name: "美国 NIH 标签库 321716 号，Nordic Naturals Ultimate Omega", url: "https://api.ods.od.nih.gov/dsld/v9/label/321716", read: "记录全文已读 · 还没和你这瓶对过。提醒里写的是「血液稀释药」，没点名，华法林、阿司匹林是我们举的例子，1000 是约数", usedFor: "一天两粒、随餐，问医生的提醒，一粒里的三个数" },
+      { name: "美国 NIH 标签库 321716 号，Nordic Naturals Ultimate Omega", url: "https://api.ods.od.nih.gov/dsld/v9/label/321716", read: "记录全文已读 · 还没和你这瓶对过。提醒里写的是「血液稀释药」，没点名，华法林、阿司匹林是我们举的例子，1000 是约数", usedFor: "随餐，问医生的提醒，一粒里的三个数" },
       { name: "瓶子正面的照片", url: null, read: "已读", usedFor: "1280 是每两粒的数，鱼明胶，还有心脏、大脑和免疫那几个词。对鱼过敏先问，这条是我们加的" },
       { name: "Gencer 等，七项试验的汇总，Circulation 2021", url: "https://pubmed.ncbi.nlm.nih.gov/34612056/", read: "全文已读", usedFor: "房颤略多，量大的更明显。没有一项正好试过这瓶的量" },
       { name: "Cochrane 汇总 CD003177，2020 年，86 项试验", url: "https://pubmed.ncbi.nlm.nih.gov/32114706/", read: "只读了摘要，全文没能打开，所以不拿它下结论", usedFor: "能否延长寿命，暂不下结论" },
@@ -359,6 +366,418 @@ const CONTENT: Record<string, Explanation> = {
     ],
     unread: "未读到的资料：这一瓶背面的标签和注意事项，以及厂商页面和 NIH ODS 的镁说明（均拒绝访问）。",
   },
+  multivitamin: {
+    today: "维生素用量很小，身体运转却离不开",
+    ask: {
+      title: "先问医生",
+      sheet: "服用抗凝药（如华法林）、怀孕或备孕、吸烟或曾经吸烟、患有慢性疾病。",
+      article: [
+        { parts: [{ t: "正在服用抗凝药（如华法林）：复合维生素中常有维生素 K，可能影响药效。请先咨询医生或药师。", s: [1,3] }] },
+        { parts: [{ t: "怀孕、备孕或哺乳：过量的维生素 A（视黄醇形式）会增加出生缺陷的风险。请让医生查看标签。", s: [1,6] }] },
+        { parts: [{ t: "吸烟或曾经吸烟：少数研究发现，大剂量维生素 A 或 β-胡萝卜素与肺癌风险增加有关。", s: [1] }] },
+        { parts: [{ t: "患有慢性疾病，或正在服用其他药物：公开标签提醒，请先告知专业人士。", s: [6] }] },
+      ],
+    },
+    lead: "把多种维生素和矿物质放进一片，配方由厂家决定。",
+    rows: [
+      { id: "ev", part: 3, title: "作用与依据", lines: [{ key: "diet", t: "饮食中摄入不足时，可以考虑用它补足。" }, { key: "prevent", t: "预防心脏病或癌症：证据不足。" }] },
+      { id: "know", part: 4, title: "判断效果", lines: [{ t: "没有感觉很常见，也说明不了是否有用。" }] },
+      { id: "how", part: 5, title: "如何服用", lines: [{ t: "用量和服用方式请以瓶身为准。" }] },
+      { id: "long", part: 7, title: "服用多久", lines: [{ t: "饮食改变、怀孕或用新药时，请再问。" }] },
+    ],
+    goals: [{ id: "diet", label: "饮食不均衡" }, { id: "energy", label: "精力" }, { id: "immune", label: "免疫" }, { id: "other", label: "其他" }],
+    answers: {
+      doctor: { line: "用量和服用时长请遵医嘱。", rows: ["how", "long"], parts: [5, 7] },
+      family: { line: "家人推荐的补剂，也需要查看依据。", rows: ["ev"], parts: [3] },
+      diet: { line: "先看哪些人可能用得上。", rows: ["ev"], parts: [3, 7], keys: ["diet"] },
+      energy: { line: "关于精力，没有读到可靠的依据。", rows: ["ev", "know"], parts: [3, 4], keys: ["claim"] },
+      immune: { line: "关于免疫，没有读到可靠的依据。", rows: ["ev"], parts: [3], keys: ["claim"] },
+      other: { line: "你关注的问题，可能尚未查阅。", rows: ["ev"], parts: [3] },
+      general: { line: "它不能代替多样的饮食。", rows: ["ev", "long"], parts: [3, 7], keys: ["prevent", "food"] },
+      unsure: { line: "可以先了解其中有什么。", rows: [], parts: [1] },
+    },
+    title: "有必要服用复合维生素吗？",
+    directionsUnread: true,
+    parts: [
+      {
+        no: 1, title: "复合维生素是什么？",
+        open: [
+          { parts: [{ t: "它把多种维生素和矿物质放进一片。身体对每种维生素的需要量都很小，但生长和日常运转离不开它们。", s: [1,2] }] },
+        ],
+        more: [
+          { parts: [{ t: "它们各有分工。例如维生素 K 参与凝血，叶酸与维生素 B12 一起帮助生成红细胞。", s: [2] }] },
+          { parts: [{ t: "复合维生素没有统一配方，放哪些、放多少由厂家决定。因此名称相近的两瓶，内容可能不同，请以各自的标签为准。", s: [1] }] },
+        ],
+      },
+      {
+        no: 2, title: "常见的服用目的",
+        open: [
+          { parts: [{ t: "有人希望补足饮食，也有人为了免疫或精力。这一瓶正面标注的是免疫、能量和健康老去，这是厂商的表述。", s: [5] }] },
+        ],
+        more: [
+          { parts: [{ t: "瓶身还标注适合 40 岁以上的女性。这是产品定位，不代表这个年龄的人都要服用。", s: [5] }] },
+        ],
+      },
+      {
+        no: 3, title: "作用与依据",
+        open: [
+          { key: "diet", lead: "可能用得上：", parts: [{ t: "饮食中摄入不足的人，例如吃得很少，或长期不吃某几类食物，可以考虑用它补足。部分身体状况下，医生也会安排补充。", s: [1] }] },
+          { key: "prevent", lead: "依据不足：", parts: [{ t: "能否预防心脏病或癌症？美国预防服务工作组认为，现有证据不足以判断利弊。这一结论针对没有怀孕、也没有已知缺乏的成年人。", s: [4] }] },
+          { key: "prevent", lead: "未见作用：", parts: [{ t: "九项试验合并后约五万人，服用者与未服用者的总死亡率没有明显差别。", s: [4] }] },
+        ],
+        more: [
+          { key: "prevent", parts: [{ t: "多数研究发现，它对各种健康问题的影响很小，或没有影响。生活习惯较好的人也更常服用，因此这类研究不易分辨。", s: [1] }] },
+          { key: "claim", parts: [{ t: "关于免疫和精力，没有读到针对这一瓶的可靠研究。瓶身的说法不能当作已经证实的效果。" }] },
+          { key: "food", parts: [{ t: "食物中还有膳食纤维等成分，复合维生素不能代替多样的饮食。", s: [1] }] },
+          { parts: [{ t: "记忆力和寿命方面另有两项研究，我们还没读到全文，先不下结论。", s: [9,10] }] },
+        ],
+      },
+      {
+        no: 4, title: "没有感觉，代表没有作用吗？",
+        open: [
+          { parts: [{ t: "没有感觉很常见，也说明不了是否有用。读到的资料没有提到，服用后会出现可以感觉到的变化。", s: [1] }] },
+        ],
+        more: [
+          { parts: [{ t: "能够查证的是有没有缺乏。是否需要验血、查哪几项，可以请医生判断。" }] },
+          { parts: [{ t: "如果觉得精神好了一些，也可能与睡眠、饮食或季节有关，单凭感觉分不清。" }] },
+          { parts: [{ t: "可以这样问医生：“按我平时吃的东西，哪些营养可能不够？”" }] },
+        ],
+      },
+      {
+        no: 5, title: "如何服用？",
+        open: [
+          { parts: [{ t: "用量和服用方式请以瓶身为准。" }, { t: "公开标签库中，同名产品写明任何时间均可，空腹也可以。", s: [6], unverified: true }, { t: "这份资料尚未与你这一瓶核对。" }] },
+        ],
+        more: [
+          { parts: [{ t: "维生素 A、D、E、K 与含油脂的食物同吃，更容易吸收。这是一般知识，不是这一瓶的要求。", s: [2] }] },
+          { parts: [{ t: "放在早上，只是为了和其他补剂一起，少记一次。时间可以更改。" }] },
+        ],
+      },
+      {
+        no: 6, title: "可能的不适与风险",
+        open: [
+          { parts: [{ t: "NCCIH 认为，健康的人每天服用一份基础配方，不太可能带来健康风险。大剂量，或同时服用多种补剂，可能出现不良反应。", s: [1] }, { t: "同名产品还含有多种草本成分，是否属于“基础配方”，无法确认。", s: [6], unverified: true }] },
+        ],
+        more: [
+          { parts: [{ t: "同一种营养素需要合并计算，包括其他补剂，以及添加了维生素的食品和饮料。", s: [1] }] },
+          { parts: [{ t: "复合维生素服用过量时，铁和钙的影响最大。", s: [7] }, { t: "公开标签资料中，同名产品含少量钙，没有列出铁。", s: [6], unverified: true }] },
+          { parts: [{ t: "维生素 A、D、E、K 会储存在体内，长期大量服用可能积累。", s: [2] }] },
+          { parts: [{ t: "含铁的补剂是幼儿中毒的主要原因之一，请放在孩子拿不到的地方。", s: [1] }] },
+        ],
+      },
+      {
+        no: 7, title: "需要一直服用吗？",
+        open: [
+          { parts: [{ t: "没有读到明确的期限。饮食明显改变、怀孕或备孕、开始服用新药，或查出某种缺乏时，请重新咨询。" }] },
+        ],
+        more: [
+          { parts: [{ t: "上述九项试验中，最大的一项随访时间约三年半。更长时间的资料，尚未逐一查阅。", s: [4] }] },
+          { parts: [{ t: "如果当初是为了补足饮食，现在吃得更全面，也可以询问是否还有需要。" }] },
+          { parts: [{ t: "如需手术，请尽早告知医生正在服用的所有药物和补剂。", s: [8] }] },
+        ],
+      },
+      {
+        no: 8, title: "标签上的草本成分是什么？",
+        open: [
+          { parts: [{ t: "公开标签库中，同名产品除维生素和矿物质外，还列出五组草本混合物。每组只写明总量，没有分别标注各成分的含量。", s: [6], unverified: true }] },
+        ],
+        more: [
+          { parts: [{ t: "其中有圣洁莓、红车轴草、山楂、玛咖和五味子等。", s: [6], unverified: true }, { t: "它们与药物的关系尚未核对，不代表没有影响。" }] },
+          { parts: [{ t: "如患有与激素有关的疾病，或正在服药，请把成分表一并带给医生或药师。" }] },
+          { parts: [{ t: "叶酸按“膳食叶酸当量”标注，与普通的微克数不能直接相比。", s: [6], unverified: true }] },
+        ],
+      },
+      {
+        no: 9, title: "参考资料与日期",
+        open: [
+          { parts: [{ t: "10 份资料，部分读了全文，部分只读了摘要，整理于 2026-12-23。尚未经药师审阅。" }] },
+        ],
+        more: [],
+      },
+    ],
+    sources: [
+      { name: "NIH NCCIH《维生素和矿物质》", url: "https://www.nccih.nih.gov/health/vitamins-and-minerals", read: "全文已读", usedFor: "没有统一配方，哪些人可以考虑，多数研究影响很小，基础配方与大剂量，抗凝药，维生素 A 与怀孕、吸烟，幼儿误服铁" },
+      { name: "MedlinePlus 医学百科《维生素》", url: "https://medlineplus.gov/ency/article/002399.htm", read: "全文已读", usedFor: "各种维生素的分工，与油脂同吃，脂溶性维生素会积累" },
+      { name: "MedlinePlus 医学百科《维生素 K》", url: "https://medlineplus.gov/ency/article/002407.htm", read: "全文已读", usedFor: "维生素 K 与华法林一类药物" },
+      { name: "美国预防服务工作组，维生素和矿物质补充剂，2022 年", url: "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/vitamin-supplementation-to-prevent-cvd-and-cancer-preventive-medication", read: "全文已读", usedFor: "心脏病与癌症证据不足，九项试验 51550 人的总死亡率，最大一项随访 3.6 年（中位数）" },
+      { name: "瓶子正面的照片", url: null, read: "已读", usedFor: "免疫、能量、健康老去，40 岁以上女性" },
+      { name: "美国 NIH 标签库 295321 号，New Chapter Every Woman's One Daily 40+", url: "https://api.ods.od.nih.gov/dsld/v9/label/295321", read: "记录全文已读 · 还没和你这瓶对过。库中另有一个版本，部分含量不同", usedFor: "任何时间服用，标签上的提醒，钙和铁，草本混合物，叶酸的单位" },
+      { name: "MedlinePlus 医学百科《复合维生素过量》", url: "https://medlineplus.gov/ency/article/002596.htm", read: "全文已读", usedFor: "过量时影响最大的是铁和钙" },
+      { name: "NIH NCCIH《聪明地用补充剂》", url: "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely", read: "全文已读", usedFor: "手术前早点告诉医生" },
+      { name: "Vyas 等，复合维生素与认知，2024", url: "https://pubmed.ncbi.nlm.nih.gov/38244989/", read: "只读了摘要，所以不拿它下结论", usedFor: "记忆力，暂不下结论" },
+      { name: "Loftfield 等，复合维生素与死亡率，2024", url: "https://pubmed.ncbi.nlm.nih.gov/38922615/", read: "只读了摘要，所以不拿它下结论", usedFor: "寿命，暂不下结论" },
+    ],
+    unread: "未读到的资料：这一瓶背面的标签，第 9、10 份的全文，以及 NIH ODS 的维生素说明（网站拒绝访问）。",
+  },
+  biosil: {
+    today: "主要成分可能是硅，作用还没有定论",
+    ask: {
+      title: "请先确认",
+      sheet: "先核对瓶身，确认是否为 BioSil。正在服药、患病、怀孕或哺乳，请先咨询医生。",
+      article: [
+        { parts: [{ t: "尚未确认这一瓶是否为 BioSil。请先核对瓶身名称，名称一致时，以下内容才适用。" }] },
+        { parts: [{ t: "正在服用处方药，或患有疾病：公开标签提醒，请先咨询医生或药师。", s: [1] }] },
+        { parts: [{ t: "怀孕、备孕或哺乳：许多补剂没有在这些人中研究过，请先咨询医生。", s: [7] }] },
+      ],
+    },
+    lead: "公开标签显示，它含硅和胆碱，没有列出胶原蛋白。",
+    rows: [
+      { id: "ev", part: 3, title: "作用与依据", lines: [{ key: "look", t: "头发、皮肤和指甲：还没读到全文，先不下结论。" }, { key: "bone", t: "骨骼：一项试验，多数指标无明显差别。" }] },
+      { id: "know", part: 4, title: "判断效果", lines: [{ t: "影响因素很多，难以归因于它。" }] },
+      { id: "how", part: 5, title: "如何服用", lines: [{ t: "用量和服用方式请以瓶身为准。" }] },
+      { id: "long", part: 7, title: "服用多久", lines: [{ t: "没有读到期限，请定期再问。" }] },
+    ],
+    goals: [{ id: "hair", label: "头发" }, { id: "skin", label: "皮肤" }, { id: "nails", label: "指甲" }, { id: "other", label: "其他" }],
+    answers: {
+      doctor: { line: "用量和服用时长请遵医嘱。", rows: ["how", "long"], parts: [5, 7] },
+      family: { line: "可以先看成分，再看依据。", rows: ["ev"], parts: [1, 3] },
+      hair: { line: "如近期脱发增多，请直接就诊。", rows: ["ev", "know"], parts: [3, 4], keys: ["look"] },
+      skin: { line: "先看皮肤方面查到了什么。", rows: ["ev", "know"], parts: [3, 4], keys: ["look"] },
+      nails: { line: "先看指甲方面查到了什么。", rows: ["ev", "know"], parts: [3, 4], keys: ["nails", "look"] },
+      other: { line: "你关注的问题，可能尚未查阅。", rows: ["ev"], parts: [3] },
+      general: { line: "先了解它含有什么。", rows: ["ev", "long"], parts: [1, 3] },
+      unsure: { line: "可以先了解它是什么。", rows: [], parts: [1] },
+    },
+    title: "BioSil 对头发、皮肤和指甲有用吗？",
+    directionsUnread: true,
+    parts: [
+      {
+        no: 1, title: "BioSil 是什么？",
+        open: [
+          { parts: [{ t: "公开标签资料显示，同名产品含硅和胆碱，没有列出胶原蛋白。名称中的“胶原生成”，是厂商希望表达它能促进身体自己生成胶原。", s: [1], unverified: true }] },
+        ],
+        more: [
+          { parts: [{ t: "硅在人体中具体起什么作用，权威资料的原文没能打开，暂时无法说明。" }] },
+          { parts: [{ t: "美国国家科学院的参考表指出，没有理由在补剂中添加硅。这说的是硅，不是这一瓶。", s: [3] }] },
+        ],
+      },
+      {
+        no: 2, title: "常见的服用目的",
+        open: [
+          { parts: [{ t: "多半为了头发、皮肤和指甲，瓶身正面也是这样标注的，还写有“临床证明”。这是厂商的表述。", s: [2] }] },
+        ],
+        more: [
+          { parts: [{ t: "“临床证明”只说明做过试验，看不出效果有多大，也看不出参加试验的是哪些人。" }] },
+        ],
+      },
+      {
+        no: 3, title: "作用与依据",
+        open: [
+          { key: "look", lead: "头发和皮肤：", parts: [{ t: "有两项小型试验，我们还没读到全文，先不下结论。这不代表它没有用，只是现在还无法说明。", s: [4,5] }] },
+          { key: "bone", lead: "骨骼：", parts: [{ t: "一项为期一年的试验，请骨量偏低的女性在钙和维生素 D 之外加服硅。胶原生成的一项血液指标有差别，骨密度总体没有明显变化。", s: [6] }] },
+        ],
+        more: [
+          { key: "nails", parts: [{ t: "指甲方面，其中一项小型试验也有涉及，同样还没读到全文，先不下结论。", s: [4] }] },
+          { key: "bone", parts: [{ t: "骨骼试验有 184 人参加，136 人完成。产品由厂商提供，厂商也参与了试验安排。它没有考察头发、皮肤或指甲。", s: [6] }] },
+          { key: "bone", parts: [{ t: "事后单独分析其中一部分人时，髋部有一处骨密度出现差别。这类分析只能作为线索，不能当作结论。", s: [6] }] },
+        ],
+      },
+      {
+        no: 4, title: "头发变好了，是它的作用吗？",
+        open: [
+          { parts: [{ t: "很难确定。年龄、季节、激素、饮食和护理方式都会影响头发、皮肤和指甲，仅凭观察无法归因于某一种补剂。" }] },
+        ],
+        more: [
+          { parts: [{ t: "如需观察，可以在相同光线下定期拍照，并记下同一时期的其他变化。" }] },
+          { parts: [{ t: "如近期脱发明显增多，或指甲形状、颜色改变，请直接就诊，不要等待补剂起效。" }] },
+        ],
+      },
+      {
+        no: 5, title: "如何服用？",
+        open: [
+          { parts: [{ t: "用量和服用方式请以瓶身为准。" }, { t: "公开标签没有说明是否随餐。", s: [1], unverified: true }, { t: "商品页面写随不随餐都可以。两者都尚未与你这一瓶核对。" }] },
+        ],
+        more: [
+          { parts: [{ t: "公开标签来自 120 粒装，你这一瓶正面标注 90 粒，可能不是同一版标签。", s: [1,2] }] },
+          { parts: [{ t: "安排在早晚各一次，是依照商品页面。具体几点，没有读到要求。" }] },
+        ],
+      },
+      {
+        no: 6, title: "可能的不适与风险",
+        open: [
+          { parts: [{ t: "美国国家科学院的参考表指出，硅没有被证明对人有不良影响。但因为数据不足，它没有为硅设定上限，并提醒需要更加谨慎。", s: [3] }] },
+        ],
+        more: [
+          { parts: [{ t: "上述骨骼试验中，没有不良事件被判断为与产品有关。参加者除骨量偏低外基本健康，因此不能代表所有人。", s: [6] }] },
+          { parts: [{ t: "这一瓶与药物的关系尚未核对，不代表没有影响。" }] },
+          { parts: [{ t: "如服用后出现不适，请携带瓶身咨询医生或药师。" }] },
+        ],
+      },
+      {
+        no: 7, title: "需要服用多久？",
+        open: [
+          { parts: [{ t: "没有读到明确的期限。读过全文的试验持续一年，更长时间的情况不清楚。", s: [6] }] },
+        ],
+        more: [
+          { parts: [{ t: "如果服用一段时间后看不出变化，可以询问药师是否还有必要。" }] },
+          { parts: [{ t: "开始服用新药、准备手术、怀孕或备孕时，请重新咨询。" }] },
+        ],
+      },
+      {
+        no: 8, title: "它和胶原蛋白补剂一样吗？",
+        open: [
+          { parts: [{ t: "不一样。胶原蛋白是蛋白质，硅是一种元素。", s: [1] }, { t: "公开标签资料中，每粒含硅 5 毫克，成分表里没有胶原蛋白。", s: [1], unverified: true }] },
+        ],
+        more: [
+          { parts: [{ t: "标签上的“ch-OSA”，指用胆碱稳定的原硅酸，是这种硅的名称。", s: [1,6] }] },
+          { parts: [{ t: "如果你想补充的是胶原蛋白，可以先携带瓶身询问药师。" }] },
+        ],
+      },
+      {
+        no: 9, title: "参考资料与日期",
+        open: [
+          { parts: [{ t: "7 份资料，部分读了全文，部分只读了摘要，整理于 2026-12-23。尚未经药师审阅。" }] },
+        ],
+        more: [],
+      },
+    ],
+    sources: [
+      { name: "美国 NIH 标签库 334679 号，BioSil Collagen Generator", url: "https://api.ods.od.nih.gov/dsld/v9/label/334679", read: "记录全文已读 · 120 粒装，还没和你这瓶对过", usedFor: "成分、每粒含硅量、服用方法、标签上的提醒" },
+      { name: "瓶子正面的照片", url: null, read: "已读", usedFor: "头发、皮肤、指甲，临床证明，90 粒" },
+      { name: "美国国家科学院，膳食参考摄入量上限表", url: "https://www.nationalacademies.org/cdn/materials/9fb9faeb-1faf-41d1-b2f7-381c9b8bdbef", read: "全文已读 · 这份文件自称是未校对的预印稿", usedFor: "没有理由在补剂中添加硅，没有设定上限的原因" },
+      { name: "Barel 等，皮肤、指甲和头发的试验，2005", url: "https://pubmed.ncbi.nlm.nih.gov/16205932/", read: "只读了摘要，所以不拿它下结论", usedFor: "皮肤、指甲和头发，暂不下结论" },
+      { name: "Wickett 等，头发的试验，2007", url: "https://pubmed.ncbi.nlm.nih.gov/17960402/", read: "只读了摘要，所以不拿它下结论", usedFor: "头发，暂不下结论" },
+      { name: "Spector 等，硅与骨骼的随机试验，2008", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2442067/", read: "全文已读 · 产品由厂商提供，分组也由厂商完成", usedFor: "骨骼指标、骨密度、持续一年、参加人数" },
+      { name: "NIH NCCIH《聪明地用补充剂》", url: "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely", read: "全文已读", usedFor: "许多补剂没有在怀孕或哺乳的人中研究过" },
+    ],
+    unread: "未读到的资料：这一瓶背面的标签，第 4、5 份的全文，以及美国和欧洲关于硅的两份专门报告（没能打开）。",
+  },
+  theanine: {
+    today: "茶叶中的氨基酸，可能影响大脑信号",
+    ask: {
+      title: "先问医生",
+      sheet: "服用降压药、安眠药或镇静药，怀孕、备孕或哺乳，患有疾病，或未满 18 岁。",
+      article: [
+        { parts: [{ t: "正在服用降压药：茶氨酸可能降低血压，同时服用时，血压可能过低。", s: [1] }] },
+        { parts: [{ t: "正在服用安眠药或镇静药：有人担心困倦会加重。多数研究没有看到这一影响，但仍需谨慎。", s: [1] }] },
+        { parts: [{ t: "怀孕、备孕或哺乳：可靠资料不足，MedlinePlus 的说法是避免使用。请先咨询医生。", s: [1] }] },
+        { parts: [{ t: "未满 18 岁，或患有疾病：公开标签提醒，请先咨询专业人士。", s: [3] }] },
+      ],
+    },
+    lead: "茶叶中天然含有它。常有人为放松、睡眠或专注服用。",
+    rows: [
+      { id: "ev", part: 3, title: "作用与依据", lines: [{ key: "focus", t: "专注：健康的人服用，可能有些帮助。" }, { key: "relax", t: "放松、焦虑：没有可靠的依据。" }, { key: "sleep", t: "睡眠：只有小型试验，尚无定论。" }] },
+      { id: "know", part: 4, title: "判断效果", lines: [{ t: "放松也可能来自休息，难以区分。" }] },
+      { id: "how", part: 5, title: "如何服用", lines: [{ t: "用量和服用方式请以瓶身为准。" }] },
+      { id: "long", part: 7, title: "服用多久", lines: [{ t: "研究多为数周，更久的情况不清楚。" }] },
+    ],
+    goals: [{ id: "relax", label: "放松" }, { id: "sleep", label: "睡眠" }, { id: "focus", label: "专注" }, { id: "other", label: "其他" }],
+    answers: {
+      doctor: { line: "用量和服用时长请遵医嘱。", rows: ["how", "long"], parts: [5, 7] },
+      family: { line: "家人推荐的补剂，也需要查看依据。", rows: ["ev"], parts: [3] },
+      relax: { line: "先看放松方面的依据。", rows: ["ev", "know"], parts: [3, 4], keys: ["relax"] },
+      sleep: { line: "先看睡眠方面的依据。", rows: ["ev", "know"], parts: [3, 4], keys: ["sleep"] },
+      focus: { line: "先看专注方面的依据。", rows: ["ev"], parts: [3], keys: ["focus"] },
+      other: { line: "你关注的问题，可能尚未查阅。", rows: ["ev"], parts: [3] },
+      general: { line: "它不是人体必需的营养素。", rows: ["ev", "long"], parts: [1, 7] },
+      unsure: { line: "可以先了解茶氨酸是什么。", rows: [], parts: [1] },
+    },
+    title: "茶氨酸能帮助放松和睡眠吗？",
+    directionsUnread: true,
+    parts: [
+      {
+        no: 1, title: "茶氨酸是什么？",
+        open: [
+          { parts: [{ t: "茶氨酸是茶叶和部分蘑菇中含有的一种氨基酸。它与谷氨酸相似，而谷氨酸参与大脑中的信号传递。", s: [1] }] },
+        ],
+        more: [
+          { parts: [{ t: "它有时像谷氨酸一样起作用，有时又会阻挡谷氨酸，还可能影响大脑中的其他几种化学物质。", s: [1] }, { t: "这不等于服用后一定会有感觉。" }] },
+          { parts: [{ t: "它与维生素不同，资料中没有提到缺少它会怎样。", s: [1] }] },
+        ],
+      },
+      {
+        no: 2, title: "常见的服用目的",
+        open: [
+          { parts: [{ t: "常见的目的是放松、助眠和提高专注。这一瓶正面标注“促进放松”，这是厂商的表述。", s: [4] }] },
+        ],
+        more: [
+          { parts: [{ t: "也有人因家人推荐而服用。可以根据服用原因，先看相应的内容。" }] },
+        ],
+      },
+      {
+        no: 3, title: "作用与依据",
+        open: [
+          { key: "focus", lead: "可能有作用：", parts: [{ t: "健康的人服用后，可能更容易保持专注。MedlinePlus 的评级是“可能有效”，不是已经证实。", s: [1] }] },
+          { key: "relax", lead: "依据不足：", parts: [{ t: "用于焦虑或减压，MedlinePlus 认为没有可靠的科学依据。", s: [1] }] },
+          { key: "sleep", lead: "尚无定论：", parts: [{ t: "一项试验请 30 名健康的成年人每晚服用，共四周。睡眠问卷中有几个小项改善较多，总分与安慰剂相比没有明显差别。", s: [2] }] },
+        ],
+        more: [
+          { key: "relax", parts: [{ t: "同一项试验中，抑郁和焦虑问卷的分数在服用后有所下降，但与安慰剂相比，差别不明显。", s: [2] }] },
+          { key: "focus", parts: [{ t: "该试验也做了认知测试，全体参加者中没有看到明显差别。茶氨酸与咖啡因同服是否更好，目前也不清楚。", s: [1,2] }] },
+          { key: "sleep", parts: [{ t: "试验使用厂商的产品，部分作者任职于该厂商，参加的人也少。", s: [2] }] },
+          { parts: [{ t: "近年另有几份汇总，涉及认知、睡眠和精神疾病。我们还没读到全文，先不下结论。", s: [5,6,7,8] }] },
+        ],
+      },
+      {
+        no: 4, title: "感觉放松了，是它的作用吗？",
+        open: [
+          { parts: [{ t: "不一定。放松程度每天都会变化，休息、环境和期待都有影响，单凭感觉难以区分。" }] },
+        ],
+        more: [
+          { parts: [{ t: "如需观察，可以记录能够计数的内容，例如入睡所需时间、夜间醒来次数和白天是否困倦。" }] },
+          { parts: [{ t: "如长期焦虑或失眠，请单独就诊，不要只依靠补剂。" }] },
+        ],
+      },
+      {
+        no: 5, title: "如何服用？",
+        open: [
+          { parts: [{ t: "用量和服用方式请以瓶身为准。" }, { t: "公开标签资料写空腹服用，用水或果汁送服。", s: [3], unverified: true }, { t: "这份资料尚未与你这一瓶核对。" }] },
+        ],
+        more: [
+          { parts: [{ t: "标签没有说明为什么要空腹。MedlinePlus 指出，它与食物没有已知的相互影响。", s: [1,3] }] },
+          { parts: [{ t: "放在下午两餐之间，是为了空腹。时间可以更改。" }] },
+        ],
+      },
+      {
+        no: 6, title: "可能的不适与风险",
+        open: [
+          { parts: [{ t: "可能出现头痛或困倦，通常较轻。", s: [1] }, { t: "它也可能降低血压，正在服用降压药的人需要先咨询医生。", s: [1] }] },
+        ],
+        more: [
+          { parts: [{ t: "与其他可能降血压的补剂一起服用，血压可能降得更多。", s: [1] }] },
+          { parts: [{ t: "如出现头晕或白天明显困倦，请携带瓶身咨询医生或药师。" }] },
+        ],
+      },
+      {
+        no: 7, title: "可以长期服用吗？",
+        open: [
+          { parts: [{ t: "目前不清楚。已有研究多为四至八周，更长时间的情况，MedlinePlus 也没有答案。", s: [1] }] },
+        ],
+        more: [
+          { parts: [{ t: "八周是研究持续的时间，不是服用期限，也不代表之后没有问题。" }] },
+          { parts: [{ t: "开始服用降压药或助眠药、怀孕或备孕、准备手术时，请重新咨询。" }] },
+          { parts: [{ t: "如果当初的压力或睡眠问题已经改善，可以询问是否还有需要。" }] },
+        ],
+      },
+      {
+        no: 8, title: "标签上的 L-theanine 是什么？",
+        open: [
+          { parts: [{ t: "就是茶氨酸最常见的形式，另一种称为 D-theanine。这一瓶标注的 200 毫克，是每粒的含量。", s: [1,4] }] },
+        ],
+        more: [
+          { parts: [{ t: "苏氨酸的英文是 threonine，与 theanine 只差几个字母，却是另一种氨基酸。购买时请看清名称。", s: [1] }] },
+        ],
+      },
+      {
+        no: 9, title: "参考资料与日期",
+        open: [
+          { parts: [{ t: "8 份资料，部分读了全文，部分只读了摘要，整理于 2026-12-23。尚未经药师审阅。" }] },
+        ],
+        more: [],
+      },
+    ],
+    sources: [
+      { name: "MedlinePlus《茶氨酸》", url: "https://medlineplus.gov/druginfo/natural/1053.html", read: "全文已读", usedFor: "是什么，专注的评级，焦虑和压力，不适，降压药和镇静药，怀孕和哺乳，食物，研究持续的时间" },
+      { name: "Hidese 等，茶氨酸的随机试验，2019", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6836118/", read: "全文已读 · 30 人，厂商的产品，部分作者任职于厂商", usedFor: "睡眠、情绪问卷和认知测试" },
+      { name: "美国 NIH 标签库 307738 号，Jarrow Formulas Theanine 200 mg", url: "https://api.ods.od.nih.gov/dsld/v9/label/307738", read: "记录全文已读 · 还没和你这瓶对过", usedFor: "空腹，标签上的提醒" },
+      { name: "瓶子正面的照片", url: null, read: "已读", usedFor: "每粒 200 毫克，促进放松" },
+      { name: "Gerolymos 等，31 项试验的汇总，2026", url: "https://pubmed.ncbi.nlm.nih.gov/42410082/", read: "只读了摘要，所以不拿它下结论", usedFor: "认知和情绪，暂不下结论" },
+      { name: "Bulman 等，茶氨酸与睡眠的汇总，2025", url: "https://pubmed.ncbi.nlm.nih.gov/40056718/", read: "只读了摘要，所以不拿它下结论", usedFor: "睡眠，暂不下结论" },
+      { name: "Cotter 等，茶氨酸与睡眠的综述，2025", url: "https://pubmed.ncbi.nlm.nih.gov/41176609/", read: "只读了摘要，所以不拿它下结论", usedFor: "睡眠，暂不下结论" },
+      { name: "Moshfeghinia 等，茶氨酸与精神疾病的综述，2024", url: "https://pubmed.ncbi.nlm.nih.gov/39633316/", read: "只读了摘要，所以不拿它下结论", usedFor: "精神疾病，暂不下结论" },
+    ],
+    unread: "未读到的资料：这一瓶背面的标签，以及第 5 至 8 份的全文。",
+  },
 };
 
 export const EXPLAIN_IDS: string[] = Object.keys(CONTENT);
@@ -410,7 +829,7 @@ export function arrange(id: string, key: string | null): Arranged | null {
     lens,
     leadMarked: key === "unsure",
     rows: rows.map((r) => ({ ...r, lines: byKeys(r.lines, lens?.keys), marked: Boolean(lens?.rows.includes(r.id)) })),
-    parts: parts.map((p) => ({ ...p, open: byKeys(p.open, lens?.keys), more: byKeys(p.more, lens?.keys), marked: Boolean(lens?.parts.includes(p.no)) })),
+    parts: parts.map((p) => ({ ...p, title: (OPTIONAL_PARTS.includes(p.no) ? OPTIONAL : "") + p.title, open: byKeys(p.open, lens?.keys), more: byKeys(p.more, lens?.keys), marked: Boolean(lens?.parts.includes(p.no)) })),
   };
 }
 
