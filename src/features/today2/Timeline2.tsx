@@ -6,6 +6,7 @@ import type { Ack } from "@/features/today/Timeline";
 import { C } from "./content";
 import { useMoves } from "@/features/sheep/useMoves";
 import { TYPE } from "./calm";
+import { Button } from "@/features/secondary/controls";
 import { InkLine } from "./InkLine";
 import { toneOf } from "./slot";
 import { Row2, type Row2Actions } from "./Row2";
@@ -20,6 +21,8 @@ export type Timeline2Props = {
   /** Drawn inside the top group, under its rows. */
   topNote?: ReactNode;
   end: string;
+  /** The group with one button for everything still open in it: the one whose time it is, or the one a reminder led to. */
+  finish?: { id: string; press: () => void } | null;
   /** Said when the list is empty because the plan has nothing on this day. */
   nothing?: string | null;
   actions: Row2Actions;
@@ -113,10 +116,11 @@ const Sub = ({ children }: { children: ReactNode }) => <p className={`pt-2 pb-1 
  * A hand-drawn line joins the groups and takes on their colours with the scroll (InkLine.tsx).
  * The list is a layer of its own, clipped to its own box, so nothing in it can be drawn over the tab bar.
  */
-export function Timeline2({ day, mode, topId, confirmKey, ack, topNote, end, actions, nothing }: Timeline2Props) {
+export function Timeline2({ day, mode, topId, confirmKey, ack, topNote, end, finish, actions, nothing }: Timeline2Props) {
   const moves = useMoves();
   if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{nothing ?? (day.scheduled ? T.empty : T.notScheduled)}</p>;
-  const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={note} actions={actions} />;
+  const finishOf = (p: PeriodVM) => { const open = p.rows.length - p.recorded; return finish?.id === p.id && open > 0 ? <Button className="mt-2 mb-1 w-full" onPress={finish.press}>{C.allTaken(open)}</Button> : null; };
+  const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={<>{finishOf(p)}{note}</>} actions={actions} />;
   const done = (p: PeriodVM) => (ack?.periodId === p.id ? <AckLine label={p.label} ack={ack} /> : null);
   const group = (p: PeriodVM) => <OpenGroup key={p.id} p={p} after={done(p)}>{rows(p)}</OpenGroup>;
   const at = topId ? day.periods.findIndex((p) => p.id === topId) : -1;

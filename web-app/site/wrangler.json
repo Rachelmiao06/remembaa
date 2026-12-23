@@ -1,0 +1,7 @@
+{
+  "name": "jidemie",
+  "pages_build_output_dir": "../www",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "services": [{ "binding": "PUSH", "service": "jidemie-push" }]
+}

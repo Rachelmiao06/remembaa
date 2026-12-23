@@ -52,6 +52,9 @@ Call `nextReminders(state, now)`; show those in `dueNow(...)`; after showing one
 - `phonePlan(state, now)` lists every dated notification of the coming days for a phone app. After any change the old list is cancelled whole and this one is scheduled. Examples: `docs/phone-plan-examples.json`, checked by a test.
 - The calendar file repeats daily, so what is not planned every day is left out of it and named on the page.
 
+## In the installed web app
+See `docs/WEB-PUSH.md`. `src/push/rings.ts` turns the same plan into times and words. There are no buttons on the notification: it opens its group, where 吃好啦 records.
+
 ## In the iPhone app
 `src/native/plan.ts` turns the same schedules into a 30-day plan; `ios-app/ios/App/App/Phone/Rules.swift` decides what rings and what a press does.
 - Per moment: the reminder, a snooze of 15 minutes (at most twice, never into the quiet hour) and one follow-up 60 minutes later. Follow-ups are planned 3 days ahead.

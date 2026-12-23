@@ -46,6 +46,8 @@ export const C = {
   now: "现在",
   ask: (name: string, what: string) => `${name}，${what}`,
   recorded: "已记录",
+  /** Records everything still open in the group whose time it is. */
+  allTaken: (n: number) => (n === 1 ? "吃好啦" : "都吃好啦"),
   amount: (n: number, unit: string, how: string) => `每次 ${n} ${unit} · ${how}`,
   open: (name: string) => `${name}，看说明和更多记法`,
   // Item sheet

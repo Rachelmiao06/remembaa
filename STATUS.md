@@ -2,7 +2,7 @@
 
 Updated 2026-12-23. Nothing is pushed or deployed. There is no GitHub repository.
 
-One version to continue: branch `claude/v2`. It holds the web app and the iPhone app. V1 stays on `claude/v1-release-usability-testing-87c674`. Points to go back to: tags `checkpoint-v1-2026-12-23` and `checkpoint-v2-2026-12-23`.
+One version to continue: branch `claude/v2`. It holds the installable web app (the chosen way, see `docs/WEB-PUSH.md`) and the iPhone app (kept for later). V1 stays on `claude/v1-release-usability-testing-87c674`. Points to go back to: tags `checkpoint-v1-2026-12-23` and `checkpoint-v2-2026-12-23`.
 
 ## Test it
 - iPhone app: `ios-app/IPHONE-TEST.md`.
@@ -18,14 +18,19 @@ Checked by unit tests, by browser walk-throughs at phone size and, where marked,
 - Backup and restore with pictures. Simulator: onto a clean installation.
 - Reminders with the app closed. Simulator: 都吃好啦, 15 分钟后提醒, 查看并记录, stale and repeated presses, three lock-screen choices.
 
+- Installed web app, on this Mac: a push at its time with the app closed, one per group, tap to the group, 吃好啦, offline use, pause, lost permission. Also one push through Google's real push service in Chrome.
+- Simulator (iOS 27.3): adding to the Home Screen, own icon, setup there, the permission question.
+
 ## Limited
-- In a browser, reminders show only while the page is open. The iPhone app is the way to be reminded.
+- In a plain browser tab on an iPhone there are no reminders. They need the Home Screen app and a deployed address.
 - The label database has US labels only. Some bottles are not read from a photo; the name can be typed.
 - 15 kinds have an explanation. 锌, 维生素E, B族, 胶原蛋白, 磷虾油, 护肝片 and plain Omega-3 or DHA have none and are shown as not looked up.
 - Interactions between two supplements were not researched. The app says so.
 - Ordinary notifications: Silent Mode and Focus can hide them. At most 30 days are planned ahead; opening the app plans further.
 
 ## Not verified
+- A push on an iPhone, through Apple. The simulator cannot do it.
+- The site opened from mainland China.
 - Anything on a real iPhone: sound, screen, Silent Mode, a press while locked with a passcode, restart, camera, storage, VoiceOver.
 - A real midnight from press to history in one run; a change of time zone on this build.
 

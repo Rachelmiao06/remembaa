@@ -9,6 +9,10 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // The iPhone app: a built copy of these screens, and Capacitor's own files.
     "ios-app/**",
+    // The built web app and what its server is run with.
+    "web-app/www/**",
+    "web-app/node_modules/**",
+    "web-app/.wrangler/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

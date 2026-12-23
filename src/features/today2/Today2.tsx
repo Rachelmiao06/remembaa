@@ -58,6 +58,8 @@ export function Today2() {
   /** The group last ticked in while it was on top. It stays on top until something else falls due. */
   const [stayId, setStayId] = useState<string | null>(null);
 
+  /** The group of yesterday evening a reminder led to after midnight. */
+  const [lateGroup, setLateGroup] = useState<string | null>(null);
   /** The moment a calendar reminder linked to, and the day it was opened: tomorrow it means nothing. */
   const [link, setLink] = useState<{ moment: string; date: string } | null>(null);
   useEffect(() => {
@@ -68,6 +70,7 @@ export function Today2() {
         /* Used once: the address is then plain again, so a reload or the next midnight does not lead back here. */
         window.history.replaceState(window.history.state, "", window.location.pathname);
         setOffset(-1);
+        setLateGroup(moment);
         return;
       }
       setLink((old) => (old?.moment === moment ? old : moment ? { moment, date: today } : null));
@@ -98,6 +101,7 @@ export function Today2() {
     setSeenDay(today);
     if (seenDay) {
       setOffset(0);
+      setLateGroup(null);
       setConfirmKey(null);
       setAck(null);
       setExplainKey(null);
@@ -116,6 +120,8 @@ export function Today2() {
   const topId = !live ? null
     : linkedId ?? dueId ?? (stayId && day.periods.some((p) => p.id === stayId) ? stayId : day.periods.find((p) => p.rows.some((r) => !r.record))?.id ?? null);
 
+  const finishId = mode === "past" ? lateGroup : linkedId ?? dueId;
+
   /* A reminder's group is on top by now. If something longer stands above it, bring it into view. */
   useEffect(() => {
     if (linkedId) document.getElementById(TOP_GROUP)?.scrollIntoView({ block: "nearest" });
@@ -123,12 +129,27 @@ export function Today2() {
 
   function shift(days: number) {
     stop();
+    setLateGroup(null);
     setLink(null);
     setOffset((o) => o + days);
     setConfirmKey(null);
     setAck(null);
     setExplainKey(null);
     setStayId(null);
+  }
+
+  /** One tap for what is still open in a group. Each gets its own record, exactly as if it had been ticked by itself. */
+  function finishGroup(id: string) {
+    const period = day.periods.find((p) => p.id === id);
+    const open = period?.rows.filter((r) => !r.record) ?? [];
+    if (!today || mode === "future" || !period || open.length === 0) return;
+    for (const r of open) mark(date, r.key, "taken", today, tickTime(date, r.key));
+    setConfirmKey(null);
+    setLateGroup(null);
+    if (mode !== "today") return;
+    if (id === topId) setStayId(topId);
+    play({ mark: "taken", finishes: true });
+    celebrate(period);
   }
 
   /** Record one item. When that finishes a period today: one line, then at most one extra. */
@@ -146,7 +167,10 @@ export function Today2() {
     const finishes = !!period && !r.record && period.rows.every((x) => x.key === r.key || x.record);
     /* The record is kept by now; the sheep only answers it. */
     play({ mark: value, finishes });
-    if (!finishes) return;
+    if (finishes) celebrate(period);
+  }
+
+  function celebrate(period: { id: string }) {
     let extra: Ack["extra"] = null;
     const note = state.profile.familyNote.trim();
     if (note && !familyShown) {
@@ -245,6 +269,7 @@ export function Today2() {
         ack={mode === "today" ? ack : null}
         topNote={<ReminderNote reminders={inTop} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="my-2" />}
         end={end}
+        finish={finishId ? { id: finishId, press: () => finishGroup(finishId) } : null}
         actions={actions}
         nothing={day.scheduled && notPlannedOn(state, date).length > 0 ? C.nothingPlanned : null}
       /> : null}

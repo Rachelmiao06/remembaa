@@ -13,7 +13,7 @@ import { cutUrl, frameOf, keepPicture, openPhoto, pixelsOf, type Frame } from ".
 import { Bottle, BODY, LabelResults, META, sayOf, Source, type PickedLabel } from "./Finder";
 import { openIndex } from "./load";
 import { pictureOf } from "./picture";
-import { onPhone } from "@/native/bridge";
+import { inIosApp } from "@/native/bridge";
 import type { Line } from "./reader/lines";
 import { MEGABYTES, isReaderHere, openReader, type Reader } from "./reader/open";
 import { PHOTO_EDGE } from "./reader/size";
@@ -182,7 +182,7 @@ export function PhotoFinder({ src, s, say, onAdded, onSelf }: {
       ) : null}
       {step.is === "fetching" || step.is === "reading" ? (
         <div className="mt-3">
-          <p role="status" className={`${BODY} lining-nums`}>{step.is === "fetching" && onPhone() ? c.opening : (step.is === "fetching" ? c.fetching : c.reading)(Math.floor(step.done * 100))}</p>
+          <p role="status" className={`${BODY} lining-nums`}>{step.is === "fetching" && inIosApp() ? c.opening : (step.is === "fetching" ? c.fetching : c.reading)(Math.floor(step.done * 100))}</p>
           <div aria-hidden="true" className="mt-2 h-(--bar) bg-line-soft"><div className="h-full bg-ink" style={{ width: `${step.done * 100}%` }} /></div>
           <TextAction onPress={back}>{c.cancel}</TextAction>
         </div>

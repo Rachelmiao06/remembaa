@@ -4,10 +4,12 @@ import "./fonts.css";
 import "./globals.css";
 import { PenFilterDefs } from "@/components/ui/PenFilterDefs";
 import { Phone } from "@/native/Phone";
+import { Installed } from "@/push/Installed";
 
 export const metadata: Metadata = {
   title: { default: "记得咩？", template: "%s · 记得咩？" },
   description: "记得吃，也记得有人惦记你。",
+  icons: { apple: "/assets/icons/icon-180.png" },
   appleWebApp: { capable: true, title: "记得咩？", statusBarStyle: "default" },
 };
 
@@ -28,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN" className="h-full">
       <body className="min-h-full max-[430px]:bg-surface!"><PenFilterDefs />
-        {children}<Phone /></body>
+        <Installed>{children}</Installed><Phone /></body>
     </html>
   );
 }

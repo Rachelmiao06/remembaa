@@ -5,6 +5,7 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 ## Run
 - `npm run dev -- --port 3210` (in the Claude app: the `pill-reminder` entry in `.claude/launch.json`)
 - Checks: `npm run typecheck`, `npm run lint`, `npm test`. Browser walk-throughs against a built copy: `scripts/browser-checks/run.sh http://127.0.0.1:3221`.
+- Installable web app and push server: `docs/WEB-PUSH.md`.
 - iPhone app: `ios-app/README.md` to build, `ios-app/IPHONE-TEST.md` for a real phone.
 - The owner's phone preview is http://192.168.1.26:3220/, served from a copy of the last tested commit. Never clear its storage, and test on another port.
 - Dev clock: add `?now=HH:MM`. It changes the displayed time only; records keep the real time.

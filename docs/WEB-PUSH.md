@@ -1,0 +1,46 @@
+# The installed web app and its reminders
+
+Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/` is kept as it is for later.
+
+## Parts
+- The app: the same V2, made into plain files by `npm run build:web` (into `web-app/www`). `web-app/sw.js` keeps it usable without a connection.
+- The push server: `web-app/server/worker.mjs`, one Cloudflare Worker with one small store per phone. It wakes at the next time and sends.
+- Between them: `src/push/`. `web.ts` answers the same calls as the iPhone bridge, so Today, the settings and the plan (`src/native/plan.ts`) are shared.
+
+## What leaves the phone
+| Sent to the push server | Never sent |
+|---|---|
+| The push address the browser made, with its two keys | Names, amounts, kinds, photos |
+| The coming times, up to a month | Records, period dates, medicines, answers |
+
+- The push itself says only 该看看今天的安排啦 and its time, encrypted. The phone looks the time up in its own list (IndexedDB `jidemie-push`) and writes the words, by the lock-screen choice.
+- The server can see that a time was taken away, for example after a record. As any website it sees the IP address. Logs are off.
+- The phone proves who it is with a random key of its own. The server stores only the hash of it.
+- Forgotten: at once when reminders are turned off, when the push address no longer exists, and a week after the last time in the list.
+
+## Rules
+- One notification for a group. The same push twice is still one. A group that is recorded, paused or moved is taken off the list at once; if a push is already under way it says 安排已经更新 without a sound.
+- Not sent when more than 15 minutes late. Kept for a phone without a connection for 45 minutes at most.
+- Opening a notification records nothing. 吃好啦 does.
+- The list reaches a month ahead, and its last notification asks to open the app.
+- If the list could not be handed over, Today says so and tries again each minute, on opening, and when the connection returns. A phone whose own push service does not answer counts as that.
+
+## Limits
+- iPhone: iOS 16.4 or later, and only from the Home Screen. Safari and the Home Screen app keep separate records, so the install page comes before setup.
+- The sound is the phone's own. Silent Mode and Focus apply.
+- After travel to another time zone the times are right again once the app is opened.
+- A change of web address starts an empty app. Choose the address before anyone installs it.
+- Deleting the icon deletes the records. A backup file is the way back.
+- Web Push cannot run in the iPhone simulator: `webpushd` is stopped by code signing (iOS 27.3).
+
+## Test
+- `node web-app/keys.mjs` once, then `TEST_PUSH_ORIGIN=http://127.0.0.1:3239 node web-app/local.mjs 3231`, then `scripts/browser-checks/run-web.sh http://127.0.0.1:3231`.
+- `npm test` includes the server, with the published example of RFC 8291.
+
+## Put it online (needs the owner's yes each time)
+In `web-app/`, signed in to Cloudflare by the owner:
+1. Set `VAPID_SUBJECT` to the final address.
+2. `npx wrangler deploy -c wrangler.push.json`, and the three `VAPID_…` values with `npx wrangler secret put … -c wrangler.push.json`.
+3. `npm run build:web`, then `npx wrangler pages deploy` in `site/`.
+4. Add the web address in the Pages project, then a CNAME at the domain's DNS.
+Keep the same keys: with new ones each phone signs up again when it is opened.

@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/*.test.ts src/evidence/*.test.ts src/features/recognize/*.test.ts src/features/today2/*.test.ts src/native/*.test.ts",
+    "test": "node --test src/lib/*.test.ts src/evidence/*.test.ts src/features/recognize/*.test.ts src/features/today2/*.test.ts src/native/*.test.ts src/push/*.test.ts web-app/server/*.test.mjs",
     "build:ios": "node ios-app/build-web.mjs",
+    "build:web": "node web-app/build.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

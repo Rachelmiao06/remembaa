@@ -420,3 +420,9 @@
   - Why: The app does not know which medicine it is. "目前没有要特别问药师的事" read as an all-clear.
   - Scope: Last page of setup
   - Source: final walk-through in the simulator; reversible
+
+- 2026-12-23 · The installed web app with Web Push is the first way to reach the phone
+  - Decision: The owner chose it over the iPhone app, which is kept unchanged. The push server stores the push address and times only; the phone writes every word. A tap opens the group, and 吃好啦 records.
+  - Why: No $99 membership and no weekly reinstall; one address to send.
+  - Scope: Delivery, reminders
+  - Source: owner, brief of 2026-12-23. Hosting is recommended, not approved

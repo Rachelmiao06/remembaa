@@ -1,0 +1,13 @@
+{
+  "name": "jidemie-web-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "keys": "node keys.mjs",
+    "test": "node --test server/*.test.mjs",
+    "local": "node local.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
