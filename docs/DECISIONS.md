@@ -315,3 +315,30 @@
   - Not: Reading a routine confirmed before schedules existed as "every day"
   - Scope: Reminders, Today, Journal, setup, calendar export, phone app
   - Source: the owner's words as passed on by the release session, which made this choice as delivery owner. Reversible: the owner was asked directly and has not answered yet.
+
+- 2026-12-23 · Share a picture with the family instead of connecting phones
+  - Decision: 分享给家人 makes a small picture and its text on this phone: today, the last 7 days, or a chosen range of up to 31 days. It shows counts only: planned, recorded, taken, skipped, unsure and not recorded. A supplement's name appears only when it is picked for that one picture; the choice is not kept. Medicines, amounts, conditions, period dates, reasons and notes can never appear. It is shown before it is saved, copied or handed to the phone's own share sheet. Nothing is sent by itself.
+  - Why: "No accounts, invitations, remote access, binding codes, cloud DB." Not recorded is not the same as missed.
+  - Not: A family account, a connection between phones
+  - Scope: Family sharing
+  - Source: conversation (delivery brief)
+  - Replaces: Label family sharing as a preview until it is real (its rule that nothing may suggest something was sent stays)
+
+- 2026-12-23 · Back up to a file the person keeps
+  - Decision: 备份与恢复 writes everything to one file, with an optional password. Restoring first shows what is in the file and what would change, then offers to add what is missing (records already on this phone always stay) or to replace, with a way back. The app itself sends the file nowhere.
+  - Why: "Never silently overwrite newer records." Records live on one phone only.
+  - Not: Cloud backup now; the options are in `docs/CLOUD-BACKUP.md`
+  - Scope: Data
+  - Source: conversation (delivery brief)
+
+- 2026-12-23 · Ask how to address someone, and never default to 妈
+  - Decision: 妈妈 and 妈咪 are offered, any other form can be typed, and empty means no form of address. The old default 妈 in saved data becomes 妈妈 once.
+  - Why: "Use 妈妈 or 妈咪 for my family's selected address. Never default to 妈."
+  - Scope: Greetings, reminders
+  - Source: conversation (delivery brief)
+
+- 2026-12-23 · Count amounts typed from the facts panel as checked
+  - Decision: The amounts in the facts panel can be copied from the bottle, one by one. Only what was filled in counts as checked in 我的补剂搭配; empty stays unknown. A new bottle clears them.
+  - Why: Every recommended action must lead to the form that settles it.
+  - Scope: Supplement page, 我的补剂搭配
+  - Source: delivery owner, from the brief; reversible
