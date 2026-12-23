@@ -52,3 +52,24 @@
   - Not: Three directions side by side (you chose the direction yourself)
   - Scope: Design system
   - Source: conversation
+
+- 2026-12-22 · Explain supplements beyond the label, with sources
+  - Decision: The app explains what a nutrient does and what evidence supports, in three depths (one line on Today, a short sheet, a Journal article), each with its source. It separates what a nutrient does, whether supplementing helps, what is known about this person and what is uncertain.
+  - Why: After a month, someone should be able to explain in their own words why they take each supplement, and know what to ask a doctor or pharmacist.
+  - Not: Unsupported health claims or personalized medical prescriptions
+  - Replaces: the "stay inside the label" condition of "Build self-service with manually assisted research"
+  - Scope: Supplement details, Today, Journal
+  - Source: conversation
+
+- 2026-12-22 · Define the product by Understand, Follow and Connect
+  - Decision: Understanding and daily execution have equal priority; family connection is optional sharing with explicit consent. Navigation stays Today and Journal.
+  - Why: reason not given
+  - Scope: Product
+  - Source: conversation
+
+- 2026-12-22 · Track each supplement with its own checkbox on a daily timeline
+  - Decision: Today is a scrollable timeline; each supplement is recorded individually with its actual time. An unrecorded supplement is never assumed missed.
+  - Why: reason not given
+  - Not: One tap that marks a whole group (the UX wireframes' proposal)
+  - Scope: Today
+  - Source: conversation
