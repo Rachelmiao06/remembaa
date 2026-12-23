@@ -26,8 +26,8 @@ export function Who({ s, progress, next }: { s: State; progress: number; next: (
       {s.who === "other" ? (
         <label className="mt-8 block">
           <span>{c.callLabel}</span>
-          <input value={s.callName} onChange={(e) => update({ callName: e.target.value })} placeholder="妈" className={`${FIELD} mt-1`} />
-          <span className="mt-3 block text-ink-soft">提醒会这样开头：{s.callName.trim() || "妈"}，早饭吃过了吗？</span>
+          <input value={s.callName} onChange={(e) => update({ callName: e.target.value })} placeholder="妈妈" className={`${FIELD} mt-1`} />
+          <span className="mt-3 block text-ink-soft">提醒会这样开头：{s.callName.trim() || "妈妈"}，早饭吃过了吗？</span>
         </label>
       ) : null}
     </Frame>

@@ -34,10 +34,10 @@ export function notificationText(lock: Lock, g: Pick<PhoneGroup, "title" | "item
   return { title: g.title, body: left.map((x) => (lock === "amounts" && x.confirmed ? `${x.name} ${x.amount}` : x.name)).join(STRINGS.joiner) };
 }
 
-/** "妈妈，早饭吃好了吗？" No form of address when the person set it up for themselves. */
+/** "妈妈，早饭吃好了吗？" No form of address when it is for themselves, or when none was given: it is never guessed. */
 export function titleFor(s: State, moment: MomentId): string {
   const typed = s.callName.trim();
-  const call = s.who === "other" ? (typed === "" || typed === "妈" ? "妈妈" : typed) : "";
+  const call = s.who === "other" ? (typed === "妈" ? "妈妈" : typed) : "";
   const ask = moment === "morning" && !s.skipsBreakfast ? "早饭吃好了吗？" : moment === "evening" ? "晚饭吃好了吗？" : "来看看这会儿的安排吧。";
   return call ? `${call}，${ask}` : ask;
 }

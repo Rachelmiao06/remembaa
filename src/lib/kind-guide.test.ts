@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUIDE_KINDS, KIND_MEDICINE, KIND_ROWS, guideFor, kindOfItem, kindQuestions } from "./kind-guide.ts";
+import { GUIDE_KINDS, KIND_MEDICINE, KIND_ROWS, guideFor, kindOfItem, kindQuestions, itemsAsking } from "./kind-guide.ts";
 import { KINDS } from "./kinds.ts";
 import type { SavedLabel } from "./label.ts";
 import type { Answers } from "./schedule.ts";
@@ -91,4 +91,10 @@ test("a mixture has no guide, but every ingredient it names keeps its medicine q
   assert.ok(asked("维生素C+E").includes("kind:维生素C:thinner"));
   assert.ok(asked("儿童鱼油").includes("kind:鱼油:thinner"));
   for (const name of ["铁皮石斛", "软骨素", "妈妈的那瓶", "铁观音"]) assert.deepEqual(asked(name), [], name);
+});
+
+test("setup asks about blood thinners also when the list has only added supplements", () => {
+  const list = [{ name: "深海鱼油" }, { name: "氨糖软骨素" }, { name: "婆婆给的药丸" }];
+  assert.deepEqual(itemsAsking(list, "thinner").map((x) => x.name), ["深海鱼油", "氨糖软骨素"]);
+  assert.deepEqual(itemsAsking([{ name: "婆婆给的药丸" }], "thinner"), []);
 });

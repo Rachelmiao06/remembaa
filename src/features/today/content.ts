@@ -108,7 +108,7 @@ export const T = {
   unknownManage: "到手记里改名字、换时间",
   noPicture: "没有图片",
   unplaced: UNKNOWN.unplaced,
-  unplacedLead: "这几样我们还没查过，所以不替你排时间。选一个，它就排进今天。",
+  unplacedLead: "时间由你来定。选一个，它就排进今天。",
   place: (name: string) => `${name}放在什么时候`,
   // Unsure sheet
   unsureTitle: "不确定吃没吃？",
