@@ -6,6 +6,8 @@
 // - The safety box comes first at both depths and never folds.
 // - The answer to "你当初为什么开始吃它？" moves and marks lines. It never adds, removes or rewrites one.
 // - What was not verified is not stated: it is left out, or it is a question for a pharmacist.
+// - A source read only as an abstract never carries a finding: it is an open question, or a question for a
+//   doctor or pharmacist when it is a possible harm (tested in explain-evidence.test.ts).
 // - A pharmacist has not reviewed this text. That review is required before any release.
 import type { WhyStarted } from "./profile.ts";
 
@@ -123,13 +125,13 @@ const CONTENT: Record<string, Explanation> = {
       {
         no: 3, title: "哪些好处靠得住？",
         open: [
-          { key: "tg", lead: "拿得准的：", parts: [{ t: "血里的甘油三酯（一种血脂）会降一些，平均大约 15%。胆固醇和别的血脂，没看到变化。", s: [6] }, { t: "正吃着降脂药的，别拿鱼油顶替。", s: [1] }] },
-          { key: "heart", lead: "很小的：", parts: [{ t: "大约 167 个人都多补上一到七年，才少一个人冠心病发作。这一条，依据还不牢。", s: [6] }] },
-          { key: "stroke", lead: "没看到的：", parts: [{ t: "防中风、活得更久，都没看到明显用处。把心梗、中风这些大事加在一起看，也是这样。", s: [6] }] },
+          { key: "tg", lead: "看得比较清楚的：", parts: [{ t: "血里的甘油三酯（一种血脂）会降一些，平均大约 15%。胆固醇和别的血脂，没看到变化。", s: [1] }, { t: "正吃着降脂药的，别拿鱼油顶替。", s: [1] }] },
+          { key: "heart", lead: "很小的：", parts: [{ t: "有份汇总看了 86 项试验，补了一到七年，冠心病发作的人略少一点。这一条，依据还有限。", s: [1] }] },
+          { key: "stroke", lead: "没看到的：", parts: [{ t: "防中风，没看到明显用处。", s: [1] }, { t: "能不能活得更久？有研究在看这件事，我们还没读到全文，先不下结论。", s: [6] }] },
         ],
         more: [
-          { key: "tg", parts: [{ t: "细看甘油三酯那条，试验里用的量有高有低，量越大，降得越多。你这瓶能降多少，说不准。有资料说，本来就偏高的人可能用得上，这要和医生商量。", s: [1] }] },
-          { key: "heart", parts: [{ t: "上面这些数，是把 86 项试验、十六万多人放在一起看出来的。有资料说，已经有心脏病的人可能得益，依据还有限，要由医生来看。", s: [1,6] }] },
+          { key: "tg", parts: [{ t: "甘油三酯那条，你这瓶能降多少，说不准。有的处方药也是 Omega-3 做的，成分和补充剂不一样，药的效果不能照搬过来。有资料说，本来就偏高的人可能用得上，这要和医生商量。", s: [1] }] },
+          { key: "heart", parts: [{ t: "冠心病那条，是把十六万多人放在一起看出来的。有资料说，已经有心脏病的人可能得益，依据还有限，要由医生来看。", s: [1] }] },
           { key: "memory", parts: [{ t: "帮不帮得上记性，还没有定论。有的汇总在没病的人里看到一点苗头。另一份看的是已经得了阿尔茨海默病的人，没看到用处。", s: [1] }] },
           { key: "food", parts: [{ t: "多吃点鱼行不行？在有些健康问题上，吃海鲜的依据比吃胶囊更强。鱼里不光有油，端上桌的鱼，往往还顶掉了一盘别的菜。", s: [1] }] },
         ],
@@ -162,7 +164,7 @@ const CONTENT: Record<string, Explanation> = {
         ],
         more: [
           { parts: [{ t: "上面说的「略多」，是七项大试验合起来的结果。", s: [5] }, { t: "到了 2026 年，又有一份更大的汇总，收了 35 项试验。房颤明显变多的，是心脏风险本来就高、量又大的人。量小的那些没看到明显增加，也没法说完全没有。这份汇总的作者里，有人在卖 Omega-3 的公司任职。", s: [9] }] },
-          { parts: [{ t: "还有一份汇总没看到差别，可它把各种心律不齐混在一起算，单说房颤，它答不了。", s: [6] }, { t: "有过心跳问题的人，先问再吃。" }] },
+          { parts: [{ t: "有过心跳问题的人，先问再吃。" }] },
           { parts: [{ t: "觉得心慌、心跳忽快忽慢，别自己猜是不是鱼油，去看医生。" }] },
         ],
       },
@@ -172,7 +174,7 @@ const CONTENT: Record<string, Explanation> = {
           { parts: [{ t: "该吃多久，没查到现成的期限。开了新药、要做手术、查出心脏有事，或者家里吃鱼吃得多了，就拿着瓶子再去问一遍。" }] },
         ],
         more: [
-          { parts: [{ t: "读到的试验里，最长的做了七年多。", s: [6] }, { t: "再往后会怎样，没读到。至于吃一阵、歇一阵，也没读到依据。" }] },
+          { parts: [{ t: "读到的试验里，最长的做了七年多。", s: [1] }, { t: "再往后会怎样，没读到。至于吃一阵、歇一阵，也没读到依据。" }] },
           { parts: [{ t: "要做手术的话，早点把正在吃的都告诉医生，停不停、哪天停，由他们定。", s: [7] }] },
           { parts: [{ t: "平时去看病也能顺口问：「我当初是为了这个吃的，现在还用得着吗？」" }] },
         ],
@@ -198,18 +200,18 @@ const CONTENT: Record<string, Explanation> = {
       },
     ],
     sources: [
-      { name: "NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新", url: "https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know", read: "全文已读 · 它也引了 2019 年的几份汇总，里面心梗少一些，这里跟第 6 份走", usedFor: "研究得最多的是 EPA 和 DHA，甘油三酯偏高或有心脏病的人，记性，吃鱼和吃胶囊，常见不适" },
-      { name: "MedlinePlus 医学百科《Omega-3 脂肪》", url: "https://medlineplus.gov/ency/patientinstructions/000767.htm", read: "全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐，这几条跟第 5、6 份走", usedFor: "得靠吃进来。它说搭脑细胞要用，这里不照搬，免得听成吃了补脑" },
+      { name: "NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新", url: "https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know", read: "全文已读 · 它还引了 2019 年的一份汇总，里面心梗少一些，和 2021 年的一份，里面只有两项量大的试验中风少一些，还下不了结论", usedFor: "研究得最多的是 EPA 和 DHA，甘油三酯、冠心病、中风，甘油三酯偏高或有心脏病的人，试验最长 88 个月，记性，吃鱼和吃胶囊，常见不适" },
+      { name: "MedlinePlus 医学百科《Omega-3 脂肪》", url: "https://medlineplus.gov/ency/patientinstructions/000767.htm", read: "全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐，这几条跟第 1、5 份走", usedFor: "得靠吃进来。它说搭脑细胞要用，这里不照搬，免得听成吃了补脑" },
       { name: "美国 NIH 标签库 321716 号，Nordic Naturals Ultimate Omega", url: "https://api.ods.od.nih.gov/dsld/v9/label/321716", read: "记录全文已读 · 还没和你这瓶对过。提醒里写的是「血液稀释药」，没点名，华法林、阿司匹林是我们举的例子，1000 是约数", usedFor: "一天两粒、随餐，问医生的提醒，一粒里的三个数" },
       { name: "瓶子正面的照片", url: null, read: "已读", usedFor: "1280 是每两粒的数，鱼明胶，还有心脏、大脑和免疫那几个词。对鱼过敏先问，这条是我们加的" },
       { name: "Gencer 等，七项试验的汇总，Circulation 2021", url: "https://pubmed.ncbi.nlm.nih.gov/34612056/", read: "全文已读", usedFor: "房颤略多，量大的更明显。没有一项正好试过这瓶的量" },
-      { name: "Cochrane 汇总 CD003177，2020 年，86 项试验", url: "https://pubmed.ncbi.nlm.nih.gov/32114706/", read: "只读了摘要 · 甘油三酯的把握高，中风的把握中等，冠心病和心律不齐的把握低", usedFor: "甘油三酯、冠心病、中风、寿命、心律不齐，还有试验最长 88 个月" },
+      { name: "Cochrane 汇总 CD003177，2020 年，86 项试验", url: "https://pubmed.ncbi.nlm.nih.gov/32114706/", read: "只读了摘要，全文没能打开，所以不拿它下结论", usedFor: "能不能活得更久，这一条先空着" },
       { name: "NIH NCCIH《聪明地用补充剂》和补充剂停用与复查的研究笔记", url: "https://www.nccih.nih.gov/health/using-dietary-supplements-wisely", read: "全文已读", usedFor: "手术前早点告诉医生，没找到歇一阵的依据，也没找到固定的期限" },
       { name: "标签库里 11 瓶名叫 Fish Oil 1000 mg 的记录", url: "https://dsld.od.nih.gov/", read: "记录全文已读 · 搜索结果里靠前的 11 瓶，不是抽样", usedFor: "一粒 300 毫克 Omega-3，九瓶没列 EPA 和 DHA" },
       { name: "Abuknesha 等，35 项试验的汇总，2026", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13489779/", read: "全文已打开，读了方法、结果和局限 · 一位作者在卖 Omega-3 的公司任职", usedFor: "房颤：心脏风险高、量又大的人里明显变多，量小的没看到明显增加" },
       { name: "俄勒冈州立大学 Linus Pauling 研究所《必需脂肪酸》", url: "https://lpi.oregonstate.edu/mic/other-nutrients/essential-fatty-acids", read: "细胞膜、视网膜和合成几节已读", usedFor: "细胞膜里有这类油脂，大脑和眼睛里多，身体自己造得很少" },
     ],
-    unread: "没读到的：NIH ODS 的鱼油说明（网站拒绝访问），还有这瓶背面的标签。",
+    unread: "没读到的：NIH ODS 的鱼油说明（网站拒绝访问），第 6 份的全文，还有这瓶背面的标签。",
   },
   magnesium: {
     today: "抬手、走路、心跳，肌肉干活都要用镁",
@@ -343,14 +345,14 @@ const CONTENT: Record<string, Explanation> = {
     sources: [
       { name: "MedlinePlus 医学百科《饮食中的镁》，2025-01-21 审阅", url: "https://medlineplus.gov/ency/article/002423.htm", read: "全文已读", usedFor: "身体用镁做什么，食物，缺镁少见，不建议为心脏病等吃，肾，镁过多的来路" },
       { name: "Schuster 等，甘氨酸镁与睡眠的随机试验，2025", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12412596/", read: "全文已读 · 一位作者的公司接受保健品企业经费，肾不好的人没有参加，别的几项量表没看到差别", usedFor: "155 人、四周、3.9 分对 2.3 分、效果小。「一半多」是我们算的" },
-      { name: "Cochrane 汇总 CD009402，2020 年，镁与抽筋", url: "https://pubmed.ncbi.nlm.nih.gov/32956536/", read: "只读了摘要 · 把握中等，用的是各种镁，不专指甘氨酸镁", usedFor: "中老年人的五项试验，孕期说法不一" },
+      { name: "Cochrane 汇总 CD009402，2020 年，镁与抽筋", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8094171/", read: "全文已打开，读了结果和讨论 · 把握中等，用的是各种镁，不专指甘氨酸镁，其中一项是打点滴", usedFor: "中老年人的五项试验，孕期说法不一" },
       { name: "NIH NCCIH《睡眠问题须知》，镁一节", url: "https://www.nccih.nih.gov/health/sleep-disorders-and-complementary-health-approaches", read: "这一节已读", usedFor: "别种镁和睡眠，拉肚子、恶心、绞痛，极大量时心跳乱、停跳" },
       { name: "MedlinePlus 药物信息：环丙沙星、阿仑膦酸钠", url: "https://medlineplus.gov/druginfo/meds/a688016.html", read: "相关段落已读 · 两页都没点名镁补充剂", usedFor: "错开时间，问药师" },
       { name: "瓶子正面的照片，和标签库 295321 号（复合维生素）", url: "https://api.ods.od.nih.gov/dsld/v9/label/295321", read: "照片已读，记录全文已读，还没和瓶子对过", usedFor: "每三粒 250 毫克，肌肉放松、心情平衡、心血管，没提睡觉，高吸收。复合维生素里也有一点镁" },
       { name: "补充剂停用与复查的研究笔记", url: null, read: "研究笔记，列了各份资料的阅读情况", usedFor: "没找到歇一阵的依据，也没找到固定的期限" },
       { name: "PubChem 分子量记录：氧化镁、柠檬酸镁、甘氨酸镁", url: "https://pubchem.ncbi.nlm.nih.gov/", read: "记录已读 · 占比是我们自己算的", usedFor: "六成、一成四" },
       { name: "Schuchardt 与 Hahn，镁的吸收综述，2017", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5652077/", read: "全文已读 · 没有点名甘氨酸镁", usedFor: "搭档是哪种，没大家想的那么要紧" },
-      { name: "Mah 等，镁与老年人睡眠的汇总，2021", url: "https://pubmed.ncbi.nlm.nih.gov/33865376/", read: "只读了摘要 · 质量低，有的很低", usedFor: "151 位老年人，入睡快了大约 17 分钟" },
+      { name: "Mah 等，镁与老年人睡眠的汇总，2021", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8053283/", read: "全文已打开，读了结果和局限 · 质量低，有的很低", usedFor: "151 位老年人，入睡快了大约 17 分钟" },
       { name: "Schuette 等，甘氨酸镁和氧化镁的比较，1994", url: "https://pubmed.ncbi.nlm.nih.gov/7815675/", read: "只读了摘要 · 12 个做过肠道手术的人", usedFor: "不伤肠胃：这一项里，比氧化镁好受些" },
       { name: "Pajuelo 等，几种镁的比较，2024", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11677548/", read: "读了讲不适的几节 · 40 个健康人，厂家出钱", usedFor: "不伤肠胃：这一项里，吃甘氨酸镁的觉得胃里发沉的，比吃厂家自己产品的多" },
       { name: "DailyMed，左甲状腺素的药品说明", url: "https://dailymed.nlm.nih.gov/", read: "相关段落已读 · 点名的是含镁的胃药，没点名镁补充剂", usedFor: "治甲状腺的药，问药师要不要错开" },

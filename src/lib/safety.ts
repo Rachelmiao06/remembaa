@@ -3,7 +3,7 @@
 // Rules this file keeps (tested in safety.test.ts):
 // - Eight fixed questions per supplement, each answered in one to three short sentences.
 // - Every answer has a kind, a source, a status and the day it was checked.
-//   "source-read": the page was opened and read on 2026-12-22. "unverified": the page would not open,
+//   "source-read": the page was opened and read on the day in checkedOn. "unverified": the page would not open,
 //   only an abstract was read, or the fact depends on a label nobody read. An unverified answer says what is not known.
 // - Interactions point to pharmacist questions (supplements.ts) and totals (schedule.ts) by id.
 // - It describes what sources say about people in general. It never says what this person should do
@@ -56,7 +56,7 @@ export type SafetyAnswer = {
   kind: SafetyKind;
   source: LiteracySource;
   status: LiteracyStatus;
-  checkedOn: typeof SAFETY_CHECKED_ON;
+  checkedOn: string;
   /** Ids of pharmacist questions in supplements.ts that hold the actual warning. */
   questionIds?: string[];
   /** Ingredient keys whose totals are compared in schedule.ts (ingredientTotals). */
@@ -85,14 +85,16 @@ export const SAFETY_SOURCES = {
   odsMagnesium: { name: "NIH 镁说明（没能打开）", url: REF.magnesium },
   odsOmega3: { name: "NIH Omega-3 说明（没能打开）", url: REF.omega3 },
   silicon: { name: "关于硅的权威原文（没能打开）", url: "https://nap.nationalacademies.org/catalog/10026" },
-  // Abstract only (Gencer et al., Circulation 2021; VITAL Rhythm, JAMA 2021). Full text was not readable.
-  afTrials: { name: "鱼油与房颤的试验汇总（只读了摘要）", url: "https://pubmed.ncbi.nlm.nih.gov/34612056/" },
+  // Opened on 2026-12-23: results, tables and limits. The second is Abuknesha 2026, PMC13489779.
+  afTrials: { name: "鱼油与房颤的两份试验汇总（Gencer 2021、Abuknesha 2026）", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9109217/" },
 } as const satisfies Record<string, LiteracySource>;
 
 const S = SAFETY_SOURCES;
 
-type Draft = Omit<SafetyAnswer, "id" | "question" | "checkedOn">;
-type Extra = Pick<SafetyAnswer, "questionIds" | "overlapKeys">;
+type Draft = Omit<SafetyAnswer, "id" | "question" | "checkedOn"> & { checkedOn?: string };
+type Extra = Pick<SafetyAnswer, "questionIds" | "overlapKeys"> & { checkedOn?: string };
+/** For an answer read again after SAFETY_CHECKED_ON. */
+const REREAD: Extra = { checkedOn: "2026-12-23" };
 
 function read(kind: SafetyKind, source: LiteracySource, text: string, extra: Extra = {}): Draft {
   return { text, kind, source, status: "source-read", ...extra };
@@ -105,7 +107,7 @@ const ASK_NCCIH = "NCCIH 写的是：补充剂可能和药物互相影响，在�
 
 const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
   multivitamin: {
-    harm: read("evidence", S.nccihVitamins, "NCCIH 写的是：健康的人每天吃一份基础的复合维生素，一般不太会带来健康问题；量很大、或者同时吃很多种补充剂，可能出现不良反应。这是对一般人的说法，不是针对你。"),
+    harm: read("evidence", S.nccihVitamins, "NCCIH 写的是：对健康的人来说，每天吃一份基础的复合维生素，不太可能带来健康风险；量很大、或者同时吃很多种补充剂，可能出现不良反应。这句话只说健康的人和基础的配方，这一瓶算不算基础的，背面标签还没读，不知道。", REREAD),
     "too-much": read("evidence", S.mpMultiTooMuch, "MedlinePlus 写的是：复合维生素里任何一种成分，量很大时都可能伤身体，其中最要紧的是铁和钙。这一瓶有没有铁、各样有多少，背面标签还没读，所以现在不知道。"),
     "side-effects": unverified(S.backLabel, "按标签吃时会有哪些不舒服，读过的来源没有具体列出来。这一瓶的背面标签还没读，瓶身自己的提醒也还不知道。"),
     "long-term": read("evidence", S.mpVitamins, "MedlinePlus 写的是：维生素 A、D、E、K 是脂溶性的，会存在身体里，长期大量吃可能积累起来带来不良影响。这一瓶里这几样各有多少，背面标签还没读。"),
@@ -115,17 +117,17 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}开始吃新药、有手术安排、备孕或怀孕、或者有新的不舒服时，把这一瓶带去问医生或药师。`),
   },
   omega: {
-    harm: read("evidence", S.nccihOmega3, "NCCIH 写的是：Omega-3 补充剂的副作用通常比较轻。这是对一般人的说法；心律方面有一个要留意的信号，在「长期吃」那一条，和药物、手术有关的看下面几条。"),
+    harm: read("evidence", S.nccihOmega3, "NCCIH 写的是：Omega-3 补充剂的副作用通常比较轻，指的是口气、烧心、恶心、腹泻这些，它没写是多大的量。心律方面另有一个要留意的信号，在「长期吃」那一条，和药物、手术有关的看下面几条。", REREAD),
     "too-much": read("uncertain", S.nccihOmega3, "吃得很多会怎样，读过的 NCCIH 页面没有写。EPA 加 DHA 没有公开的限量；每天吃进多少，列在「成分对照」里。", { overlapKeys: ["epa", "dha"] }),
     "side-effects": read("evidence", S.nccihOmega3, "NCCIH 列出的有：嘴里有味道、口气、汗味变重、头痛，还有烧心、恶心、腹泻这类肠胃不适。"),
-    "long-term": unverified(S.afTrials, "几项做了好几年的大型试验合起来看（只读了摘要），吃鱼油的人里房颤（一种心律不齐）略多一些；每天 2 到 4 克、本来就有心脏病或风险高的人里最明显。每天 1 克左右、没有心脏病的人里，一项大型试验没有看到明显差别。有心脏或心律方面的问题，带着瓶子问医生。"),
+    "long-term": read("evidence", S.afTrials, "几项做了好几年的大型试验合起来看，吃鱼油的人里房颤（一种心律不齐）略多一些：每天超过 1 克的更明显，不超过 1 克的也略多。2026 年一份更大的汇总里，明显变多的是心脏风险本来就高、每天吃 1.5 克以上的人，量小的还说不准。有心脏或心律方面的问题，带着瓶子问医生。", REREAD),
     who: read("evidence", S.mpOmega3, "MedlinePlus 写的是：有心脏病或甘油三酯高的人，可以问问医生鱼油补充剂合不合适。在吃抗凝药的人要留意的那一条，在「带去问药师」里。", { questionIds: ["omega-thinner"] }),
     interactions: unverified(S.odsOmega3, "和抗凝药有关的提醒在「带去问药师」里；它依据的 NIH 原文没能打开，所以还没核对。和别的补充剂之间，读过的来源没有具体说法，没写到不等于没有。", { questionIds: ["omega-thinner"] }),
     reproductive: read("evidence", S.nccihOmega3, "NCCIH 介绍了孕期和哺乳期补充 Omega-3 的研究：对孩子认知发育的好处证据有限，页面没有讲孕期该怎么吃。月经方面，读过的来源没有具体说法。怀孕、备孕或哺乳时，值得带着瓶子问医生。"),
     "when-to-ask": read("evidence", S.nccihWisely, "NCCIH 写的是：有些补充剂可能增加出血风险或影响麻醉，手术前尽早把在吃的都告诉医生。开始吃新药、有新的不舒服时，也把这一瓶带去问医生或药师。"),
   },
   biosil: {
-    harm: read("evidence", S.driUl, "美国国家科学院的参考表写的是：没有发现硅对人有不良影响，但也没有理由把它加进补充剂。这句话说的是硅；这一瓶到底有什么成分，读了背面标签才能确认。"),
+    harm: read("evidence", S.driUl, "美国国家科学院的参考表写的是：硅没有被证明对人有不良影响，但也没有理由把它加进补充剂。它没给硅定上限，是因为数据不够，还提醒这种时候更要谨慎。这句话说的是硅；这一瓶到底有什么成分，读了背面标签才能确认。", REREAD),
     "too-much": read("uncertain", S.driUl, "参考表说，因为数据不够，没有给硅定上限，并提醒：没有上限的时候，超过推荐量更要谨慎。吃多了具体会怎样，我们没读到。"),
     "side-effects": unverified(S.backLabel, "可能的副作用，我们没有读到可靠的来源，这一瓶的背面标签也还没读。所以这里是不知道，不是没有。"),
     "long-term": unverified(S.silicon, "长期吃的研究，我们没能打开原文。现在不知道。"),
@@ -135,7 +137,7 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}这一瓶知道得还少，开始吃新药、有手术安排、怀孕或备孕时，都值得带着瓶子问医生或药师。`),
   },
   magnesium: {
-    harm: read("evidence", S.mpMagnesium, "MedlinePlus 写的是：身体一般会把多余的镁排掉，镁摄入多带来的副作用并不常见，肾功能明显下降的人除外。"),
+    harm: read("evidence", S.mpMagnesium, "MedlinePlus 写的是：镁摄入多带来的副作用并不常见，肾功能明显下降的人除外；身体一般会把多余的镁排掉。这说的是一般人，它没写是多大的量，吃得太多的情况看下一条。", REREAD),
     "too-much": read("evidence", S.mpMagnesium, "MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。补充剂里的镁，美国和欧洲各有一个公开的数字，算法不一样；这一瓶加上别的来源的对照，在「成分对照」里。", { overlapKeys: ["magnesium"] }),
     "side-effects": unverified(S.odsMagnesium, "具体会有哪些不舒服，读过的 MedlinePlus 页面没有列；讲得更细的 NIH 镁说明没能打开。所以这里不完整。"),
     "long-term": unverified(S.odsMagnesium, "长期吃镁补充剂会怎样，读过的来源没有专门讲。现在不知道。"),
@@ -145,7 +147,7 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}开始吃新药、肠胃一直不舒服、或者有手术安排时，把这一瓶带去问医生或药师。`),
   },
   theanine: {
-    harm: read("evidence", S.mpTheanine, "MedlinePlus 写的是：短期口服的研究里（每天最多 900 毫克，8 周）没有发现大问题，可能有轻微的不适。更长时间的情况，它说还不清楚。"),
+    harm: read("evidence", S.mpTheanine, "MedlinePlus 写的是：短期口服有人研究过，每天最多 900 毫克，8 周；可能有轻微的不适，比如头痛、犯困。更长时间会怎样，它说还不清楚。", REREAD),
     "too-much": read("uncertain", S.mpTheanine, "吃多了会怎样，MedlinePlus 的页面没有写。它提到的每天最多 900 毫克、8 周，是研究做过的范围，不是给谁的用量。"),
     "side-effects": read("evidence", S.mpTheanine, "MedlinePlus 列出的是轻微的不适，比如头痛、犯困。"),
     "long-term": read("uncertain", S.mpTheanine, "MedlinePlus 写的是：研究最长做了 8 周，更长时间吃会怎样，还不清楚。这是“不知道”，不是“没问题”，也不是一个期限。"),
@@ -162,7 +164,7 @@ export const SAFETY_IDS: string[] = Object.keys(CONTENT);
 export function safetyFor(id: string): SafetySheet | null {
   const entry = CONTENT[id];
   if (!entry) return null;
-  const answers = SAFETY_QUESTION_IDS.map((q) => ({ id: q, question: SAFETY_QUESTION[q], ...entry[q], checkedOn: SAFETY_CHECKED_ON } as SafetyAnswer));
+  const answers = SAFETY_QUESTION_IDS.map((q) => ({ id: q, question: SAFETY_QUESTION[q], checkedOn: SAFETY_CHECKED_ON, ...entry[q] } as SafetyAnswer));
   const seen = new Set<string>();
   const sources = answers.map((a) => a.source).filter((s) => !seen.has(s.url + s.name) && Boolean(seen.add(s.url + s.name)));
   return { supplementId: id, title: SAFETY_SECTION_TITLE, answers, sources };
