@@ -1,6 +1,18 @@
-# 03 · 鱼油和甘氨酸镁：两个改写的例子（第三稿，3.2 版）
+# 03 · 鱼油和甘氨酸镁：两个改写的例子（第三稿，3.3 版）
 
-Editorial proposal. **Nothing in the app was changed. Not approved by the owner, not reviewed by a pharmacist.** Revision 3.2, built 2026-12-23: a final editorial pass on 3.1. Accuracy was reviewed once, at 3.0, and corrected in 3.1 (`07-science-review-of-revision-3.md`); wording changes since have not been re-reviewed. Reading experience: `docs/design/editorial-reading.html` (three screens per supplement, clickable). Revision 2 is kept in full further down for comparison; `editorial-preview.html` still shows revision 2.
+Revision 3.3, 2026-12-23. **In the local prototype (`src/lib/explain.ts`). Not reviewed by a pharmacist, which is required before any release.** Reading experience: `docs/design/editorial-reading.html`. Revision 2 is kept in full further down for comparison, and `editorial-preview.html` still shows it.
+
+## Revision 3.3: recheck of 3.2
+
+Reasons and sources: `08-recheck-of-revision-3.2.md`. Everything not named here is 3.2, unchanged. The tables below under 3.2 keep the wording of 3.2.
+
+- Fish oil Today: 细胞外面那层膜，要用到这类油脂来搭. The brain-cell line put a body function next to the product and read as a benefit. The sheet and part 1 follow, with a new source 10.
+- Heart: 冠心病发作 for 因为冠心病出事. 有资料说 is back for people with heart disease, and no line says they, or people with raised triglycerides, gain more than others.
+- Magnesium directions rested on a page that does not open. They are no longer stated: 还没核实到.
+- Magnesium part 8 no longer works out what is inside this bottle. It asks the pharmacist instead. The chemistry stays.
+- Fish oil directions say 公开标签资料，没对过你这一瓶.
+- Two sentences that told the reader about herself (缺镁, 心脏病) now speak in general.
+- A few sheet words were cut to stay within budget. Counts now: Today 16 and 14, sheet 180 and 180 before an answer, 176–180 and 175–180 after one (tested in `src/lib/explain.test.ts`).
 
 ## Revision 3.2: final editorial pass
 
@@ -268,26 +280,26 @@ Conflict left visible: MedlinePlus (Fish 2) is more favourable on heart, stroke 
 - **Pharmacist:** both boxes, thyroid medicine included; fish oil with 华法林 or 阿司匹林, before surgery, with a rhythm history; what the iodine warning means; kidneys and magnesium; whether the antibiotic, bone-medicine and thyroid-medicine spacing applies to this product.
 - **Real bottles:** fish oil back label (amount, warnings, gelatin); all of the magnesium back label (amount a day, what form it is, warnings).
 
-### Full text, revision 3.2
+### Full text, revision 3.3
 
 ### 鱼油
 
-**Today**　脑细胞也要用油来搭，鱼油里就有这种油
+**Today**　细胞外面那层膜，要用到这类油脂来搭
 
 **Sheet**
 
 > **先问医生**　在吃防血栓的药（华法林、阿司匹林），快做手术，对鱼或碘过敏，有过心跳不齐。
 >
-> 鱼油里有一类油脂，叫 Omega-3。身体拿它搭脑细胞，自己不会造。常有人为心脏、血脂吃它。
+> 鱼油里有一类油脂，叫 Omega-3。细胞外面那层膜要用它。常有人为心脏、血脂吃它。
 >
 > 你当初为什么开始吃它？　选一个　跳过
 >
 > - **哪些靠得住**（part 3）甘油三酯（一种血脂）能降一些。冠心病，好处很小。防中风，没看到明显用处。
-> - **没感觉？**（part 4）凭感觉说不准。血脂变没变，得化验。
-> - **怎么吃**（part 5）标签库记录：一天两粒，随餐 〔未核对〕
-> - **要吃多久**（part 7）开新药、做手术，都先问问。
+> - **没感觉？**（part 4）凭感觉说不准，血脂得化验。
+> - **怎么吃**（part 5）公开标签资料：一天两粒，随餐。没对过你这一瓶。
+> - **要吃多久**（part 7）开新药、做手术，都先问。
 >
-> **读整篇，有碗馄饨**　2026-12-23 整理，药师还没看过
+> **读整篇**　资料整理于 2026-12-23，药师还没看过
 
 **Article: 鱼油吃了没感觉，怎么知道有没有用？**
 
@@ -298,11 +310,11 @@ Conflict left visible: MedlinePlus (Fish 2) is more favourable on heart, stroke 
 
 **1 它到底是什么？**
 
-> 鱼油里有一类油脂，叫 Omega-3，海鱼里多。身体搭脑细胞要用它，自己又造不出来，只能靠吃。[2]
+> 鱼油里有一类油脂，叫 Omega-3，海鱼里多。细胞外面那层膜要用它来搭，大脑和眼睛里尤其多。身体自己造得很少，主要靠吃进来。[2][10]
 
 展开：
 
-听见「脑细胞」三个字，可别盼着多吃就更聪明。记性的事查到哪儿了，写在「哪些好处靠得住」里。
+听见「大脑」两个字，可别盼着多吃就更聪明。记性的事查到哪儿了，写在「哪些好处靠得住」里。
 
 Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时认得这两个名字就行。亚麻籽、核桃里的是另一种，叫 ALA。[1]
 
@@ -320,15 +332,15 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 > **拿得准的：**血里的甘油三酯（一种血脂）会降一些，平均大约 15%。胆固醇和别的血脂，没看到变化。[6]正吃着降脂药的，别拿鱼油顶替。[1]
 >
-> **很小的：**大约 167 个人都多补上一到七年，才少一个人因为冠心病出事。这一条，依据还不牢。[6]
+> **很小的：**大约 167 个人都多补上一到七年，才少一个人冠心病发作。这一条，依据还不牢。[6]
 >
 > **没看到的：**防中风、活得更久，都没看到明显用处。把心梗、中风这些大事加在一起看，也是这样。[6]
 
 展开：
 
-细看甘油三酯那条，试验里用的量有高有低，量越大，降得越多。你这瓶能降多少，说不准。有资料说，本来就偏高的人可能更用得上，这要和医生商量。[1]
+细看甘油三酯那条，试验里用的量有高有低，量越大，降得越多。你这瓶能降多少，说不准。有资料说，本来就偏高的人可能用得上，这要和医生商量。[1]
 
-上面这些数，是把 86 项试验、十六万多人放在一起看出来的。已经有心脏病的人，可能得益多一点。算不算你，让医生来看。[1][6]
+上面这些数，是把 86 项试验、十六万多人放在一起看出来的。有资料说，已经有心脏病的人可能得益，依据还有限，要由医生来看。[1][6]
 
 帮不帮得上记性，还没有定论。有的汇总在没病的人里看到一点苗头。另一份看的是已经得了阿尔茨海默病的人，没看到用处。[1]
 
@@ -348,7 +360,7 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 **5 怎么吃？**
 
-> 公开的标签库里，同名产品的记录写着：一天两粒，随餐。[3] 〔未核对〕 以你手里那瓶的标签为准。
+> 公开的标签库里，同名产品的记录写着：一天两粒，随餐。[3] 〔未核对〕 这是公开标签资料，没对过你这一瓶。以瓶身为准。
 
 展开：
 
@@ -396,10 +408,10 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 **9 这些话从哪儿来？**
 
-> 9 份资料，有的读了全文，有的只读了摘要，2026-12-23 整理。还没给药师看过。
+> 10 份资料，有的读了全文，有的只读了摘要，2026-12-23 整理。还没给药师看过。
 
 1. [NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新](https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know)。全文已读 · 它也引了 2019 年的几份汇总，里面心梗少一些，这里跟第 6 份走。用在：研究得最多的是 EPA 和 DHA，甘油三酯偏高或有心脏病的人，记性，吃鱼和吃胶囊，常见不适
-2. [MedlinePlus 医学百科《Omega-3 脂肪》](https://medlineplus.gov/ency/patientinstructions/000767.htm)。全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐，这几条跟第 5、6 份走。用在：搭脑细胞要用，身体不会造，得靠吃进来
+2. [MedlinePlus 医学百科《Omega-3 脂肪》](https://medlineplus.gov/ency/patientinstructions/000767.htm)。全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐，这几条跟第 5、6 份走。用在：得靠吃进来。它说搭脑细胞要用，这里不照搬，免得听成吃了补脑
 3. [美国 NIH 标签库 321716 号，Nordic Naturals Ultimate Omega](https://api.ods.od.nih.gov/dsld/v9/label/321716)。记录全文已读 · 还没和你这瓶对过。提醒里写的是「血液稀释药」，没点名，华法林、阿司匹林是我们举的例子，1000 是约数。用在：一天两粒、随餐，问医生的提醒，一粒里的三个数
 4. 瓶子正面的照片。已读。用在：1280 是每两粒的数，鱼明胶，还有心脏、大脑和免疫那几个词。对鱼过敏先问，这条是我们加的
 5. [Gencer 等，七项试验的汇总，Circulation 2021](https://pubmed.ncbi.nlm.nih.gov/34612056/)。全文已读（作者稿，准确性审稿人读的），这一稿重读了摘要。用在：房颤略多，量大的更明显。没有一项正好试过这瓶的量
@@ -407,6 +419,7 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 7. [NIH NCCIH《聪明地用补充剂》和补充剂停用与复查的研究笔记（docs/research/04）](https://www.nccih.nih.gov/health/using-dietary-supplements-wisely)。全文已读（写研究笔记时）。用在：手术前早点告诉医生，没找到歇一阵的依据，也没找到固定的期限
 8. [标签库里 11 瓶名叫 Fish Oil 1000 mg 的记录](https://dsld.od.nih.gov/)。记录全文已读 · 搜索结果里靠前的 11 瓶，不是抽样。用在：一粒 300 毫克 Omega-3，九瓶没列 EPA 和 DHA
 9. [Abuknesha 等，35 项试验的汇总，2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13489779/)。全文已打开，读了方法、结果和局限（准确性审稿人读的）· 一位作者在卖 Omega-3 的公司任职。用在：房颤：心脏风险高、量又大的人里明显变多，量小的没看到明显增加
+10. [俄勒冈州立大学 Linus Pauling 研究所《必需脂肪酸》](https://lpi.oregonstate.edu/mic/other-nutrients/essential-fatty-acids)。细胞膜、视网膜和合成几节已读。用在：细胞膜里有这类油脂，大脑和眼睛里多，身体自己造得很少
 
 没读到的：NIH ODS 的鱼油说明（网站拒绝访问），还有这瓶背面的标签。
 
@@ -437,11 +450,11 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 >
 > - **都说助眠**（part 3）甘氨酸镁只读到一项试验，好处很小，还没定论。
 > - **都说防抽筋**（part 3）中老年人的试验里，多半帮不上忙。
-> - **睡好了？**（part 4）未必算它的，没吃镁的人也好了些。
-> - **怎么吃**（part 5）商品页面写：一天一次，随餐 〔未核对〕
+> - **睡好了？**（part 4）未必算它的，没吃镁的也好了些。
+> - **怎么吃**（part 5）还没核实到，看瓶子背面。
 > - **要吃多久**（part 7）当初的事没了，或开了新药，再问。
 >
-> **读整篇**　2026-12-23 整理，药师还没看过
+> **读整篇**　资料整理于 2026-12-23，药师还没看过
 
 **Article: 都说镁助眠、防抽筋，真的吗？**
 
@@ -456,7 +469,7 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 展开：
 
-身体要用它，你倒未必缺。平时吃得不太够的人有，真正缺镁的少见。年纪大了，吸收会差一些。缺没缺，让医生来判断。[1]
+平时吃得不太够的人有，真正缺镁的少见。年纪大了，吸收会差一些。缺没缺，让医生来判断。[1]
 
 饭菜里的镁，大头在深绿色的叶菜。香蕉、牛油果、杏仁、腰果、豆腐、糙米、牛奶里也有。[1]
 
@@ -468,7 +481,7 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 正面还写着心血管健康。这些都是厂家的话。美国有部给普通人看的医学百科，叫 MedlinePlus，上面说镁对高血压、心脏病、糖尿病的作用还在研究，目前不建议为这些病吃镁补充剂。[1]
 
-你要是正为这几样吃着它，就带着瓶子去问问医生。
+为这几样吃着它的，可以带着瓶子问问医生。
 
 **3 两个说法，查过了**
 
@@ -500,11 +513,11 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 **5 怎么吃？**
 
-> 商品页面写：一天一次，随餐。〔未核对〕 正面写的 250 毫克镁，是三粒加起来的。[6]
+> 一天几粒、怎么吃，我们还没核实到。照瓶子背面写的来，有疑问就问药师。正面写的 250 毫克镁，是三粒加起来的。[6]
 
 展开：
 
-那个页面现在打不开，瓶子背面的标签也还没读到，所以先别当准。一天几粒，看背面怎么写，或者拿着瓶子问药师。
+厂家的页面打不开，瓶子背面的标签也还没读到，所以这里先空着。
 
 非得睡前吃吗？那项助眠试验是让人睡前吃的，可没和别的时间比过，睡前是不是更好，说不准。按标签来，有疑问就问药师。
 
@@ -534,15 +547,15 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 
 **8 三粒胶囊，装的都是镁吗？**
 
-> 不全是。镁不单独待着，总要带个搭档，这瓶带的是甘氨酸。分量的大头多半是搭档，名字最后那个「镁」字才是要补的。[8]
+> 不全是。镁不单独待着，总要带个搭档，甘氨酸镁带的就是甘氨酸。名字最后那个「镁」字，说的才是镁。[8]
 
 展开：
 
 搭档有轻有重。氧很轻，氧化镁的粉里六成是镁。甘氨酸重得多，一个镁还要带两个，粉里的镁只占一成四。[8]
 
-〔图〕图下：甘氨酸镁：搭档最重。要是里面全是甘氨酸镁，你这三粒合起来就是这一车。
+〔图〕图下：甘氨酸镁：搭档最重，车也最长。按纯的甘氨酸镁画的，这瓶的背面还没读到。
 
-所以 250 毫克镁，连搭档一起是将近 1800 毫克粉，三粒多半是这么来的。这笔账是按里面全是甘氨酸镁算的，背面要是写着还掺了别的镁，就得重算。
+这瓶里是不是全是甘氨酸镁，要看背面。可以拿着瓶子问药师：「里面有没有掺别的镁？」
 
 买镁的时候，看清那个数说的是镁，还是连搭档一起。粉多粉少，不分高下。
 
@@ -559,7 +572,7 @@ Omega-3 有好几种。鱼油里研究得最多的是 EPA 和 DHA，看标签时
 5. [MedlinePlus 药物信息：环丙沙星、阿仑膦酸钠](https://medlineplus.gov/druginfo/meds/a688016.html)。相关段落已读（写第二稿时）· 两页都没点名镁补充剂。用在：错开时间，问药师
 6. [瓶子正面的照片，和标签库 295321 号（复合维生素）](https://api.ods.od.nih.gov/dsld/v9/label/295321)。照片已读，记录全文已读，还没和瓶子对过。用在：每三粒 250 毫克，肌肉放松、心情平衡、心血管，没提睡觉，高吸收。复合维生素里也有一点镁
 7. 补充剂停用与复查的研究笔记（docs/research/04）。研究笔记，列了各份资料的阅读情况。用在：没找到歇一阵的依据，也没找到固定的期限
-8. [PubChem 分子量记录：氧化镁、柠檬酸镁、甘氨酸镁](https://pubchem.ncbi.nlm.nih.gov/)。记录已读 · 占比是我们自己算的。用在：六成、一成四、将近 1800 毫克
+8. [PubChem 分子量记录：氧化镁、柠檬酸镁、甘氨酸镁](https://pubchem.ncbi.nlm.nih.gov/)。记录已读 · 占比是我们自己算的。用在：六成、一成四
 9. [Schuchardt 与 Hahn，镁的吸收综述，2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5652077/)。全文已读（写第二稿时）· 没有点名甘氨酸镁。用在：搭档是哪种，没大家想的那么要紧
 10. [Mah 等，镁与老年人睡眠的汇总，2021](https://pubmed.ncbi.nlm.nih.gov/33865376/)。只读了摘要（准确性审稿人读的）· 质量低，有的很低。用在：151 位老年人，入睡快了大约 17 分钟
 11. [Schuette 等，甘氨酸镁和氧化镁的比较，1994](https://pubmed.ncbi.nlm.nih.gov/7815675/)。只读了摘要（准确性审稿人读的）· 12 个做过肠道手术的人。用在：不伤肠胃：这一项里，比氧化镁好受些

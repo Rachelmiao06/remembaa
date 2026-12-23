@@ -18,6 +18,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - An incomplete check is never presented as proof of safety. No overall safety score.
 - A day without a record is "not recorded", never "missed".
 - Data stays on the device. No health information or photo goes to an external service.
+- Before any release, a pharmacist has reviewed every explanation (precautions, evidence, directions). Until then each article says it was not reviewed.
 
 ## Status words used below
 - **Prototype**: must work in the current prototype, with local data.
