@@ -120,3 +120,17 @@
   - Not: Sharing sensitive context with family by default
   - Scope: Journal, supplement details, onboarding, Today
   - Source: conversation
+
+- 2026-12-22 · Rebuild onboarding in three stages, in a separate preview
+  - Decision: A revised first-time flow runs at /onboarding-2 beside the existing one: add supplements, review the identified products, personalize the routine, then the proposed routine shown in the real Today layout with verification as part of that review. Optional personalization and family sharing move to later. Copy is cut to short, natural Chinese, with one demo-mode indicator in place of repeated explanations.
+  - Why: The first version had too much friction, too much explanatory copy and overly heavy type, and did not feel clear, effortless or premium.
+  - Not: Removing safety checks to reduce the number of screens
+  - Not: New features at this stage
+  - Scope: Onboarding
+  - Source: conversation
+
+- 2026-12-22 · Keep serif type for the wordmark and editorial moments only
+  - Decision: Functional interface text uses PingFang SC (the system sans-serif): page headings 26–28px semibold, question labels 18–20px medium, body 16–17px, secondary 14–15px, buttons 17px medium. The expressive serif stays for the 记得咩？ wordmark (40–44px) and occasional editorial moments. Not every heading or option is bold; heavy black dividers give way to spacing and alignment.
+  - Why: The heavy serif was overused.
+  - Scope: Onboarding first; other screens when you ask
+  - Source: conversation

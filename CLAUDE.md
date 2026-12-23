@@ -29,7 +29,7 @@ Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm 
 | `src/lib/reminders.ts`, its test, `docs/NOTIFICATIONS.md` | Notification Logic |
 | `src/features/today/` | Today Builder |
 | `src/features/journal/` | Journal Builder |
-| `src/features/onboarding/` | Onboarding Builder |
+| `src/features/onboarding/`, `src/features/onboarding2/`, `docs/design/onboarding-review.md` | Onboarding Builder |
 | `src/features/preview/` | Visual QA |
 | `src/lib/store.ts`, `src/lib/day.ts`, `src/app/`, `src/features/shell/`, `src/components/ProductSlot.tsx`, `src/features/journey/`, `CLAUDE.md`, `docs/SPEC.md`, `docs/DECISIONS.md`, `package.json` | Main agent |
 | `src/features/setup/`, `src/features/routine/`, `src/features/reminder/` | Iteration-1 draft. Read for reference; the main agent moves or retires it. |
@@ -38,7 +38,7 @@ Shared files change one owner at a time. Need a change in a file you do not own:
 Only the main agent commits, switches branches or starts the dev server.
 
 ## Shared contracts (read before building a page)
-- Routes: `/` Today, `/journal` Journal, `/onboarding` first-time flow, `/preview` component preview, `/draft` old draft. A feature exports one client component and manages its own sub-views (sheets, detail pages) in local state.
+- Routes: `/` Today, `/journal` Journal, `/onboarding` first-time flow, `/onboarding-2` revised first-time flow (preview), `/preview` component preview, `/draft` old draft. A feature exports one client component and manages its own sub-views (sheets, detail pages) in local state.
 - Wrap a tab screen in `AppShell` from `@/features/shell/AppShell` (`tab="today"` or `"journal"`); flows use `tab={null}`.
 - State: only `useStore`, `update`, `updateItem`, `updateProfile`, `mark`, `unmark`, `setMedAnswers` from `@/lib/store`. No second store, no direct localStorage.
 - Day and slots: `dayOf`, `slotsOf`, `included`, `answers` from `@/lib/day`. Intake states: `@/lib/intake`. Explanations: `@/lib/literacy`. Questions and overlaps: `@/lib/schedule`.
