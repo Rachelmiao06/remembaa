@@ -216,3 +216,18 @@
   - Not: New features; more disconnected prototypes; repeated reviews of the same material
   - Scope: Whole project until V1 is complete or blocked
   - Source: conversation
+
+- 2026-12-23 · Declutter Today and the Journal: serif mastheads, one status per row, a coloured timeline
+  - Decision: Today and the Journal keep their layout and lose boxes, row lines and most underlines. Date, times and headings use the serif face; names and body stay rounded. The timeline is a thin grey line with coloured nodes: butter for morning, pink for afternoon, blue for evening, sage for done. Each row shows one main status. A small amber information icon marks a supplement with pharmacist questions and opens them; important safety warnings stay visible. A verified amount is always shown on Today with its instructions. The bottle and the name both open the details.
+  - Why: "保留现有设计的 80%，做一次 visual decluttering（视觉减负）就够了。" "Do not sacrifice essential execution information for visual simplicity."
+  - Not: A new visual direction; boxes and card grids; the large first-version date header; a colour block per time slot
+  - Scope: Today, Journal, shared tokens
+  - Source: conversation
+  - Replaces: "Typeface set A" for dates, times and headings; the Today explanation line shown on each row; pink for articles and blue for the Journal as colour meanings
+
+- 2026-12-23 · Move the Today timeline with scrolling: gradient line, highlighter strokes, a sleeping sheep
+  - Decision: On Today a coloured line draws along the timeline as the page scrolls and reverses on the way up. Each time gets a highlighter stroke in its colour when its group is read. A node pops once when passed. In the evening group a sleeping sheep rests at the end of the timeline. Scrolling never changes a record, a reminder or the mark of the real current time. All of it follows the 小羊动一动 switch and the reduce-motion setting.
+  - Why: "I want to physically scroll through each version and feel the difference." Chosen after the preview: "B + sleeping sheep".
+  - Not: The afternoon sheep peeking at the pink node; scroll snapping; animated product pictures or body text
+  - Scope: Today
+  - Source: conversation
