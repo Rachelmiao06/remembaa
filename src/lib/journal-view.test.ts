@@ -20,6 +20,6 @@ test("a link to a part of the text opens the text, and checking the bottle opens
 });
 
 test("the address of a view opens that view", () => {
-  const views: View2[] = [{ name: "index" }, { name: "article", id: "extra-3" }, { name: "calendar" }, { name: "about" }, { name: "about", part: "medicines" }, { name: "about", part: "context" }, { name: "article", id: "omega", check: true }, { name: "health" }, { name: "health", part: "medicines" }, { name: "health", part: "context" }, { name: "reminders" }, { name: "article", id: "omega", tab: "learn" }, { name: "family" }, { name: "family-preview" }, { name: "review" }, { name: "add" }];
+  const views: View2[] = [{ name: "index" }, { name: "article", id: "extra-3" }, { name: "calendar" }, { name: "about" }, { name: "about", part: "medicines" }, { name: "about", part: "context" }, { name: "article", id: "omega", check: true }, { name: "health" }, { name: "health", part: "medicines" }, { name: "health", part: "context" }, { name: "reminders" }, { name: "article", id: "omega", tab: "learn" }, { name: "family" }, { name: "backup" }, { name: "review" }, { name: "add" }];
   for (const v of views) assert.deepEqual(at(hrefOf(v).split("?")[1] ?? ""), v);
 });

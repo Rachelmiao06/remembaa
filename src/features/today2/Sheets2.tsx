@@ -8,6 +8,7 @@ import type { RowVM } from "@/features/today/model";
 import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { answers, isKnown } from "@/lib/day";
 import { ExplainSheet } from "@/features/explain/ExplainSheet";
+import { KindGuide, guideOf } from "@/features/explain/KindGuide";
 import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
@@ -49,6 +50,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
   const id = row?.id ?? null;
   const known = id !== null && isKnown(id);
   const explained = known && explanationOf(id) !== null;
+  const guide = id !== null && !known ? guideOf(state, id) : null;
   const sheet = known && !explained ? sheetFor(id) : null;
   const check = known ? applicableQuestions([byId(id)], answers(state)) : null;
   const confirmed = row?.amountStatus === "confirmed";
@@ -61,7 +63,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           <span className="flex items-center gap-1"><Icon name="look" className="size-[1.125rem]" />{C.zoom}</span>
         </button>
       ) : null}
-      {id && explained ? <ExplainSheet key={id} id={id} state={state} confirmed={confirmed} /> : row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
+      {id && explained ? <ExplainSheet key={id} id={id} state={state} confirmed={confirmed} /> : id && guide ? <KindGuide s={state} id={id} guide={guide} short /> : row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
       <ThisTime row={row} record={record} />
       {row && !known ? (
         <>
@@ -69,11 +71,13 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
             <h3 className={TYPE.secondary}>{T.unknownAmount}</h3>
             <p className="break-words text-ink-soft">{row.amountText} <StatusMark status="unverified" className="ml-1" /></p>
           </section>
-          <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
-            <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
-            <p className="mt-1">{T.unknownAsk}。</p>
-            <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
-          </section>
+          {guide ? null : (
+            <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
+              <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
+              <p className="mt-1">{T.unknownAsk}。</p>
+              <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+            </section>
+          )}
         </>
       ) : null}
       {row && known ? (
@@ -124,7 +128,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           </div>
         ))}
       </section> : null}
-      {id && !explained ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known ? T.readAll : T.unknownManage}</QuietLink> : null}
+      {id && !explained ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known || guide ? T.readAll : T.unknownManage}</QuietLink> : null}
     </CalmSheet>
   );
 }

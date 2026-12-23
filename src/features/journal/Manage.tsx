@@ -8,6 +8,7 @@ import { Button, FieldRow, Fold, Group, Notice, Picks, Segments, TextButton, TYP
 import { FOOD_NAME, WHY_NAME } from "@/features/secondary/labels";
 import { toLookUp } from "@/lib/combo";
 import { isKnown, placementOf } from "@/lib/day";
+import { panelOf } from "@/lib/label";
 import type { WhyStarted } from "@/lib/profile";
 import { moveItem, removeCustom, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
 import { byId, type Food } from "@/lib/supplements";
@@ -43,12 +44,51 @@ function CheckForm({ s, id, today }: { s: State; id: string; today: string | nul
   );
 }
 
+/** The amounts on the facts panel, copied by the person. Optional, and one at a time: what stays empty stays unknown. */
+function PanelForm({ s, id, today }: { s: State; id: string; today: string }) {
+  const saved = panelOf(s.items[id].panel);
+  const [serving, setServing] = useState(saved ? String(saved.serving) : "");
+  const [text, setText] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(saved?.amounts ?? {}).map(([k, v]) => [k, String(v)])));
+  const [note, setNote] = useState<string | null>(null);
+  const list = byId(id).ingredients;
+  const save = () => {
+    const n = Number(serving);
+    if (!Number.isInteger(n) || n < 1 || n > 20) { setNote(ITEM.panelBadServing); return; }
+    const filled = list.filter((i) => text[i.key]?.trim());
+    const bad = filled.find((i) => !(Number(text[i.key]) > 0 && Number(text[i.key]) <= 100_000));
+    if (bad) { setNote(ITEM.panelBad(bad.nameZh)); return; }
+    if (!filled.length) { setNote(ITEM.panelNone); return; }
+    updateItem(id, { panel: { serving: n, amounts: Object.fromEntries(filled.map((i) => [i.key, Number(text[i.key])])), on: today } });
+    setNote(ITEM.panelSaved);
+  };
+  const row = (label: string, value: string, onChange: (v: string) => void, whole = false) => (
+    <label key={label} className="mt-3 flex min-h-(--tap) items-center justify-between gap-4">
+      <span className="min-w-0">{label}</span>
+      <input type="text" inputMode={whole ? "numeric" : "decimal"} maxLength={8} value={value} onChange={(e) => { onChange(e.target.value.replace(/，|,/g, ".")); setNote(null); }} className={`${css.field} w-[6rem] shrink-0 text-center lining-nums`} />
+    </label>
+  );
+  return (
+    <>
+      <p className={TYPE.secondary}>{ITEM.panelLead}</p>
+      {row(ITEM.panelServing(byId(id).unit), serving, setServing, true)}
+      {list.map((i) => row(ITEM.panelAmount(i.nameZh, ITEM.panelUnits[i.unit]), text[i.key] ?? "", (v) => setText({ ...text, [i.key]: v })))}
+      <p aria-live="polite" className={`mt-3 ${TYPE.secondary}`}>{note}</p>
+      <Button onPress={save} className="mt-2 w-full">{ITEM.panelSave}</Button>
+      {saved ? <TextButton onPress={() => { updateItem(id, { panel: undefined }); setServing(""); setText({}); setNote(null); }}>{ITEM.panelClear}</TextButton> : null}
+    </>
+  );
+}
+
 /** Kept as a details element with this id: 我的补剂搭配 opens a page with ?check=1 and lands here. */
 export function CheckBottle({ s, id, today, locked }: { s: State; id: string; today: string | null; locked?: boolean }) {
+  const facts = !locked && today && byId(id).ingredients.length > 0;
   return (
+    <>
     <Fold id="check-bottle" title={ITEM.check} summary={s.items[id].verified ? ITEM.checked : ITEM.checkOpen}>
       {locked ? <p className={TYPE.secondary}>{ITEM.checkLocked}</p> : <CheckForm s={s} id={id} today={today} />}
     </Fold>
+    {facts ? <Fold id="facts-panel" title={ITEM.panel} summary={panelOf(s.items[id].panel) ? ITEM.panelDone : ITEM.panelOpen}><PanelForm s={s} id={id} today={today} /></Fold> : null}
+    </>
   );
 }
 
@@ -135,7 +175,7 @@ export function Status({ s, id, onRemoved }: { s: State; id: string; onRemoved?:
       {held ? <FieldRow type="date" label={NOTES.askOnLabel} note={NOTES.askOnNote} value={held.askOn ?? ""} onChange={(d) => updateProfile(askOnPatch(s, id, d))} /> : null}
       {isKnown(id) ? (
         <div className="mt-3">
-          <TextButton onPress={() => { updateItem(id, { verified: false, backPhoto: false }); setNewBottle(true); }}>{ITEM.newBottle}</TextButton>
+          <TextButton onPress={() => { updateItem(id, { verified: false, backPhoto: false, panel: undefined }); setNewBottle(true); }}>{ITEM.newBottle}</TextButton>
           <p aria-live="polite" className={TYPE.meta}>{newBottle && !s.items[id].verified ? ITEM.newBottleDone : ITEM.newBottleNote}</p>
         </div>
       ) : <Remove name={s.items[id].name} id={id} onRemoved={onRemoved} />}

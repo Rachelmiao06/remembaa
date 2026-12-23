@@ -2,7 +2,7 @@
 import { SUPPLEMENTS, type MomentId, type Supplement } from "./supplements.ts";
 import { allowedMoments, buildDay, type Answers, type Item, type Moment } from "./schedule.ts";
 import type { ItemState, ReminderDay, State } from "./store.ts";
-import { keepFacts, withKept, type Picked } from "./label.ts";
+import { keepFacts, withKept, withPanel, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
 import { entryOn, readVersions, stateOn, type DayState, type ScheduleEntry } from "./plan-schedule.ts";
@@ -17,7 +17,7 @@ export function answers(s: State): Answers {
 
 /** The samples in the list, each with the label facts that were kept when it joined the routine. */
 export function included(s: State): Supplement[] {
-  return SUPPLEMENTS.filter((x) => s.items[x.id].included).map((x) => withKept(x, s.items[x.id].kept));
+  return SUPPLEMENTS.filter((x) => s.items[x.id].included).map((x) => withPanel(withKept(x, s.items[x.id].kept), s.items[x.id].panel));
 }
 
 /**

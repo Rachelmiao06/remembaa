@@ -27,19 +27,19 @@ function Todo({ children, name, onPress, dotted }: { children: ReactNode; name: 
 
 /**
  * One supplement: the bottle, its name with the amount, one line under it, its own checkbox.
- * The line says what it is, and once recorded what was recorded. An amount nobody compared with the bottle is dotted
- * and opens the check; one nobody could read has no number, only the way to check it. A supplement the
+ * The line says what it is, and once recorded what was recorded. An amount nobody compared with the bottle says so,
+ * is dotted and opens the check; one nobody could read has no number, only the way to check it. A supplement the
  * person typed in has no number at all: their own words, or 照瓶身, stand there. The bottle and the name open the
  * sheet with everything else; the "i" opens it at what to ask a pharmacist.
  */
 export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: Row2Actions }) {
   const rec = r.record;
   /* What to ask a pharmacist. For a typed one, and for one nobody researched, that is itself the thing to say. */
-  const ask = !r.known ? T.unknownAsk : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
+  const ask = !r.known ? (!r.kindRead ? T.unknownAsk : r.questions > 0 ? T.askPharmacist(r.questions) : null) : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
   const open = () => actions.onExplain(r);
   const unrecorded = !r.known ? <><span className="break-words">{r.amountText}</span> <StatusMark status="unverified" className="ml-1" /></>
     : !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>
-    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)} dotted>{explanationOf(r.id)?.directionsUnread ? C.verify : <>{C.dose(r.amount, r.unit)}<span className="sr-only">，未核对，{C.verify}</span></>}</Todo>
+    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)} dotted>{explanationOf(r.id)?.directionsUnread ? C.verify : C.unchecked(r.amount, r.unit)}</Todo>
     : C.dose(r.amount, r.unit);
   return (
     <div className="grid grid-cols-[2.75rem_1fr_3rem] items-center gap-x-3 py-2">

@@ -84,6 +84,36 @@ export function withKept(x: Supplement, kept: KeptFacts | undefined): Supplement
   return { ...x, ...Object.fromEntries(ROUTINE_FACTS.filter((k) => kept[k] !== undefined).map((k) => [k, kept[k]])) };
 }
 
+/**
+ * What the person copied from the facts panel on the back of their bottle: how many make one serving, and the amounts in it.
+ * Only what was filled in is here. An amount left empty stays "not known", never zero.
+ */
+export type PanelRead = { serving: number; amounts: Record<string, number>; on: string };
+
+/** A whole serving of 1 to 20, and amounts above zero. Anything else, damaged saves included, counts as not read. */
+export function panelOf(v: unknown): PanelRead | null {
+  if (!isObj(v) || !Number.isInteger(v.serving) || (v.serving as number) < 1 || (v.serving as number) > 20 || !isObj(v.amounts) || typeof v.on !== "string") return null;
+  const amounts = Object.fromEntries(Object.entries(v.amounts).filter((x): x is [string, number] => typeof x[1] === "number" && Number.isFinite(x[1]) && x[1] > 0 && x[1] <= 100_000));
+  return Object.keys(amounts).length ? { serving: v.serving as number, amounts, on: v.on } : null;
+}
+
+/**
+ * The supplement with those amounts in place of the ones found elsewhere. Another number for the serving makes every
+ * amount per serving a different fact, so one that was not filled in is then unknown, not the old one.
+ */
+export function withPanel(x: Supplement, read: unknown): Supplement {
+  const p = panelOf(read);
+  if (!p) return x;
+  const source = { kind: "user-confirmed" as const, note: p.on };
+  const same = x.facts.servingUnits.value === p.serving;
+  return {
+    ...x,
+    facts: { ...x.facts, servingUnits: { value: p.serving, status: "confirmed", source } },
+    ingredients: x.ingredients.map((i) => (p.amounts[i.key] !== undefined ? { ...i, perServing: { value: p.amounts[i.key], status: "confirmed" as const, source } }
+      : same ? i : { ...i, perServing: { value: null, status: "unverified" as const, source: { kind: "not-read" as const } } })),
+  };
+}
+
 type Meta = Pick<IndexMeta, "source" | "dataDate" | "retrievedOn" | "zipSha256">;
 
 const codesOf = (p: Pack) => p.codes.split(",").filter(Boolean);

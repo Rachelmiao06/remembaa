@@ -81,8 +81,8 @@ function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
   const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${at[0].time}`;
   const amount = !x.known ? (s.items[x.id].amountText?.trim() || UNKNOWN.amount)
-    : !x.verified && explanationOf(x.id)?.directionsUnread ? J.pending : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
-  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.known && x.verified ? amount : <Unverified>{amount}<span className="sr-only">，未核对</span></Unverified>}</span>;
+    : !x.verified && explanationOf(x.id)?.directionsUnread ? J.pending : !x.verified ? J.unchecked(s.items[x.id].amount, byId(x.id).unit) : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
+  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.known && x.verified ? amount : <Unverified>{amount}{x.known ? null : <span className="sr-only">，未核对</span>}</Unverified>}</span>;
 }
 
 function stateOf(s: State, x: RoutineItem, today: string | null): string | null {
@@ -115,7 +115,6 @@ function List({ s, today, open }: Props) {
   return (
     <Section title={J.list} action={<button type="button" aria-label={J.addAria} onClick={() => open({ name: "add" })} className={`${PLAIN} flex min-h-(--tap) items-center gap-1 ${TYPE.secondary} text-ink!`}><Icon name="plus" className="size-[1.125rem]" />{J.add}</button>}>
       {shown.length ? <ul className="mt-1">{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
-      {shown.some((x) => !x.verified) ? <p className={`mt-1 ${TYPE.meta}`}><Unverified>{J.dotted}</Unverified> {J.dottedMeans}</p> : null}
       {archived.length ? <><h3 className={`pt-4 ${TYPE.secondary}`}>{J.archived}</h3><ul>{archived.map(row)}</ul></> : null}
     </Section>
   );
@@ -169,8 +168,9 @@ export function Index2({ s, today, open }: Props) {
       <Section title={J.settings}>
         <NavRow label={J.reminders} value={p.remindersOn ? (onPhone ? ABOUT.on : J.inApp) : J.off} onPress={() => open({ name: "reminders" })} />
         {onPhone ? null : <NavRow label={J.phoneReminder} value={J.phoneReminderHow} href="/alarm-poc" />}
-        <NavRow label={J.family} value={J.familySoon} onPress={() => open({ name: "family" })} />
+        <NavRow label={J.family} value={J.familyHow} onPress={() => open({ name: "family" })} />
         {note ? <figure className="mb-2 border-l-(length:--bar) border-blue pl-3"><figcaption className={TYPE.meta}>{J.familyNote}</figcaption><blockquote className={TYPE.body}>{note}</blockquote></figure> : null}
+        <NavRow label={J.backup} value={s.backedUpOn ? J.backedUp(s.backedUpOn) : J.notBackedUp} onPress={() => open({ name: "backup" })} />
         <SwitchRow label={J.tips} note={J.tipsNote} on={p.tipsOn} onChange={(tipsOn) => updateProfile({ tipsOn })} />
         <SheepSetting s={s} />
       </Section>

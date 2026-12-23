@@ -125,7 +125,7 @@ test("context: saved and read back, private, feeds the questions, changes no sch
 });
 
 test("the family preview is exactly summaryForFamily, whatever was chosen earlier, and holds nothing personal", async () => {
-  const o = await open({ ...mine, extras: ["辅酶Q10"], who: "other", callName: "妈", medsNote: "华法林" });
+  const o = await open({ ...mine, extras: ["辅酶Q10"], who: "other", callName: "妈咪", medsNote: "华法林" });
   o.store.placeItem("extra-1", "morning", T);
   o.store.mark(T, "morning:extra-1", "taken", T);
   o.store.updateProfile({ why: { omega: "doctor" } });
@@ -137,7 +137,7 @@ test("the family preview is exactly summaryForFamily, whatever was chosen earlie
   o.store.updateProfile({ sharing: { on: true, withName: "小满", dailySummary: true, routineChanges: false } });
   const s = o.s();
   const on = familyView(s, T);
-  assert.deepEqual(on.summary, summaryForFamily({ ...reminderStateOf(s, T), sharing: s.profile.sharing, callName: "妈" }));
+  assert.deepEqual(on.summary, summaryForFamily({ ...reminderStateOf(s, T), sharing: s.profile.sharing, callName: "妈咪" }));
   assert.deepEqual(on.summary?.lines, off.summary?.lines);
   assert.equal(on.summary?.counts.taken, 1);
   assert.deepEqual(on.context, []);

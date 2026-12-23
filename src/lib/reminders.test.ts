@@ -220,7 +220,7 @@ test("5: unrecorded, skipped, unsure and taken stay four different things", () =
 // --- 6. Quiet rules ---------------------------------------------------------
 
 test("6: nothing before the day's first moment", () => {
-  const family = { callName: "妈", greeting: true, message: { id: "m1", at: "06:10", from: "小满" } };
+  const family = { callName: "妈咪", greeting: true, message: { id: "m1", at: "06:10", from: "小满" } };
   const rs = nextReminders(make({ family }), at("06:15"));
   assert.deepEqual(dueNow(rs, at("06:15")), []);
   assert.deepEqual(dueNow(rs, at("08:29")), []);
@@ -272,7 +272,7 @@ test("6: after the day ends everything unrecorded stays unrecorded", () => {
 
 test("7: privacy mode shows no supplement names and no health words", () => {
   const HEALTH = ["吃", "药", "服", "补充剂", "保健", "维生素", "胶囊", "粒", "片", "健康", "剂量", "饭", "餐", "样"];
-  const family = { callName: "妈", greeting: true, message: { id: "m1", from: "小满" } };
+  const family = { callName: "妈咪", greeting: true, message: { id: "m1", from: "小满" } };
   let s = make({ settings: { remindersOn: true, privacy: true }, family });
   const seen: Reminder[] = [];
   for (const time of ["08:30", "09:10", "09:45", "11:00", "15:30", "19:00", "20:10"]) {
@@ -285,7 +285,7 @@ test("7: privacy mode shows no supplement names and no health words", () => {
     assert.equal(r.privacy, true);
     assert.equal(r.title, "记得咩？");
     assert.ok(r.body === "该看看今天的安排啦" || (r.kind === "family-message" && r.body === STRINGS.privacyFamilyBody));
-    for (const word of [...NAMES, ...HEALTH, "妈", "小满"]) assert.ok(!`${r.title}${r.body}`.includes(word), word);
+    for (const word of [...NAMES, ...HEALTH, "妈咪", "小满"]) assert.ok(!`${r.title}${r.body}`.includes(word), word);
   }
 });
 
@@ -299,17 +299,17 @@ test("7: with privacy off, names and count are shown", () => {
 // --- 8. Family --------------------------------------------------------------
 
 test("8: a family setup adds a warm greeting with the call name", () => {
-  const family = { callName: "妈", greeting: true };
+  const family = { callName: "妈咪", greeting: true };
   const rs = nextReminders(make({ family }), at("08:30"));
-  assert.equal(rs[0].title, "妈，早饭吃过了吗？");
-  assert.equal(rs[1].title, "妈，来看看今天的安排吧。");
-  assert.equal(rs[2].title, "妈，晚饭吃过了吗？");
-  assert.equal(nextReminders(make({ family: { callName: "妈", greeting: false } }), at("08:30"))[0].title, "早饭后 · 08:30");
+  assert.equal(rs[0].title, "妈咪，早饭吃好了吗？");
+  assert.equal(rs[1].title, "妈咪，来看看今天的安排吧。");
+  assert.equal(rs[2].title, "妈咪，晚饭吃好了吗？");
+  assert.equal(nextReminders(make({ family: { callName: "妈咪", greeting: false } }), at("08:30"))[0].title, "早饭后 · 08:30");
   assert.equal(nextReminders(make(), at("08:30"))[0].title, "早饭后 · 08:30");
 });
 
 test("8: a family message is its own notice, with no intake status and no guilt", () => {
-  const family = { callName: "妈", greeting: true, message: { id: "m1", at: "10:00", from: "小满" } };
+  const family = { callName: "妈咪", greeting: true, message: { id: "m1", at: "10:00", from: "小满" } };
   let s = deliver(make({ family }), "08:30").state;
   const rs = nextReminders(s, at("10:00"));
   const notice = rs.filter((r) => r.kind === "family-message");
@@ -336,12 +336,12 @@ test("8: the family summary is built only from what the person chose to share", 
   assert.equal(summaryForFamily({ ...s, sharing: { ...sharing, on: false } }), null);
   assert.equal(summaryForFamily({ ...s, sharing: { ...sharing, dailySummary: false } }), null);
 
-  const counts = summaryForFamily({ ...s, sharing, callName: "妈" }) as FamilySummary;
+  const counts = summaryForFamily({ ...s, sharing, callName: "妈咪" }) as FamilySummary;
   assert.equal(counts.to, "小满");
   assert.equal(counts.items, undefined);
   assert.deepEqual(counts.counts, { taken: 1, skipped: 1, unsure: 0, unrecorded: 3 });
   for (const name of NAMES) assert.ok(!counts.text.includes(name), name);
-  assert.equal(counts.text, ["妈 2026-12-22 的记录", "记了吃过的：1 次", "说了这次不吃的：1 次", "还没有记录的：3 次", "没有记录只是还没记，不代表没吃。"].join("\n"));
+  assert.equal(counts.text, ["妈咪 2026-12-22 的记录", "记了吃过的：1 次", "说了这次不吃的：1 次", "还没有记录的：3 次", "没有记录只是还没记，不代表没吃。"].join("\n"));
 
   const chosen = summaryForFamily({ ...s, sharing, sharedIds: ["omega"], shareNames: true }) as FamilySummary;
   assert.deepEqual(chosen.items?.map((i) => i.id), ["omega", "omega"]);
@@ -374,9 +374,9 @@ test("no string the module can produce scolds, rushes or says missed", () => {
   const templates = new Set<string>(Object.values(STRINGS));
   const produced = new Set<string>();
   for (const key of Object.keys(STRINGS) as StringKey[]) {
-    produced.add(fill(key, { label: "早饭后", time: "08:30", n: 2, names: "鱼油、镁", call: "妈", from: "小满", date: D }));
+    produced.add(fill(key, { label: "早饭后", time: "08:30", n: 2, names: "鱼油、镁", call: "妈咪", from: "小满", date: D }));
   }
-  const families = [undefined, { callName: "妈", greeting: true, message: { id: "m1", from: "小满" } }, { callName: "", greeting: true, message: { id: "m2" } }];
+  const families = [undefined, { callName: "妈咪", greeting: true, message: { id: "m1", from: "小满" } }, { callName: "", greeting: true, message: { id: "m2" } }];
   const presses = [null, { kind: "later", minutes: 10 }, { kind: "later", minutes: 30 }, { kind: "meal" }] as const;
   for (const privacy of [false, true]) {
     for (const family of families) {

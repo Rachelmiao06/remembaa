@@ -70,9 +70,9 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: reliable delivery on iPhone and Android in mainland China (see `docs/REMINDERS.md`).
 
 ### 10. Family sharing and consent
-- Prototype: not available, and labelled so (预览，尚未开放). There is no switch, because nothing can be sent. A page shows what a family member would see, built from the records on this phone. A note can be typed on this same phone.
+- V2: a small picture and its text, made on this phone, that the person shares themselves. Counts only; a supplement's name only when picked for that picture; never medicines, amounts, conditions, period dates or notes. A family note can be typed on this same phone.
 - Simulated: all of it. The app has no server and no account; nothing leaves the device.
-- Future milestone, not started: invite and connect a family member; sharing across devices by consent; a daily summary of what was recorded; messages, photos and voice notes from family; permission that can be withdrawn at any time, with health information private. Needs a server, accounts and the owner's approval first.
+- Not planned (owner, 2026-12-23: no accounts, invitations or remote access). If it is ever wanted: invite and connect a family member; sharing across devices by consent; a daily summary of what was recorded; messages, photos and voice notes from family; permission that can be withdrawn at any time, with health information private. Needs a server, accounts and the owner's approval first.
 
 ### 11. Product identification and imagery
 - Prototype: each product appears as a clean cutout with recorded provenance and match level; a picture match never verifies a dose.
@@ -81,7 +81,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 
 ### 12. Data persistence and privacy
 - Prototype: selections, edits and records survive a reload; the person's photo stays in memory only; nothing is transmitted.
-- Production: backup or transfer between devices, with the person's consent.
+- V2: backup to a file with an optional password, and restore with a preview (`src/lib/backup.ts`). A cloud copy is not built: `docs/CLOUD-BACKUP.md`.
 
 ### 13. Mobile usability and accessibility
 - Prototype: every flow works at 390 × 844, 375 × 667 and 430 × 932 without sideways scrolling; tap targets at least 44px; readable contrast; reduced-motion respected; usable with larger text.

@@ -5,7 +5,7 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 ## Run
 - `npm run dev -- --port 3210` (in the Claude app: the `pill-reminder` entry in `.claude/launch.json`)
 - Checks: `npm run typecheck`, `npm run lint`, `npm test`
-- Test copy with its own storage: http://127.0.0.1:3210/ . The owner's own preview is http://localhost:3210/ : do not clear its storage.
+- The owner's phone preview is http://192.168.1.26:3220/, served from a copy of the last tested commit. Never clear its storage, and test on another port.
 - Dev clock: add `?now=HH:MM`. It changes the displayed time only; records keep the real time.
 
 ## Where things are
@@ -22,17 +22,17 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - One preview. Change the product in place; add no new preview routes.
 - A change against an entry in `docs/DECISIONS.md` needs the owner's yes first.
 
-## Open work, in order
-1. Done: search and barcode reading are in the add screen, and a pick keeps its label record (`src/lib/label.ts`).
-2. iPhone session with the owner: reminder test, Safari, camera barcode.
-3. Evidence layer steps 5 to 12, after the owner's yes.
+## Branches
+V1 is `claude/v1-release-usability-testing-87c674`, V2 is `claude/v2` (contains V1). `iteration-1` and `main` are behind. Nothing is pushed.
+
+## Open work
+See `STATUS.md`. A real iPhone session with the owner is the one thing that cannot be done here.
 
 ## Known limits
 - Supplements paused before the history fix have no pause date; their earlier unrecorded days stay missing.
 - The other three supplements, onboarding and the daily tip still use the earlier explanation text.
 - `StatusMark` says 未核对 where screens say 用量待核对.
 - Someone who set up with the demo set before the demo was kept apart (`enterDemo` in `src/lib/store.ts`) keeps those days' records, marked 示例. New demos never reach the real records.
-- Git: all work is on `iteration-1`. `main` is behind; nothing is merged or pushed. No GitHub repository exists.
 
 ## Product search and barcode
 - In the add screen (`src/features/onboarding2/AddPanel.tsx`): `LabelResults` under the search field, `BarcodeFinder` and `LabelTextFinder` when the field is empty. A pick calls `addCustom(itemName, picked)` and keeps the label record: identified, label, bottle (`src/lib/label.ts`). Adding the typed name is always offered beside the results.
@@ -45,10 +45,10 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 
 ## 我的补剂搭配
 - `src/lib/combo.ts` sorts what `routineView` found into findings, bottles to check, and limits. `src/features/planning/ComboPage.tsx` shows them; wording is in `COMBO` in `content.ts`.
-- What is not confirmed is worded as possible. A next step opens the bottle its text names. Ingredient amounts cannot be entered yet: the check form only says what to look up.
+- What is not confirmed is worded as possible. A next step opens the bottle its text names. Amounts are typed in 成分表 on the supplement's page (`item.panel`, applied in `included()` by `withPanel`).
 
 ## Secondary screens
-- Merged from `claude/pill-reminder-ux-overhaul-56aa7d` (944e84d): profile, 用药与健康状况 (`?v=health`), 服用提醒 (`?v=reminders`), 家人共享, one supplement (服用管理 / 补剂说明 `&t=learn`), calendar page. Details and the old/new wording: `docs/design/phase2-handover.md`.
+- Merged from `claude/pill-reminder-ux-overhaul-56aa7d` (944e84d): profile, 用药与健康状况 (`?v=health`), 服用提醒 (`?v=reminders`), one supplement (服用管理 / 补剂说明 `&t=learn`), calendar page. Details and the old/new wording: `docs/design/phase2-handover.md`.
 - Its `/proposal` pages were left out: no new preview routes. `docs/design/ux-proposal.md` is kept for reference.
 - 健康目标 is hidden; saved answers stay.
 - Still in the older, spoken wording: `schedule.ts`, `reminders.ts`, `literacy.ts`, `safety.ts`, the search and barcode texts, and the articles of BioSil, 茶氨酸 and 复合维生素.
@@ -58,3 +58,8 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - `src/features/today2/taps.ts`: a tick comes off without a question; a double tap is ignored for 600 ms; ticking again within two minutes brings back the first time. "Skipped" and "unsure" still ask.
 - `InkLine.tsx` draws the timeline and fills it with scrolling. On a screen where the page does not scroll, the whole line is coloured. All motion follows 小羊动一动 and reduced motion.
 - Titles of the secondary screens and of 我的补剂搭配 still use the rounded face, not the serif one: open for the owner.
+
+## Sharing, backup, plans
+- `src/lib/share-summary.ts` decides what a family picture may say; `src/features/share/picture.ts` draws it. Keep every new personal field out of the first file.
+- `src/lib/backup.ts` is pure; only `store.ts` writes. A new top-level field of `State` is in the backup by itself; a new table in `profile` keyed by supplement id is merged by `mergeProfile`.
+- `scheduleState` in `src/lib/day.ts` is the one answer to "may this remind today". Only `due` may.

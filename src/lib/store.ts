@@ -11,7 +11,7 @@ import { withVersion } from "./plan-schedule.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
 import { isSetupStep, type SetupStep } from "./resume.ts";
-import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type Picked, type SavedLabel } from "./label.ts";
+import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type PanelRead, type Picked, type SavedLabel } from "./label.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -49,6 +49,8 @@ export type ItemState = {
   bottle?: ConfirmedBottle;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
+  /** Sample only: amounts the person copied from the facts panel. Read with `panelOf`; a new bottle clears it. */
+  panel?: PanelRead;
 };
 
 /** What the routine consisted of on the days before `until` (and from the entry before it on). */
@@ -108,9 +110,16 @@ export type State = {
   phoneSeen?: string[];
   /** True while changes cannot be written to this device. Never saved itself. */
   saveFailed: boolean;
+  /** Which defaults the saved data was made with. Absent before 2: the form of address was then "妈" until it was changed. */
+  schema: number;
+  /** The day a backup file was last made. */
+  backedUpOn?: string | null;
 };
 
+const SCHEMA = 2;
 const KEY = "pill-reminder-prototype-v1";
+/** What was here before a backup was brought in, so that it can be taken back. */
+const BEFORE_KEY = `${KEY}.before-restore`;
 /**
  * The demo lives in sessionStorage, under a key of its own: it survives a refresh, belongs to one tab, and is
  * gone when the app is closed. While it is on, nothing is read from or written to KEY.
@@ -132,7 +141,7 @@ function initial(): State {
     ),
     extras: [],
     who: null,
-    callName: "妈",
+    callName: "妈妈",
     meds: null,
     medsNote: "",
     thinner: null,
@@ -152,6 +161,7 @@ function initial(): State {
     reminderDay: null,
     recovery: null,
     saveFailed: false,
+    schema: SCHEMA,
   };
 }
 
@@ -162,6 +172,8 @@ function initial(): State {
 export function hydrate(saved: Partial<State>, today: string): State {
   const base = initial();
   const next: State = { ...base, ...saved, items: { ...base.items, ...saved.items }, profile: { ...initialProfile(), ...saved.profile } };
+  if (saved.schema === undefined && next.callName === "妈") next.callName = base.callName;
+  next.schema = SCHEMA;
   if (next.photo === "own") next.photo = "sample";
   if (!isSetupStep(next.setupStep)) next.setupStep = null;
   next.demo = false;
@@ -330,6 +342,39 @@ export function leaveDemo() {
   if (held) { state = held; held = null; sync(); }
   else readReal();
   listeners.forEach((l) => l());
+}
+
+/**
+ * Puts a restored state in place of the present one. What was here is kept first; when it cannot be kept,
+ * nothing changes and the answer is false.
+ */
+export function bringIn(next: State | ((here: State) => State)): boolean {
+  fresh();
+  if (state.demo || unread !== null) return false;
+  const before = state;
+  try { window.localStorage.setItem(BEFORE_KEY, JSON.stringify({ at: new Date().toISOString(), state: { ...before, saveFailed: undefined, demo: undefined } })); }
+  catch { return false; }
+  state = { ...(typeof next === "function" ? next(before) : next), demo: false, saveFailed: false, schema: SCHEMA };
+  if (!save()) { state = before; return false; }
+  listeners.forEach((l) => l());
+  return true;
+}
+
+function keptBefore(): { at: string; state: State } | null {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(BEFORE_KEY) ?? "null") as { at?: unknown; state?: unknown } | null;
+    const saved = kept && typeof kept.at === "string" ? readSaved(JSON.stringify(kept.state), dateKey(new Date())) : null;
+    return saved && { at: kept?.at as string, state: saved };
+  } catch { return null; }
+}
+
+/** When a backup was last brought in, if that can still be taken back. */
+export const broughtInAt = (): string | null => keptBefore()?.at ?? null;
+
+/** Takes the last restore back. The state left now is kept in turn, so this can be undone as well. */
+export function takeBack(): boolean {
+  const kept = keptBefore();
+  return kept !== null && bringIn(kept.state);
 }
 
 /** Of the records made before setup, those of supplements the person added. Ticks on the sample ones were practice. */

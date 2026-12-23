@@ -47,12 +47,12 @@ export const STRINGS = {
   followupBody: "{label}的 {n} 样还没有记录：{names}。吃了、没吃、记不清，点一下就好。",
   followupRestBody: "{label}还剩 {n} 样没有记录：{names}。吃了、没吃、记不清，点一下就好。",
   laterBody: "说好的过会儿，到啦。{label}还有 {n} 样：{names}。",
-  mealTitle: "饭吃过了吗？",
+  mealTitle: "饭吃好了吗？",
   mealBody: "吃过的话，随餐的 {n} 样在这里：{names}。还没吃也不急。",
 
-  greetBreakfast: "{call}，早饭吃过了吗？",
-  greetDinner: "{call}，晚饭吃过了吗？",
-  greetMeal: "{call}，饭吃过了吗？",
+  greetBreakfast: "{call}，早饭吃好了吗？",
+  greetDinner: "{call}，晚饭吃好了吗？",
+  greetMeal: "{call}，饭吃好了吗？",
   greetPlain: "{call}，来看看今天的安排吧。",
 
   familyTitle: "{from}给你留了一句话",
@@ -122,7 +122,7 @@ export type ReminderSettings = {
 };
 
 export type FamilySetup = {
-  /** How the family addresses the person, for example "妈". Empty: no greeting line. */
+  /** How the family addresses the person, for example "妈咪". Empty: no greeting line. */
   callName: string;
   /** Whether reminders open with the warm greeting line. */
   greeting: boolean;

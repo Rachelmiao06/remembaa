@@ -39,6 +39,7 @@ export const COPY = {
     album: "从相册选",
     manual: "手动添加",
     sample: "看示例演示",
+    restore: "从备份恢复",
   },
   photo: {
     title: "照着这张添加",
@@ -125,6 +126,7 @@ export const COPY = {
     self: "自己",
     other: "家人",
     call: "平时怎么叫 TA？",
+    callHint: "例如：妈妈",
     meals: "平时几点吃饭？",
     breakfast: "早饭",
     dinner: "晚饭",

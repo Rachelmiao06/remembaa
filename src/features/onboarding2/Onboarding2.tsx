@@ -8,8 +8,9 @@ import { Shell2 } from "@/features/today2/calm";
 import { dateKey } from "@/lib/intake";
 import { allowedStep, resumeOnboardingHref } from "@/lib/resume";
 import { finishOnboarding, isReady, leaveDemo, update, useStore } from "@/lib/store";
+import { RestorePage } from "@/features/backup/BackupPage";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
-import { isStep, type StepId } from "./content";
+import { COPY, isStep, type StepId } from "./content";
 import { Add } from "./Add";
 import { AddMore } from "./AddMore";
 import { Photo } from "./Photo";
@@ -27,6 +28,7 @@ function Flow() {
   const raw = params.get("step");
   const step: StepId = allowedStep(s, isStep(raw) ? raw : "add");
   const adding = params.get("add") === "1";
+  const restoring = params.get("restore") === "1";
   const go = (to: StepId) => { pushed += 1; router.push(`/onboarding?step=${to}`); };
   /* Back undoes the last step forward, so the system back gesture and the chevron agree. After a reload there is nothing to undo. */
   const back = (to: StepId) => { if (pushed > 0) { pushed -= 1; router.back(); } else router.replace(`/onboarding?step=${to}`); };
@@ -59,10 +61,11 @@ function Flow() {
 
   if (adding) return <AddMore s={s} done={() => router.push("/journal")} />;
   if (!isReady(s) || s.onboarded) return null;
+  if (restoring) return <RestorePage s={s} back={COPY.back} onBack={() => back("add")} />;
   const demo = () => router.push("/");
 
   switch (step) {
-    case "add": return <Add next={() => go("products")} failed={() => go("photo")} demo={demo} />;
+    case "add": return <Add next={() => go("products")} failed={() => go("photo")} demo={demo} restore={() => { pushed += 1; router.push("/onboarding?restore=1"); }} />;
     case "photo": return <Photo back={() => back("add")} next={() => go("products")} demo={demo} />;
     case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} failed={() => go("photo")} />;
     case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
