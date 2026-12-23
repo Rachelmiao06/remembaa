@@ -73,3 +73,11 @@
   - Not: One tap that marks a whole group (the UX wireframes' proposal)
   - Scope: Today
   - Source: conversation
+
+- 2026-12-22 · Draw illustrations in the Rainy Day pen-line language
+  - Decision: Thin imperfect black outlines on white, with one unexpected detail colored in bubblegum pink, cornflower blue, butter yellow or occasional sage green; deadpan faces, gentle humor, handwritten lettering. The sheep stays the central character, redrawn in this language, and interacts with type, navigation, the timeline and checkboxes.
+  - Why: It should feel like an independent illustrator collaborated with a meticulous editorial designer on a very simple daily utility.
+  - Not: Fully colored cartoon characters, pastel wellness looks, repeated mascot stickers
+  - Replaces: the dusty-pink sheep as the illustration reference in "Use Playful Editorial Minimalism as the visual direction"; its layout, whitespace and typography direction stay
+  - Scope: Design system
+  - Source: conversation
