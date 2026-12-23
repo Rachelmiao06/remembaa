@@ -1,12 +1,75 @@
 // Sample data: the five bottles in docs/reference/mom-supplements.webp.
-// Amounts come from the photo or from store listings. None was checked against
-// the back label, so every amount starts as "unverified".
+// Front-label facts were read from that photo. Directions and food rules come from
+// store listings. No back label was read and nobody checked anything against the
+// bottle, so every fact starts as "unverified" and unread amounts stay null.
+// The app organizes what the label says. It never sets a dose and never says "safe".
 
 export type Food = "with" | "empty" | "any";
 export type MomentId = "morning" | "afternoon" | "evening";
 export type Ask = "thinner" | "bp" | "meds";
 
 export type Flag = { ask: Ask; text: string; source: string; url: string };
+
+/** sample: demo placeholder. unverified: read somewhere, not checked against the bottle. confirmed: the person checked it. */
+export type FactStatus = "sample" | "unverified" | "confirmed";
+
+export type SourceKind =
+  | "back-label"
+  | "front-label"
+  | "store-listing"
+  | "public-reference"
+  | "user-confirmed"
+  | "not-read";
+
+export type Provenance = { kind: SourceKind; note?: string; url?: string };
+
+/** One fact with where it came from. value null means "not known yet", never "none". */
+export type Fact<T> = { value: T | null; status: FactStatus; source: Provenance };
+
+export type AmountUnit = "mg" | "mcg";
+
+/**
+ * An ingredient as the label states it: an amount PER SERVING, where a serving is
+ * `facts.servingUnits` capsules, not one capsule. perServing.value is null until read.
+ */
+export type Ingredient = {
+  key: string;
+  nameZh: string;
+  unit: AmountUnit;
+  perServing: Fact<number>;
+};
+
+export type LabelWarning = { text: string; status: FactStatus; source: Provenance };
+
+/** A question to take to a pharmacist. Extends Flag, so it works wherever a Flag does. */
+export type PharmacistQuestion = Flag & {
+  id: string;
+  /** The situation that makes the question relevant, in the person's words. */
+  condition: string;
+  /** Status of the product fact the question rests on (for example "contains vitamin K"). */
+  status: FactStatus;
+};
+
+export type HistoryEventType = "started" | "confirmed" | "replaced-bottle" | "changed-time" | "changed-amount" | "paused";
+
+export type HistoryEvent = {
+  type: HistoryEventType;
+  /** ISO date, YYYY-MM-DD. */
+  date: string;
+  note?: string;
+};
+
+export type SupplementFacts = {
+  /** Capsules or tablets taken each time. */
+  amount: Fact<number>;
+  perDay: Fact<1 | 2>;
+  food: Fact<Food>;
+  /** How many capsules the label calls one serving. Ingredient amounts refer to this. */
+  servingUnits: Fact<number>;
+  /** Capsules in a full bottle. */
+  count: Fact<number>;
+  claim: Fact<string>;
+};
 
 export type Supplement = {
   id: string;
@@ -24,134 +87,252 @@ export type Supplement = {
   claim: string;
   count: number;
   uncertain?: boolean;
+  /** Hand-written overlap note (iteration-1 screens). New screens use ingredientTotals in schedule.ts. */
   overlap?: string;
   flags: Flag[];
   sources: { label: string; url: string }[];
+
+  /** The same facts as the flat fields above, each with its source and status. */
+  facts: SupplementFacts;
+  /** Why `prefer` was chosen. Always a convenience, never a label rule. */
+  preferReason: string;
+  ingredients: Ingredient[];
+  /** Warnings printed on the label. Empty with backLabelRead false means "not read", not "none". */
+  warnings: LabelWarning[];
+  /** Same objects as `flags`, with the condition and status. */
+  questions: PharmacistQuestion[];
+  backLabelRead: boolean;
+  /** Per-person events (started, confirmed, replaced bottle, changed time). Empty in sample data. */
+  history: HistoryEvent[];
 };
 
-const NIH_MG = "https://ods.od.nih.gov/factsheets/Magnesium-consumer/";
-const NIH_O3 = "https://ods.od.nih.gov/factsheets/omega3fattyacids-consumer/";
-const NIH_K = "https://ods.od.nih.gov/factsheets/VitaminK-Consumer/";
-const MEDLINE_THEANINE = "https://www.medlineplus.gov/druginfo/natural/1053.html";
+export const STATUS_LABEL: Record<FactStatus, string> = {
+  sample: "示例",
+  unverified: "还没核对",
+  confirmed: "已核对",
+};
+
+export const SOURCE_LABEL: Record<SourceKind, string> = {
+  "back-label": "瓶身背面照片",
+  "front-label": "瓶身正面照片",
+  "store-listing": "商品页面",
+  "public-reference": "公开资料",
+  "user-confirmed": "你对着瓶子确认过",
+  "not-read": "还没读到",
+};
+
+export const HISTORY_LABEL: Record<HistoryEventType, string> = {
+  started: "开始吃",
+  confirmed: "对着瓶子核对过",
+  "replaced-bottle": "换了新的一瓶",
+  "changed-time": "改了时间",
+  "changed-amount": "按瓶身改了数量",
+  paused: "先停一停",
+};
+
+// Published references. ODS = NIH Office of Dietary Supplements.
+export const REF = {
+  magnesium: "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+  omega3: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+  vitaminK: "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+  theanine: "https://medlineplus.gov/druginfo/natural/1053.html",
+} as const;
+
+const FRONT: Provenance = { kind: "front-label", note: "docs/reference/mom-supplements.webp" };
+const LISTING: Provenance = { kind: "store-listing" };
+const NOT_READ: Provenance = { kind: "not-read", note: "背面标签还没拍" };
+
+function read<T>(value: T, source: Provenance): Fact<T> & { value: T } {
+  return { value, status: "unverified", source };
+}
+function unknown<T>(): Fact<T> {
+  return { value: null, status: "unverified", source: NOT_READ };
+}
+
+type Draft = Omit<Supplement, "amount" | "perDay" | "food" | "count" | "claim" | "flags" | "sources" | "history" | "warnings" | "backLabelRead"> & {
+  facts: { [K in keyof SupplementFacts]: SupplementFacts[K] & { value: NonNullable<SupplementFacts[K]["value"]> } };
+};
+
+/** Derives the flat fields from the facts, so the two can never disagree. */
+function define(d: Draft): Supplement {
+  const seen = new Set<string>();
+  const sources = d.questions
+    .filter((q) => !seen.has(q.url) && Boolean(seen.add(q.url)))
+    .map((q) => ({ label: q.source, url: q.url }));
+  return {
+    ...d,
+    amount: d.facts.amount.value,
+    perDay: d.facts.perDay.value,
+    food: d.facts.food.value,
+    count: d.facts.count.value,
+    claim: d.facts.claim.value,
+    flags: d.questions,
+    sources,
+    warnings: [],
+    backLabelRead: false,
+    history: [],
+  };
+}
 
 export const SUPPLEMENTS: Supplement[] = [
-  {
+  define({
     id: "multivitamin",
     nameZh: "复合维生素",
     nameEn: "New Chapter Every Woman's One Daily 40+",
     image: "/assets/supplements/multivitamin.jpg",
     unit: "片",
-    amount: 1,
-    perDay: 1,
-    food: "any",
     prefer: "morning",
-    basis: "商品页面写：每天 1 片，什么时候吃都可以",
-    claim: "瓶身写的是：一天一片的女性复合维生素，支持免疫、能量和健康老去。",
-    count: 96,
+    preferReason: "什么时候吃都可以。放在早上，是为了和别的一起吃，少记一次。",
+    basis: "瓶身正面写：一天一片（One Daily）；商品页面写什么时候吃都可以",
+    facts: {
+      amount: read(1, FRONT),
+      perDay: read(1, FRONT),
+      food: read("any", LISTING),
+      servingUnits: read(1, FRONT),
+      count: read(96, FRONT),
+      claim: read("瓶身写的是：一天一片的女性复合维生素，支持免疫、能量和健康老去。", FRONT),
+    },
     overlap: "它也含少量镁（具体多少要看背面）。和甘氨酸镁加起来，要对照补充剂镁的每日上限 350 毫克。",
-    flags: [
+    ingredients: [
+      { key: "magnesium", nameZh: "镁", unit: "mg", perServing: unknown() },
+      { key: "vitamin-k", nameZh: "维生素 K", unit: "mcg", perServing: unknown() },
+      { key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", perServing: unknown() },
+      { key: "vitamin-b12", nameZh: "维生素 B12", unit: "mcg", perServing: unknown() },
+    ],
+    questions: [
       {
+        id: "multivitamin-thinner",
         ask: "thinner",
+        condition: "在吃抗凝药（比如华法林）",
         text: "里面含维生素 K。在吃抗凝药（比如华法林）的话，先问医生或药师。",
         source: "NIH 维生素 K 说明",
-        url: NIH_K,
+        url: REF.vitaminK,
+        status: "unverified",
       },
     ],
-    sources: [{ label: "NIH 维生素 K 说明", url: NIH_K }],
-  },
-  {
+  }),
+  define({
     id: "omega",
     nameZh: "鱼油",
     nameEn: "Nordic Naturals Ultimate Omega",
     image: "/assets/supplements/omega.jpg",
     unit: "粒",
-    amount: 2,
-    perDay: 1,
-    food: "with",
     prefer: "morning",
+    preferReason: "要随餐吃。放在早饭还是晚饭都可以，早饭是为了和别的一起。",
     basis: "瓶身正面写：每 2 粒含 1280 毫克 Omega-3；商品页面写随餐",
-    claim: "瓶身写的是：支持心脏、大脑和免疫健康。",
-    count: 60,
-    flags: [
+    facts: {
+      amount: read(2, FRONT),
+      perDay: read(1, LISTING),
+      food: read("with", LISTING),
+      servingUnits: read(2, FRONT),
+      count: read(60, FRONT),
+      claim: read("瓶身写的是：支持心脏、大脑和免疫健康。", FRONT),
+    },
+    ingredients: [{ key: "omega3", nameZh: "Omega-3", unit: "mg", perServing: read(1280, FRONT) }],
+    questions: [
       {
+        id: "omega-thinner",
         ask: "thinner",
+        condition: "在吃抗凝药（比如华法林）",
         text: "在吃抗凝药的话先问医生。NIH 提到，大剂量鱼油和华法林一起可能增加出血风险。",
         source: "NIH Omega-3 说明",
-        url: NIH_O3,
+        url: REF.omega3,
+        status: "unverified",
       },
     ],
-    sources: [{ label: "NIH Omega-3 说明", url: NIH_O3 }],
-  },
-  {
+  }),
+  define({
     id: "biosil",
     nameZh: "BioSil 胶原",
     nameEn: "BioSil Advanced Collagen Generator",
     image: "/assets/supplements/biosil.jpg",
     unit: "粒",
-    amount: 1,
-    perDay: 2,
-    food: "any",
     prefer: "morning",
+    preferReason: "一天两次，所以早晚各一次。",
     basis: "商品页面写：每天 2 次，每次 1 粒，随不随餐都可以",
-    claim: "瓶身写的是：头发、皮肤、指甲。",
-    count: 90,
+    facts: {
+      amount: read(1, LISTING),
+      perDay: read(2, LISTING),
+      food: read("any", LISTING),
+      servingUnits: read(1, LISTING),
+      count: read(90, FRONT),
+      claim: read("瓶身写的是：头发、皮肤、指甲。", FRONT),
+    },
     uncertain: true,
-    flags: [],
-    sources: [],
-  },
-  {
+    // Ingredients and amounts are on the back label, which has not been read.
+    ingredients: [],
+    questions: [],
+  }),
+  define({
     id: "magnesium",
     nameZh: "甘氨酸镁",
     nameEn: "Nordic Naturals Magnesium Glycinate",
     image: "/assets/supplements/magnesium.jpg",
     unit: "粒",
-    amount: 3,
-    perDay: 1,
-    food: "with",
     prefer: "evening",
+    preferReason: "要随餐吃。放在晚饭是图方便，可以换到早饭。",
     basis: "瓶身正面写：每 3 粒含 250 毫克镁；商品页面写随餐",
-    claim: "瓶身写的是：支持肌肉功能和放松、心血管健康。",
-    count: 90,
+    facts: {
+      amount: read(3, FRONT),
+      perDay: read(1, LISTING),
+      food: read("with", LISTING),
+      servingUnits: read(3, FRONT),
+      count: read(90, FRONT),
+      claim: read("瓶身写的是：支持肌肉功能和放松、心血管健康。", FRONT),
+    },
     overlap: "复合维生素里也含少量镁。两样加起来，要对照补充剂镁的每日上限 350 毫克。",
-    flags: [
+    ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", perServing: read(250, FRONT) }],
+    questions: [
       {
+        id: "magnesium-meds",
         ask: "meds",
+        condition: "在吃别的药（比如某些抗生素、治骨质疏松的药）",
         text: "镁会影响一些药的吸收，比如某些抗生素和治骨质疏松的药。问药师要不要错开时间。",
         source: "NIH 镁说明",
-        url: NIH_MG,
+        url: REF.magnesium,
+        status: "unverified",
       },
     ],
-    sources: [{ label: "NIH 镁说明", url: NIH_MG }],
-  },
-  {
+  }),
+  define({
     id: "theanine",
     nameZh: "茶氨酸",
     nameEn: "Jarrow Formulas Theanine 200",
     image: "/assets/supplements/theanine.jpg",
     unit: "粒",
-    amount: 1,
-    perDay: 1,
-    food: "empty",
     prefer: "afternoon",
-    basis: "商品页面写：每天 1 粒，空腹，用水送服",
-    claim: "瓶身写的是：帮助放松。",
-    count: 60,
-    flags: [
+    preferReason: "商品页面写空腹吃，所以放在两餐之间。",
+    basis: "瓶身正面写：每粒 200 毫克；商品页面写：每天 1 粒，空腹，用水送服",
+    facts: {
+      amount: read(1, LISTING),
+      perDay: read(1, LISTING),
+      food: read("empty", LISTING),
+      servingUnits: read(1, LISTING),
+      count: read(60, FRONT),
+      claim: read("瓶身写的是：帮助放松。", FRONT),
+    },
+    ingredients: [{ key: "theanine", nameZh: "茶氨酸", unit: "mg", perServing: read(200, FRONT) }],
+    questions: [
       {
+        id: "theanine-bp",
         ask: "bp",
+        condition: "在吃降压药",
         text: "茶氨酸可能让血压降低。在吃降压药的话，先问医生或药师。",
         source: "MedlinePlus 茶氨酸",
-        url: MEDLINE_THEANINE,
+        url: REF.theanine,
+        status: "unverified",
       },
       {
+        id: "theanine-meds",
         ask: "meds",
+        condition: "在吃安眠或镇静类的药",
         text: "在吃安眠或镇静类的药，也先问一下。",
         source: "MedlinePlus 茶氨酸",
-        url: MEDLINE_THEANINE,
+        url: REF.theanine,
+        status: "unverified",
       },
     ],
-    sources: [{ label: "MedlinePlus 茶氨酸", url: MEDLINE_THEANINE }],
-  },
+  }),
 ];
 
 export const FOOD_LABEL: Record<Food, string> = {
@@ -164,4 +345,21 @@ export function byId(id: string): Supplement {
   const found = SUPPLEMENTS.find((s) => s.id === id);
   if (!found) throw new Error(`Unknown supplement ${id}`);
   return found;
+}
+
+/** The weakest status among facts: one sample or unverified fact keeps the whole card unconfirmed. */
+export function weakestStatus(statuses: FactStatus[]): FactStatus {
+  if (statuses.includes("sample")) return "sample";
+  if (statuses.includes("unverified")) return "unverified";
+  return "confirmed";
+}
+
+/** Overall status of a profile's directions (amount, times a day, food rule). */
+export function directionStatus(s: Supplement): FactStatus {
+  return weakestStatus([s.facts.amount.status, s.facts.perDay.status, s.facts.food.status]);
+}
+
+/** A copy with one more history event. Pure: the caller stores the result. */
+export function withEvent(history: HistoryEvent[], event: HistoryEvent): HistoryEvent[] {
+  return [...history, event].sort((x, y) => x.date.localeCompare(y.date));
 }
