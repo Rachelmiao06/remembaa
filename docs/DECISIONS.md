@@ -263,3 +263,11 @@
   - Scope: Today timeline
   - Source: conversation
   - Replaces: "Declutter Today and the Journal: serif mastheads, one status per row, a coloured timeline" for sage as the node colour of a finished group
+
+- 2026-12-23 · Keep the sheep standing on the date; it sleeps only when the day is recorded
+  - Decision: On Today the sheep stands on the date as before, with its cup, at the same size and place. It breathes, now and then blinks or moves an ear, and looks up when a supplement is ticked. When everything for the day is recorded it stretches and lies down asleep.
+  - Why: reason not given ("换回之前的。")
+  - Not: A small sheep lying asleep on top of the date all day
+  - Scope: Today header
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the sheep resting asleep on top of the date
