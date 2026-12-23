@@ -1,0 +1,223 @@
+// What the Journal shows of plan.ts, review.ts, safety.ts and the family summary of reminders.ts: the saved
+// state in the shape those files take, and their results with the names the person uses. Pure functions.
+// Nothing is decided here. Every date, prompt, question and total comes from those files.
+//
+// The person's plan and context are kept inside `profile`, under two optional keys the store does not declare
+// yet. They are written with `updateProfile` like everything else there, and are never part of a family summary.
+import { answers, dayOf, included, itemOf, reminderStateOf, routineItem, routineItems, type RoutineItem } from "./day.ts";
+import {
+  CONTEXT_KEYS, SAMPLE_PLANS, contextEntry, durationSoFar, endLine, planStatusLine, reviewLine, reviewPrompt, shareable, summarizePlans,
+  type ContextKey, type PersonalContext, type PlanMissing, type ReviewPrompt, type ShareableContext, type SupplementPlan,
+} from "./plan.ts";
+import { isActive, unchecked, type Profile } from "./profile.ts";
+import { nextReminders, summaryForFamily, type FamilySummary, type Reminder } from "./reminders.ts";
+import { reviewRoutine, type FollowUp, type IntakeRow, type MissingRow, type RoutineReview } from "./review.ts";
+import { safetyFor, type SafetyAnswer } from "./safety.ts";
+import { ingredientTotals, pillsPerDay, type AppliedQuestion } from "./schedule.ts";
+import { SUPPLEMENTS } from "./supplements.ts";
+import type { State } from "./store.ts";
+
+// ---------------------------------------------------------------------------
+// What the person wrote
+// ---------------------------------------------------------------------------
+
+export type PlanEdit = Partial<Pick<SupplementPlan, "kind" | "plannedUntil" | "reviewOn" | "recurrenceNote">>;
+type Planned = Profile & { plans?: Record<string, PlanEdit>; context?: PersonalContext };
+
+export const contextOf = (s: State): PersonalContext => (s.profile as Planned).context ?? {};
+export const planEditOf = (s: State, id: string): PlanEdit => (s.profile as Planned).plans?.[id] ?? {};
+
+/** For `updateProfile`. A field set to undefined is cleared. */
+export function planPatch(s: State, id: string, edit: PlanEdit): Partial<Profile> {
+  const patch: Partial<Planned> = { plans: { ...(s.profile as Planned).plans, [id]: { ...planEditOf(s, id), ...edit } } };
+  return patch;
+}
+
+/** For `updateProfile`. null takes the entry away. What is written is always private: sharing it is not offered. */
+export function contextPatch<K extends ContextKey>(s: State, key: K, data: Omit<NonNullable<PersonalContext[K]>, "updatedOn" | "private"> | null, today: string): Partial<Profile> {
+  const context: PersonalContext = { ...contextOf(s) };
+  delete context[key];
+  if (data) Object.assign(context, { [key]: contextEntry(data, today) });
+  const patch: Partial<Planned> = { context };
+  return patch;
+}
+
+// ---------------------------------------------------------------------------
+// One supplement's plan
+// ---------------------------------------------------------------------------
+
+/** The plan as the person wrote it. Before the first-time flow has ended, the demo plan stands in, marked "sample" field by field. */
+export function planOf(s: State, id: string): SupplementPlan {
+  const demo = s.onboarded ? undefined : SAMPLE_PLANS.find((p) => p.supplementId === id);
+  const plan: SupplementPlan = demo
+    ? { ...demo, provenance: { ...demo.provenance } }
+    : { supplementId: id, kind: "unknown", status: "active", changes: [], provenance: {} };
+  const why = s.profile.why[id];
+  const startedOn = s.profile.startedOn[id];
+  if (why) { plan.why = why; plan.provenance.why = "user-entered"; }
+  if (startedOn) { plan.startedOn = startedOn; delete plan.startedAbout; plan.provenance.started = "user-entered"; }
+  const edit = planEditOf(s, id);
+  if (edit.kind) { plan.kind = edit.kind; plan.provenance.kind = "user-entered"; }
+  if (edit.plannedUntil) { plan.plannedUntil = edit.plannedUntil; plan.provenance.plannedUntil = "user-entered"; }
+  if (edit.reviewOn) { plan.reviewOn = edit.reviewOn; plan.provenance.reviewOn = "user-entered"; }
+  if (edit.recurrenceNote?.trim()) { plan.recurrenceNote = edit.recurrenceNote.trim(); plan.provenance.recurrenceNote = "user-entered"; }
+  plan.status = s.profile.lifecycle[id] ?? "active";
+  return plan;
+}
+
+/**
+ * The libraries name a sample by its original name, and a typed supplement by its id or as 「这一样」.
+ * On screen each goes by the name in the person's own list.
+ */
+export function named(s: State, text: string, ids: string[]): string {
+  let out = text;
+  for (const id of ids) {
+    const name = routineItem(s, id)?.name;
+    if (!name) continue;
+    const said = [id, SUPPLEMENTS.find((x) => x.id === id)?.nameZh, ids.length === 1 ? "这一样" : undefined];
+    for (const x of said) if (x) out = out.split(`「${x}」`).join(`「${name}」`);
+  }
+  return out;
+}
+
+export type PlanView = {
+  plan: SupplementPlan;
+  status: string;
+  duration: string;
+  review: string | null;
+  end: string | null;
+  prompt: ReviewPrompt | null;
+  missing: PlanMissing[];
+  /** What the sources that were read say about taking it for a long time. null: nobody looked. */
+  longTerm: SafetyAnswer | null;
+};
+
+export function planView(s: State, id: string, today: string): PlanView {
+  const plan = planOf(s, id);
+  return {
+    plan,
+    status: planStatusLine(plan, today),
+    duration: durationSoFar(plan, today).label,
+    review: reviewLine(plan, today),
+    end: endLine(plan, today),
+    prompt: reviewPrompt(plan, today, s.items[id].name),
+    missing: summarizePlans([plan], today).missing.map((m) => ({ ...m, text: named(s, m.text, [id]) })),
+    longTerm: safetyFor(id)?.answers.find((a) => a.id === "long-term") ?? null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The whole routine
+// ---------------------------------------------------------------------------
+
+export type CheckId = "duplicates" | "amounts" | "medicines" | "context";
+/** ran: against everything on file. It still proves nothing; REVIEW_CLOSING says so. */
+export type CheckState = "ran" | "partial" | "not-run";
+
+export type RoutineView = {
+  review: RoutineReview;
+  /** The day as Today shows it: supplements, times and pieces. Typed ones have no number of pieces. */
+  day: { products: number; times: number; units: number; typed: number; paused: number };
+  /** What the review says after its own count of the day. */
+  factsRest: string;
+  typed: RoutineItem[];
+  /** Totals that raise a question, and the other ones. */
+  askTotals: IntakeRow[];
+  otherTotals: IntakeRow[];
+  questions: AppliedQuestion[];
+  circumstances: FollowUp[];
+  /** How many things there are to ask. A plain count of the three lists above. */
+  asks: number;
+  checks: { id: CheckId; state: CheckState }[];
+  /** What is missing: about the whole routine, and per supplement. */
+  missingAll: string[];
+  missingBy: { id: string; name: string; rows: string[] }[];
+};
+
+/** null when the list is empty. Paused supplements are still compared; ones that were put away are not. */
+export function routineView(s: State, today: string): RoutineView | null {
+  const list = routineItems(s).filter((x) => x.lifecycle !== "archived");
+  if (list.length === 0) return null;
+  const typed = list.filter((x) => !x.known);
+  const profiles = included(s).filter((x) => list.some((y) => y.id === x.id)).map((x) => ({ ...x, nameZh: s.items[x.id].name }));
+  const items = [
+    ...profiles.map((x) => itemOf(s, x)),
+    ...typed.map((x) => ({ id: x.id, amount: 0, perDay: 1 as const, food: "any" as const, prefer: x.moment ?? ("morning" as const) })),
+  ];
+  const a = answers(s);
+  const context = contextOf(s);
+  const raw = reviewRoutine({ items, profiles, plans: list.map((x) => planOf(s, x.id)), answers: a, context, today });
+  const fix = <T extends { supplementId: string; text: string }>(x: T): T => ({ ...x, text: named(s, x.text, [x.supplementId]) });
+  const review: RoutineReview = {
+    ...raw,
+    missing: raw.missing.map((m): MissingRow => ({ ...m, text: named(s, m.text, m.supplementIds) })),
+    reviews: { reviews: raw.reviews.reviews.map(fix), ends: raw.reviews.ends.map(fix), prompts: raw.reviews.prompts.map(fix) },
+  };
+
+  /* The review counts the times of day without the person's own choices of time, so the count is taken from the day itself. */
+  const day = dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => isActive(s.profile, e.id)) })).filter((m) => m.entries.length > 0);
+  const inDay = new Set(day.flatMap((m) => m.entries.map((e) => e.id)));
+
+  const raised = new Set(ingredientTotals(items, profiles).filter((t) => t.attention).map((t) => t.key));
+  const askTotals = review.intake.filter((r) => raised.has(r.key));
+  const { questions } = review.interactions;
+  const { circumstances } = review;
+
+  const partLabels = typed.length > 0 || profiles.some((p) => !p.backLabelRead);
+  const filled = CONTEXT_KEYS.some((k) => context[k]);
+  const checks: RoutineView["checks"] = [
+    { id: "duplicates", state: profiles.every((p) => p.ingredients.length === 0) ? "not-run" : partLabels ? "partial" : "ran" },
+    { id: "amounts", state: review.intake.every((r) => r.compare === "not-compared") ? "not-run" : "partial" },
+    /* "No" was about prescribed medicines only, so that check is never a whole one either. */
+    { id: "medicines", state: a.meds === null || profiles.every((p) => p.questions.length === 0) ? "not-run" : typed.length > 0 || !review.interactions.checked || a.meds === "no" || unchecked(a).length > 0 ? "partial" : "ran" },
+    { id: "context", state: filled && profiles.length > 0 ? "partial" : "not-run" },
+  ];
+
+  const single = (m: MissingRow) => m.supplementIds.length === 1;
+  const unique = (rows: string[]) => [...new Set(rows)];
+  return {
+    review,
+    day: { products: inDay.size, times: day.length, units: pillsPerDay(day), typed: typed.filter((x) => inDay.has(x.id)).length, paused: list.filter((x) => x.lifecycle === "paused").length },
+    factsRest: review.facts.text.slice(review.facts.text.indexOf("。") + 1),
+    typed,
+    askTotals,
+    otherTotals: review.intake.filter((r) => !raised.has(r.key)),
+    questions,
+    circumstances,
+    asks: askTotals.length + questions.length + circumstances.length,
+    checks,
+    missingAll: unique(review.missing.filter((m) => !single(m)).map((m) => m.text)),
+    missingBy: list.map((x) => ({ id: x.id, name: x.name, rows: unique(review.missing.filter((m) => single(m) && m.supplementIds[0] === x.id).map((m) => m.text)) })).filter((x) => x.rows.length > 0),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Family
+// ---------------------------------------------------------------------------
+
+export type FamilyView = {
+  on: boolean;
+  /** Exactly what `summaryForFamily` returns. With sharing off: what it would return once it is on. null: the daily record is not chosen. */
+  summary: FamilySummary | null;
+  /** Personal context the person opened for sharing. Nothing is, unless they did. */
+  context: ShareableContext[];
+  /** The notice on the person's own phone when a family message is waiting. null without a message. */
+  notice: Pick<Reminder, "title" | "body"> | null;
+};
+
+export function familyView(s: State, today: string): FamilyView {
+  const st = reminderStateOf(s, today);
+  const { sharing } = s.profile;
+  const callName = st.family?.callName;
+  const from = sharing.withName.trim();
+  const waiting = s.profile.familyNote.trim() ? { callName: callName ?? "", greeting: false, message: { id: "note", ...(from ? { from } : {}) } } : undefined;
+  const notice = waiting
+    ? nextReminders({ ...st, settings: { ...st.settings, remindersOn: true, quietAfter: "24:00" }, family: waiting }, { date: today, time: "12:00" }).find((r) => r.kind === "family-message")
+    : undefined;
+  return {
+    on: sharing.on,
+    summary: summaryForFamily({ ...st, sharing: { ...sharing, on: true }, callName }),
+    context: shareable(contextOf(s)),
+    notice: notice ? { title: notice.title, body: notice.body } : null,
+  };
+}

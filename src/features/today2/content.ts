@@ -51,6 +51,7 @@ export const C = {
   unsureNo: "不是，从单子里拿掉",
   unsureNote: "拿掉以后，以前记过的都还在。是别的补剂，到「我的手记」里再加。",
   unsureFirst: "先认准是不是这一瓶，再核对用量。",
+  reviewAll: "和别的几样放在一起看",
   // Verify sheet. The same words as 核对瓶身 in the Journal (src/features/journal/Manage.tsx).
   verifyLead: "拿着瓶子，照背面“服用方法”上写的填。这里只是抄下瓶身的话，不是给你定量。",
   verifyAmount: (unit: string) => `瓶身写每次几${unit}`,

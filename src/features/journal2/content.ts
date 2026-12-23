@@ -23,3 +23,5 @@ export const J = {
   familyOn: (who: string) => `在和${who}分享`,
   familyNote: "家人留的话",
 } as const;
+
+export const BACK_TO_JOURNAL = "‹ 我的手记";

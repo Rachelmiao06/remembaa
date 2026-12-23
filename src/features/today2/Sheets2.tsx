@@ -86,6 +86,7 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
               </li>
             ))}
           </ul>
+          {check.questions.length > 0 ? <QuietLink href="/journal?v=review">{C.reviewAll}</QuietLink> : null}
         </section>
       ) : null}
       {known ? <section className={PART}>

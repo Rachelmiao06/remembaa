@@ -7,6 +7,8 @@ import { slotsFor } from "@/features/journal/History";
 import { NoPicture } from "@/features/journal/parts";
 import { Icon, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
+import { REVIEW } from "@/features/planning/content";
+import { routineView } from "@/lib/planning-view";
 import { routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { State } from "@/lib/store";
@@ -115,6 +117,21 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
   );
 }
 
+/** The way to the whole-routine review: how many things there are to ask, never a verdict. */
+function ReviewRow({ s, today, open }: Props) {
+  const v = today ? routineView(s, today) : null;
+  return (
+    <section className="border-b-(length:--hairline) border-line-soft">
+      <button type="button" onClick={() => open({ name: "review" })} className={`${ROW} min-h-[4rem]`}>
+        <Icon name="look" />
+        <span className={`flex-1 ${TYPE.body}`}>{REVIEW.entry}</span>
+        <span className={`${TYPE.secondary} lining-nums`}>{v ? (v.asks ? REVIEW.entryAsks(v.asks) : REVIEW.entryNone) : ""}</span>
+        <Chevron />
+      </button>
+    </section>
+  );
+}
+
 /** One row while nothing is shared and nothing was left. With sharing on, or a note, the row says so and shows the note. */
 function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
   const note = s.profile.familyNote.trim();
@@ -155,6 +172,7 @@ export function Index2({ s, today, open }: Props) {
       </button>
       <Week s={s} today={today} open={open} />
       <List s={s} open={open} />
+      <ReviewRow s={s} today={today} open={open} />
       <FamilyRow s={s} open={open} />
     </div>
   );

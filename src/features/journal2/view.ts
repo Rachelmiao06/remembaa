@@ -2,9 +2,9 @@
 export type View2 =
   | { name: "index" }
   | { name: "article"; id: string }
-  | { name: "calendar" | "about" | "family" | "add" };
+  | { name: "calendar" | "about" | "family" | "family-preview" | "review" | "add" };
 
-const NAMED = ["calendar", "about", "family", "add"] as const;
+const NAMED = ["calendar", "about", "family", "family-preview", "review", "add"] as const;
 /** A sample's id, or a typed supplement's ("extra-N"). The page itself says so when the id is not in the list. */
 const ID = /^(multivitamin|omega|biosil|magnesium|theanine|extra-\d+)$/;
 
