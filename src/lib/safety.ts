@@ -132,7 +132,7 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "side-effects": unverified(S.backLabel, "可能的副作用，我们没有读到可靠的来源，这一瓶的背面标签也还没读。所以这里是不知道，不是没有。"),
     "long-term": unverified(S.silicon, "长期吃的研究，我们没能打开原文。现在不知道。"),
     who: unverified(S.backLabel, "谁要特别留意，读过的来源没有写，瓶身的提醒也还没读。带着瓶子问药师最直接。"),
-    interactions: unverified(S.backLabel, "这一瓶还没有任何写下来的用药提醒。原因是没有人查过，而不是查过了没发现。", {}),
+    interactions: unverified(S.backLabel, "这一瓶和药物的关系尚未核对，所以没有列出提醒。这不代表没有影响。", {}),
     reproductive: read("evidence", S.nccihWisely, "针对这一瓶，读过的来源没有具体说法。NCCIH 写的是：很多补充剂没有在怀孕或哺乳的人身上测试过。怀孕、备孕或哺乳时，值得带着瓶子问医生。"),
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}这一瓶知道得还少，开始吃新药、有手术安排、怀孕或备孕时，都值得带着瓶子问医生或药师。`),
   },
@@ -171,7 +171,7 @@ export function safetyFor(id: string): SafetySheet | null {
 }
 
 /** Shown where safetyFor returns null. */
-export const SAFETY_NOT_WRITTEN = "这一样的安全须知还没有人整理。没写，是还没查，不是没有要留意的。可以带着瓶子问药师。";
+export const SAFETY_NOT_WRITTEN = "这一样的安全须知尚未整理。没有写，是因为还没查，不是没有需要留意的。可以带着瓶子问药师。";
 
 // ---------------------------------------------------------------------------
 // What matters right now, for Today

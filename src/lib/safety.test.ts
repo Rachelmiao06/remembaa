@@ -48,7 +48,7 @@ test("every answer has a kind, a real source, a status, the check date, and one 
       if (notRead) {
         assert.equal(a.status, "unverified", where);
         assert.equal(a.kind, "uncertain", where);
-        assert.match(a.text, /不知道|没有读到|没能打开|没读|没有人查过|不完整|没有具体|没有专门|只读了摘要/, `${where}: must say what is not known`);
+        assert.match(a.text, /不知道|没有读到|没能打开|没读|尚未核对|不完整|没有具体|没有专门|只读了摘要/, `${where}: must say what is not known`);
       } else {
         assert.equal(a.status, "source-read", where);
       }

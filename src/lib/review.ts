@@ -322,7 +322,7 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
     if (!item.confirmed) add([p.id], `「${p.nameZh}」的数量和吃法还没对着瓶子核对。`);
     if (p.ingredients.some((i) => i.perServing.value !== null && i.perServing.status !== "confirmed")) add([p.id], `「${p.nameZh}」读到的成分含量还没对着瓶子核对，所以没有算进核对过的总数。`);
     if (!p.backLabelRead) add([p.id], `「${p.nameZh}」的背面标签还没读，完整的成分和瓶身上的提醒都不知道。`);
-    if (p.questions.length === 0) add([p.id], `「${p.nameZh}」没有写下任何和药物有关的提醒。原因是还没有人查过，而不是查过了没发现。`);
+    if (p.questions.length === 0) add([p.id], `「${p.nameZh}」和药物的关系尚未核对，所以没有列出提醒。这不代表没有影响。`);
     if (!plans.some((x) => x.supplementId === p.id)) add([p.id], `「${p.nameZh}」还没有写计划。`);
   }
   for (const t of totals) {

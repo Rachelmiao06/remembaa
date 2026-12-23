@@ -5,7 +5,7 @@ import {
   type Fact, type Provenance, type Supplement,
 } from "./supplements.ts";
 import {
-  ASSESSED_INTAKES, POPULATION_NOTE, UPPER_LIMITS, addMinutes, allowedMoments, applicableQuestions, buildDay, constraintsFor, dailyAmount, daysLeft,
+  ASSESSED_INTAKES, POPULATION_NOTE, UPPER_LIMITS, addMinutes, allowedMoments, applicableQuestions, buildDay, constraintsFor, dailyAmount, daysLeft, defaultMoments,
   ingredientTotals, pillsPerDay, planDay, relevantFlags, worthShowing, type Answers, type Item, type UpperLimit,
 } from "./schedule.ts";
 import { REFERENCE_VALUES } from "../evidence/values.ts";
@@ -34,10 +34,16 @@ test("skipping breakfast moves with-food items to dinner", () => {
 test("an override moves a flexible item, and an invalid one is ignored", () => {
   const moved = buildDay(SUPPLEMENTS, base, { omega: "evening" });
   assert.ok(ids(moved, "evening").includes("omega"));
-  const ignored = buildDay(SUPPLEMENTS, base, { theanine: "morning" });
-  assert.deepEqual(ids(ignored, "afternoon"), ["theanine"]);
-  // The fixed slot is explained as a listing direction, not as a rule of the label.
-  assert.match(ignored.find((m) => m.id === "afternoon")!.entries[0].reason, /^商品页面写空腹吃/);
+  // A store page is where the default comes from. Her own choice stands, and the reason still says what the page says.
+  const mine = buildDay(SUPPLEMENTS, base, { theanine: "morning" }).find((m) => m.id === "morning")!.entries.find((e) => e.id === "theanine")!;
+  assert.equal(mine.kind, "flex");
+  assert.match(mine.reason, /^商品页面写空腹吃，这个时间是你选的。吃法以瓶身标签为准/);
+  // Once the direction itself was checked against the bottle it is a rule, and the reason names the bottle.
+  const checked = buildDay(SUPPLEMENTS.map((s) => asItem(s, { directionConfirmed: true })), base, { theanine: "morning" });
+  assert.deepEqual(ids(checked, "afternoon"), ["theanine"]);
+  assert.match(checked.find((m) => m.id === "afternoon")!.entries[0].reason, /^瓶身写空腹吃/);
+  // Without breakfast the morning is no meal: a with-food item is not put there.
+  assert.ok(!ids(buildDay(SUPPLEMENTS, { ...base, skipsBreakfast: true }, { omega: "morning" }), "morning").includes("omega"));
 });
 
 test("an empty moment disappears", () => {
@@ -45,10 +51,13 @@ test("an empty moment disappears", () => {
   assert.deepEqual(day.map((m) => m.id), ["morning", "evening"]);
 });
 
-test("allowed moments follow the food rule", () => {
+test("the default follows the food rule, the choice only a checked direction", () => {
   const omega = SUPPLEMENTS.find((s) => s.id === "omega")!;
-  assert.deepEqual(allowedMoments(omega, base), ["morning", "evening"]);
-  assert.deepEqual(allowedMoments(omega, { ...base, skipsBreakfast: true }), ["evening"]);
+  assert.deepEqual(defaultMoments(omega, base), ["morning", "evening"]);
+  assert.deepEqual(defaultMoments(omega, { ...base, skipsBreakfast: true }), ["evening"]);
+  assert.deepEqual(allowedMoments(omega, base), ["morning", "afternoon", "evening"]);
+  assert.deepEqual(allowedMoments(omega, { ...base, skipsBreakfast: true }), ["afternoon", "evening"]);
+  assert.deepEqual(allowedMoments(asItem(omega, { directionConfirmed: true }), base), ["morning", "evening"]);
 });
 
 test("flags depend on the medicine answers", () => {
@@ -551,12 +560,12 @@ test("F5: a product with no questions on file says nobody checked it, whatever t
     const check = applicableQuestions([biosil], { ...base, meds, thinner, bp });
     assert.equal(check.checked, false);
     assert.deepEqual(check.notResearched, ["biosil"]);
-    assert.match(check.note, /没有人查过/);
+    assert.match(check.note, /尚未核对，不代表没有影响/);
     assert.ok(!REASSURING.test(check.note) && !/都可能和你有关/.test(check.note), check.note);
     // In the whole routine it is named too.
     const whole = applicableQuestions(SUPPLEMENTS, { ...base, meds, thinner, bp });
     assert.equal(whole.checked, false);
-    assert.match(whole.note, /「BioSil 胶原」和药物的关系还没有人查过/);
+    assert.match(whole.note, /「BioSil 胶原」和药物的关系尚未核对/);
     assert.ok(!REASSURING.test(whole.note), whole.note);
   }
 });
@@ -576,4 +585,13 @@ test("everything read on the NIH DSLD transcription stays unverified", () => {
     assert.equal(i.perServing.status, "unverified");
     assert.match(i.perServing.source.url ?? "", /label\/321716$/);
   }
+});
+
+test("every timing rule names its origin, and only the bottle makes one hard", () => {
+  for (const s of SUPPLEMENTS) for (const directionConfirmed of [false, true]) for (const c of constraintsFor(asItem(s, { directionConfirmed }), base, s)) {
+    assert.ok(["label", "retailer", "person", "convention"].includes(c.origin), `${s.id}/${c.rule}: ${c.origin}`);
+    if (c.level === "hard") assert.equal(c.origin, "label");
+    if (c.origin === "retailer") assert.ok(c.level === "listed" && c.text.startsWith("商品页面写"));
+  }
+  assert.equal(constraintsFor(asItem(get("omega")), base, get("omega"))[0].origin, "retailer");
 });

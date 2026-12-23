@@ -51,32 +51,39 @@ export function addMinutes(time: string, minutes: number): string {
 }
 
 /**
- * The moments an item may sit in, given the directions as they were read and the person's meals.
- * In the sample data those directions come from a store listing, not from a bottle anyone checked:
- * the wording around them says so (see reasonFor and constraintsFor), and they are never called
- * a requirement of the label. Whether an unchecked direction should also stop locking the moment is
- * a product decision that touches day.ts and its tests; it is not made here.
+ * Where the default day puts an item: it follows the directions as they were read. In the sample data they come from
+ * a store listing, so this is a starting point, not a rule of the label.
  */
-export function allowedMoments(item: Item, a: Answers): MomentId[] {
+export function defaultMoments(item: Item, a: Answers): MomentId[] {
   if (item.perDay === 2) return ["morning", "evening"];
   if (item.food === "empty") return ["afternoon"];
   if (item.food === "with") return a.skipsBreakfast ? ["evening"] : ["morning", "evening"];
   return ORDER;
 }
 
+/**
+ * The moments the person may choose. Only a direction checked against the bottle narrows the choice: a store listing or
+ * a habit is a default, and the reason next to the time says when the choice differs from it.
+ * One fact of hers stays: without breakfast the morning is not a meal, so it is not offered for something taken with food.
+ */
+export function allowedMoments(item: Item, a: Answers): MomentId[] {
+  if (item.perDay === 2 || item.directionConfirmed) return defaultMoments(item, a);
+  return item.food === "with" && a.skipsBreakfast ? ORDER.filter((m) => m !== "morning") : ORDER;
+}
+
 type Placement = { moments: MomentId[]; chosen: boolean; grouped: boolean };
 
 /**
  * Picks the fewest reminder moments that follow every direction as read.
- * (The directions are store-listing facts until checked; see allowedMoments.)
+ * (The directions are store-listing facts until checked; see defaultMoments.)
  * A valid choice by the person counts as fixed. Ties go to the set that keeps the
  * most soft preferences, then to the earlier moments, so the result is deterministic.
  */
 function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>): Placement[] {
   const options = items.map((item) => {
-    const allowed = allowedMoments(item, a);
+    const allowed = defaultMoments(item, a);
     const override = overrides[item.id];
-    const chosen = item.perDay === 1 && override !== undefined && allowed.includes(override);
+    const chosen = item.perDay === 1 && override !== undefined && allowedMoments(item, a).includes(override);
     return { allowed: chosen ? [override] : allowed, chosen, twice: item.perDay === 2 };
   });
   let best: { set: MomentId[]; kept: number } | null = null;
@@ -101,18 +108,22 @@ function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>):
   });
 }
 
-// The directions in the sample data come from store listings, so the reasons say so. They are never "说明要求".
+// Where the time comes from is said every time: the bottle once its directions were checked, else the store listing,
+// and what is only convenience or her own choice. "商品页面写" is never "说明要求".
 function reasonFor(item: Item, a: Answers, p: Placement): Pick<Entry, "kind" | "reason"> {
-  if (item.perDay === 2) return { kind: "must", reason: "商品页面写一天两次，所以先排早晚各一次。" };
-  if (item.food === "empty") return { kind: "must", reason: "商品页面写空腹吃，所以先放在两餐之间。" };
+  const says = item.directionConfirmed ? "瓶身写" : "商品页面写";
+  if (item.perDay === 2) return { kind: "must", reason: `${says}一天两次，所以先排早晚各一次。` };
+  const follows = defaultMoments(item, a).includes(p.moments[0]);
+  if (item.food !== "any" && !follows) return { kind: "flex", reason: `${says}${item.food === "empty" ? "空腹" : "随餐"}吃，这个时间是你选的。吃法以瓶身标签为准。` };
+  if (item.food === "empty") return { kind: "must", reason: `${says}空腹吃，所以先放在两餐之间。` };
   if (item.food === "with") {
-    if (a.skipsBreakfast) return { kind: "must", reason: "商品页面写随餐吃，不怎么吃早饭，所以先放在晚饭后。" };
-    if (p.chosen) return { kind: "must", reason: "商品页面写随餐吃。哪一餐是你选的。" };
-    if (p.grouped) return { kind: "must", reason: "商品页面写随餐吃。和别的放在同一餐，少记一次，可以调。" };
-    return { kind: "must", reason: "商品页面写随餐吃。放在哪一餐可以调。" };
+    if (p.chosen) return { kind: "must", reason: `${says}随餐吃。哪一餐是你选的。` };
+    if (a.skipsBreakfast) return { kind: "must", reason: `${says}随餐吃，不怎么吃早饭，所以先放在晚饭后。` };
+    if (p.grouped) return { kind: "must", reason: `${says}随餐吃。和别的放在同一餐，少记一次，可以调。` };
+    return { kind: "must", reason: `${says}随餐吃。放在哪一餐可以调。` };
   }
-  if (p.chosen) return { kind: "flex", reason: "商品页面写什么时候吃都可以。这个时间是你选的。" };
-  return { kind: "flex", reason: "商品页面写什么时候吃都可以，和别的放一起，少记一次。" };
+  if (p.chosen) return { kind: "flex", reason: `${says}什么时候吃都可以。这个时间是你选的。` };
+  return { kind: "flex", reason: `${says}什么时候吃都可以，和别的放一起，少记一次。` };
 }
 
 export function buildDay(items: Item[], a: Answers, overrides: Record<string, MomentId> = {}): Moment[] {
@@ -163,6 +174,13 @@ export function daysLeft(count: number, amount: number, perDay: number): number 
 
 export type ConstraintRule = "twice-daily" | "empty-stomach" | "with-food" | "no-breakfast" | "meal-choice" | "any-time";
 
+/**
+ * label: printed on the bottle. retailer: a store page. person: what she told us.
+ * convention: convenience, ours to change. finding: a page that was read, named in `source`. unknown: read somewhere, nobody noted where.
+ */
+export type TimingOrigin = "label" | "retailer" | "person" | "convention" | "finding" | "unknown";
+const ORIGIN: Partial<Record<Provenance["kind"], TimingOrigin>> = { "store-listing": "retailer", "front-label": "label", "back-label": "label", "user-confirmed": "label", "public-reference": "finding" };
+
 export type Constraint = {
   /**
    * hard: a direction checked against the bottle; the scheduler never breaks it.
@@ -172,6 +190,8 @@ export type Constraint = {
   level: "hard" | "listed" | "soft";
   rule: ConstraintRule;
   text: string;
+  /** Whose rule it is, so a screen never has to guess: the bottle, a store page, or only habit and convenience. */
+  origin: TimingOrigin;
   /** Status of the fact behind a hard or listed constraint. Soft preferences are ours, so they have none. */
   status?: FactStatus;
   source?: Provenance;
@@ -185,11 +205,11 @@ const SAYS: Partial<Record<Provenance["kind"], string>> = { "store-listing": "�
  * times a day keep their own status. A store listing never makes a hard constraint.
  */
 export function constraintsFor(item: Item, a: Answers, profile?: Supplement): Constraint[] {
-  const direction = (f: { status: FactStatus; source: Provenance } | undefined): Pick<Constraint, "level" | "status" | "source"> & { says: string } => {
-    if (item.directionConfirmed) return { level: "hard", status: "confirmed", source: { kind: "user-confirmed" }, says: "瓶身写" };
-    if (!f) return { level: "listed", status: "unverified", says: "读到的吃法是" };
+  const direction = (f: { status: FactStatus; source: Provenance } | undefined): Pick<Constraint, "level" | "status" | "source" | "origin"> & { says: string } => {
+    if (item.directionConfirmed) return { level: "hard", origin: "label", status: "confirmed", source: { kind: "user-confirmed" }, says: "瓶身写" };
+    if (!f) return { level: "listed", origin: "unknown", status: "unverified", says: "读到的吃法是" };
     const checked = f.status === "confirmed" && (f.source.kind === "back-label" || f.source.kind === "user-confirmed");
-    return { level: checked ? "hard" : "listed", status: f.status, source: f.source, says: SAYS[f.source.kind] ?? "读到的吃法是" };
+    return { level: checked ? "hard" : "listed", origin: ORIGIN[f.source.kind] ?? "unknown", status: f.status, source: f.source, says: SAYS[f.source.kind] ?? "读到的吃法是" };
   };
   const out: Constraint[] = [];
   const push = (rule: ConstraintRule, d: ReturnType<typeof direction>, what: string) => {
@@ -201,13 +221,13 @@ export function constraintsFor(item: Item, a: Answers, profile?: Supplement): Co
   if (item.food === "with") {
     push("with-food", direction(profile?.facts.food), "随餐吃，所以先跟着一顿饭。");
     if (item.perDay === 1 && a.skipsBreakfast) {
-      out.push({ level: "listed", rule: "no-breakfast", text: "不怎么吃早饭，所以先跟着晚饭。", status: "confirmed", source: { kind: "user-confirmed" } });
+      out.push({ level: "listed", origin: "person", rule: "no-breakfast", text: "不怎么吃早饭，所以先跟着晚饭。", status: "confirmed", source: { kind: "user-confirmed" } });
     } else if (item.perDay === 1) {
-      out.push({ level: "soft", rule: "meal-choice", text: "跟早饭还是晚饭都可以，可以调。" });
+      out.push({ level: "soft", origin: "convention", rule: "meal-choice", text: "跟早饭还是晚饭都可以，可以调。" });
     }
   }
   if (item.food === "any" && item.perDay === 1) {
-    out.push({ level: "soft", rule: "any-time", text: "什么时候吃都可以。和别的放一起，是为了少记一次。" });
+    out.push({ level: "soft", origin: "convention", rule: "any-time", text: "什么时候吃都可以。和别的放一起，是为了少记一次。" });
   }
   return out;
 }
@@ -678,7 +698,7 @@ export type QuestionCheck = {
 };
 
 /** Short line for a row whose product has no question on file. */
-export const NOT_RESEARCHED_SHORT = "和药物的关系还没人查过";
+export const NOT_RESEARCHED_SHORT = "和药物的关系尚未核对";
 
 const NOT_ASKED = "你答的是没在吃医生开的药；自己买的药（比如止痛药、胃药、泻药、助眠药）和身体状况，这里没有问到。";
 
@@ -688,8 +708,8 @@ export function applicableQuestions(profiles: Supplement[], a: Answers): Questio
   const bare = profiles.filter((p) => p.questions.length === 0);
   const notResearched = bare.map((p) => p.id);
   const nobodyLooked = bare.length === 0 ? ""
-    : profiles.length === 1 ? "这一瓶和药物的关系还没有人查过。带着瓶子问药师。"
-    : `${bare.map((p) => `「${p.nameZh}」`).join("、")}和药物的关系还没有人查过，带着瓶子问药师。`;
+    : profiles.length === 1 ? "这一瓶和药物的关系尚未核对，不代表没有影响。请带着瓶子问药师。"
+    : `${bare.map((p) => `「${p.nameZh}」`).join("、")}和药物的关系尚未核对，不代表没有影响。请带着瓶子问药师。`;
   if (a.meds === null) {
     return {
       checked: false,
@@ -788,7 +808,7 @@ export function planDay(
     unresolved.push({ kind: "medicines-not-checked", supplementIds: [], text: questions.note });
   }
   for (const id of questions.notResearched) {
-    unresolved.push({ kind: "questions-not-researched", supplementIds: [id], text: `「${profileOf(id)?.nameZh ?? id}」和药物的关系还没有人查过。带着瓶子问药师。` });
+    unresolved.push({ kind: "questions-not-researched", supplementIds: [id], text: `「${profileOf(id)?.nameZh ?? id}」和药物的关系尚未核对，不代表没有影响。请带着瓶子问药师。` });
   }
   for (const q of questions.questions) {
     unresolved.push({ kind: "pharmacist-question", supplementIds: [q.supplementId], text: q.text, url: q.url });

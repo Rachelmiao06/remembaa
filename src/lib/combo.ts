@@ -13,6 +13,7 @@ import type { LiteracySource } from "./literacy.ts";
 import type { State } from "./store.ts";
 import { meaningOf, type Supplement } from "./supplements.ts";
 import { worthAsking, type Comparison } from "../evidence/compare.ts";
+import { notChecked } from "../evidence/interactions.ts";
 import { compareGroup } from "../evidence/routine.ts";
 
 export type Amount = { id: string; name: string; /** What was read, in words. */ text: string; read: boolean; confirmed: boolean };
@@ -224,11 +225,13 @@ export function comboView(s: State, today: string): Combo | null {
   const unseen = [...list.filter((p) => !seen(p)).map((p) => s.items[p.id].name), ...typed.map((x) => x.name)];
   const noBack = list.filter((p) => !p.backLabelRead);
   const noQuestions = list.filter((p) => p.questions.length === 0);
+  const keys = [...new Set(list.flatMap((p) => (p.ingredients.length > 0 ? p.ingredients.map((i) => i.key) : [p.id])))];
   const unreadRefs = view.review.limits.filter((l) => l.limit && !l.verified);
   const noValue = view.review.limits.filter((l) => !l.limit);
   const limits = [
     noBack.length > 0 ? `${names(noBack)}：背面标签尚未读取，成分和注意事项可能不完整。` : "",
     noQuestions.length > 0 ? `${names(noQuestions)}：尚未查证与药物的相互影响，不代表没有影响。` : "",
+    keys.length > 1 && notChecked(keys).length > 0 ? "这些补剂之间是否互相影响：尚未核对，不代表没有影响。" : "",
     typed.length > 0 ? `${typed.map((x) => x.name).join("、")}：自行添加，暂无成分和用药资料。` : "",
     noValue.length > 0 ? `${noValue.map((l) => l.nameZh).join("、")}：没有可用的参考上限，未作比较。` : "",
     unreadRefs.length > 0 ? `${unreadRefs.map((l) => l.nameZh).join("、")}：参考值的原文尚未完整核对，未用于比较。` : "",
