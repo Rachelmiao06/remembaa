@@ -186,12 +186,31 @@ export function Unverified({ children = "未核对" }: { children?: ReactNode })
 }
 
 const WEB = /^https?:\/\//;
-/** Where a statement comes from. A path inside the project is only named. */
-export function SourceLine({ source, unverified }: { source: { name: string; url: string }; unverified?: boolean }) {
+/** One source and what it stands behind. `unverified`: nobody read the original yet. */
+export type Reference = { name: string; url: string; about: string; unverified?: boolean };
+
+/** Every source of a page in one closed place at its end, so that nothing interrupts the text. Each still says what it is for. */
+export function References({ list, className = "" }: { list: Reference[]; className?: string }) {
+  const by = new Map<string, { name: string; url: string; about: Set<string>; unverified: boolean }>();
+  for (const r of list) {
+    const key = `${r.name}|${r.url}`;
+    const x = by.get(key) ?? { name: r.name, url: r.url, about: new Set<string>(), unverified: false };
+    x.about.add(r.about);
+    x.unverified ||= !!r.unverified;
+    by.set(key, x);
+  }
+  if (by.size === 0) return null;
   return (
-    <p className={`mt-1 ${TYPE.meta}`}>
-      来源：{WEB.test(source.url) ? <a href={source.url} target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 underline decoration-1 underline-offset-4">{source.name}</a> : source.name}
-      {unverified ? <> <Unverified>来源未核对</Unverified></> : null}
-    </p>
+    <Fold title="参考资料" className={className}>
+      <ul>
+        {[...by.values()].map((x) => (
+          <li key={x.name + x.url} className={`mb-3 break-words ${TYPE.secondary}`}>
+            {WEB.test(x.url) ? <a href={x.url} target="_blank" rel="noreferrer" className="-my-2 inline-block py-2 text-ink underline decoration-1 underline-offset-4">{x.name}</a> : <span className="text-ink">{x.name}</span>}
+            {x.unverified ? <> <Unverified>来源未核对</Unverified></> : null}
+            <span className="block">用于：{[...x.about].join("、")}</span>
+          </li>
+        ))}
+      </ul>
+    </Fold>
   );
 }

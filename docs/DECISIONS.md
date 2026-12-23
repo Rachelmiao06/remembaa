@@ -324,3 +324,10 @@
   - Scope: Today, Journal, supplement pages, setup
   - Source: conversation
   - Replaces: the dotted unchecked amount in "Use the proposal's home pages, with the sheep on the date and the coloured line kept"
+
+- 2026-12-23 · Keep sources in one closed list at the end of a page
+  - Decision: No source number, 来源 line or kind label stands in or under the text any more. Each supplement page, its sheet on Today, 我的补剂搭配 and the period notes end with one closed 参考资料: every source with its link, what it is used for, and 来源未核对 where nobody read the original. Safety text and 未核对 about the person's own bottle stay where they are.
+  - Why: "我不想要哪里都是饮用 很distracting" (饮用 read as 引用, citations).
+  - Not: Removing the sources; the numbers and links stay in the data
+  - Scope: Supplement pages, Today's sheet, combination page, health context
+  - Source: conversation

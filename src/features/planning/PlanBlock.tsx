@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { CONTINUE } from "@/features/journal/content";
 import { PersonalFields } from "@/features/journal/Manage";
-import { Button, css, FieldRow, Fold, Group, InfoRow, Segments, SourceLine, TextButton, TYPE } from "@/features/secondary/controls";
+import { Button, css, FieldRow, Fold, Group, InfoRow, Segments, TextButton, TYPE } from "@/features/secondary/controls";
 import { longDate, PLAN_NAME, WHY_NAME } from "@/features/secondary/labels";
 import { needsSchedule, versionsOf } from "@/lib/day";
 import { endState, reviewState, type SupplementPlan } from "@/lib/plan";
@@ -88,7 +88,6 @@ export function PlanBlock({ s, id, today }: { s: State; id: string; today: strin
           <h3 className={TYPE.name}>{PLAN.promptHead}</h3>
           <p className="mt-1">{PLAN.prompt(s.items[id].name)}</p>
           <p className={`mt-1 ${TYPE.meta}`}>{PLAN.promptNote}</p>
-          <SourceLine source={prompt.source} />
         </div>
       ) : null}
       <Fold title={PLAN.edit}>
@@ -112,7 +111,6 @@ export function PlanBlock({ s, id, today }: { s: State; id: string; today: strin
         {longTerm ? (
           <>
             <p className="mt-2">{longTerm.text}</p>
-            <SourceLine source={longTerm.source} unverified={longTerm.status === "unverified"} />
             {longTerm.status === "source-read" ? <p className={`${TYPE.meta} lining-nums`}>{PLAN.checkedOn(longTerm.checkedOn)}</p> : null}
           </>
         ) : null}
