@@ -1,0 +1,34 @@
+# Decisions
+
+- 2026-12-22 · Build self-service with manually assisted research
+  - Decision: Design the self-service experience for a general user; research, verification and scheduling are done by hand at first.
+  - Why: You want to validate a potentially scalable product, with your mom as the first real user and not the architectural limit.
+  - Not: Family-first reminder app (fastest for one user, narrow learning)
+  - Not: Fully automated organizer (scales, months before a first user, errors reach users unchecked)
+  - Scope: Product
+  - Source: conversation
+
+- 2026-12-22 · Support "myself" and "someone I care about"
+  - Decision: Both setups share one product logic; the family experience is optional.
+  - Why: Family Mode should be optional.
+  - Scope: Setup
+  - Source: conversation
+
+- 2026-12-22 · Start as a mobile-first Progressive Web App
+  - Decision: Build a web app that installs to the home screen, for iPhone and Android browsers, prioritizing an iPhone 14 and Simplified Chinese.
+  - Why: reason not given
+  - Not: Native iPhone app (alarm-style ring; needs Xcode and a $99 yearly Apple membership)
+  - Scope: Platform
+  - Source: conversation
+
+- 2026-12-22 · Keep prototype data on the device
+  - Decision: Iteration 1 has no backend, accounts, paid APIs or public deployment, and sends no health information or photos to external services.
+  - Why: reason not given
+  - Scope: Data
+  - Source: conversation
+
+- 2026-12-22 · Mark every amount as sample, unverified or confirmed
+  - Decision: An amount that was not checked against the bottle is labeled and never shown as a medical instruction.
+  - Why: reason not given
+  - Scope: Supplement cards
+  - Source: conversation
