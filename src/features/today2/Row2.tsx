@@ -6,7 +6,6 @@ import { MARK_WORD, T } from "@/features/today/content";
 import { clock, type RowVM } from "@/features/today/model";
 import type { RowActions } from "@/features/today/Row";
 import { NOT_RESEARCHED_SHORT } from "@/lib/schedule";
-import { explanationOf } from "@/lib/explain";
 import { byId } from "@/lib/supplements";
 import { C } from "./content";
 import { showAsk } from "./Sheets2";
@@ -15,19 +14,19 @@ import { Quiet, TYPE } from "./calm";
 export type Row2Actions = RowActions & { onVerify: (r: RowVM) => void };
 
 /** The one thing to do about a row, in its status line. The tap area reaches down, away from the "i" beside the name. */
-function Todo({ children, name, onPress, dotted }: { children: ReactNode; name: string; onPress: () => void; dotted?: boolean }) {
+function Todo({ children, name, onPress }: { children: ReactNode; name: string; onPress: () => void }) {
   return (
     <button type="button" aria-haspopup="dialog" onClick={onPress}
       className="relative z-[1] rounded-flat border-0 bg-transparent p-0 text-left text-inherit after:absolute after:-inset-x-2 after:-top-2.5 after:h-(--tap) after:content-['']">
-      <span className={dotted ? "border-b-(length:--rule) border-dotted border-current pb-px" : ""}>{children}</span><span className="sr-only">，{name}</span>{dotted ? null : <span aria-hidden="true"> ›</span>}
+      {children}<span className="sr-only">，{name}</span><span aria-hidden="true"> ›</span>
     </button>
   );
 }
 
 /**
  * One supplement: the bottle, its name with the amount, one line under it, its own checkbox.
- * The line says what it is, and once recorded what was recorded. An amount nobody compared with the bottle says so,
- * is dotted and opens the check; one nobody could read has no number, only the way to check it. A supplement the
+ * The line says what it is, and once recorded what was recorded. An amount nobody compared with the bottle shows no
+ * number here, only 核对用量, which opens the check: the number stands there and nowhere else. A supplement the
  * person typed in has no number at all: their own words, or 照瓶身, stand there. The bottle and the name open the
  * sheet with everything else; the "i" opens it at what to ask a pharmacist.
  */
@@ -38,7 +37,7 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
   const open = () => actions.onExplain(r);
   const unrecorded = !r.known ? <><span className="break-words">{r.amountText}</span> <StatusMark status="unverified" className="ml-1" /></>
     : !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>
-    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)} dotted>{explanationOf(r.id)?.directionsUnread ? C.verify : C.unchecked(r.amount, r.unit)}</Todo>
+    : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.verify}</Todo>
     : C.dose(r.amount, r.unit);
   return (
     <div className="grid grid-cols-[2.75rem_1fr_3rem] items-center gap-x-3 py-2">

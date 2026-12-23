@@ -24,7 +24,7 @@ type Step =
   | { is: "fetching" | "reading"; done: number }
   | { is: "seen"; bottles: Seen[]; index: LabelIndex; img: HTMLImageElement };
 
-const BLACK = `flex min-h-[3.25rem] w-full items-center justify-center rounded-flat border-0 bg-ink px-5 font-body text-[1.0625rem] font-medium text-surface disabled:opacity-45`;
+const BLACK = `flex min-h-[3.25rem] w-full items-center justify-center rounded-pill border-0 bg-ink px-5 font-body text-[1.0625rem] font-medium text-surface disabled:opacity-45`;
 /** A breath for the screen between two pieces of work. */
 const breath = () => new Promise((ok) => setTimeout(ok, 0));
 
@@ -88,7 +88,7 @@ function Row({ n, seen, index, img, s, say, keep, onAdded }: { n: number; seen: 
       {typing ? (
         <div className="mt-2">
           <input value={text} onChange={(e) => { setText(e.target.value); setChanged(true); }} aria-label={c.field(n)} placeholder={c.hint} maxLength={80} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
-            className={`block min-h-(--tap) w-full rounded-flat border-(length:--rule) border-ink bg-surface px-3 text-ink placeholder:text-ink-soft ${BODY}`} />
+            className={`block min-h-(--tap) w-full rounded-pill border-0 bg-paper px-4 text-ink placeholder:text-ink-soft ${BODY}`} />
           <LabelResults query={changed ? text : ""} shown={3} {...pick} />
           {text.trim() ? <TextAction className="max-w-full text-left break-all" onPress={() => pick.onNone(text.trim().slice(0, 40))}>{c.add(text.trim().slice(0, 40))}</TextAction> : null}
         </div>

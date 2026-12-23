@@ -48,7 +48,7 @@ function Question({ twin, attach, same, other, cancel }: { twin: Twin; attach: b
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, []);
   return (
-    <div ref={box} tabIndex={-1} role="group" aria-label={t.title(twin.name)} className="-mx-5 my-3 bg-butter px-5 pt-3 pb-1 outline-none!">
+    <div ref={box} tabIndex={-1} role="group" aria-label={t.title(twin.name)} className="my-3 rounded-card bg-butter/40 px-4 pt-3 pb-1 outline-none!">
       <p role="status" className={`${BODY} break-words`}>{t.title(twin.name)}</p>
       <p className={`${META} text-ink!`}>{t.why[twin.why]}</p>
       <div className="flex flex-wrap gap-x-5">

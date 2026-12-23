@@ -30,7 +30,7 @@ const NAME = "block break-words font-name text-[1.125rem] leading-[1.3] font-med
 export const META = "block break-words font-body text-[0.875rem] leading-[1.4] text-ink-soft lining-nums";
 export const BODY = "font-body text-[1.0625rem] leading-[1.5]";
 const LINE = "border-b-(length:--hairline) border-line-soft";
-const CHOICE = "min-h-(--tap) rounded-flat border-(length:--hairline) border-line-soft bg-surface px-3.5 text-left text-ink lining-nums";
+const CHOICE = "min-h-(--tap) rounded-card border-0 bg-surface px-4 text-left text-ink lining-nums";
 /** More packages than this and the count is asked first. */
 const MANY = 4;
 
@@ -140,7 +140,7 @@ function Labels({ candidates, from, onPick, onNone, isListed }: Pick & { candida
                 <span className="flex shrink-0 items-center gap-2"><span className={META}>{LEVEL.candidate}</span><span aria-hidden="true" className="font-body text-[1.5rem] leading-none">{on ? "−" : "+"}</span></span>
               )}
             </button>
-            {on ? <div className="-mx-5 bg-butter px-5 pt-3 pb-1"><Ask own={own} all={candidates} from={from} onPick={onPick} onNone={onNone} close={() => setOpen(null)} /></div> : null}
+            {on ? <div data-confirm className="mb-3 rounded-card bg-butter/40 px-4 pt-3 pb-1"><Ask own={own} all={candidates} from={from} onPick={onPick} onNone={onNone} close={() => setOpen(null)} /></div> : null}
           </li>
         );
       })}
@@ -238,7 +238,7 @@ export function LabelTextFinder({ text, onText, ...pick }: Pick & { text: string
   return (
     <div>
       <textarea value={text} onChange={(e) => onText(e.target.value)} rows={3} aria-label={c.paste} placeholder={c.paste} autoComplete="off" autoCorrect="off" spellCheck={false}
-        className={`block w-full rounded-flat border-(length:--rule) border-ink bg-surface px-3 py-2 text-ink placeholder:text-ink-soft ${BODY}`} />
+        className={`block w-full rounded-card border-0 bg-paper px-4 py-3 text-ink placeholder:text-ink-soft ${BODY}`} />
       <p className={`mt-1 ${META}`}>{c.pasteTip}</p>
       {!text.trim() ? null : state.is !== "ready" ? <Opening failed={state.is === "failed"} again={again} /> : <TextResult key={text} text={text} index={state.index} {...pick} />}
     </div>
@@ -261,11 +261,11 @@ export function BarcodeFinder({ onDigits, ...pick }: Pick & { onDigits?: (digits
   };
   return (
     <div>
-      <label className="inline-flex min-h-(--tap) cursor-pointer items-center font-ui text-body underline decoration-1 underline-offset-[5px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+      <label className="inline-flex min-h-[3rem] cursor-pointer items-center rounded-pill bg-paper px-5 font-body text-[1.0625rem] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
         {scan.is === "idle" ? c.scan : c.scanAgain}
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void look(f); e.target.value = ""; }} />
       </label>
-      <p className={META}>{c.scanTip}</p>
+      <p className={`mt-2 ${META}`}>{c.scanTip}</p>
       {scan.is === "reading" ? <Note>{c.reading}</Note> : null}
       {scan.is === "none" ? <Note>{c.unreadable}</Note> : null}
       {scan.is === "unopened" ? <Note>{c.unopened}</Note> : null}

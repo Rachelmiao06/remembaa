@@ -302,7 +302,7 @@
   - Source: conversation
 
 - 2026-12-23 · Use the proposal's home pages, with the sheep on the date and the coloured line kept
-  - Decision: On Today every group is open, with a smaller bottle, the amount beside the name and one line about the supplement. The header, the sheep standing on the date and the hand-drawn yellow, pink and blue line stay as they were. 我的手记 shows the week, the plans, every supplement with its time and amount, one card for the combination, then 个人信息 and 偏好设置. An unchecked amount is dotted, says 待核对 beside the number (never 每次, which reads as an instruction), and opens the check when tapped; one whose directions could not be read shows no number.
+  - Decision: On Today every group is open, with a smaller bottle, the amount beside the name and one line about the supplement. The header, the sheep standing on the date and the hand-drawn yellow, pink and blue line stay as they were. 我的手记 shows the week, the plans, every supplement with its time and amount, one card for the combination, then 个人信息 and 偏好设置. An unchecked amount follows "Show an unchecked amount only where it is checked".
   - Why: The owner prefers the proposal's home pages and finds 我的手记 clearer there.
   - Not: The proposal's own header and gradient on Today
   - Scope: Today, Journal
@@ -314,7 +314,7 @@
   - Why: "an unknown or unconfirmed supplement schedule must never default to daily reminders."
   - Not: Reading a routine confirmed before schedules existed as "every day"
   - Scope: Reminders, Today, Journal, setup, calendar export, phone app
-  - Source: the owner's words as passed on by the release session, which made this choice as delivery owner. Reversible: the owner was asked directly and has not answered yet.
+  - Source: the owner's words as passed on by the release session, which made this choice as delivery owner. The owner then confirmed it directly: "Unconfirmed schedules must never default to daily reminders. Users can still save the supplement and access its information without setting a schedule."
 
 - 2026-12-23 · Share a picture with the family instead of connecting phones
   - Decision: 分享给家人 makes a small picture and its text on this phone: today, the last 7 days, or a chosen range of up to 31 days. It shows counts only: planned, recorded, taken, skipped, unsure and not recorded. A supplement's name appears only when it is picked for that one picture; the choice is not kept. Medicines, amounts, conditions, period dates, reasons and notes can never appear. It is shown before it is saved, copied or handed to the phone's own share sheet. Nothing is sent by itself.
@@ -342,3 +342,12 @@
   - Why: Every recommended action must lead to the form that settles it.
   - Scope: Supplement page, 我的补剂搭配
   - Source: delivery owner, from the brief; reversible
+
+- 2026-12-23 · Show an unchecked amount only where it is checked
+  - Decision: Until the person has compared the amount with the bottle, Today shows 核对用量 › in its place, and 我的手记, the supplement's page, its sheet and the setup draft say 用量待核对. The number itself stands only on the screen where it is checked. A confirmed amount and its instructions stay on Today as they were.
+  - Why: "For unverified amounts, please show “核对用量 ›” on Today, and keep the unverified number inside the verification screen only." "Preserve confirmed amounts and instructions on Today."
+  - Not: A dotted number, or a number with 待核对 beside it
+  - Open: explanation texts in `explain.ts` and `literacy.ts` still quote public label directions such as 每日两粒, marked as not checked. They are being changed on `claude/evidence-v2`.
+  - Scope: Today, Journal, supplement pages, setup
+  - Source: conversation
+  - Replaces: the dotted unchecked amount in "Use the proposal's home pages, with the sheep on the date and the coloured line kept"

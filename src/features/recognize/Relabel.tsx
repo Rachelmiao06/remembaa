@@ -32,7 +32,7 @@ export function Relabel({ s, id }: { s: State; id: string }) {
     <div className="mt-2">
       <p className={BODY}>{c.lead}</p>
       <input autoFocus value={text} onChange={(e) => setText(e.target.value)} aria-label={c.search} placeholder={c.search} maxLength={80} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
-        className={`mt-2 block min-h-[3.25rem] w-full rounded-flat border-(length:--rule) border-ink bg-surface px-3 text-ink placeholder:text-ink-soft ${BODY}`} />
+        className={`mt-2 block min-h-[3.25rem] w-full rounded-pill border-0 bg-paper px-4 text-ink placeholder:text-ink-soft ${BODY}`} />
       <LabelResults query={text} {...pick} />
       {text.trim() ? null : <BarcodeFinder {...pick} />}
       <div className="flex flex-wrap gap-x-5">
