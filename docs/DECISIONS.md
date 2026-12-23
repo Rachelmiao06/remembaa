@@ -164,3 +164,10 @@
   - Scope: Revised Today and Journal previews first
   - Source: conversation
   - Replaces: the single-typeface wording of "Use a rounder, handwritten-feeling typeface, and keep the sheep interacting with the type"
+
+- 2026-12-23 · Structure each supplement explanation around the reader's questions, with optional personalization
+  - Decision: Each explanation follows nine parts in order: what it is and does; why people take it; which benefits are realistically supported; how someone might judge whether it helps; how to take it by verified directions; possible harms and precautions; long-term use and reasons to reassess; interesting science and label-reading skills; sources and last review date. Safety information is visible at once; everything else opens on demand. The first time someone opens a supplement they may answer "你当初为什么开始吃它？" (doctor, family, a specific goal, "其实我也不太清楚"); the answer only reorders what is shown first.
+  - Why: The product should work for different people with different motivations, and chemistry or label arithmetic must earn its place through relevance to the reader's decisions.
+  - Not: Another mandatory onboarding step; changing the scientific evidence by the answer; inferring that the person needs the supplement
+  - Scope: Supplement explanations at all three depths; fish oil and magnesium first, as a proposal until reviewed
+  - Source: conversation
