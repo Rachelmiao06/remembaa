@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DayMark, DAY_MARK_LABELS, TextAction } from "@/components/ui";
-import { slotsOf } from "@/lib/day";
+import { slotsOn } from "@/lib/day";
 import { dateKey, dayStatus, historyOf, slotKey, type Slot } from "@/lib/intake";
 import { mark, unmark, type State } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
@@ -11,9 +11,10 @@ import { Block, Choice, Choices, INPUT, SubView, ViewTitle } from "./parts";
 /**
  * What a day is measured against: the current routine, plus anything that was recorded that day
  * for a supplement since archived or moved. The store keeps no past routines, so older days use today's.
+ * A day before the routine began has nothing scheduled, so it reads "没安排", not "没记".
  */
 export function slotsFor(s: State, date: string): Slot[] {
-  const base = slotsOf(s);
+  const base = slotsOn(s, date);
   const known = new Set(base.map((x) => slotKey(x.momentId, x.id)));
   const extra = Object.keys(s.intake[date] ?? {})
     .filter((key) => !known.has(key))

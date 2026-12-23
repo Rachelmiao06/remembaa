@@ -1,6 +1,6 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
-import { dayOf, slotsOf, answers } from "@/lib/day";
+import { dayOf, reminderDayOf, scheduledOn, slotsOf, answers } from "@/lib/day";
 import { itemStatus, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
 import { applicableQuestions } from "@/lib/schedule";
@@ -19,7 +19,8 @@ export type RowVM = {
   glance: string;
   status: ItemStatus;
   record?: IntakeRecord;
-  snoozed: boolean;
+  /** HH:MM the reminder for this item waits until, after "过会儿" or "还没吃饭". null: not waiting. */
+  snoozedUntil: string | null;
   questions: number;
 };
 
@@ -32,13 +33,19 @@ export type DayVM = {
   focusKey: string | null;
   recorded: number;
   firstTime: string | null;
+  /** False for a day before the routine began. */
+  scheduled: boolean;
 };
 
-export function buildDay(s: State, date: string, today: string, hhmm: string, snoozed: ReadonlySet<string>): DayVM {
+export function buildDay(s: State, date: string, today: string, hhmm: string): DayVM {
+  const scheduled = scheduledOn(s, date);
   const active = new Set(slotsOf(s).map((x) => slotKey(x.momentId, x.id)));
   const a = answers(s);
-  const periods: PeriodVM[] = dayOf(s)
+  /* Only today has a reminder ledger, and only with reminders on can anything be waiting. */
+  const ledger = date === today && s.profile.remindersOn ? reminderDayOf(s, today).ledger.moments : {};
+  const periods: PeriodVM[] = (scheduled ? dayOf(s) : [])
     .map((m) => {
+      const waits = ledger[m.id];
       const rows = m.entries
         .filter((e) => active.has(slotKey(m.id, e.id)))
         .map((e): RowVM => {
@@ -56,7 +63,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string, sn
             glance: glanceFor(e.id)?.text ?? profile.claim,
             status: itemStatus(s.intake, date, slot, today, hhmm),
             record: s.intake[date]?.[key],
-            snoozed: snoozed.has(key),
+            snoozedUntil: s.intake[date]?.[key] ? null : waits?.laterUntil ?? (item.food === "with" ? waits?.mealUntil : undefined) ?? null,
             questions: applicableQuestions([profile], a).questions.length,
           };
         });
@@ -64,13 +71,14 @@ export function buildDay(s: State, date: string, today: string, hhmm: string, sn
     })
     .filter((p) => p.rows.length > 0);
   const rows = periods.flatMap((p) => p.rows);
-  const open = rows.filter((r) => !r.snoozed);
+  const open = rows.filter((r) => !r.snoozedUntil);
   const focus = date === today ? open.find((r) => r.status === "due") ?? open.find((r) => r.status === "overdue") : undefined;
   return {
     periods, rows,
     focusKey: focus?.key ?? null,
     recorded: rows.filter((r) => r.record).length,
     firstTime: periods[0]?.time ?? null,
+    scheduled,
   };
 }
 

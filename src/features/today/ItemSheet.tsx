@@ -11,7 +11,7 @@ import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { applicableQuestions } from "@/lib/schedule";
 import { byId } from "@/lib/supplements";
 import { MARK_WORD, T } from "./content";
-import { clock } from "./model";
+import { clock, type RowVM } from "./model";
 
 function SourceName({ name, url }: { name: string; url: string }) {
   return url.startsWith("https://")
@@ -19,13 +19,28 @@ function SourceName({ name, url }: { name: string; url: string }) {
     : <span>{name}</span>;
 }
 
-/** The 30-second explanation. Pharmacist questions come first and in full: they are never folded into the explanation. */
-export function ExplainSheet({ id, state, onClose }: { id: string | null; state: State; onClose: () => void }) {
+/** What can be done about this one occurrence besides ticking it. Each is left out when it does not apply. */
+export type SheetRecord = { skipLabel: string; onSkip?: () => void; onUnsure?: () => void; onLater?: () => void };
+
+/**
+ * The item's sheet. First the quieter ways to record this occurrence, then the pharmacist questions
+ * in full (they are never folded into the explanation), then the 30-second explanation.
+ */
+export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | null; state: State; record: SheetRecord | null; onClose: () => void }) {
+  const id = row?.id ?? null;
   const sheet = id ? sheetFor(id) : null;
   const check = id ? applicableQuestions([byId(id)], answers(state)) : null;
   const hasQuestions = id ? byId(id).questions.length > 0 : false;
   return (
     <Sheet open={id !== null} onClose={onClose} title={id ? state.items[id].name : ""}>
+      {record && (record.onSkip || record.onUnsure || record.onLater) ? (
+        <section className="border-t-(length:--rule) border-ink pt-2 pb-2">
+          <span className="type-kicker mr-[18px]">{T.thisTime}</span>
+          {record.onSkip ? <TextAction onPress={record.onSkip} className="mr-[18px]">{record.skipLabel}</TextAction> : null}
+          {record.onUnsure ? <TextAction onPress={record.onUnsure} className="mr-[18px]">{T.unsure}</TextAction> : null}
+          {record.onLater ? <TextAction onPress={record.onLater}>{T.later}</TextAction> : null}
+        </section>
+      ) : null}
       {check && hasQuestions ? (
         <section className="border-t-(length:--rule) border-ink pt-3 pb-4">
           <h3 className="font-display text-lede font-black">{T.pharmacistHead}</h3>

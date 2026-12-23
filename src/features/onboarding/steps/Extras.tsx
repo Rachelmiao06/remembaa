@@ -38,7 +38,7 @@ export function Extras({ s, done }: { s: State; done: () => void }) {
 
       <section className="-mx-5 bg-blue px-5 pt-5 pb-6">
         <label htmlFor="ex-note" className="block font-display text-name font-black">{other ? `给${subject(s)}${c.noteOther}` : c.noteSelf}</label>
-        <p className="mt-1">会出现在今天那一页的最上面。只存在这部手机上。</p>
+        <p className="mt-1">{c.noteWhere}</p>
         <textarea id="ex-note" rows={2} value={p.familyNote} onChange={(e) => updateProfile({ familyNote: e.target.value })} placeholder={c.notePlaceholder}
           className="mt-3 block w-full resize-none rounded-flat border-(length:--rule) border-ink bg-surface px-3 py-2 text-body placeholder:text-ink-soft" />
       </section>

@@ -41,7 +41,7 @@ function AckLine({ label, ack }: { label: string; ack: Ack }) {
 }
 
 export function Timeline({ day, kinds, mode, confirmKey, ack, end, actions }: TimelineProps) {
-  if (day.periods.length === 0) return <p className="border-t-(length:--hairline) border-ink px-5 py-8 text-ink-soft">{T.empty}</p>;
+  if (day.periods.length === 0) return <p className="border-t-(length:--hairline) border-ink px-5 py-8 text-ink-soft">{day.scheduled ? T.empty : T.notScheduled}</p>;
   return (
     <div>
       {day.periods.map((p, i) => {

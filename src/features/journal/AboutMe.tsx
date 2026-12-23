@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { TextAction } from "@/components/ui";
-import { answers } from "@/lib/day";
+import { Sheet, TextAction } from "@/components/ui";
+import { answers, previewReminder } from "@/lib/day";
 import { unchecked } from "@/lib/profile";
 import type { Tri } from "@/lib/schedule";
 import { setMedAnswers, update, updateProfile, type State } from "@/lib/store";
-import { GOALS, MED_QUESTIONS, TRIS, TRI_LABEL, T } from "./content";
-import { Block, Choice, Choices, Field, INPUT, SubView, ViewTitle } from "./parts";
+import { GOALS, MED_QUESTIONS, REMIND, TRIS, TRI_LABEL, T } from "./content";
+import { Block, Choice, Choices, Field, INPUT, SubView, ViewTitle, useClock } from "./parts";
 
 function Goals({ s }: { s: State }) {
   const [draft, setDraft] = useState("");
@@ -23,6 +23,66 @@ function Goals({ s }: { s: State }) {
         <input type="text" value={draft} maxLength={20} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} className={INPUT} />
       </Field>
       <TextAction onPress={add}>加上这一条</TextAction>
+    </Block>
+  );
+}
+
+/** One reminder as it would read: when, then its own title and body from the reminder rules. */
+function PreviewCard({ s, privacy, now }: { s: State; privacy: boolean; now: { date: string; time: string } }) {
+  const found = previewReminder(s, now, privacy);
+  const chosen = s.profile.reminderPrivacy === privacy;
+  return (
+    <div className="mt-4 border-(length:--rule) border-ink px-4 pt-2 pb-3">
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="type-kicker">{privacy ? REMIND.previewPrivate : REMIND.previewNormal}</span>
+        <span className="type-status text-ink-soft">{chosen ? REMIND.previewNow : ""}</span>
+      </p>
+      {found ? (
+        <>
+          <p className="type-latin mt-1 text-ink-soft">{REMIND.when(found.day, found.reminder.at)}</p>
+          <p className="font-display text-lede font-black">{found.reminder.title}</p>
+          <p>{found.reminder.body}</p>
+        </>
+      ) : <p className="mt-1 text-ink-soft">{REMIND.previewNone}</p>}
+    </div>
+  );
+}
+
+/** Reminder settings. Delivery is simulated, and every line here says so. */
+function Reminders({ s }: { s: State }) {
+  const p = s.profile;
+  const now = useClock();
+  const [preview, setPreview] = useState(false);
+  return (
+    <Block title="提醒">
+      <Choices label="提醒">
+        <Choice on={p.remindersOn} onPress={() => updateProfile({ remindersOn: true })}>想要提醒</Choice>
+        <Choice on={!p.remindersOn} onPress={() => updateProfile({ remindersOn: false })}>先不用</Choice>
+      </Choices>
+      <p className="mt-2 text-ink-soft">{REMIND.honest}{p.remindersOn ? null : REMIND.off}</p>
+      {p.remindersOn ? (
+        <>
+          <p className="mt-5 font-medium">{REMIND.privacyHead}</p>
+          <Choices label={REMIND.privacyHead}>
+            <Choice on={!p.reminderPrivacy} onPress={() => updateProfile({ reminderPrivacy: false })}>{REMIND.privacyOff}</Choice>
+            <Choice on={p.reminderPrivacy} onPress={() => updateProfile({ reminderPrivacy: true })}>{REMIND.privacyOn}</Choice>
+          </Choices>
+          <p className="mt-2 text-ink-soft">{REMIND.privacyNote}</p>
+          <Field label={REMIND.quietLabel} hint={REMIND.quietHint}>
+            <input type="time" value={p.quietAfter} onChange={(e) => { if (e.target.value) updateProfile({ quietAfter: e.target.value }); }} className={`${INPUT} w-[160px]!`} />
+          </Field>
+          <p className="mt-3"><TextAction onPress={() => setPreview(true)}>{REMIND.preview}</TextAction></p>
+          <Sheet open={preview} onClose={() => setPreview(false)} title={REMIND.previewTitle}>
+            <p className="text-ink-soft">{REMIND.previewLead}</p>
+            {preview && now ? (
+              <>
+                <PreviewCard s={s} privacy={false} now={now} />
+                <PreviewCard s={s} privacy={true} now={now} />
+              </>
+            ) : null}
+          </Sheet>
+        </>
+      ) : null}
     </Block>
   );
 }
@@ -110,13 +170,7 @@ export function AboutMe({ s, onBack }: { s: State; onBack: () => void }) {
 
       <Goals s={s} />
 
-      <Block title="提醒">
-        <Choices label="提醒">
-          <Choice on={p.remindersOn} onPress={() => updateProfile({ remindersOn: true })}>想要提醒</Choice>
-          <Choice on={!p.remindersOn} onPress={() => updateProfile({ remindersOn: false })}>先不用</Choice>
-        </Choices>
-        <p className="mt-2 text-ink-soft">说句实话：真的提醒还没做出来，现在选了也不会响。这里先记下你的意思。</p>
-      </Block>
+      <Reminders s={s} />
 
       <Block title="今天懂一点">
         <Choices label="今天懂一点">

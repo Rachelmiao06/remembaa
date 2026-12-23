@@ -1,18 +1,20 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/features/shell/AppShell";
-import { mark, unmark, updateProfile, useStore } from "@/lib/store";
+import { deliverReminders, dismissReminder, mark, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
+import { openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
+import { snoozeChoices } from "@/lib/reminders";
+import type { MomentId } from "@/lib/supplements";
 import { greeting, T, type DayPart } from "./content";
 import { Header } from "./Header";
-import { ExplainSheet, PhotoOverlay, UnsureSheet } from "./ItemSheet";
+import { ExplainSheet, PhotoOverlay, UnsureSheet, type SheetRecord } from "./ItemSheet";
 import { buildDay, type RowVM } from "./model";
+import { ReminderBand, SnoozeSheet } from "./Reminders";
 import type { RowActions } from "./Row";
 import { Timeline, type Ack } from "./Timeline";
 import { useNow } from "./useNow";
-
-const NONE: ReadonlySet<string> = new Set();
 
 export function Today() {
   const state = useStore();
@@ -23,16 +25,30 @@ export function Today() {
   const date = today ? shiftDate(today, offset) : "";
   const mode = offset === 0 ? "today" : offset < 0 ? "past" : "future";
 
-  /* "Later" is a visible note for this visit only; there is no timer behind it. */
-  const [snoozed, setSnoozed] = useState<ReadonlySet<string>>(NONE);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [ack, setAck] = useState<Ack | null>(null);
   const [familyShown, setFamilyShown] = useState(false);
-  const [explainId, setExplainId] = useState<string | null>(null);
+  const [explainKey, setExplainKey] = useState<string | null>(null);
   const [unsure, setUnsure] = useState<RowVM | null>(null);
   const [photoId, setPhotoId] = useState<string | null>(null);
+  const [snoozeFor, setSnoozeFor] = useState<MomentId | null>(null);
 
-  const day = useMemo(() => buildDay(state, date, today, hhmm, mode === "today" ? snoozed : NONE), [state, date, today, hhmm, mode, snoozed]);
+  const day = useMemo(() => buildDay(state, date, today, hhmm), [state, date, today, hhmm]);
+
+  /*
+   * Simulated delivery. While today is on screen, whatever the reminder rules say is due now is
+   * noted as shown (so the caps hold) and drawn in the band below. No notification leaves the page.
+   */
+  const remindersOn = state.profile.remindersOn;
+  const live = mode === "today" && today !== "";
+  useEffect(() => {
+    if (live && remindersOn) deliverReminders({ date: today, time: hhmm });
+  }, [state, live, remindersOn, today, hhmm]);
+  const reminders = useMemo(() => (live ? openReminders(state, { date: today, time: hhmm }) : []), [state, live, today, hhmm]);
+  const snoozeOptions = useMemo(
+    () => (snoozeFor && today ? snoozeChoices(reminderStateOf(state, today), snoozeFor) : []),
+    [state, today, snoozeFor],
+  );
   const total = day.rows.length;
   const kinds = new Set(day.rows.map((r) => r.id)).size;
   const allDone = mode === "today" && total > 0 && day.recorded === total;
@@ -41,6 +57,7 @@ export function Today() {
     setOffset((o) => o + days);
     setConfirmKey(null);
     setAck(null);
+    setExplainKey(null);
   }
 
   /** Record one item. When that finishes a period today: one line, then at most one extra. */
@@ -71,8 +88,8 @@ export function Today() {
     onCheck: (r) => (r.record ? setConfirmKey(r.key) : record(r, "taken")),
     onSkip: (r) => record(r, "skipped"),
     onUnsure: (r) => setUnsure(r),
-    onLater: (r) => setSnoozed((s) => new Set(s).add(r.key)),
-    onExplain: setExplainId,
+    onLater: (r) => setSnoozeFor(r.slot.momentId),
+    onExplain: (r) => setExplainKey(r.key),
     onPhoto: setPhotoId,
     onUndo: (r) => {
       unmark(date, r.key);
@@ -82,6 +99,17 @@ export function Today() {
     onToTaken: (r) => record(r, "taken"),
     onKeep: () => setConfirmKey(null),
   };
+
+  /* The sheet of one row: the explanation, and what else can be recorded for this occurrence. */
+  const explain = explainKey ? day.rows.find((r) => r.key === explainKey) ?? null : null;
+  const then = (run: (r: RowVM) => void) => () => { if (explain) run(explain); setExplainKey(null); };
+  const explainRecord: SheetRecord | null = explain && !explain.record && mode !== "future" ? {
+    skipLabel: mode === "past" ? T.skipPast : T.skip,
+    onSkip: then((r) => record(r, "skipped")),
+    onUnsure: explain.status !== "upcoming" ? then((r) => setUnsure(r)) : undefined,
+    onLater: remindersOn && mode === "today" && !explain.snoozedUntil && (explain.status === "due" || explain.status === "overdue")
+      ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
+  } : null;
 
   const hour = Number(hhmm.slice(0, 2));
   const part: DayPart = mode !== "today" ? mode : allDone ? "done" : hour < 11 ? "morning" : hour < 17 ? "afternoon" : "evening";
@@ -110,11 +138,26 @@ export function Today() {
         sub={sub}
         next={next}
         pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
+        morning={!!now && mode === "today" && hour < 11}
         onShift={shift}
         onToday={() => shift(-offset)}
       />
+      <ReminderBand
+        reminders={reminders}
+        onSnooze={(r, c) => { if (r.momentId) snoozeReminder(r.momentId, c, { date: today, time: hhmm }); }}
+        onClose={(r) => dismissReminder(r, today)}
+      />
       <Timeline day={day} kinds={kinds} mode={mode} confirmKey={confirmKey} ack={mode === "today" ? ack : null} end={end} actions={actions} />
-      <ExplainSheet id={explainId} state={state} onClose={() => setExplainId(null)} />
+      <ExplainSheet row={explain} state={state} record={explainRecord} onClose={() => setExplainKey(null)} />
+      <SnoozeSheet
+        open={snoozeFor !== null}
+        label={day.periods.find((p) => p.id === snoozeFor)?.label ?? ""}
+        remindersOn={remindersOn}
+        choices={snoozeOptions}
+        onPick={(c) => { if (snoozeFor) snoozeReminder(snoozeFor, c, { date: today, time: hhmm }); setSnoozeFor(null); }}
+        onTurnOn={() => { updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
+        onClose={() => setSnoozeFor(null)}
+      />
       <UnsureSheet
         id={unsure?.id ?? null}
         state={state}

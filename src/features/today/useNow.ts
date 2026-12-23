@@ -4,10 +4,19 @@ import { dateKey } from "@/lib/intake";
 
 export type Now = { today: string; hhmm: string };
 
+/**
+ * For trying a time of day by hand: /?now=09:00 holds the clock at that time, on today's date.
+ * Ignored unless the parameter is present and reads HH:MM. Nothing else looks at it.
+ */
+function heldTime(): string | null {
+  const v = new URLSearchParams(window.location.search).get("now");
+  return v && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
+}
+
 const read = (): Now => {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
-  return { today: dateKey(d), hhmm: `${p(d.getHours())}:${p(d.getMinutes())}` };
+  return { today: dateKey(d), hhmm: heldTime() ?? `${p(d.getHours())}:${p(d.getMinutes())}` };
 };
 
 /** The clock, read after mount so the server and the browser draw the same first frame. null until then. */

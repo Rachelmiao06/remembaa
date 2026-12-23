@@ -13,7 +13,8 @@ export type RowActions = {
   onSkip: (r: RowVM) => void;
   onUnsure: (r: RowVM) => void;
   onLater: (r: RowVM) => void;
-  onExplain: (id: string) => void;
+  /** Opens the item's sheet: the explanation, and the quieter ways to record it. */
+  onExplain: (r: RowVM) => void;
   onPhoto: (id: string) => void;
   onUndo: (r: RowVM) => void;
   onToTaken: (r: RowVM) => void;
@@ -41,9 +42,9 @@ function Photo({ r, size, onPhoto }: { r: RowVM; size: "row" | "feature"; onPhot
   );
 }
 
-function Pharmacist({ r, onExplain }: { r: RowVM; onExplain: (id: string) => void }) {
+function Pharmacist({ r, onExplain }: { r: RowVM; onExplain: (r: RowVM) => void }) {
   if (r.questions === 0) return null;
-  return <TextAction onPress={() => onExplain(r.id)} className="mr-[18px]">{T.askPharmacist(r.questions)}</TextAction>;
+  return <TextAction onPress={() => onExplain(r)} className="mr-[18px]">{T.askPharmacist(r.questions)}</TextAction>;
 }
 
 /** The item in the butter band. The shared band has two quiet actions; the third and the pharmacist line sit in a strip below it. */
@@ -55,7 +56,7 @@ export function NowItem({ r, past, actions }: { r: RowVM; past: boolean; actions
         name={r.name}
         kicker={KICKER[r.status] ?? T.now}
         purpose={
-          <button type="button" onClick={() => actions.onExplain(r.id)} className="rounded-flat border-0 bg-transparent p-0 text-left">
+          <button type="button" onClick={() => actions.onExplain(r)} className="rounded-flat border-0 bg-transparent p-0 text-left">
             {r.glance} <span className="whitespace-nowrap underline decoration-1 underline-offset-[5px]">{T.why}</span>
           </button>
         }
@@ -75,14 +76,15 @@ export function NowItem({ r, past, actions }: { r: RowVM; past: boolean; actions
   );
 }
 
-/** One supplement on the timeline: picture, what it is, what the label says, its own checkbox. */
+/**
+ * One supplement on the timeline: picture, what it is, what the label says, its own checkbox.
+ * The checkbox is the one visible action. Not this time, unsure, later and the pharmacist's
+ * questions are in the sheet that a tap on the row opens.
+ */
 export function Row({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: RowActions }) {
   const rec = r.record;
   const done = rec?.mark === "taken";
-  const kicker = rec ? null : r.snoozed ? KICKER_SNOOZED : KICKER[r.status] ?? null;
-  const open = !rec && mode !== "future";
-  const canLater = open && (r.status === "due" || r.status === "overdue") && !r.snoozed;
-  const canUnsure = open && r.status !== "upcoming";
+  const kicker = rec ? null : r.snoozedUntil ? KICKER_SNOOZED : KICKER[r.status] ?? null;
   let under: ReactNode = null;
   if (rec) {
     under = rec.mark === "taken" && !rec.edited
@@ -92,7 +94,7 @@ export function Row({ r, mode, confirming, actions }: { r: RowVM; mode: "today" 
   return (
     <div className="relative grid grid-cols-[56px_1fr_48px] items-start gap-x-[14px] pt-[14px] pr-3 pb-[22px] pl-4">
       <Photo r={r} size="row" onPhoto={actions.onPhoto} />
-      <div className="min-w-0 cursor-pointer" onClick={() => actions.onExplain(r.id)}>
+      <div className="min-w-0 cursor-pointer" onClick={() => actions.onExplain(r)}>
         {kicker ? <span className="type-kicker block">{kicker}</span> : null}
         <h3 className="font-display text-name font-black">
           <button type="button" aria-haspopup="dialog" className="rounded-flat border-0 bg-transparent p-0 text-left">{r.name}</button>
@@ -111,15 +113,9 @@ export function Row({ r, mode, confirming, actions }: { r: RowVM; mode: "today" 
           {rec.mark !== "taken" ? <TextAction onPress={() => actions.onToTaken(r)} className="mr-[18px]">{T.toTaken}</TextAction> : null}
           <TextAction onPress={actions.onKeep}>{T.keep}</TextAction>
         </div>
-      ) : (
-        <div className="col-span-2 col-start-2 text-ink-soft">
-          {r.snoozed && !rec ? <p className="mt-1" role="status">{T.snoozed}</p> : null}
-          {canLater ? <TextAction onPress={() => actions.onLater(r)} className="mr-[18px]">{T.later}</TextAction> : null}
-          {open ? <TextAction onPress={() => actions.onSkip(r)} className="mr-[18px]">{mode === "past" ? T.skipPast : T.skip}</TextAction> : null}
-          {canUnsure ? <TextAction onPress={() => actions.onUnsure(r)} className="mr-[18px]">{T.unsure}</TextAction> : null}
-          <Pharmacist r={r} onExplain={actions.onExplain} />
-        </div>
-      )}
+      ) : r.snoozedUntil && !rec ? (
+        <p role="status" className="col-span-2 col-start-2 mt-1 text-ink-soft">{T.snoozed(r.snoozedUntil)}</p>
+      ) : null}
     </div>
   );
 }

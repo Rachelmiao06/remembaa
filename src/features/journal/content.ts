@@ -49,6 +49,26 @@ export const MARKS: IntakeMark[] = ["taken", "skipped", "unsure"];
 
 export const MOMENT_LABEL: Record<string, string> = { morning: "早上", afternoon: "下午", evening: "晚上" };
 
+/** Words of the reminder settings and the reminder preview. Title and body of a reminder come from src/lib/reminders.ts. */
+export const REMIND = {
+  honest: "说句实话：真的通知还没做出来，手机不会响。开着的时候，到点打开“今天”，页面里会有一条模拟提醒。",
+  off: "关着的时候，什么提醒都没有。",
+  privacyHead: "提醒上写什么",
+  privacyOff: "写上名字",
+  privacyOn: "不写名字",
+  privacyNote: "选“不写名字”，提醒上只有一句“该看看今天的安排啦”，旁边的人看不出是什么。",
+  quietLabel: "晚上几点以后不提醒",
+  quietHint: "到了这个时间，当天就不再提醒。没记的就先放着。",
+  preview: "预览提醒",
+  previewTitle: "下一条提醒的样子",
+  previewLead: "这是预览，不会真的发通知。到点的时候，它出现在“今天”那一页里。",
+  previewNormal: "写上名字",
+  previewPrivate: "不写名字",
+  previewNow: "现在选的",
+  previewNone: "现在没有在吃的，所以没有提醒。",
+  when: (day: "today" | "tomorrow", time: string) => `${day === "today" ? "今天" : "明天"} ${time}`,
+} as const;
+
 export const TRI_LABEL: Record<Tri, string> = { no: "没有", yes: "有", unsure: "不确定" };
 export const TRIS: Tri[] = ["no", "yes", "unsure"];
 

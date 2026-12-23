@@ -14,6 +14,8 @@ export type HeaderProps = {
   /** Right of the greeting: a small label over a time. */
   next: { label: string; time: string } | null;
   pose: SheepPose;
+  /** The waiting sheep says "早!". True only in the morning. */
+  morning: boolean;
   onShift: (days: number) => void;
   onToday: () => void;
 };
@@ -25,7 +27,13 @@ const POSE_BOX: Partial<Record<SheepPose, string>> = {
   sleep: "left-[146px] top-[24px] h-[90px] w-[150px]",
 };
 
-export function Header({ date, isToday, onboarded, greeting, sub, next, pose, onShift, onToday }: HeaderProps) {
+/*
+ * The word "早!" is drawn into the top-left corner of the waiting pose (src/components/ui/Sheep.tsx).
+ * Outside the morning that corner is cut away here, so the same sheep waits without saying it.
+ */
+const NO_WORD = "[clip-path:polygon(27%_-10%,110%_-10%,110%_110%,-10%_110%,-10%_22%,27%_22%)]";
+
+export function Header({ date, isToday, onboarded, greeting, sub, next, pose, morning, onShift, onToday }: HeaderProps) {
   const [y, m, d] = date ? date.split("-").map(Number) : [0, 0, 0];
   const weekday = date ? new Date(y, m - 1, d).getDay() : 0;
   return (
@@ -56,7 +64,7 @@ export function Header({ date, isToday, onboarded, greeting, sub, next, pose, on
             </span>
           </time>
         </div>
-        <Sheep pose={pose} className={`pointer-events-none absolute ${POSE_BOX[pose] ?? POSE_BOX.wait}`} />
+        <Sheep pose={pose} className={`pointer-events-none absolute ${POSE_BOX[pose] ?? POSE_BOX.wait} ${pose === "wait" && !morning ? NO_WORD : ""}`} />
       </div>
       <div className="mt-[26px] grid grid-cols-[1fr_auto] items-end">
         <h1 className="font-display text-[40px] leading-[1.16] font-black tracking-time">

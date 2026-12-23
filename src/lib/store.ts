@@ -3,8 +3,10 @@
 import { useSyncExternalStore } from "react";
 import { SUPPLEMENTS, type Food, type MomentId } from "./supplements.ts";
 import type { Tri } from "./schedule.ts";
-import { clear, record, type IntakeLog, type IntakeMark } from "./intake.ts";
+import { clear, dateKey, record, type IntakeLog, type IntakeMark } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
+import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
+import { closeReminder, deliverDue, moveSupplement, snoozeMoment } from "./day.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -22,6 +24,16 @@ export type ItemState = {
 };
 
 export type DoseMark = "taken" | "skipped";
+
+/** A reminder now on screen: when it was shown, and the moment's ledger as it was just before. */
+export type OpenReminder = { at: string; before: MomentLedger | null };
+
+/** What the reminder rules did on one day. Another day starts empty: nothing carries over. */
+export type ReminderDay = {
+  date: string;
+  ledger: ReminderLedger;
+  open: Partial<Record<MomentId, OpenReminder>>;
+};
 
 export type State = {
   view: View;
@@ -47,6 +59,10 @@ export type State = {
   profile: Profile;
   /** True once the first-time flow ended with a confirmed routine. */
   onboarded: boolean;
+  /** The day the routine began, YYYY-MM-DD. Set once, when the first-time flow ends. Earlier days had nothing scheduled. */
+  routineSince: string | null;
+  /** The reminder ledger of one day (simulated delivery only). */
+  reminderDay: ReminderDay | null;
 };
 
 const KEY = "pill-reminder-prototype-v1";
@@ -79,7 +95,27 @@ function initial(): State {
     intake: {},
     profile: initialProfile(),
     onboarded: false,
+    routineSince: null,
+    reminderDay: null,
   };
+}
+
+/**
+ * Saved data from any earlier version, with today's defaults filled in.
+ * A routine saved before its start day was kept is taken to begin at its first record, or today.
+ */
+export function hydrate(saved: Partial<State>, today: string): State {
+  const base = initial();
+  const next: State = { ...base, ...saved, items: { ...base.items, ...saved.items }, profile: { ...initialProfile(), ...saved.profile } };
+  if (next.photo === "own") next.photo = "sample";
+  if (next.onboarded && !next.routineSince) {
+    const first = Object.keys(next.intake).sort()[0];
+    next.routineSince = first && first < today ? first : today;
+  }
+  const day = next.reminderDay;
+  if (!day || typeof day.date !== "string" || !day.ledger?.moments) next.reminderDay = null;
+  else next.reminderDay = { date: day.date, ledger: { moments: day.ledger.moments, familyNotified: day.ledger.familyNotified ?? [] }, open: day.open ?? {} };
+  return next;
 }
 
 const SERVER = initial();
@@ -98,9 +134,7 @@ function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as Partial<State>;
-      state = { ...initial(), ...saved, items: { ...initial().items, ...saved.items }, profile: { ...initialProfile(), ...saved.profile } };
-      if (state.photo === "own") state = { ...state, photo: "sample" };
+      state = hydrate(JSON.parse(raw) as Partial<State>, dateKey(new Date()));
     } else {
       state = initial();
     }
@@ -125,6 +159,8 @@ export function useStore(): State {
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
   load();
   state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  /* However the first-time flow ends, the routine's first day is kept, once. */
+  if (state.onboarded && !state.routineSince) state = { ...state, routineSince: dateKey(new Date()) };
   emit();
 }
 
@@ -157,12 +193,46 @@ export function unmark(date: string, slot: string) {
   update((s) => ({ intake: clear(s.intake, date, slot) }));
 }
 
-/** Change a medicine answer and remember which supplements need another look. */
+/** The first-time flow ended with a confirmed routine. The start day is kept from the first time only. */
+export function finishOnboarding(today: string) {
+  update((s) => ({ onboarded: true, routineSince: s.routineSince ?? today }));
+}
+
+/** Move a flexible supplement to another allowed moment. Organizing only: nothing else changes. */
+export function moveItem(id: string, to: MomentId, today: string) {
+  update((s) => moveSupplement(s, id, to, today));
+}
+
+/** Simulated delivery: note every reminder that is due at `now` as shown. Safe to call again and again. */
+export function deliverReminders(now: Now) {
+  load();
+  const patch = deliverDue(state, now);
+  if (patch) update(patch);
+}
+
+export function snoozeReminder(momentId: MomentId, choice: SnoozeChoice, now: Now) {
+  update((s) => snoozeMoment(s, momentId, choice, now));
+}
+
+/** Put a shown reminder away. The ledger keeps counting it as shown. */
+export function dismissReminder(reminder: Pick<Reminder, "momentId">, date: string) {
+  if (reminder.momentId === null) return;
+  const id = reminder.momentId;
+  update((s) => closeReminder(s, id, date));
+}
+
+/**
+ * A medicine answer and, when it changed an earlier one, the supplements that need another look.
+ * Answers given during the first-time flow are the first answers, not a change.
+ */
+export function medPatch(s: State, patch: Partial<Pick<State, "meds" | "thinner" | "bp">>): Partial<State> {
+  if (!s.onboarded) return patch;
+  const before = { meds: s.meds, thinner: s.thinner, bp: s.bp };
+  const after = { ...before, ...patch };
+  const touched = reviewAfterChange(before, after, SUPPLEMENTS.filter((x) => s.items[x.id].included).map((x) => ({ id: x.id, asks: x.flags.map((f) => f.ask) })));
+  return { ...patch, profile: { ...s.profile, needsReview: [...new Set([...s.profile.needsReview, ...touched])] } };
+}
+
 export function setMedAnswers(patch: Partial<Pick<State, "meds" | "thinner" | "bp">>) {
-  update((s) => {
-    const before = { meds: s.meds, thinner: s.thinner, bp: s.bp };
-    const after = { ...before, ...patch };
-    const touched = reviewAfterChange(before, after, SUPPLEMENTS.filter((x) => s.items[x.id].included).map((x) => ({ id: x.id, asks: x.flags.map((f) => f.ask) })));
-    return { ...patch, profile: { ...s.profile, needsReview: [...new Set([...s.profile.needsReview, ...touched])] } };
-  });
+  update((s) => medPatch(s, patch));
 }

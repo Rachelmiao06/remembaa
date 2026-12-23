@@ -3,8 +3,9 @@ import { useState } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
 import { WHY_LABEL, monthsSince, type WhyStarted } from "@/lib/profile";
 import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
-import { updateItem, updateProfile, type State } from "@/lib/store";
-import { LIFECYCLES, LIFECYCLE_LABEL, durationText } from "./content";
+import { placementOf } from "@/lib/day";
+import { moveItem, updateItem, updateProfile, type State } from "@/lib/store";
+import { LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, durationText } from "./content";
 import { Choice, Choices, Field, INPUT } from "./parts";
 
 const FOODS: Food[] = ["with", "empty", "any"];
@@ -42,6 +43,34 @@ function CheckBottle({ s, id }: { s: State; id: string }) {
   );
 }
 
+/**
+ * Which moment of the day it sits in. The choices are the moments the label allows; when there is
+ * only one, the reason is given instead. This moves a reminder, it does not change what is taken.
+ */
+function Moment({ s, id, today }: { s: State; id: string; today: string | null }) {
+  const { current, options, reason } = placementOf(s, id);
+  if (current.length === 0) return null;
+  const now = current.map((m) => MOMENT_LABEL[m]).join("和");
+  return (
+    <div>
+      <h3 className={SUB}>放在什么时候</h3>
+      {options.length > 1 ? (
+        <>
+          <p className="mt-1 text-ink-soft">{reason}</p>
+          <Choices label="放在什么时候">
+            {options.map((m) => (
+              <Choice key={m} on={current.includes(m)} onPress={() => { if (today) moveItem(id, m, today); }}>{MOMENT_LABEL[m]}</Choice>
+            ))}
+          </Choices>
+          <p className="mt-2 text-ink-soft">只是换个时间记，“今天”和提醒会跟着走。吃多少、怎么吃，还是看瓶身。</p>
+        </>
+      ) : (
+        <p className="mt-1 text-ink-soft">现在在{now}，挪不了：{reason}</p>
+      )}
+    </div>
+  );
+}
+
 export function Manage({ s, id, today }: { s: State; id: string; today: string | null }) {
   const [newBottle, setNewBottle] = useState(false);
   const p = s.profile;
@@ -55,6 +84,8 @@ export function Manage({ s, id, today }: { s: State; id: string; today: string |
         <summary className="flex min-h-(--tap) cursor-pointer items-center text-ink-soft underline decoration-1 underline-offset-[5px]">管理这一样</summary>
         <div className="pb-4">
           <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} />
+
+          {life === "active" ? <Moment s={s} id={id} today={today} /> : null}
 
           <h3 className={SUB}>换了一瓶</h3>
           <p className="mt-1 text-ink-soft">新瓶子的写法可能不一样，所以用量会回到“未核对”，等你再对一次。</p>

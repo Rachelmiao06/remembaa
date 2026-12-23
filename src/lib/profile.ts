@@ -2,6 +2,7 @@
 // Sensitive fields are optional. A skipped question is recorded as skipped, so the app can say what was not checked.
 import type { Ask } from "./supplements.ts";
 import type { Tri } from "./schedule.ts";
+import { DEFAULT_QUIET_AFTER } from "./reminders.ts";
 
 export type WhyStarted = "doctor" | "deficiency" | "family" | "goal" | "general" | "unsure";
 
@@ -31,6 +32,10 @@ export type Profile = {
   startedOn: Record<string, string>;
   lifecycle: Record<string, ItemLifecycle>;
   remindersOn: boolean;
+  /** Reminder text carries no supplement names and no health words. */
+  reminderPrivacy: boolean;
+  /** HH:MM. No reminder at or after this time. */
+  quietAfter: string;
   /** Ids of "今天懂一点" tips already shown. */
   seenTips: string[];
   tipsOn: boolean;
@@ -48,6 +53,8 @@ export function initialProfile(): Profile {
     startedOn: {},
     lifecycle: {},
     remindersOn: false,
+    reminderPrivacy: false,
+    quietAfter: DEFAULT_QUIET_AFTER,
     seenTips: [],
     tipsOn: true,
     sharing: { on: false, withName: "", dailySummary: true, routineChanges: false },

@@ -17,6 +17,23 @@ export function useToday(): string | null {
   return today;
 }
 
+/** The clock, to the minute, read after the first frame. null until then. */
+export function useClock(): { date: string; time: string } | null {
+  const [now, setNow] = useState<{ date: string; time: string } | null>(null);
+  useEffect(() => {
+    const tick = () => setNow((old) => {
+      const d = new Date();
+      const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      const date = dateKey(d);
+      return old && old.date === date && old.time === time ? old : { date, time };
+    });
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 30_000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, []);
+  return now;
+}
+
 /** A sub-view: the way back on top, and focus moved to its heading when it opens. */
 export function SubView({ onBack, meta, children }: { onBack: () => void; meta?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

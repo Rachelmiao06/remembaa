@@ -4,7 +4,8 @@
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/features/shell/AppShell";
-import { update, useStore } from "@/lib/store";
+import { dateKey } from "@/lib/intake";
+import { finishOnboarding, useStore } from "@/lib/store";
 import { isStep, progressOf, STEPS, type StepId } from "./content";
 import { AddOne } from "./AddOne";
 import { Who } from "./steps/Who";
@@ -39,7 +40,7 @@ function Flow() {
     case "why": return <Why {...nav} />;
     case "life": return <Life {...nav} />;
     case "handoff": return <Handoff {...nav} />;
-    case "review": return <Review {...nav} start={() => { update({ onboarded: true }); go("extras"); }} />;
+    case "review": return <Review {...nav} start={() => { finishOnboarding(dateKey(new Date())); go("extras"); }} />;
     case "extras": return <Extras s={s} done={() => router.push("/")} />;
   }
 }

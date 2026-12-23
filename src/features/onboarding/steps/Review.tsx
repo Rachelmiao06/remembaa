@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { Amount, PenCheckbox, Sheet, TextAction, TimelineEnd, TimelinePeriod } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { answers, dayOf, included, itemOf } from "@/lib/day";
-import { allowedMoments, applicableQuestions, constraintsFor, ingredientTotals } from "@/lib/schedule";
+import { answers, dayOf, included, itemOf, placementOf } from "@/lib/day";
+import { applicableQuestions, constraintsFor, ingredientTotals } from "@/lib/schedule";
+import { dateKey } from "@/lib/intake";
 import { byId, FOOD_LABEL, type MomentId } from "@/lib/supplements";
-import { update, updateItem, type State } from "@/lib/store";
+import { moveItem, updateItem, type State } from "@/lib/store";
 import { COPY, MOMENT_LABEL, subject } from "../content";
 import { ChoiceRow, Frame, Headline, Kicker, Primary, Stepper } from "../parts";
 
@@ -20,13 +21,10 @@ export function Review({ s, progress, back, start }: { s: State; progress: numbe
   const items = list.map((x) => itemOf(s, x));
   const overlaps = ingredientTotals(items, list).filter((t) => t.shared);
   const check = applicableQuestions(list, a);
-  const movable = (id: string) => {
-    const item = items.find((i) => i.id === id);
-    return item && item.perDay === 1 ? allowedMoments(item, a) : [];
-  };
   const edit = editId ? byId(editId) : null;
-  const editMoments = edit ? movable(edit.id) : [];
-  const current = edit ? day.find((m) => m.entries.some((e) => e.id === edit.id))?.id : undefined;
+  const placement = edit ? placementOf(s, edit.id) : null;
+  const editMoments = placement?.options ?? [];
+  const current = placement?.current[0];
 
   return (
     <Frame progress={progress} onBack={back} footer={<Primary onPress={start}>{c.start}</Primary>}>
@@ -93,7 +91,7 @@ export function Review({ s, progress, back, start }: { s: State; progress: numbe
               <div className="mt-2">
                 {editMoments.map((id: MomentId) => (
                   <ChoiceRow key={id} title={MOMENT_LABEL[id]} selected={current === id}
-                    onPress={() => update((st) => ({ overrides: { ...st.overrides, [edit.id]: id } }))} />
+                    onPress={() => moveItem(edit.id, id, dateKey(new Date()))} />
                 ))}
               </div>
             ) : <p className="mt-1 text-ink-soft">{c.fixed}</p>}
