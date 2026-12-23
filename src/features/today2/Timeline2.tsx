@@ -1,16 +1,13 @@
 "use client";
 import type { ReactNode } from "react";
-import { Highlighter, Sheep } from "@/components/ui";
 import { T } from "@/features/today/content";
 import type { DayVM, PeriodVM } from "@/features/today/model";
 import type { Ack } from "@/features/today/Timeline";
 import { C } from "./content";
-import { sheepMoves } from "@/lib/profile";
-import { useStore } from "@/lib/store";
+import { useMoves } from "@/features/sheep/useMoves";
 import { TYPE } from "./calm";
 import { InkLine } from "./InkLine";
 import { toneOf } from "./slot";
-import css from "./timeline.module.css";
 import { Row2, type Row2Actions } from "./Row2";
 
 export type Timeline2Props = {
@@ -30,19 +27,20 @@ export type Timeline2Props = {
 };
 
 /* The left gutter: the node on the line that runs the length of the list. The middle of both is 27px from the edge (InkLine.tsx). */
-const NODE = `absolute top-1/2 left-[18px] z-[1] -mt-[9px] size-[18px] rounded-dot border-(length:--pen-box) border-ink ${css.node}`;
+const NODE = "absolute top-1/2 left-[18px] z-[1] -mt-[9px] size-[18px] rounded-dot border-(length:--pen-box) border-ink";
 const FILL = { butter: "bg-butter", pink: "bg-pink", blue: "bg-blue", sage: "bg-sage" } as const;
 const TEXT = "pr-5 pl-[58px]";
 
-/** The colour of its time of day, until everything in it is recorded. */
-const Node = ({ p }: { p: PeriodVM }) => <span data-node aria-hidden="true" className={`${NODE} ${FILL[p.recorded === p.rows.length ? "sage" : toneOf(p)]}`} />;
-
-const Time = ({ p, top }: { p: PeriodVM; top?: boolean }) => (
-  <Highlighter tone={toneOf(p)} markClassName={css.mark} className={`shrink-0 ${top ? TYPE.slotTop : TYPE.slot}`}>{p.time}</Highlighter>
-);
+/** The colour of its time of day, also once everything in it is recorded. */
+const Node = ({ p }: { p: PeriodVM }) => <span data-node aria-hidden="true" className={`${NODE} ${FILL[toneOf(p)]}`} />;
 
 /** By the clock alone: the time of something in the group is now. Scrolling past a group never puts this on it. */
 const isNow = (p: PeriodVM) => p.rows.some((r) => r.status === "due");
+
+/** The time of a group. The one whose time it is stands in full ink and weight, the others a step quieter. */
+const Time = ({ p, top }: { p: PeriodVM; top?: boolean }) => (
+  <span className={`inline-block shrink-0 ${top ? TYPE.slotTop : TYPE.slot} ${isNow(p) ? "" : "font-medium! text-ink-soft"}`}>{p.time}</span>
+);
 const Now = () => (
   <span className={`shrink-0 whitespace-nowrap ${TYPE.meta} text-ink!`}><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-dot bg-ink align-middle" />{C.now}</span>
 );
@@ -94,7 +92,7 @@ export const TOP_GROUP = "top-group";
 /** A group shown in full: its time, its label, how many are recorded, then every row. The one on top has the larger time. */
 function OpenGroup({ p, id, after, children }: { p: PeriodVM; id?: string; after?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} data-slot aria-label={`${p.time} ${p.label}`} className={`relative scroll-mb-[4rem] pb-3 ${css.group}`}>
+    <section id={id} data-slot aria-label={`${p.time} ${p.label}`} className="relative scroll-mb-[4rem] pb-3">
       <div className={`relative flex min-h-[3.25rem] items-center ${TEXT}`}>
         <Node p={p} />
         <h2 className="flex min-w-0 flex-1 items-baseline gap-3">
@@ -116,7 +114,7 @@ function CompactGroup({ p, open, onToggle, after, children }: { p: PeriodVM; ope
   const done = left.length === 0;
   const bodyId = `group-${p.id}`;
   return (
-    <section data-slot aria-label={`${p.time} ${p.label}`} className={`relative ${css.group}`}>
+    <section data-slot aria-label={`${p.time} ${p.label}`} className="relative">
       <h2>
         <button
           type="button"
@@ -148,10 +146,11 @@ const Sub = ({ children }: { children: ReactNode }) => <p className={`pt-2 pb-1 
 /**
  * Today as one list. What is due now sits on top, open and ready to tick; what comes next and what came
  * earlier are one line each and open in place. A past day shows every group open, for corrections.
- * A grey line joins the groups; the coloured one over it follows the scroll (InkLine.tsx).
+ * A hand-drawn line joins the groups and takes on their colours with the scroll (InkLine.tsx).
+ * The list is a layer of its own, clipped to its own box, so nothing in it can be drawn over the tab bar.
  */
 export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack, topNote, end, actions }: Timeline2Props) {
-  const still = !sheepMoves(useStore().profile);
+  const moves = useMoves();
   if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{day.scheduled ? T.empty : T.notScheduled}</p>;
   const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={note} actions={actions} />;
   /* The line that follows a finished group stays in view even when the group folds into one line. */
@@ -167,8 +166,8 @@ export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack
   const shown = top ? [top, ...later, ...earlier] : day.periods;
   return (
     <div className="pt-3">
-      <div className="relative before:absolute before:top-[1.625rem] before:bottom-[3.5rem] before:left-[26px] before:w-0.5 before:bg-line-soft before:content-['']">
-        <InkLine tones={shown.map(toneOf)} still={still} sleepy={toneOf(shown[shown.length - 1]) === "blue"} />
+      <div className="relative isolate overflow-clip">
+        <InkLine tones={shown.map(toneOf)} moves={moves} />
         {mode === "past" ? day.periods.map((p) => <OpenGroup key={p.id} p={p} after={done(p)}>{rows(p)}</OpenGroup>) : null}
         {mode !== "past" && !top ? day.periods.map(compact) : null}
         {mode !== "past" && top ? (
@@ -179,8 +178,8 @@ export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack
             {earlier.map(compact)}
           </>
         ) : null}
-        {/* Where the line ends. A sheep sleeps here while the evening is the group in view. */}
-        <div data-end className="h-[3.5rem]"><Sheep pose="sleep" className={`pointer-events-none ml-3 h-[3.15rem] w-[5.25rem] ${css.tailSheep}`} /></div>
+        {/* Where the line ends. */}
+        <div data-end className="h-6" />
       </div>
       <p className={`px-5 pt-1 pb-8 ${TYPE.meta}`}>{end}</p>
     </div>

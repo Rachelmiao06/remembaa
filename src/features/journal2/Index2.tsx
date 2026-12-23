@@ -7,6 +7,7 @@ import { dotDate, partsOf, zhDate } from "@/features/journal/content";
 import { slotsFor } from "@/features/journal/History";
 import { NoPicture } from "@/features/journal/parts";
 import { Icon, TYPE } from "@/features/today2/calm";
+import { C } from "@/features/today2/content";
 import { COMBO } from "@/features/planning/content";
 import { comboView } from "@/lib/combo";
 import { dayOf, isSample, routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
@@ -84,6 +85,7 @@ function lineOf(s: State, x: RoutineItem, day: Moment[]): string {
   }
   if (x.lifecycle === "paused") parts.push(J.paused);
   if (s.profile.needsReview.includes(x.id)) parts.push(J.review);
+  if (!s.items[x.id].sure) parts.push(C.unsure);
   return parts.join(" · ");
 }
 
