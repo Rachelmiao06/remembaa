@@ -304,7 +304,14 @@ export function placeItem(id: string, to: MomentId | null, today: string) {
 
 /** Take a typed supplement off the list. Records already made stay in the log, with its name. */
 export function removeCustom(id: string) {
-  update((s) => (s.items[id]?.custom ? { extras: s.extras.filter((n) => n !== s.items[id].name) } : {}));
+  update((s) => {
+    if (!s.items[id]?.custom) return {};
+    // What was written about it (its long-term plan) goes with it, so a later supplement can never inherit it.
+    const profile = s.profile as typeof s.profile & { plans?: Record<string, unknown> };
+    const plans = { ...(profile.plans ?? {}) };
+    delete plans[id];
+    return { extras: s.extras.filter((n) => n !== s.items[id].name), profile: { ...profile, plans } as typeof s.profile };
+  });
 }
 
 /** Simulated delivery: note every reminder that is due at `now` as shown. Safe to call again and again. */

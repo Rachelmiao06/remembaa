@@ -341,7 +341,7 @@ test("8: the family summary is built only from what the person chose to share", 
   assert.equal(counts.items, undefined);
   assert.deepEqual(counts.counts, { taken: 1, skipped: 1, unsure: 0, unrecorded: 3 });
   for (const name of NAMES) assert.ok(!counts.text.includes(name), name);
-  assert.equal(counts.text, ["妈 2026-12-22 的记录", "记了吃过的：1 样", "说了这次不吃的：1 样", "还没有记录的：3 样", "没有记录只是还没记，不代表没吃。"].join("\n"));
+  assert.equal(counts.text, ["妈 2026-12-22 的记录", "记了吃过的：1 次", "说了这次不吃的：1 次", "还没有记录的：3 次", "没有记录只是还没记，不代表没吃。"].join("\n"));
 
   const chosen = summaryForFamily({ ...s, sharing, sharedIds: ["omega"], shareNames: true }) as FamilySummary;
   assert.deepEqual(chosen.items?.map((i) => i.id), ["omega", "omega"]);
