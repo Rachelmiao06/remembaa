@@ -48,6 +48,7 @@ export const BACKUP = {
   merge: "合并",
   replace: "替换",
   mergeWill: "保留这台手机上的全部内容，只补上缺少的部分。",
+  mergeSetup: "以备份中的设置和记录为准，刚才添加的补剂也会保留。",
   replaceWill: "用备份替换这台手机上的全部内容。",
   change: {
     items: (names: string) => `新增补剂：${names}`,
