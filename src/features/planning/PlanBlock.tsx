@@ -14,7 +14,7 @@ import { updateProfile, type State } from "@/lib/store";
 import { PLAN } from "./content";
 import { From } from "./parts";
 import { ScheduleEditor } from "./ScheduleEditor";
-import { EDIT, SOURCE_NAME, md, ruleText, standing } from "./words";
+import { EDIT, REST, SOURCE_NAME, md, ruleText, standing } from "./words";
 
 const WHO = [{ id: "me", label: PLAN.me }, { id: "clinician", label: PLAN.clinician }] as const;
 
@@ -68,7 +68,7 @@ export function PlanBlock({ s, id, today }: { s: State; id: string; today: strin
   return (
     <Group title={PLAN.head}>
       <dl className="mt-1">
-        <InfoRow label={PLAN.now}>{now ? ruleText(now.rule, today) : by.kind ? PLAN_NAME[plan.kind] : EDIT.legacy} <From by={by.kind} /></InfoRow>
+        <InfoRow label={PLAN.now}>{now ? ruleText(now.rule, today) : by.kind ? PLAN_NAME[plan.kind] : REST.unconfirmed} <From by={by.kind} /></InfoRow>
         {now && now.rule.kind !== "unknown" ? <InfoRow label={EDIT.source}>{SOURCE_NAME[now.source]}</InfoRow> : null}
         <InfoRow label={PLAN.so}>{started ? v.duration : PLAN.empty} <From by={by.started} /></InfoRow>
         <InfoRow label={PLAN.why}>{plan.why ? WHY_NAME[plan.why] : PLAN.empty} <From by={by.why} /></InfoRow>

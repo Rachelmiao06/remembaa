@@ -54,7 +54,6 @@ export const MARK_KIND: Record<DayMarkKind, string> = { complete: "全部记录"
 export const EDIT = {
   open: "设置服用日程",
   change: "更改服用日程",
-  legacy: "每天（尚未设置日程）",
   confirmFirst: "日程待确认，确认前不会提醒。",
   kind: "多久服用一次？",
   kinds: { daily: "每天", weekdays: "每周固定几天", fixed: "固定期限", cycle: "周期服用", "as-needed": "需要时服用", unknown: "暂不确定" },
@@ -121,7 +120,10 @@ export const PLANS = {
   aheadNone: "未来 90 天内没有暂停、咨询或结束日期。",
   current: "进行中",
   waiting: "日程待确认",
-  waitingNote: "确认日程之前不会提醒。",
+  waitingNote: "已保留在“今天”中，确认之前不会提醒。",
+  daily: "每天",
+  other: "其他安排",
+  allDaily: (n: number) => `这 ${n} 种都是每天服用`,
   held: "已暂停",
   ended: "已结束",
   heldSince: (date: string) => `${date}起暂停`,
@@ -131,7 +133,21 @@ export const PLANS = {
   periodNote: "仅自己可见，不会更改服用计划。",
 } as const;
 
+/** Asked where a supplement is added. */
+export const DAYS = {
+  title: "哪几天服用？",
+  sub: "选填。未确认的不会提醒。按周、按周期或有期限的安排，可稍后在“服用计划”中设置。",
+  all: "全部每天服用",
+  rest: "其余都是每天服用",
+  of: (name: string) => `${name}哪几天服用`,
+  kinds: { daily: "每天", "as-needed": "需要时", unknown: "还没定" },
+} as const;
+
 export const NOTES = {
+  confirmTitle: "请确认服用日程",
+  confirmBody: (n: number) => `有 ${n} 种补剂还没有确认哪几天服用，确认之前不会提醒。`,
+  confirm: "确认日程",
+  waiting: (n: number) => `${n} 种补剂的日程待确认，暂不提醒`,
   resumeTitle: (name: string) => `${name}仍处于暂停状态`,
   resumeBody: (since: string, askOn: string) => `你于${since}暂停，并选择在${askOn}确认是否恢复。`,
   resume: "恢复服用",

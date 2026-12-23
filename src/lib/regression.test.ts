@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import * as nodeModule from "node:module";
 import { readFileSync } from "node:fs";
 import { dateKey, dayStatus, record, shiftDate, slotId, slotKey, type IntakeLog } from "./intake.ts";
-import { dayOf, reminderStateOf, settleRecords, slotsOf, slotsOn } from "./day.ts";
+import { dayOf, reminderStateOf, routineItems, settleRecords, slotsOf, slotsOn } from "./day.ts";
+import { confirmPatch } from "./planning-view.ts";
 import { applySnooze, emptyLedger, nextReminders, snoozeChoices, type ReminderState } from "./reminders.ts";
 import { resumeOnboardingHref } from "./resume.ts";
 import type { State } from "./store.ts";
@@ -41,6 +42,8 @@ async function started(patch: Partial<State> = {}) {
   o.store.update({ onboarded: true, routineSince: shiftDate(T, -10), ...patch });
   return o;
 }
+/** The days of every supplement confirmed: only then does anything remind. */
+const confirmed = async () => { const o = await started(); o.store.updateProfile(confirmPatch(o.saved(), routineItems(o.saved()).map((x) => x.id), "daily", T)); return o; };
 const rowsOf = (s: State, date: string, id: string) => buildDay(s, date, T, "20:30").rows.filter((r) => r.id === id);
 const only = (s: State, id: string): State["items"] => Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, included: k === id }]));
 const take = (o: { store: Store; saved: () => State }, id: string, mark: "taken" | "skipped" | "unsure" = "taken") => {
@@ -189,7 +192,7 @@ test("history: taking one out and putting it back the same day does not make it 
 // 3 ---------------------------------------------------------------------------------------------
 
 const evening = async (): Promise<ReminderState> => {
-  const s = (await started()).saved();
+  const s = (await confirmed()).saved();
   return { ...reminderStateOf(s, T), settings: { remindersOn: true, privacy: false, quietAfter: "21:30" } };
 };
 
@@ -207,14 +210,14 @@ test("snooze: one that lands in quiet time promises no time, and is not offered"
 });
 
 test("snooze: the row says nothing more comes tonight instead of a time that will not be kept", async () => {
-  const o = await started();
+  const o = await confirmed();
   o.store.updateProfile({ remindersOn: true });
   o.store.snoozeReminder("evening", { kind: "later", minutes: 10 }, { date: T, time: "21:25" });
   const rows = (time: string) => buildDay(o.saved(), T, T, time).rows.filter((r) => r.slot.momentId === "evening");
   assert.ok(rows("21:26").length > 0);
   assert.ok(rows("21:26").every((r) => r.snoozedUntil === null && r.silentTonight));
   /* A time already promised gives way when the quiet hour is moved before it. */
-  const p = await started();
+  const p = await confirmed();
   p.store.updateProfile({ remindersOn: true });
   p.store.snoozeReminder("evening", { kind: "later", minutes: 30 }, { date: T, time: "20:30" });
   assert.equal(buildDay(p.saved(), T, T, "20:31").rows.find((r) => r.slot.momentId === "evening")!.snoozedUntil, "21:00");

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DayMark } from "@/components/ui";
 import { MARKS, recordTime, zhDate } from "@/features/journal/content";
 import { Chevron, css as ui, FieldRow, Page, PLAIN, Segments, TextButton, TIME, TYPE } from "@/features/secondary/controls";
-import { notPlannedOn, scheduledOn, slotsOn } from "@/lib/day";
+import { needsSchedule, notPlannedOn, scheduledOn, slotsOn } from "@/lib/day";
 import { dayStatus, slotKey, type IntakeMark, type IntakeRecord, type Slot } from "@/lib/intake";
 import { inPeriod, periodsOf } from "@/lib/plan";
 import { monthRows } from "@/lib/plan-notices";
@@ -88,7 +88,7 @@ function RecordMonth({ s, today }: { s: State; today: string }) {
   const [picked, setPicked] = useState<string>(today);
   const dates = monthDates(today, offset);
   const periods = periodsOf(contextOf(s));
-  const shown = dates.map((d) => ({ d, kind: dayStatus(s.intake, d, slotsOn(s, d)), period: inPeriod(periods, d, today) }));
+  const shown = dates.map((d) => ({ d, kind: dayStatus(s.intake, d, slotsOn(s, d).filter((x) => d <= today || !needsSchedule(s, x.id))), period: inPeriod(periods, d, today) }));
   const kinds = (["complete", "partial", "skipped", "unrecorded", "none"] as const).filter((k) => shown.some((x) => x.kind === k && x.d <= today));
   const day = dates.includes(picked) ? picked : null;
   return (

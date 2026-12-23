@@ -23,7 +23,7 @@ import { useNow } from "@/features/today/useNow";
 import { motionOf, poseOf } from "@/features/sheep/cues";
 import { useCue } from "@/features/sheep/useCue";
 import { hourPart } from "@/lib/daypart";
-import { isSample, notPlannedOn, openReminders, reminderStateOf } from "@/lib/day";
+import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
@@ -191,7 +191,7 @@ export function Today2() {
   const upcoming = day.rows.find((r) => !r.record && r.status === "upcoming");
   const summary = !now || total === 0 ? "" : mode === "past" ? C.past : mode === "future" ? C.future
     : allDone ? `${C.progress(total, total)} ${first ? ` · ${C.doneNext(first)}` : ""}`
-    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn, state.profile.quietAfter), upcoming.slot.time)}` : ""}`
+    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn && scheduleState(state, upcoming.id, today) === "due", state.profile.quietAfter), upcoming.slot.time)}` : ""}`
     : C.planned(total, day.periods.length);
   const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone && first ? T.endDone(first) : T.endToday;
 

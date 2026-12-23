@@ -5,8 +5,9 @@ import { initialProfile, isActive, monthsSince, reviewAfterChange, unchecked } f
 import { hydrate, medPatch, type State } from "./store.ts";
 import {
   closeReminder, dayOf, deliverDue, moveSupplement, openReminders, placementOf, previewReminder,
-  reminderDayOf, reminderStateOf, scheduledOn, slotsOf, slotsOn, snoozeMoment,
+  reminderDayOf, reminderStateOf, routineItems, scheduledOn, slotsOf, slotsOn, snoozeMoment,
 } from "./day.ts";
+import { confirmPatch } from "./planning-view.ts";
 import { DEFAULT_QUIET_AFTER, STRINGS, emptyLedger, nextReminders } from "./reminders.ts";
 
 const slots: Slot[] = [
@@ -102,7 +103,7 @@ test("profile defaults: sharing off, items active, months counted", () => {
 
 function started(patch: Partial<State> = {}): State {
   const s = hydrate({ onboarded: true, routineSince: "2026-12-20" }, T);
-  return { ...s, ...patch, profile: { ...s.profile, remindersOn: true, ...patch.profile } };
+  return { ...s, ...patch, profile: { ...s.profile, ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", T), remindersOn: true, ...patch.profile } };
 }
 const at = (time: string) => ({ date: T, time });
 const apply = (s: State, patch: Partial<State> | null): State => ({ ...s, ...patch });

@@ -308,3 +308,10 @@
   - Scope: Today, Journal
   - Source: conversation
   - Replaces: groups folded into one line on Today; the words 没认准 on the rows of 我的手记, now 待确认产品 as in the proposal (Today and the sheets keep their own words)
+
+- 2026-12-23 · Treat a supplement without a confirmed schedule as not confirmed, never as daily
+  - Decision: A supplement saved before schedules existed, or left open in setup, stays on Today and can be recorded as before. It gives no reminder of any kind, no calendar alarm and no future planned day until the person confirms its days: 每天 for one or for all shown, or another pattern, at the top of 服用计划. Today says so once on top when reminders are on, and in one line under the list until it is done. The last setup step and the add screen ask 哪几天服用 as an optional question (每天, 需要时, 还没定); 还没定 keeps it off the day's line. Anything outside the screens reads `scheduleState` in `src/lib/day.ts`, and only "due" may remind or complete a group.
+  - Why: "an unknown or unconfirmed supplement schedule must never default to daily reminders."
+  - Not: Reading a routine confirmed before schedules existed as "every day"
+  - Scope: Reminders, Today, Journal, setup, calendar export, phone app
+  - Source: the owner's words as passed on by the release session, which made this choice as delivery owner. Reversible: the owner was asked directly and has not answered yet.
