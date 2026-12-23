@@ -118,3 +118,25 @@ Known not to work:
 4. New optional fields on `ItemState`: `dsldId?: number`, `labelName?: string`, `labelYear?: number`, `matchLevel?: MatchLevel`, `barcode?: string`. `amount` stays 0 and `verified` stays false.
 
 "Confirmed" means which product it is. It never confirms an amount.
+
+## 6. Reading inside the app (2026-12-23)
+
+Same pictures, same scoring (`read-page.ts`, then `run.ts --page`). The app's own reader replaces Apple Vision; on a group photo each bottle is touched once and gets its own answer.
+
+| Package is in the data | Apple Vision, text pasted (section 3) | Reader in the app |
+|---|---|---|
+| Fronts: right package offered, of 29 | 23 (11 alone, 12 with a question) | 22 (13 alone, 9 with a question) |
+| Group photos: right package offered, of 12 bottles | 7 | 9 |
+| Wrong products offered, fronts and groups | 0 | 0 |
+| Not in the data, only another size shown (8): says her size is missing / says the count could not be read | 1 / nothing said for 7 | 5 / 3 |
+
+- **These are not holdout numbers.** The matcher was adjusted while looking at all of these pictures. New claims need new pictures.
+- The owner's real photo of the five bottles (`group-hers`, scored on its own): the reader finds 3 of 5 (multivitamin, omega, BioSil in other sizes, and says 90 is missing), says plainly that Nordic Magnesium Glycinate is not in the data, and does not get Theanine: the brand is unreadable and "200" is cut to "20". Apple Vision finds 4 of 5 on it. Two of the five packages are not in the data at all.
+- Bottles are never found by the app. She touches them, so an unread one still has its row, and the screen says how many were touched, read and not read.
+- Pasted text of several bottles still cannot say whose count is whose. It now says so (7 of 8) instead of staying silent.
+
+Readers tried on the same pictures, with the matcher as it was before: Tesseract English 3 of 29 fronts, 0 of 12 in groups, and invented products: rejected. PP-OCRv6 tiny 14 of 29 (and 3 wrong) and 0 of 12; the small size (31 MB) 18 and 1. The step from 14 to 22 is matching, not reading: brands in pieces, joined words, lines in another order.
+
+Shipped: PP-OCRv6 tiny (Apache-2.0) with onnxruntime-web 1.31.1 (MIT), 9.5 MB to download, asked for first, once, from the app's own address (`public/ocr/`, licences beside the files, `scripts/ocr/fetch.py`). Nothing is fetched on the first screen. In headless Chromium on this Mac: 1.8 s for one bottle, 3.8 s with the processor slowed four times, 2.8 s for 12 bottles. **Not tried on an iPhone**: time, memory (Node used up to 0.9 GB over 47 pictures in a row; the app closes the reader after each photo) and camera photos are unknown.
+
+The label data, counted: 152,648 rows, all parse. 146,805 have brand, name and a count or size; 121,200 have a barcode, every one with a valid check digit; 117,341 (77%) have all of it.

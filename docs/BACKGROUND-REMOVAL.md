@@ -1,5 +1,7 @@
 # Background removal on the device: findings
 
+**Decision, 2026-12-23: not shipped.** What cuts cleanly is 100 MB or more, AGPL or non-commercial; the small free one (U2Net-p) cuts only 5 of 12 photos cleanly. The app keeps the person's own photo, cropped to the bottle, unretouched (`src/features/recognize/crop.ts`, `src/lib/photos.ts`).
+
 Investigation only; nothing is integrated. Gallery: `docs/design/bg-removal.html`. Harness and commands: `scripts/bg-eval/README.md`.
 Tested 22 Dec 2026 on an Apple M5 (24 GB, macOS 26.6): 17 photos (13 openly licensed, 4 crops of the owner's photo), all local, mask only.
 
