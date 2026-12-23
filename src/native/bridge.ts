@@ -18,7 +18,10 @@ const shell = (): Capacitor | null => {
 const call = <T,>(method: string, options: object = {}) => shell()!.nativePromise!("Jidemie", method, options) as Promise<T>;
 
 export const phone = {
-  pull: () => call<News>("pull"),
+  pull: async (): Promise<News> => {
+    const r = await call<Omit<News, "answers"> & { answers: string }>("pull");
+    return { ...r, answers: JSON.parse(r.answers) as Answer[] };
+  },
   sync: (plan: PhonePlanData) => call<void>("sync", { plan: JSON.stringify(plan) }),
   ask: () => call<{ permission: Permission }>("ask"),
   openSettings: () => call<void>("openSettings"),

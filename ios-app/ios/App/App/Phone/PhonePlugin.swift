@@ -19,7 +19,9 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     /// Answers waiting to be recorded, the group to open (told once), and whether notifications are allowed.
     @objc func pull(_ call: CAPPluginCall) {
         Task { @MainActor in
-            let answers = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(PhoneCenter.shared.answers()))) as? [JSObject] ?? []
+            /* As text: a cast that fails must be an error here, never "no answers". */
+            guard let data = try? JSONEncoder().encode(PhoneCenter.shared.answers()) else { return call.reject("answers") }
+            let answers = String(decoding: data, as: UTF8.self)
             let open = PhoneCenter.shared.takeOpened()
             var out: PluginCallResultData = ["answers": answers, "permission": await PhoneCenter.shared.permission()]
             if let open { out["open"] = ["day": open.day, "moment": open.moment] }

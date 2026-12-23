@@ -14,6 +14,8 @@ import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
 import { FOOD_LABEL, SOURCE_NOT_READ, byId, type Food } from "@/lib/supplements";
+import { useOnPhone } from "@/native/bridge";
+import { PHONE } from "@/native/content";
 import { C } from "./content";
 import { ThisTime } from "./ThisTime";
 import { CalmSheet, Icon, Quiet, QuietLink, TYPE } from "./calm";
@@ -195,10 +197,11 @@ export function ReminderNote({ reminders, onSnooze, onClose, className = "" }: {
   onClose: (r: Reminder) => void;
   className?: string;
 }) {
+  const onPhone = useOnPhone();
   if (reminders.length === 0) return null;
   return (
-    <section aria-label={T.simAria} className={`border-l-(length:--bar) border-butter py-1 pl-3 ${className}`}>
-      <p className={`flex items-center gap-1.5 ${TYPE.meta}`}><Icon name="bell" className="size-[1rem]" />{T.simKicker} · {T.simNote}</p>
+    <section aria-label={onPhone ? PHONE.on : T.simAria} className={`border-l-(length:--bar) border-butter py-1 pl-3 ${className}`}>
+      <p className={`flex items-center gap-1.5 ${TYPE.meta}`}><Icon name="bell" className="size-[1rem]" />{onPhone ? PHONE.on : `${T.simKicker} · ${T.simNote}`}</p>
       {reminders.map((r) => (
         <div key={r.momentId ?? r.id} role="status" className="mt-1">
           <p className={`${TYPE.body} font-medium`}>{r.title}</p>

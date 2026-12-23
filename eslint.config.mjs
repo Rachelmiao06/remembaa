@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // The iPhone app: a built copy of these screens, and Capacitor's own files.
+    "ios-app/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

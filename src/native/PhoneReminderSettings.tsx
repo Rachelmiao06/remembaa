@@ -49,7 +49,7 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
               {p.reminderPrivacy ? null : <SwitchRow label={PHONE.amounts} note={PHONE.amountsNote} on={!!p.reminderAmounts} onChange={(reminderAmounts) => updateProfile({ reminderAmounts })} />}
             </div>
           </Group>
-          <Group title={REMIND.previewTitle} note={PHONE.preview}>
+          <Group title={REMIND.previewTitle}>
             {next && now ? (
               <div className={`mt-3 px-4 py-3.5 ${css.panel}`} aria-live="polite">
                 <p className={`${TYPE.meta} lining-nums`}>{next.day === now.date ? REMIND.when("today", next.time) : `${Number(next.day.slice(5, 7))}月${Number(next.day.slice(8))}日 ${next.time}`}</p>

@@ -178,7 +178,7 @@ export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
   const dates = v ? [...v.view.review.reviews.reviews, ...v.view.review.reviews.ends] : [];
   const prompts = v?.view.review.reviews.prompts ?? [];
   return (
-    <div className="pb-12">
+    <div className="pt-[env(safe-area-inset-top)] pb-12">
       <div className="flex min-h-(--tap) items-center px-5"><Quiet plain onPress={onBack}>{BACK}</Quiet></div>
       <header className="px-5 pt-2">
         <div className="flex items-end justify-between">

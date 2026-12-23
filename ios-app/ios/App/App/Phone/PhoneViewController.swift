@@ -16,15 +16,13 @@ struct PageRouter: Router {
 final class PhoneViewController: CAPBridgeViewController, WKScriptMessageHandler {
     override func router() -> Router { PageRouter() }
 
-    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
-        let c = super.webViewConfiguration(for: instanceConfiguration)
-        c.userContentController.add(self, name: "jidemieKeep")
-        let kept = PhoneCenter.shared.kept().flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "null"
-        c.userContentController.addUserScript(WKUserScript(source: Self.script.replacingOccurrences(of: "__KEPT__", with: kept), injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        return c
-    }
-
+    /// Runs before the first page loads. Not in `webViewConfiguration(for:)`: Capacitor puts its own script controller in after that.
     override func capacitorDidLoad() {
+        if let scripts = webView?.configuration.userContentController {
+            scripts.add(self, name: "jidemieKeep")
+            let kept = PhoneCenter.shared.kept().flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "null"
+            scripts.addUserScript(WKUserScript(source: Self.script.replacingOccurrences(of: "__KEPT__", with: kept), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         bridge?.registerPluginInstance(PhonePlugin())
         webView?.allowsBackForwardNavigationGestures = true
     }
