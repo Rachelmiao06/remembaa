@@ -81,3 +81,11 @@
   - Replaces: the dusty-pink sheep as the illustration reference in "Use Playful Editorial Minimalism as the visual direction"; its layout, whitespace and typography direction stay
   - Scope: Design system
   - Source: conversation
+
+- 2026-12-22 · Show each product as a clean cutout with recorded provenance
+  - Decision: Every supplement image is an isolated bottle on a transparent background, from a verified official image of the exact product, or else the person's own photo with its background removed. Each image records its source and usage rights. Search uses product names, never the person's photo.
+  - Why: Rectangular crops of the original photo break the visual consistency, particularly on colored backgrounds.
+  - Not: A similar-looking different product; packaging or label text invented by generative AI
+  - Not: Treating an image match as verification of dose or formulation
+  - Scope: Product imagery, all screens
+  - Source: conversation
