@@ -19,20 +19,20 @@ const NUMBERED: Record<string, string[][]> = {
 /** Lines that print no source number, by how they begin. null: no finding (advice to ask, a pointer, what we did not find). */
 const UNNUMBERED: Record<string, [string, string[] | null][]> = {
   omega: [
-    ["细胞外面那层膜", ["lpi-fatty-acids"]], ["鱼油里有一类油脂", ["lpi-fatty-acids", "dsld-321716"]], ["在吃防血栓的药", ["dsld-321716", "bottle-front-photo", "gencer-2021"]],
-    ["甘油三酯（一种血脂）能降", ["nccih-omega3"]], ["冠心病，好处很小", ["nccih-omega3"]], ["防中风，没看到", ["nccih-omega3"]], ["凭感觉说不准", ["nccih-omega3"]],
-    ["公开标签资料：", ["dsld-321716"]], ["开新药、做手术", null], ["吃多少、吃多久", null], ["家里人惦记你", null], ["和心脏有关的", null], ["血脂的事", null],
-    ["帮不帮得上记性", ["nccih-omega3"]], ["你想的那件", null], ["有些事上，吃鱼", ["nccih-omega3"]], ["说不上来也行", null],
-    ["听见「大脑」", null], ["原话是", ["bottle-front-photo"]], ["也有人是医生", null], ["验血的数字降了", ["nccih-omega3"]], ["手头有化验单", null],
-    ["自己能留意的", ["nccih-omega3"]], ["这是公开标签资料", null], ["写「未核对」", null], ["跟早饭还是", null], ["有过心跳问题的人", ["gencer-2021", "abuknesha-2026"]],
-    ["觉得心慌", null], ["该吃多久", null], ["再往后会怎样", null], ["平时去看病", null], ["写 1000 的", ["dsld-321716", "bottle-front-photo", "dsld-fish-oil-1000"]], ["馅多馅少", null], ["10 份资料", null],
+    ["Omega-3 脂", ["lpi-fatty-acids"]], ["鱼油含 Ome", ["lpi-fatty-acids", "dsld-321716"]], ["服用抗血栓药（", ["dsld-321716", "bottle-front-photo", "gencer-2021"]],
+    ["甘油三酯（一种", ["nccih-omega3"]], ["预防冠心病：作", ["nccih-omega3"]], ["预防中风：未见", ["nccih-omega3"]], ["凭感觉无法判断", ["nccih-omega3"]],
+    ["公开标签资料：", ["dsld-321716"]], ["用新药或手术前", null], ["用量和服用时长", null], ["家人推荐的补剂", null], ["与心脏有关的内", null], ["关于血脂，请先", null],
+    ["是否有助于记忆力，尚无定论。", ["nccih-omega3"]], ["你关注的问题，", null], ["部分问题上，吃", ["nccih-omega3"]], ["可以先了解鱼油", null],
+    ["大脑中含有 O", null], ["原文为“为了心", ["bottle-front-photo"]], ["也有人因医生建", null], ["验血数值下降，", ["nccih-omega3"]], ["如有化验单，可", null],
+    ["可以自行留意的", ["nccih-omega3"]], ["这是公开标签资", null], ["标注“未核对”", null], ["记录未说明随早", null], ["曾有心律问题的", ["gencer-2021", "abuknesha-2026"]],
+    ["如感到心慌或心", null], ["应服用多久，未", null], ["更长时间的影响", null], ["平时就诊时也可", null], ["标注 1000", ["dsld-321716", "bottle-front-photo", "dsld-fish-oil-1000"]], ["EPA 和 D", null], ["10 份资料，", null],
   ],
   magnesium: [
-    ["抬手、走路、心跳", ["medlineplus-magnesium"]], ["神经传话", ["medlineplus-magnesium"]], ["肾不太好，问医生", ["medlineplus-magnesium", "medlineplus-ciprofloxacin", "medlineplus-alendronate", "dailymed-levothyroxine"]],
-    ["甘氨酸镁只读到一项", ["schuster-2025"]], ["中老年人的试验里", ["cochrane-magnesium-cramps-2020"]], ["未必算它的", ["schuster-2025"]], ["还没核实到", null], ["当初的事没了", null],
-    ["先看怎么吃", null], ["心意收下", null], ["想睡得好", null], ["抽筋这件事", ["cochrane-magnesium-cramps-2020", "nccih-sleep-cha"]], ["细查过的就这两件", null], ["绿叶菜、豆子", ["medlineplus-magnesium"]], ["那正好", null],
-    ["为这几样吃着", null], ["睡觉本来就", null], ["只是记得再细", null], ["什么变化都没有", null], ["厂家的页面", null], ["非得睡前吃吗", ["schuster-2025"]],
-    ["肠胃要是一直", ["medlineplus-magnesium", "nccih-sleep-cha"]], ["那项助眠试验只做了", ["schuster-2025"]], ["事情还在", null], ["豆子、绿叶菜", null], ["这瓶里是不是", null], ["买镁的时候", null], ["12 份资料", null],
+    ["肌肉活动和心跳", ["medlineplus-magnesium"]], ["神经传导、肌肉", ["medlineplus-magnesium"]], ["肾功能不佳，请", ["medlineplus-magnesium", "medlineplus-ciprofloxacin", "medlineplus-alendronate", "dailymed-levothyroxine"]],
+    ["甘氨酸镁只读到", ["schuster-2025"]], ["中老年人的试验", ["cochrane-magnesium-cramps-2020"]], ["未必因为镁，未", ["schuster-2025"]], ["尚未核实，请看", null], ["问题解决或用新", null],
+    ["先看如何服用，", null], ["先看两种常见的", null], ["关于睡眠，请先", null], ["关于抽筋，研究", ["cochrane-magnesium-cramps-2020", "nccih-sleep-cha"]], ["仅细查睡眠和抽", null], ["绿叶菜、豆类和", ["medlineplus-magnesium"]], ["可以先了解镁的", null],
+    ["因这些原因服用", null], ["睡眠本来就时好", null], ["即使记录详细，", null], ["没有变化也是一", null], ["厂商页面无法打", null], ["必须在睡前服用", ["schuster-2025"]],
+    ["如肠胃持续不适", ["medlineplus-magnesium", "nccih-sleep-cha"]], ["上述助眠试验只", ["schuster-2025"]], ["如问题仍在且没", null], ["如豆类和绿叶菜", null], ["这一瓶是否全部", null], ["购买时，请确认", null], ["12 份资料，", null],
   ],
 };
 

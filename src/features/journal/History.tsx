@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { DayMark, DAY_MARK_LABELS, TextAction } from "@/components/ui";
+import { Group, TextButton, TYPE } from "@/features/secondary/controls";
 import { slotsOn } from "@/lib/day";
 import { dateKey, dayStatus, historyOf, slotKey, type Slot } from "@/lib/intake";
 import { mark, unmark, type State } from "@/lib/store";
-import { MARKS, MARK_LABEL, MOMENT_LABEL, WEEKDAY_ROW, recordTime, zhDate } from "./content";
+import { ITEM, MARKS, MARK_LABEL, MOMENT_LABEL, WEEKDAY_ROW, recordTime, zhDate } from "./content";
 import { Block, Choice, Choices, INPUT, SubView, ViewTitle } from "./parts";
 
 /** What a day is measured against. The same answer Today gives for that day: see `slotsOn` in src/lib/day.ts. */
@@ -136,20 +137,22 @@ export function Calendar({ s, today, onBack }: { s: State; today: string | null;
 export function SupplementHistory({ s, id, openCalendar }: { s: State; id: string; openCalendar: () => void }) {
   const [all, setAll] = useState(false);
   const records = historyOf(s.intake, id);
-  const shown = all ? records : records.slice(0, 6);
+  const shown = all ? records : records.slice(0, 5);
   return (
-    <Block title="记过的" meta={records.length ? `${records.length}` : undefined}>
-      {records.length === 0 ? <p className="mt-[14px] text-ink-soft">还没有记过。记了以后，这里会留下每一次和它的时间。</p> : null}
-      <ul>
+    <Group title={ITEM.history}>
+      {records.length === 0 ? <p className={`mt-2 ${TYPE.secondary}`}>{ITEM.historyNone}</p> : null}
+      <ul className="mt-1">
         {shown.map((r) => (
-          <li key={`${r.date}-${r.momentId}`} className="flex items-baseline justify-between gap-3 border-b-(length:--hairline) border-line-soft py-3">
-            <span>{zhDate(r.date)} · {MOMENT_LABEL[r.momentId] ?? ""}</span>
-            <span className="shrink-0 text-ink-soft">{recordLine(r.date, r.record)}</span>
+          <li key={`${r.date}-${r.momentId}`} className="flex items-baseline justify-between gap-3 py-2 lining-nums">
+            <span className={TYPE.body}>{zhDate(r.date)} {MOMENT_LABEL[r.momentId] ?? ""}</span>
+            <span className={`shrink-0 text-right ${TYPE.secondary}`}>{recordLine(r.date, r.record)}</span>
           </li>
         ))}
       </ul>
-      {records.length > shown.length ? <TextAction onPress={() => setAll(true)} className="mr-5">看全部 {records.length} 条</TextAction> : null}
-      <TextAction onPress={openCalendar}>在月历里补记或改正</TextAction>
-    </Block>
+      <p className="flex flex-wrap gap-x-5">
+        {records.length > shown.length ? <TextButton onPress={() => setAll(true)}>{ITEM.historyAll(records.length)}</TextButton> : null}
+        <TextButton onPress={openCalendar}>{ITEM.historyCalendar}</TextButton>
+      </p>
+    </Group>
   );
 }

@@ -1,18 +1,16 @@
 "use client";
-// The phone reminder, opened from the Journal (手机提醒) and from the reminder settings. Still being tried out. First: the calendar file (src/lib/alarm-export.ts). Second, folded
+// 手机日历提醒, opened from the Journal and from the reminder settings. Still being tried out. First: the calendar file (src/lib/alarm-export.ts). Second, folded
 // away: the Shortcut. This page only hands times over; it cannot tell whether the phone took them.
 // What to do with it: docs/design/iphone-reminder-test.md
 import { useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { css, Button, Fold, Group, Notice, Page, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
 import { useStore } from "@/lib/store";
 import { dayOf } from "@/lib/day";
 import { isActive } from "@/lib/profile";
 import { REMINDER_TITLE, calendarHref, localStamp, toCalendar } from "@/lib/alarm-export";
 import { SHORTCUT_NAME, buildPayload, runShortcutFromClipboardUrl, runShortcutUrl, toJson } from "./payload";
 
-const BTN = "inline-flex min-h-(--tap) items-center justify-center rounded-flat border-(length:--hairline) border-ink px-4 text-body text-ink no-underline disabled:opacity-40";
-const H2 = "mt-8 text-lede font-medium";
-const META = "mt-2 text-small text-ink-soft";
+const LINK = `inline-flex items-center justify-center px-4 no-underline min-h-(--tap) text-ink ${css.pick} ${TYPE.body}`;
 
 const noop = () => () => {};
 /** The address this page was opened at: the links must point back to the same place. Empty on the server. */
@@ -69,63 +67,50 @@ export function AlarmPoc() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-[430px] bg-surface px-5 pb-16 pt-6 font-ui text-body text-ink">
-      <Link href="/journal" className="inline-flex min-h-(--tap) items-center text-ink no-underline">‹ 我的手记</Link>
-      <p className="text-small text-ink-soft">还在试</p>
-      <h1 className="mt-1 text-head font-medium">让手机日历来提醒</h1>
-      <p className={META}>到点响不响，要在 iPhone 上试过才算数。</p>
-      {macOnly ? (
-        <p role="status" className="mt-4 border-(length:--hairline) border-ink bg-butter px-4 py-3 text-small">
-          你现在是在电脑上打开的。请用 iPhone 的 Safari 打开这台电脑的 Wi-Fi 地址，不然提醒里的链接在手机上点不开。
-        </p>
-      ) : null}
+    <main className="mx-auto min-h-dvh w-full max-w-[430px] bg-surface pt-3 text-ink">
+      <Page title="手机日历提醒" back="我的手记" backHref="/journal" lead="试用功能。将服用时间添加到手机日历，由日历按时提醒。能否准时响起，请先测试一次。">
+        {macOnly ? <div role="status"><Notice className="mt-5">当前在电脑上打开。请用 iPhone 的 Safari 访问这台电脑的 Wi-Fi 地址，否则提醒中的链接无法在手机上打开。</Notice></div> : null}
 
-      <h2 className={H2}>一、先试一次</h2>
-      <p className={META}>两三分钟后提醒一次，不重复。加好就锁屏等着。</p>
-      <button type="button" disabled={moments.length === 0} onClick={() => open(true)} className={`${BTN} mt-3 w-full bg-butter`}>两三分钟后提醒我</button>
+        <Group title="测试提醒" note="约 2 至 3 分钟后提醒一次，不会重复。添加后请锁定屏幕等待。">
+          <Button quiet disabled={moments.length === 0} onPress={() => open(true)} className="mt-3 w-full">添加测试提醒</Button>
+        </Group>
 
-      <h2 className={H2}>二、每天的提醒</h2>
-      {none ? (
-        <p className={META}>{s.onboarded ? "现在还没有安排。先去「今天」给补剂选好时间，再回这里。" : "现在还是示例。先设置好你自己的，再回这里。"}</p>
-      ) : (
-        <ul className="mt-2 border-t-(length:--hairline) border-line-soft">
-          {moments.map((m) => (
-            <li key={m.id} className="flex gap-4 border-b-(length:--hairline) border-line-soft py-3">
-              <span className="w-14 shrink-0 tabular-nums">{m.time}</span>
-              <span className="min-w-0">
-                <span className="block">{REMINDER_TITLE}· {m.time}</span>
-                <span className="block text-small text-ink-soft">{withNames ? m.names.join("、") : m.label}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" disabled={none} onClick={() => (withNames ? save() : open(false))} className={`${BTN} mt-4 w-full bg-butter`}>加到日历</button>
-      <p className={META}>{withNames ? "这样会先存成一个文件，点开它再加进日历。" : "日历里只有时间，没有补充剂的名字。"}</p>
-      <p className={META}>改过时间的话，先在日历里删掉旧的，再加一次。</p>
+        <Group title="每日提醒" note={none ? (s.onboarded ? "目前没有服用安排。请先在“今天”中为补剂选择时间。" : "当前为示例数据。完成自己的设置后即可添加。") : withNames ? "将先保存为文件，打开文件后即可添加到日历。" : "日历中只显示时间，不显示补剂名称。"}>
+          {none ? null : (
+            <ul className="mt-3 flex flex-col gap-3.5">
+              {moments.map((m) => (
+                <li key={m.id} className="flex gap-4">
+                  <span className={`w-[4.25rem] shrink-0 ${TIME}`}>{m.time}</span>
+                  <span className="min-w-0">
+                    <span className={`block ${TYPE.body} lining-nums`}>{REMINDER_TITLE}· {m.time}</span>
+                    <span className={`block break-words ${TYPE.meta}`}>{withNames ? m.names.join("、") : m.label}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button disabled={none} onPress={() => (withNames ? save() : open(false))} className="mt-4 w-full">添加到日历</Button>
+          <p className={`mt-2 ${TYPE.meta}`}>更改服用时间后，请先删除日历中的旧提醒，再重新添加。</p>
+        </Group>
 
-      <details className="mt-8 border-t-(length:--hairline) border-line-soft pt-3">
-        <summary className="flex min-h-(--tap) cursor-pointer items-center">别的选项</summary>
-        <label className="mt-2 flex min-h-(--tap) items-center gap-3 text-small">
-          <input type="checkbox" checked={withNames} onChange={(e) => setWithNames(e.target.checked)} className="size-5 accent-ink" />
-          把补充剂的名字也写进去
-        </label>
-        <p className={META}>日历如果开了 iCloud 同步，名字会跟着上传，家里共用日历的人也看得到。用量不会写进去。</p>
-        {!withNames ? <button type="button" disabled={none} onClick={save} className={`${BTN} mt-3 bg-surface`}>「加到日历」没反应？存成文件</button> : null}
+        <Fold title="其他选项" className="mt-6">
+          <SwitchRow label="显示补剂名称" note="如果日历开启了 iCloud 同步，名称会一并上传，共用日历的家人也能看到。不包含用量。" on={withNames} onChange={setWithNames} />
+          {!withNames ? <Button quiet disabled={none} onPress={save} className="mt-2 w-full">无法添加？保存为文件</Button> : null}
 
-        <h2 className={H2}>备用办法：快捷指令</h2>
-        <p className={META}>手机上要先有一个名字正好叫「{SHORTCUT_NAME}」的快捷指令。</p>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <a href={runShortcutUrl(payload)} className={`${BTN} bg-surface`}>设置闹钟</a>
-          <a href={runShortcutUrl(payload, `${origin}/alarm-poc`)} className={`${BTN} bg-surface`}>设置完回到这里</a>
-          <button type="button" onClick={copy} className={`${BTN} bg-surface`}>复制日程</button>
-          <a href={runShortcutFromClipboardUrl()} className={`${BTN} bg-surface`}>让快捷指令读剪贴板</a>
-        </div>
-        <p className={META} aria-live="polite">
-          {copied === "ok" ? "复制好了。" : copied === "manual" ? "这里没法自动复制。下面的文字已经选中，长按再点「拷贝」。" : "链接不灵时：先复制，再让快捷指令读剪贴板。"}
-        </p>
-        <textarea ref={box} readOnly value={json} rows={5} aria-label="日程内容" className="mt-2 block w-full rounded-flat border-(length:--hairline) border-line-soft bg-paper p-3 text-meta break-all" />
-      </details>
+          <h2 className={`mt-7 ${TYPE.name}`}>使用快捷指令设置闹钟</h2>
+          <p className={`mt-1 ${TYPE.secondary}`}>手机上需要有名为“{SHORTCUT_NAME}”的快捷指令。</p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <a href={runShortcutUrl(payload)} className={LINK}>设置闹钟</a>
+            <a href={runShortcutUrl(payload, `${origin}/alarm-poc`)} className={LINK}>设置后返回此页</a>
+            <button type="button" onClick={copy} className={LINK}>复制日程</button>
+            <a href={runShortcutFromClipboardUrl()} className={LINK}>从剪贴板设置</a>
+          </div>
+          <p className={`mt-3 ${TYPE.meta}`} aria-live="polite">
+            {copied === "ok" ? "已复制。" : copied === "manual" ? "无法自动复制。下方文字已选中，请长按并选择“拷贝”。" : "如果链接无法打开，请先复制日程，再选择“从剪贴板设置”。"}
+          </p>
+          <textarea ref={box} readOnly value={json} rows={5} aria-label="日程内容" className={`mt-2 w-full break-all ${css.field} ${TYPE.meta}`} />
+        </Fold>
+      </Page>
     </main>
   );
 }

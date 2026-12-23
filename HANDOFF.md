@@ -46,3 +46,9 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 ## 我的补剂搭配
 - `src/lib/combo.ts` sorts what `routineView` found into findings, bottles to check, and limits. `src/features/planning/ComboPage.tsx` shows them; wording is in `COMBO` in `content.ts`.
 - What is not confirmed is worded as possible. A next step opens the bottle its text names. Ingredient amounts cannot be entered yet: the check form only says what to look up.
+
+## Secondary screens
+- Merged from `claude/pill-reminder-ux-overhaul-56aa7d` (944e84d): profile, 用药与健康状况 (`?v=health`), 服用提醒 (`?v=reminders`), 家人共享, one supplement (服用管理 / 补剂说明 `&t=learn`), calendar page. Details and the old/new wording: `docs/design/phase2-handover.md`.
+- Its `/proposal` pages were left out: no new preview routes. `docs/design/ux-proposal.md` is kept for reference.
+- 健康目标 is hidden; saved answers stay.
+- Still in the older, spoken wording: `schedule.ts`, `reminders.ts`, `literacy.ts`, `safety.ts`, the search and barcode texts, and the articles of BioSil, 茶氨酸 and 复合维生素.

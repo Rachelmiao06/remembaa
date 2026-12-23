@@ -160,7 +160,7 @@ test("an unread amount means the overlap cannot be compared, never that it is fi
   assert.deepEqual(mg.unknownFrom, ["multivitamin"]);
   // The part that was read already reaches one published value; the unread part can only add to it.
   assert.equal(mg.compare, "at-limit");
-  assert.match(mg.text, /「复合维生素」里的含量还没读到，实际只会更多/);
+  assert.match(mg.text, /「复合维生素」里的含量还没读到，实际可能更多/);
   const third = ingredientTotals(items.map((i) => (i.id === "magnesium" ? { ...i, amount: 1 } : i)), SUPPLEMENTS).find((t) => t.key === "magnesium")!;
   assert.equal(third.compare, "cannot-compare");
   assert.match(third.text, /加不出总数/);

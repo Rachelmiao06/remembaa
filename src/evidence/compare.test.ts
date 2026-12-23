@@ -67,7 +67,7 @@ test("one unread bottle does not silence a warning from the others", () => {
   const all = run("zinc", [part("zinc", 30, { confirmed: false }), part("zinc", null)]);
   const eu = of(all, "efsa-zinc");
   assert.equal(eu.kind, "over-limit");
-  assert.match(text(eu), /还没对过瓶身.*实际只会更多/);
+  assert.match(text(eu), /还没对过瓶身.*实际可能更多/);
   assert.equal(of(all, "nasem-zinc").kind, "not-concluded");
 });
 

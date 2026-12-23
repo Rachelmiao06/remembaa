@@ -586,7 +586,7 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
     const below = caps.filter((c) => known < c.cap - EPSILON);
     const confirmed = b.status === "confirmed" && unknownFrom.length === 0;
     const amount = `${confirmed ? "核对过的" : "读到的"}${nameZh}加起来是每天 ${show(known)} ${u}${b.status === "confirmed" ? "" : "（还没对过瓶身）"}。`;
-    const more = unknownFrom.length > 0 ? `${quote(unknownFrom)}里的含量还没读到，实际只会更多。` : "";
+    const more = unknownFrom.length > 0 ? `${quote(unknownFrom)}里的含量还没读到，实际可能更多。` : "";
     const refs = `${caps.length > 1 ? "各机构的数字不一样" : "公开的参考数字"}：${limit.values.map((v) => describeValue(v, limit.unit, unit)).join("；")}。`;
     const capText = (c: { v: ReferenceValue; cap: number }) => `${c.v.place}的 ${show(c.cap)} ${u}`;
     const left = limit.notCounted ? `${limit.notCounted}还没算。` : "";

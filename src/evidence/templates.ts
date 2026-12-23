@@ -8,7 +8,7 @@ const num = (n: number) => String(Math.round(n * 100) / 100);
 
 const OPEN: Record<Open, string> = {
   unconfirmed: "数字还没对过瓶身",
-  "amount-missing": "有的瓶子没读到含量，实际只会更多",
+  "amount-missing": "有的瓶子没读到含量，实际可能更多",
   "label-unread": "有的瓶子成分表还没读全，里面可能也有",
   unit: "有个单位换算不了，没加进去",
   basis: "瓶身上的重量是元素本身的，还是整个化合物的，不清楚",

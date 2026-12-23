@@ -1,0 +1,46 @@
+/* Controls of the secondary screens (profile, health, supplement, plan, sharing, reminders). Every colour, family and weight is a
+   token of globals.css. The control radius and the two fills are local on purpose: the home screens stay flat. */
+.root {
+  text-wrap: pretty;
+  --s-round: 999px;
+  --s-soft: 14px;
+  --s-fill: var(--color-paper);
+}
+
+/* Chosen is ink on white, never a colour: butter, pink and blue are times of day. */
+/* One of a few: a filled track, the choice outlined. */
+.segments { display: flex; gap: 2px; padding: 3px; border-radius: 25px; background: var(--s-fill); }
+.segments label { position: relative; flex: 1; min-width: 0; min-height: var(--tap); display: flex; align-items: center; justify-content: center; border-radius: var(--s-round); cursor: pointer; text-align: center; transition: background-color 0.15s; }
+.segments label:has(input:checked) { background: var(--color-surface); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: 500; }
+.segments input, .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; }
+.segments label:has(input:focus-visible), .pick:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* A longer list of choices: light labels, a tick and an outline when chosen. */
+.pick { border: 0; color: var(--color-ink); position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 16px; border-radius: var(--s-round); background: var(--s-fill); cursor: pointer; transition: background-color 0.15s; }
+.pick:has(input:checked), .pick[aria-pressed="true"] { background: var(--color-surface); box-shadow: inset 0 0 0 1.5px var(--color-ink); font-weight: 500; }
+
+/* On or off. */
+.switch { flex-shrink: 0; width: 50px; height: 30px; border-radius: var(--s-round); background: var(--color-line-soft); outline: var(--hairline) solid var(--color-ink-soft); outline-offset: -1px; padding: 3px; transition: background-color 0.18s; }
+.switch::before { content: ""; display: block; width: 24px; height: 24px; border-radius: var(--radius-dot); background: var(--color-surface); outline: var(--hairline) solid var(--color-ink-soft); outline-offset: -1px; transition: transform 0.18s; }
+.switchRow[aria-checked="true"] .switch { background: var(--color-ink); }
+.switchRow[aria-checked="true"] .switch::before { transform: translateX(20px); }
+
+.field { appearance: none; border: 0; border-radius: 22px; background: var(--s-fill); color: var(--color-ink); font: inherit; min-height: var(--tap); padding: 0 16px; min-width: 0; max-width: 100%; }
+textarea.field { padding-block: 10px; resize: vertical; display: block; }
+.field:focus { outline: 2px solid var(--color-ink); outline-offset: 0; }
+.field::placeholder { color: var(--color-ink-soft); opacity: 1; }
+
+.bar { border-radius: 8px; }
+.pill { border-radius: var(--s-round); }
+.panel { border-radius: var(--s-soft); background: var(--s-fill); }
+.notice { border-radius: var(--s-soft); background: color-mix(in srgb, var(--color-butter) 38%, var(--color-surface)); }
+.button { border-radius: var(--s-round); background: var(--color-ink); color: var(--color-surface); border: 0; min-height: 50px; padding: 0 24px; font-weight: 500; }
+.button:disabled { background: var(--color-line-soft); color: var(--color-ink-soft); }
+.buttonQuiet { background: var(--s-fill); color: var(--color-ink); }
+
+/* Not checked against the bottle: dotted wherever it appears, next to the word. */
+.unverified { border-bottom: 1.5px dotted currentColor; padding-bottom: 1px; }
+
+.fold > summary { list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold[open] > summary .chevron { transform: rotate(180deg); }
