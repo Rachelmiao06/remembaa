@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- the person's own photo, shown on this device, never uploaded */
 import { useState } from "react";
 import { answers } from "@/lib/day";
 import { dateKey } from "@/lib/intake";
@@ -7,9 +6,10 @@ import { placeItem, type State } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
 import { AddedRow } from "./AddedList";
 import { AddPanel } from "./AddPanel";
+import { PhotoFinder } from "@/features/recognize/PhotoFinder";
 import { COPY, TYPE } from "./content";
 import { momentMeta, MOMENTS } from "./model";
-import { Frame, Primary, Segments } from "./parts";
+import { Frame, Primary, Quiet, Segments } from "./parts";
 
 const c = COPY.more;
 
@@ -20,8 +20,9 @@ const c = COPY.more;
 export function AddMore({ s, done }: { s: State; done: () => void }) {
   const [line, say] = useState("");
   const [added, setAdded] = useState<string[]>([]);
-  /* In memory only, for reading the bottle while searching. Nothing is recognised. */
+  /* In memory only, for as long as this screen is open. Read inside the page. */
   const [photo, setPhoto] = useState<string | null>(null);
+  const note = (id: string) => setAdded((ids) => [...ids.filter((x) => x !== id), id]);
   const a = answers(s);
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const shown = added.filter((id) => s.items[id]?.included);
@@ -34,12 +35,11 @@ export function AddMore({ s, done }: { s: State; done: () => void }) {
       <h1 className={TYPE.h1}>{c.title}</h1>
       <p className={`mt-1 mb-4 ${TYPE.secondary}`}>{c.sub}</p>
       {photo ? (
-        <div className="mb-4 flex items-center gap-3">
-          <img src={photo} alt={COPY.manual.photoAlt} className="h-[72px] w-[96px] shrink-0 bg-paper object-contain" />
-          <p className={TYPE.secondary}>{COPY.photo.sub}</p>
-        </div>
-      ) : null}
-      <AddPanel s={s} say={say} onPhoto={(file) => setPhoto(URL.createObjectURL(file))} onAdded={(id) => setAdded((ids) => [...ids.filter((x) => x !== id), id])} />
+        <>
+          <PhotoFinder key={photo} src={photo} s={s} say={say} onAdded={note} onSelf={() => setPhoto(null)} />
+          <Quiet underline className="mb-4 text-ink!" onPress={() => setPhoto(null)}>{c.noPhoto}</Quiet>
+        </>
+      ) : <AddPanel s={s} say={say} onPhoto={(file) => setPhoto(URL.createObjectURL(file))} onAdded={note} />}
       {shown.length > 0 ? (
         <section className="mt-8">
           <h2 className={`border-b-(length:--rule) border-ink pb-2 ${TYPE.question}`}>{c.added}</h2>

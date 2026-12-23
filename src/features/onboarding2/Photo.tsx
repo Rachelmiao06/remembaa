@@ -1,7 +1,8 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- the person's own photo, shown on this device, never uploaded */
 import { useEffect, useState } from "react";
-import { enterDemo, getOwnPhoto, setOwnPhoto, update } from "@/lib/store";
+import { PhotoFinder } from "@/features/recognize/PhotoFinder";
+import { enterDemo, getOwnPhoto, setOwnPhoto, update, type State } from "@/lib/store";
+import { AddedRow } from "./AddedList";
 import { COPY, TYPE } from "./content";
 import { openManual } from "./model";
 import { Frame, Primary, Quiet, QuietFile } from "./parts";
@@ -15,23 +16,40 @@ export function useOwnPhoto(): [string | null, (file: File) => void] {
   return [url, (file) => { const u = URL.createObjectURL(file); setOwnPhoto(u); setUrl(u); }];
 }
 
-/** The person's own photo, next to which the person adds what they read. Nothing is recognised or guessed from it and nothing is added; every way on stays open. */
-export function Photo({ back, next, demo }: { back: () => void; next: () => void; demo: () => void }) {
+/**
+ * The person's own photo. They touch each bottle, and what can be read of it is offered, one bottle at a time; nothing is added by itself.
+ * Every way on stays open: another photo, by hand, or the demo.
+ */
+export function Photo({ s, back, next, demo }: { s: State; back: () => void; next: () => void; demo: () => void }) {
   const [photo, pick] = useOwnPhoto();
+  const [line, say] = useState("");
+  const [added, setAdded] = useState<string[]>([]);
+  const manual = () => { update(openManual); next(); };
+  const shown = added.filter((id) => s.items[id]?.included);
+  const looking = photo !== null && shown.length === 0;
   return (
     <Frame stage={2} onBack={back}
       footer={<>
-        <Primary onPress={() => { update(openManual); next(); }}>{c.manual}</Primary>
-        <div className="mt-2 grid grid-cols-[1fr_1px_1fr] items-center">
+        <p role="status" className={`text-center ${TYPE.secondary} text-ink! ${line ? "mb-2" : ""}`}>{line}</p>
+        {/* While the photo is being looked at, its own button is the one thing to do. */}
+        {looking ? null : <Primary onPress={manual}>{shown.length > 0 ? c.on(shown.length) : c.manual}</Primary>}
+        <div className={`grid grid-cols-[1fr_1px_1fr] items-center ${looking ? "" : "mt-2"}`}>
           <QuietFile onPick={pick} className="justify-center text-ink!">{c.again}</QuietFile>
           <span aria-hidden="true" className="h-4 bg-line-soft" />
-          <Quiet className="justify-center text-ink!" onPress={() => { enterDemo(); demo(); }}>{c.sample}</Quiet>
+          {looking
+            ? <Quiet className="justify-center text-ink!" onPress={manual}>{c.manual}</Quiet>
+            : <Quiet className="justify-center text-ink!" onPress={() => { enterDemo(); demo(); }}>{c.sample}</Quiet>}
         </div>
       </>}>
       <h1 className={TYPE.h1}>{photo ? c.title : c.goneTitle}</h1>
-      <p className={`mt-2 ${TYPE.body}`}>{photo ? c.sub : c.goneSub}</p>
-      {photo ? <img src={photo} alt={c.alt} className="mt-5 max-h-[42dvh] w-full border-(length:--hairline) border-line-soft bg-paper object-contain" /> : null}
-      <p className={`mt-4 ${TYPE.secondary}`}>{c.tip}</p>
+      <p className={`mt-1 mb-3 ${TYPE.secondary}`}>{photo ? c.sub : c.goneSub}</p>
+      {photo ? <PhotoFinder key={photo} src={photo} s={s} say={say} onAdded={(id) => setAdded((ids) => [...ids.filter((x) => x !== id), id])} onSelf={manual} /> : <p className={TYPE.secondary}>{c.tip}</p>}
+      {shown.length > 0 ? (
+        <section className="mt-8">
+          <h2 className={`border-b-(length:--rule) border-ink pb-2 ${TYPE.question} lining-nums`}>{COPY.manual.added(shown.length)}</h2>
+          <ul>{shown.map((id) => <AddedRow key={id} s={s} id={id} say={say} />)}</ul>
+        </section>
+      ) : null}
     </Frame>
   );
 }

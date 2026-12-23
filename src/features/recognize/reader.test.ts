@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { boxesIn, linesIn, rectAround, spell, type Tensor } from "./reader/lines.ts";
 
 test("a slanted line keeps its slant, and standing text is read from its foot up", () => {
@@ -28,4 +29,10 @@ test("a letter held over several steps is one letter, a blank between makes two"
 test("no text in the photo gives no lines", async () => {
   const lines = await linesIn({ data: new Uint8Array(64 * 64 * 4), width: 64, height: 64 }, ["A"], async (_, t): Promise<Tensor> => ({ data: new Float32Array(t.dims[2] * t.dims[3]), dims: t.dims }));
   assert.deepEqual(lines, []);
+});
+
+test("the size she is told before the download is the size of the files", async () => {
+  const { FILES, MEGABYTES } = await import("./reader/open.ts");
+  const total = Object.entries(FILES).map(([f, bytes]) => { assert.equal(statSync(new URL(`../../../public/ocr/${f}.gz`, import.meta.url)).size, bytes, f); return bytes; }).reduce((a, b) => a + b, 0);
+  assert.ok(MEGABYTES >= total / 1e6 && MEGABYTES < 15);
 });

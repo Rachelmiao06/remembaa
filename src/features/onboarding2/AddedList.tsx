@@ -6,7 +6,6 @@ import { titleOf } from "@/lib/product-search";
 import { customIds, isKnown } from "@/lib/day";
 import { byId } from "@/lib/supplements";
 import { renameItem, update, updateItem, type State } from "@/lib/store";
-import { EmptySlot } from "./AddPanel";
 import { isKind } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
@@ -43,7 +42,7 @@ export function AddedRow({ s, id, say }: { s: State; id: string; say: (line: str
   };
   return (
     <li className="grid grid-cols-[52px_1fr_auto] items-center gap-x-4 border-b-(length:--hairline) border-line-soft py-2">
-      {isKnown(id) ? <ProductSlot id={id} /> : <EmptySlot />}
+      <ProductSlot id={id} />
       <div className="min-w-0">
         {draft === null ? <p className={`break-words ${TYPE.name}`}>{name}</p> : (
           <form onSubmit={(e) => { e.preventDefault(); save(); }}>

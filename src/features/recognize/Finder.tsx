@@ -22,18 +22,20 @@ type Pick = {
   isListed?: (itemName: string) => boolean;
   /** Offered wherever nothing fits: add what she wrote, as she wrote it. Match level "typed". */
   onKeep?: (name: string) => void;
+  /** None of the packages of a product is hers: add its name without a label. */
+  onNone?: (name: string) => void;
 };
 
 const NAME = "block break-words font-name text-[1.125rem] leading-[1.3] font-medium";
-const META = "block break-words font-body text-[0.875rem] leading-[1.4] text-ink-soft lining-nums";
-const BODY = "font-body text-[1.0625rem] leading-[1.5]";
+export const META = "block break-words font-body text-[0.875rem] leading-[1.4] text-ink-soft lining-nums";
+export const BODY = "font-body text-[1.0625rem] leading-[1.5]";
 const LINE = "border-b-(length:--hairline) border-line-soft";
 const CHOICE = "min-h-(--tap) rounded-flat border-(length:--hairline) border-line-soft bg-surface px-3.5 text-left text-ink lining-nums";
 /** More packages than this and the count is asked first. */
 const MANY = 4;
 
-const Note = ({ children }: { children: ReactNode }) => <p role="status" className={`mt-3 ${BODY}`}>{children}</p>;
-const Source = () => <p className={`mt-3 ${META}`}>{c.source}</p>;
+export const Note = ({ children }: { children: ReactNode }) => <p role="status" className={`mt-3 ${BODY}`}>{children}</p>;
+export const Source = () => <p className={`mt-3 ${META}`}>{c.source}</p>;
 const Keep = ({ name, onKeep }: { name: string; onKeep?: (name: string) => void }) => (
   onKeep && name.length <= 40 ? <TextAction className="max-w-full text-left break-all" onPress={() => onKeep(name)}>{c.keep(name)}</TextAction> : null
 );
@@ -54,13 +56,23 @@ const facts = (p: Pack, among: Pack[]) => [...factsOf(p, among), c.year(p.year),
 const amountOf = (p: Pack) => factsOf(p)[0] ?? "";
 
 /** Which package is hers, and only then whether it is hers. Nothing is chosen in advance, also when there is only one. */
-function Ask({ own, all, from, onPick, close }: { own: Candidate; all: Candidate[]; from: From; onPick: Pick["onPick"]; close: () => void }) {
+function Ask({ own, all, from, onPick, onNone, close }: { own: Candidate; all: Candidate[]; from: From; onPick: Pick["onPick"]; onNone?: Pick["onNone"]; close: () => void }) {
+  const [none, setNone] = useState(false);
   const [amount, setAmount] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Pack | null>(own.packs.length === 1 ? own.packs[0] : null);
   const amounts = [...new Set(own.packs.map(amountOf).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
   const byAmount = own.packs.length > MANY && amounts.length > 1;
   const packs = byAmount && amount !== null ? own.packs.filter((p) => amountOf(p) === amount || amountOf(p) === "") : own.packs;
   const picture = chosen ? pictureOf(chosen.dsldId) : null;
+  if (none) return (
+    <>
+      <p role="status" className={BODY}>{c.notThese}</p>
+      <div className="flex flex-wrap gap-x-5">
+        {onNone ? <TextAction className="max-w-full text-left break-words" onPress={() => { close(); onNone(itemNameOf(own.packs[0])); }}>{c.keep(itemNameOf(own.packs[0]))}</TextAction> : null}
+        <TextAction onPress={() => { setNone(false); setAmount(null); }}>{c.whichAgain}</TextAction>
+      </div>
+    </>
+  );
   if (chosen) return (
     <>
       <div className="flex items-end gap-4">
@@ -81,7 +93,7 @@ function Ask({ own, all, from, onPick, close }: { own: Candidate; all: Candidate
     <>
       <p className={BODY}>{c.whichCount}</p>
       <div className="mt-2 flex flex-wrap gap-2">{amounts.map((a) => <button key={a} type="button" onClick={() => setAmount(a)} className={`${CHOICE} ${BODY}`}>{a}</button>)}</div>
-      <TextAction onPress={close}>{c.noneOfThese}</TextAction>
+      <TextAction onPress={() => setNone(true)}>{c.noneOfThese}</TextAction>
     </>
   );
   return (
@@ -97,14 +109,14 @@ function Ask({ own, all, from, onPick, close }: { own: Candidate; all: Candidate
       </div>
       <div className="flex flex-wrap gap-x-5">
         {amount !== null ? <TextAction onPress={() => setAmount(null)}>{c.otherCount}</TextAction> : null}
-        <TextAction onPress={close}>{c.noneOfThese}</TextAction>
+        <TextAction onPress={() => setNone(true)}>{c.noneOfThese}</TextAction>
       </div>
     </>
   );
 }
 
 /** Products, each marked as a candidate until she has compared it with her bottle. A picture only for the exact label it shows. */
-function Labels({ candidates, from, onPick, isListed }: Pick & { candidates: Candidate[]; from: From }) {
+function Labels({ candidates, from, onPick, onNone, isListed }: Pick & { candidates: Candidate[]; from: From }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <ul>
@@ -128,7 +140,7 @@ function Labels({ candidates, from, onPick, isListed }: Pick & { candidates: Can
                 <span className="flex shrink-0 items-center gap-2"><span className={META}>{LEVEL.candidate}</span><span aria-hidden="true" className="font-body text-[1.5rem] leading-none">{on ? "−" : "+"}</span></span>
               )}
             </button>
-            {on ? <div className="-mx-5 bg-butter px-5 pt-3 pb-1"><Ask own={own} all={candidates} from={from} onPick={onPick} close={() => setOpen(null)} /></div> : null}
+            {on ? <div className="-mx-5 bg-butter px-5 pt-3 pb-1"><Ask own={own} all={candidates} from={from} onPick={onPick} onNone={onNone} close={() => setOpen(null)} /></div> : null}
           </li>
         );
       })}
@@ -136,7 +148,7 @@ function Labels({ candidates, from, onPick, isListed }: Pick & { candidates: Can
   );
 }
 
-const Opening = ({ failed, again }: { failed: boolean; again: () => void }) => (
+export const Opening = ({ failed, again }: { failed: boolean; again: () => void }) => (
   failed ? <><Note>{c.failed}</Note><TextAction onPress={again}>{c.retry}</TextAction></> : <Note>{c.opening}</Note>
 );
 
@@ -151,12 +163,18 @@ function CodeResult({ digits, index, ...pick }: Pick & { digits: string; index: 
   );
 }
 
-/** One brand seen in copied text, with what the data has for it or an honest line that it has nothing. */
-function Bottle({ s, index, ...pick }: Pick & { s: Section; index: LabelIndex }) {
-  if (s.is === "no-brand") return <Note>{c.noBrand(s.brand)}</Note>;
-  if (s.is === "no-product") return <Note>{c.noProduct(s.brand)}</Note>;
-  if (s.is === "other-edition") return <Note>{c.otherEdition(s.brand, s.edition)}</Note>;
-  return <>{s.missingCount !== null ? <Note>{c.missingCount(s.missingCount)}</Note> : null}<Labels candidates={s.candidates} from={{ index, by: "text" }} {...pick} /></>;
+/** The honest line that goes with one bottle: what is missing, or null when there is nothing to warn about. */
+export function sayOf(s: Section): string | null {
+  if (s.is === "no-brand") return c.noBrand(s.brand);
+  if (s.is === "no-product") return c.noProduct(s.brand);
+  if (s.is === "other-edition") return c.otherEdition(s.brand, s.edition);
+  return s.missingCount !== null ? c.missingCount(s.missingCount) : s.countOpen ? c.countOpen : null;
+}
+
+/** One brand seen in text, with what the data has for it or an honest line that it has nothing. `quiet`: the line is said elsewhere. */
+export function Bottle({ s, index, quiet, ...pick }: Pick & { s: Section; index: LabelIndex; quiet?: boolean }) {
+  const line = quiet ? null : sayOf(s);
+  return <>{line ? <Note>{line}</Note> : null}{s.is === "found" ? <Labels candidates={s.candidates} from={{ index, by: "text" }} {...pick} /> : null}</>;
 }
 
 function TextResult({ text, index, ...pick }: Pick & { text: string; index: LabelIndex }) {
@@ -191,6 +209,7 @@ export function LabelResults({ query, shown = 5, ...pick }: Pick & { query: stri
   if (found.is === "suggest") return <><Note>{c.suggest(found.query)}</Note><div className="flex flex-wrap gap-x-5"><TextAction className="font-medium" onPress={() => search(found.query)}>{c.suggestYes}</TextAction>{keep}</div></>;
   if (found.is === "found") return (
     <section>
+      {found.missingCount !== null ? <Note>{c.missingCount(found.missingCount)}</Note> : null}
       <Labels key={text} candidates={found.candidates} from={{ index: state.index, by: "name" }} {...pick} />
       {found.orElse ? <TextAction onPress={() => search(found.orElse!)}>{c.orElse(found.orElse)}</TextAction> : null}
       {found.total > found.candidates.length ? <p className={`mt-2 ${META}`}>{c.more(found.total - found.candidates.length)}</p> : null}
@@ -198,11 +217,12 @@ export function LabelResults({ query, shown = 5, ...pick }: Pick & { query: stri
     </section>
   );
   const without = found.is === "no-brand" ? null : found.without;
+  const number = without && /\d/.test(without.word);
   return (
     <>
-      <Note>{found.is === "no-brand" ? c.noBrand(found.brand) : found.is === "no-product" ? c.noProduct(found.brand) : c.nothing}</Note>
+      <Note>{number ? c.noNumber(found.is === "no-product" ? found.brand : null, without.word) : found.is === "no-brand" ? c.noBrand(found.brand) : found.is === "no-product" ? c.noProduct(found.brand) : c.nothing}</Note>
       <div className="flex flex-wrap gap-x-5">
-        {without ? <TextAction onPress={() => search(without.query)}>{c.without(without.word)}</TextAction> : null}
+        {without ? <TextAction onPress={() => search(without.query)}>{number ? c.withoutNumber : c.without(without.word)}</TextAction> : null}
         {keep}
       </div>
     </>
@@ -250,7 +270,7 @@ export function BarcodeFinder({ onDigits, ...pick }: Pick & { onDigits?: (digits
       {scan.is === "none" ? <Note>{c.unreadable}</Note> : null}
       {scan.is === "unopened" ? <Note>{c.unopened}</Note> : null}
       {scan.is === "read" ? (state.is === "ready"
-        ? scan.digits.map((d) => <CodeResult key={d} digits={d} index={state.index} {...pick} />)
+        ? <>{scan.digits.length > 1 ? <Note>{c.codesRead(scan.digits.length)}</Note> : null}{scan.digits.map((d) => <CodeResult key={d} digits={d} index={state.index} {...pick} />)}</>
         : <Opening failed={state.is === "failed"} again={again} />) : null}
     </div>
   );

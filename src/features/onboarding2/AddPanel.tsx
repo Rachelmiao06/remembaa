@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { NoPicture } from "@/features/journal/parts";
-import { addCustom, update, updateItem, updateProfile, type State } from "@/lib/store";
+import { useAdder } from "@/features/recognize/Adder";
+import { update, updateItem, updateProfile, type State } from "@/lib/store";
 import { KINDS, search, type Hit } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
@@ -72,14 +73,13 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
   const query = composing ? "" : text.trim();
   const { kinds, products } = search(query);
   const clear = () => { setText(""); setOpenKey(null); };
-  const addName = (name: string, picked?: PickedLabel["picked"]) => {
-    const r = addCustom(name, picked);
-    if (r.status === "empty") return;
-    if (r.status === "exists") { say(c.saidListed); return; }
-    say(c.saidAdded(name.trim()));
-    onAdded?.(r.id);
-    clear();
-  };
+  /* Something in the list may be the same bottle: then it asks before anything is added. */
+  const { add: addName, question } = useAdder({
+    s, say, onDone: (a) => {
+      if (a.fresh) { say(c.saidAdded(a.name)); onAdded?.(a.id); }
+      clear();
+    },
+  });
   const addHit = (hit: Hit) => {
     if (hit.from === "label") { addName(hit.title); return; }
     /* The person said it is this bottle. That settles which one it is, not how much is in it. */
@@ -91,7 +91,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
     clear();
   };
   /* The person said which label is theirs. That names the product and keeps its record; it confirms no amount. */
-  const pick = { onPick: (l: PickedLabel) => addName(l.itemName, l.picked), isListed: (n: string) => isListed(s, n) };
+  const pick = { onPick: (l: PickedLabel) => addName(l.itemName, l.picked), isListed: (n: string) => isListed(s, n), onNone: (n: string) => addName(n) };
   const toggleKind = (name: string) => {
     if (onAdded || !s.extras.includes(name)) { addName(name); return; }
     update((st) => removeExtra(st, name));
@@ -119,6 +119,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
         {text ? <button type="button" aria-label={c.clear} onClick={() => { clear(); field.current?.focus(); }} className="flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent"><Icon name="close" className="size-5" /></button> : null}
       </form>
 
+      {question}
       {query ? (
         <>
           <ul className="mt-2">
@@ -142,6 +143,12 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
         </>
       ) : (
         <>
+          {onPhoto ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-5">
+              <QuietFile capture onPick={onPhoto} className="text-ink!"><Icon name="camera" className="size-5" /><span className="underline decoration-1 underline-offset-4">{c.help}</span></QuietFile>
+              <QuietFile onPick={onPhoto} className="text-ink!"><Icon name="image" className="size-5" /><span className="underline decoration-1 underline-offset-4">{COPY.add.album}</span></QuietFile>
+            </div>
+          ) : null}
           <h2 className={`mt-5 [@media(max-height:620px)]:mt-3 ${TYPE.secondary}`}>{c.kinds}</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {KINDS.filter((k) => k.first).map((k) => {
@@ -156,9 +163,6 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
           </ul>
           <BarcodeFinder {...pick} />
           <LabelTextFinder text={copied} onText={setCopied} {...pick} />
-          {onPhoto ? (
-            <QuietFile capture onPick={onPhoto} className="mt-3 text-ink!"><Icon name="camera" className="size-5" /><span className="underline decoration-1 underline-offset-4">{c.help}</span></QuietFile>
-          ) : null}
         </>
       )}
     </div>

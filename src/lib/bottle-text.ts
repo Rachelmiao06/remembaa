@@ -99,9 +99,12 @@ export function readBottle(index: LabelIndex, seen: SeenLine[]): Bottle {
     if (s.is === "no-product" && known) none ??= s;
   }
   if (none) return none;
-  /* The largest print that is words, for a search she can correct. */
-  const names = (t: string) => flat(t).split(" ").some((w) => /\p{L}{3}/u.test(w) && !SHAPES.has(w));
-  const big = rows.filter((r) => r.score > 0.7 && names(r.text)).sort((a, b) => b.h - a.h).slice(0, 2).sort((a, b) => a.y - b.y);
-  return { is: "unread", words: big.map((r) => r.text.trim()).join(" ").slice(0, 60) };
+  return { is: "unread", words: largest(seen) };
 }
 
+/** The largest print that is words and not just "60 capsules": a start for a search she can correct. */
+export function largest(seen: SeenLine[]): string {
+  const names = (t: string) => flat(t).split(" ").some((w) => /\p{L}{3}/u.test(w) && !SHAPES.has(w));
+  const big = seen.filter((r) => r.score > 0.7 && names(r.text)).sort((a, b) => b.h - a.h).slice(0, 2).sort((a, b) => a.y - b.y);
+  return big.map((r) => r.text.trim()).join(" ").slice(0, 60);
+}
