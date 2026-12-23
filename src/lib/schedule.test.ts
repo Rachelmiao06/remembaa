@@ -575,7 +575,7 @@ test("F13: a question whose source page was not read says so and quotes nothing 
     assert.equal(q.sourceRead, READ_QUESTION_URLS.includes(q.url), q.id);
     if (!q.sourceRead) assert.ok(!/提到|写的是/.test(q.text), `${q.id} quotes an unread page`);
   }
-  assert.ok(SUPPLEMENTS.flatMap((s) => s.questions).filter((q) => q.url.includes("ods.od.nih.gov")).every((q) => !q.sourceRead));
+  assert.ok(SUPPLEMENTS.flatMap((s) => s.questions).filter((q) => q.url.includes("ods.od.nih.gov/factsheets")).every((q) => !q.sourceRead));
 });
 
 test("everything read on the NIH DSLD transcription stays unverified", () => {

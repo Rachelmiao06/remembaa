@@ -2,12 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { EXPLAIN, EXPLAIN_IDS, SHEET_MAX, TODAY_MAX, WHY_OFFERED, WHY_SKIPPED, arrange, explanationOf, lensKey, lineText, type Line, type TextLine } from "./explain.ts";
-import { allLiteracyText, glanceFor } from "./literacy.ts";
+import { TIPS, allLiteracyText, articleFor, glanceFor, sheetFor } from "./literacy.ts";
+import { SAFETY_IDS, safetyFor } from "./safety.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 import type { WhyStarted } from "./profile.ts";
 
 /** One for each Chinese character and one for each number or Latin word, as in docs/editorial/03. */
 const count = (t: string) => (t.match(/[\u4e00-\u9fff]|[A-Za-z]+|\d+(?:[.%]\d*)?/g) ?? []).length;
+/** Lines the owner's two rules of 2026-12-23 changed after the proposal: no unchecked amount, no source named in a sentence. */
+const LATER = ["厂家称，这一瓶支持心脏", "关于甘油三酯，", "关于冠心病，", "用量和服用方式请以瓶身", "已读到的试验中", "以上均为厂家的说法", "上述助眠试验只持续"];
+/** A source named inside a sentence. Sources stand in 参考资料 at the end; the sentence says how sure it is. */
+const CITES = /NCCIH|MedlinePlus|\bNIH\b|预防服务工作组|国家科学院|医学百科|参考表|写的是：没|资料(没有)?(提到|指出|说|写|提醒|显示)|原话|照抄/;
 /** A number of capsules or tablets for a day or for one time. "每 2 粒含" is a strength and passes. */
 const HOW_MUCH = /(每日|每天|一天|一日|每次|一次)[^。，、；]{0,8}[0-9一二两三四五六七八九十半]+ ?[粒片颗]/;
 const isText = (l: Line): l is TextLine => !("figure" in l);
@@ -123,8 +128,7 @@ test("the proposal files carry the same wording as the app", () => {
   const text = md.slice(md.indexOf("### Full text, revision 3.3"), md.indexOf("# Revision 2, kept")).replace(/\*\*|\[[\d ]+\]|〔未核对〕|\s/g, "");
   for (const id of ["omega", "magnesium"]) {
     const e = explanationOf(id)!;
-    const lines = [e.today, e.lead, e.title, e.ask.sheet, ...e.ask.article.map(lineText), ...e.parts.flatMap((p) => [p.title, ...(id === "omega" && p.no === 5 ? [] : p.open.map(lineText)), ...p.more.filter(isText).map(lineText)])];
-    // Part 5 of fish oil changed after the proposal: the owner's rule of 2026-12-23 keeps unchecked amounts out.
+    const lines = [e.today, e.lead, e.title, e.ask.sheet, ...e.ask.article.map(lineText), ...e.parts.flatMap((p) => [p.title, ...p.open.map(lineText), ...p.more.filter(isText).map(lineText)])].filter((l) => !LATER.some((x) => l.startsWith(x)));
     for (const l of lines) assert.ok(text.includes(l.replace(/\s/g, "")), `${id}: ${l}`);
   }
 });
@@ -149,4 +153,25 @@ test("no explanation says how much to take: the bottle does", () => {
   // The rule catches the old wording and leaves the strength of a product alone.
   for (const bad of ["公开标签资料：每日两粒，随餐", "商品页面写每天 1 粒、空腹", "瓶身正面写一天一片", "每天 2 次，每次 1 粒", "一日三次，一次两片", "每次一粒"]) assert.match(bad, HOW_MUCH);
   for (const good of ["每 2 粒含 1280 毫克", "每三粒 250 毫克", "每粒含硅 5 毫克", "如医生另有交代，请遵医嘱"]) assert.doesNotMatch(good, HOW_MUCH);
+});
+
+test("no sentence names its source: the sources stand at the end, and the data keeps the trail", () => {
+  for (const id of EXPLAIN_IDS) {
+    const e = explanationOf(id)!;
+    for (const p of e.parts.filter((x) => x.no !== 9)) for (const l of [...p.open, ...p.more].filter(isText)) assert.doesNotMatch(lineText(l), CITES, id);
+    for (const t of [e.today, e.lead, e.ask.sheet, ...e.ask.article.map(lineText), ...e.rows.flatMap((r) => r.lines.map((l) => l.t))]) assert.doesNotMatch(t, CITES, id);
+    assert.ok(e.sources.length > 0 && e.parts.some((p) => p.open.some((l) => l.parts.some((r) => r.s))), id);
+  }
+  const names = new Set(EXPLAIN_IDS.flatMap((id) => [glanceFor(id)!.source, ...sheetFor(id)!.items.map((i) => i.source), ...articleFor(id)!.sections.flatMap((x) => x.items.map((i) => i.source)), ...TIPS.map((t) => t.source)]).map((x) => x.name));
+  for (const t of allLiteracyText().filter((x) => !names.has(x))) assert.doesNotMatch(t, CITES);
+  for (const s of SAFETY_IDS) for (const a of safetyFor(s)!.answers) assert.doesNotMatch(a.text, CITES);
+  for (const s of SUPPLEMENTS) for (const q of s.questions) assert.doesNotMatch(q.text, CITES);
+});
+
+test("without the source in the sentence, a claim is still the maker's and a possibility still a possibility", () => {
+  const all = (id: string) => allText(id).join("");
+  for (const id of ["omega", "multivitamin", "biosil", "theanine"]) assert.match(all(id), /厂家(称|也是这样宣称)/, id);
+  assert.match(all("theanine"), /可能更容易保持专注，但尚未证实/);
+  assert.match(all("theanine"), /用于焦虑或减压，没有可靠的科学依据/);
+  assert.match(all("multivitamin"), /现有证据不足以判断利弊。这一结论针对没有怀孕、也没有已知缺乏的成年人/);
 });

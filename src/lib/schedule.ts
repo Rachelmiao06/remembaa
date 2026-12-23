@@ -112,18 +112,18 @@ function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>):
 // and what is only convenience or her own choice. "商品页面写" is never "说明要求".
 function reasonFor(item: Item, a: Answers, p: Placement): Pick<Entry, "kind" | "reason"> {
   const says = item.directionConfirmed ? "瓶身写" : "商品页面写";
-  if (item.perDay === 2) return { kind: "must", reason: `${says}一天两次，所以先排早晚各一次。` };
+  if (item.perDay === 2) return { kind: "must", reason: `${says}${item.directionConfirmed ? "一天两次" : "分两次吃"}，所以先排早晚各一次。` };
   const follows = defaultMoments(item, a).includes(p.moments[0]);
   if (item.food !== "any" && !follows) return { kind: "flex", reason: `${says}${item.food === "empty" ? "空腹" : "随餐"}吃，这个时间是你选的。吃法以瓶身标签为准。` };
   if (item.food === "empty") return { kind: "must", reason: `${says}空腹吃，所以先放在两餐之间。` };
   if (item.food === "with") {
     if (p.chosen) return { kind: "must", reason: `${says}随餐吃。哪一餐是你选的。` };
     if (a.skipsBreakfast) return { kind: "must", reason: `${says}随餐吃，不怎么吃早饭，所以先放在晚饭后。` };
-    if (p.grouped) return { kind: "must", reason: `${says}随餐吃。和别的放在同一餐，少记一次，可以调。` };
+    if (p.grouped) return { kind: "must", reason: `${says}随餐吃。和其他补剂放在同一餐，少记一次，可以调。` };
     return { kind: "must", reason: `${says}随餐吃。放在哪一餐可以调。` };
   }
   if (p.chosen) return { kind: "flex", reason: `${says}什么时候吃都可以。这个时间是你选的。` };
-  return { kind: "flex", reason: `${says}什么时候吃都可以，和别的放一起，少记一次。` };
+  return { kind: "flex", reason: `${says}什么时候吃都可以，和其他补剂一起，少记一次。` };
 }
 
 export function buildDay(items: Item[], a: Answers, overrides: Record<string, MomentId> = {}): Moment[] {
@@ -216,7 +216,7 @@ export function constraintsFor(item: Item, a: Answers, profile?: Supplement): Co
     const { says, ...rest } = d;
     out.push({ rule, text: `${says}${what}`, ...rest });
   };
-  if (item.perDay === 2) push("twice-daily", direction(profile?.facts.perDay), "一天两次，所以先排早晚各一次。");
+  if (item.perDay === 2) push("twice-daily", direction(profile?.facts.perDay), `${item.directionConfirmed ? "一天两次" : "分两次吃"}，所以先排早晚各一次。`);
   if (item.food === "empty") push("empty-stomach", direction(profile?.facts.food), "空腹吃，所以先放在两餐之间。");
   if (item.food === "with") {
     push("with-food", direction(profile?.facts.food), "随餐吃，所以先跟着一顿饭。");
@@ -227,7 +227,7 @@ export function constraintsFor(item: Item, a: Answers, profile?: Supplement): Co
     }
   }
   if (item.food === "any" && item.perDay === 1) {
-    out.push({ level: "soft", origin: "convention", rule: "any-time", text: "什么时候吃都可以。和别的放一起，是为了少记一次。" });
+    out.push({ level: "soft", origin: "convention", rule: "any-time", text: "什么时候吃都可以。和其他补剂一起，是为了少记一次。" });
   }
   return out;
 }

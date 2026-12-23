@@ -201,7 +201,7 @@ test("follow-ups: only for supplements present, each ending with a doctor or pha
   const meds = followUps({ newMedication: contextEntry({ text: "左甲状腺素" }, TODAY) }, only("theanine", "biosil"));
   assert.deepEqual(meds[0].questionIds, ["theanine-bp", "theanine-meds"]);
   // F11: the theanine line reports MedlinePlus's own caution.
-  assert.match(followUps(pregnant, only("theanine"))[0].text, /稳妥起见先不用.*请先问医生或药师/);
+  assert.match(followUps(pregnant, only("theanine"))[0].text, /应避免使用.*请先问医生或药师/);
 
   const all = followUps(FULL_CONTEXT, SUPPLEMENTS);
   const present = new Set(SUPPLEMENTS.map((s) => s.id));

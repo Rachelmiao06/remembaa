@@ -197,7 +197,7 @@ function amountOf(s: State, p: Supplement, key: string): Amount & { daily: numbe
   const daily = (per * taken) / serving;
   const u = meaningOf(p.id, found[0]).labelUnit === "mcg DFE" ? "微克（可能按膳食叶酸当量标注）" : UNIT[found[0].unit];
   const confirmed = s.items[p.id].verified && p.facts.servingUnits.status === "confirmed" && found.every((i) => i.perServing.status === "confirmed");
-  return { id: p.id, name, daily, read: true, confirmed, text: `标签：每 ${serving} ${p.unit} ${show(per)} ${u}。按每日 ${taken} ${p.unit}计算，为 ${show(daily)} ${u}` };
+  return { id: p.id, name, daily, read: true, confirmed, text: `标签：每 ${serving} ${p.unit} ${show(per)} ${u}。${s.items[p.id].verified ? `按每日 ${taken} ${p.unit}计算，为 ${show(daily)} ${u}` : "每日用量尚未核对"}` };
 }
 
 const seen = (p: Supplement) => p.ingredients.length > 0 || p.questions.length > 0;

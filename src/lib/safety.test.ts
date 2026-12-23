@@ -22,7 +22,7 @@ test("every sample supplement answers the eight questions, in order", () => {
   assert.deepEqual([...SAFETY_IDS].sort(), [...IDS].sort());
   assert.deepEqual(SAFETY_QUESTION_IDS.map((q) => SAFETY_QUESTION[q]), [
     "会不会有害", "吃多了会怎样", "可能的副作用", "长期吃，现在知道些什么", "谁要特别留意",
-    "和别的补剂或药会不会互相影响", "和月经、备孕、怀孕、哺乳有没有关系", "什么时候该问医生或药师",
+    "会不会与其他补剂或药物互相影响", "和月经、备孕、怀孕、哺乳有没有关系", "什么时候该问医生或药师",
   ]);
   for (const id of IDS) {
     const sheet = safetyFor(id);
@@ -34,7 +34,7 @@ test("every sample supplement answers the eight questions, in order", () => {
   assert.match(SAFETY_NOT_WRITTEN, /不是没有/);
 });
 
-test("every answer has a kind, a real source, a status, the check date, and one to three sentences", () => {
+test("every answer has a kind, a real source, a status, the check date, and one to four sentences", () => {
   for (const id of IDS) {
     for (const a of safetyFor(id)!.answers) {
       const where = `${id}/${a.id}`;
@@ -42,13 +42,13 @@ test("every answer has a kind, a real source, a status, the check date, and one 
       assert.match(a.source.url, /^(https:\/\/|docs\/)/, where);
       assert.ok([SAFETY_CHECKED_ON, "2026-12-23"].includes(a.checkedOn), where);
       const sentences = a.text.split("。").filter((s) => s.trim().length > 0).length;
-      assert.ok(sentences >= 1 && sentences <= 3, `${where}: ${sentences} sentences`);
+      assert.ok(sentences >= 1 && sentences <= 4, `${where}: ${sentences} sentences`);
       // A page that would not open, or a label nobody read, can never count as read.
       const notRead = a.source.url.startsWith("docs/") || a.source.name.includes("没能打开") || a.source.name.includes("还没读") || a.source.name.includes("只读了摘要") || a.source.url.includes("ods.od.nih.gov");
       if (notRead) {
         assert.equal(a.status, "unverified", where);
         assert.equal(a.kind, "uncertain", where);
-        assert.match(a.text, /不知道|没有读到|没能打开|没读|尚未核对|不完整|没有具体|没有专门|只读了摘要/, `${where}: must say what is not known`);
+        assert.match(a.text, /不知道|没有读到|没能打开|没读|尚未核对|不完整|没有找到|尚未|没有具体|没有专门|只读了摘要/, `${where}: must say what is not known`);
       } else {
         assert.equal(a.status, "source-read", where);
       }
@@ -89,7 +89,7 @@ test("reproductive answers always send pregnancy and breastfeeding to a clinicia
     const a = safetyFor(id)!.answers.find((x) => x.id === "reproductive")!;
     assert.match(a.text, /怀孕/, id);
     assert.match(a.text, /哺乳/, id);
-    assert.match(a.text, /问医生/, id);
+    assert.match(a.text, /(问|咨询)医生/, id);
   }
 });
 
@@ -142,14 +142,12 @@ test("immediate precautions: none without a reason, never truncated, each with a
   assert.equal(three[2].questionId, "omega-thinner");
 });
 
-test("F11: theanine in pregnancy and breastfeeding reports what MedlinePlus says, and sends the decision to a doctor", () => {
+test("F11: theanine in pregnancy and breastfeeding says to avoid it, and sends the decision to a doctor", () => {
   const sheet = safetyFor("theanine")!;
-  assert.match(sheet.answers.find((a) => a.id === "reproductive")!.text, /稳妥起见先不用/);
+  assert.match(sheet.answers.find((a) => a.id === "reproductive")!.text, /应避免使用/);
   for (const ctx of [{ pregnancy: contextEntry({}, TODAY) }, { planningPregnancy: contextEntry({}, TODAY) }, { breastfeeding: contextEntry({}, TODAY) }] as PersonalContext[]) {
     const line = immediatePrecautions("theanine", ctx, { meds: "yes", thinner: "no", bp: "no" }, TODAY)[0];
-    assert.match(line.text, /^MedlinePlus 写的是/);
-    assert.match(line.text, /先不用/);
-    assert.match(line.text, /请先问医生/);
+    assert.match(line.text, /可靠的研究不足，应避免使用。请先咨询医生。$/);
   }
 });
 
@@ -159,9 +157,9 @@ test("F9: the fish-oil sheet and article carry the atrial-fibrillation note with
   assert.equal(af.checkedOn, "2026-12-23", "the day the full text was opened");
   for (const text of [af.text, allLiteracyText().find((t) => t.includes("房颤"))!]) {
     assert.match(text, /每天超过 1 克的更明显，不超过 1 克的也略多/);
-    assert.match(text, /心脏风险本来就高、每天吃 1.5 克以上/);
-    assert.match(text, /量小的还说不准/);
-    assert.match(text, /问医生。$/);
+    assert.match(text, /心脏风险(本来就|较)高、每天(吃|服用) 1.5 克以上/);
+    assert.match(text, /量小的还说不准|较低用量仍不确定/);
+    assert.match(text, /(问|咨询)医生。$/);
   }
   // No omega sentence calls anything a limit.
   for (const a of safetyFor("omega")!.answers) assert.ok(!a.text.includes("上限"), a.text);

@@ -84,11 +84,11 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
   if (surgery && !(today && surgery.date && surgery.date < today)) {
     const fish = supplements.filter((s) => hasKey(s, "omega3"));
     if (fish.length > 0) {
-      out.push({ id: "surgery-omega", about: "upcomingSurgery", supplementIds: fish.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：有些补充剂可能增加出血风险或影响麻醉。记得尽早告诉手术的医生你在吃${names(fish)}，手术前后怎么安排，请医生来定。` });
+      out.push({ id: "surgery-omega", about: "upcomingSurgery", supplementIds: fish.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `有些补充剂可能增加出血风险或影响麻醉。记得尽早告诉手术的医生你在吃${names(fish)}，手术前后怎么安排，请医生来定。` });
     }
     const rest = supplements.filter((s) => !hasKey(s, "omega3"));
     if (rest.length > 0) {
-      out.push({ id: "surgery-all", about: "upcomingSurgery", supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：手术前把在吃的补充剂都告诉医生。${names(rest)}也一起告诉医生。` });
+      out.push({ id: "surgery-all", about: "upcomingSurgery", supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `手术前把在吃的补充剂都告诉医生。${names(rest)}也一起告诉医生。` });
     }
   }
 
@@ -100,16 +100,16 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
       for (const s of supplements.filter((x) => mayContain(x, "vitamin-a"))) {
         used.add(s.id);
         const known = hasKey(s, "vitamin-a") ? "它的标签上有维生素 A。" : "它的背面标签还没读，有没有维生素 A、是哪种形式、有多少，现在都不知道。";
-        out.push({ id: `${about}-vitamin-a-${s.id}`, about, supplementIds: [s.id], source: S.nccihVitamins, status: "source-read", text: `NCCIH 写的是：怀孕期间摄入过量的视黄醇形式的维生素 A，会增加出生缺陷的风险。${names([s])}：${known}带着瓶子问医生或药师。` });
+        out.push({ id: `${about}-vitamin-a-${s.id}`, about, supplementIds: [s.id], source: S.nccihVitamins, status: "source-read", text: `怀孕期间摄入过量的视黄醇形式的维生素 A，会增加出生缺陷的风险。${names([s])}：${known}带着瓶子问医生或药师。` });
       }
     }
     for (const s of supplements.filter((x) => hasKey(x, "theanine"))) {
       used.add(s.id);
-      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够，稳妥起见先不用。${names([s])}要不要用，请先问医生或药师。` });
+      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `怀孕和哺乳期用茶氨酸，可靠的研究不足，应避免使用。${names([s])}要不要用，请先问医生或药师。` });
     }
     const rest = supplements.filter((s) => !used.has(s.id));
     if (rest.length > 0) {
-      out.push({ id: `${about}-all`, about, supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：很多补充剂没有在怀孕或哺乳的人身上测试过。把${names(rest)}带去问医生。` });
+      out.push({ id: `${about}-all`, about, supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `许多补剂没有在怀孕或哺乳的人中研究过。把${names(rest)}带去问医生。` });
     }
   }
 
@@ -117,13 +117,13 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
     const iron = supplements.filter((s) => mayContain(s, "iron"));
     if (iron.length > 0) {
       const known = iron.some((s) => hasKey(s, "iron")) ? "标签上有铁" : "有没有铁还不知道，背面标签没读";
-      out.push({ id: "bleeding-iron", about: "menstruation", supplementIds: iron.map((s) => s.id), source: S.mpIron, status: "source-read", text: `MedlinePlus 提到，月经量多的人更容易缺铁。${names(iron)}${known}。出血量明显变了这件事，和要不要查铁，都请告诉医生，由医生来判断。` });
+      out.push({ id: "bleeding-iron", about: "menstruation", supplementIds: iron.map((s) => s.id), source: S.mpIron, status: "source-read", text: `月经量多的人更容易缺铁。${names(iron)}${known}。出血量明显变了这件事，和要不要查铁，都请告诉医生，由医生来判断。` });
     }
   }
 
   if (context.newMedication) {
     const questionIds = supplements.flatMap((s) => s.questions.map((q) => q.id));
-    out.push({ id: "new-medication", about: "newMedication", supplementIds: all, source: S.nccihWisely, status: "source-read", questionIds, text: `NCCIH 写的是：补充剂可能和药物互相影响。把在吃的${names(supplements)}告诉开药的医生或药师，请他们看看有没有要留意的。` });
+    out.push({ id: "new-medication", about: "newMedication", supplementIds: all, source: S.nccihWisely, status: "source-read", questionIds, text: `补剂可能与药物互相影响。把在吃的${names(supplements)}告诉开药的医生或药师，请他们看看有没有要留意的。` });
   }
 
   if (context.newConcern) {
