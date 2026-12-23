@@ -2,10 +2,12 @@
 // 手机日历提醒, opened from the Journal and from the reminder settings. Still being tried out. First: the calendar file (src/lib/alarm-export.ts). Second, folded
 // away: the Shortcut. This page only hands times over; it cannot tell whether the phone took them.
 // What to do with it: docs/design/iphone-reminder-test.md
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { css, Button, Fold, Group, Notice, Page, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
 import { useStore } from "@/lib/store";
 import { dayOf } from "@/lib/day";
+import { dateKey } from "@/lib/intake";
+import { unevenItems, unevenMoments } from "@/lib/plan-notices";
 import { isActive } from "@/lib/profile";
 import { REMINDER_TITLE, calendarHref, localStamp, toCalendar } from "@/lib/alarm-export";
 import { SHORTCUT_NAME, buildPayload, runShortcutFromClipboardUrl, runShortcutUrl, toJson } from "./payload";
@@ -23,19 +25,25 @@ export function AlarmPoc() {
   const [copied, setCopied] = useState<"" | "ok" | "manual">("");
   const box = useRef<HTMLTextAreaElement>(null);
 
+  /* The calendar repeats every day. What is not planned every day stays out of it, by moment and by name. */
+  const [today, setToday] = useState("");
+  useEffect(() => { const id = window.setTimeout(() => setToday(dateKey(new Date())), 0); return () => window.clearTimeout(id); }, []);
+  const uneven = today ? unevenItems(s, today).filter((id) => isActive(s.profile, id)) : [];
+  const skip = new Set(today ? unevenMoments(s, today) : []);
   const moments = dayOf(s)
+    .filter((m) => !skip.has(m.id))
     .map((m) => ({
       id: m.id,
       label: m.label,
       time: m.time,
-      names: m.entries.filter((e) => isActive(s.profile, e.id)).map((e) => s.items[e.id].name),
+      names: m.entries.filter((e) => isActive(s.profile, e.id) && !uneven.includes(e.id)).map((e) => s.items[e.id].name),
     }))
     .filter((m) => m.names.length > 0);
   const payload = buildPayload(moments, { origin, privacy: !withNames });
   const json = toJson(payload);
   const macOnly = /\/\/(localhost|127\.)/.test(origin);
   /* Before setup the times are the sample day's: fine to try once, not to put in a calendar for every day. */
-  const none = !s.onboarded || moments.length === 0;
+  const none = !today || !s.onboarded || moments.length === 0;
 
   /** Opens the file as a page. The clock is read here, at the tap. */
   function open(test: boolean) {
@@ -89,8 +97,9 @@ export function AlarmPoc() {
               ))}
             </ul>
           )}
+          {uneven.length ? <Notice className="mt-3">{`日历提醒每天重复，无法按暂停或固定日期调整，因此不包括：${uneven.map((id) => s.items[id].name).join("、")}。请在应用内查看这些补剂的计划。`}</Notice> : null}
           <Button disabled={none} onPress={() => (withNames ? save() : open(false))} className="mt-4 w-full">添加到日历</Button>
-          <p className={`mt-2 ${TYPE.meta}`}>更改服用时间后，请先删除日历中的旧提醒，再重新添加。</p>
+          <p className={`mt-2 ${TYPE.meta}`}>更改服用时间或计划后，日历不会自动更新。请先删除日历中的旧提醒，再重新添加。</p>
         </Group>
 
         <Fold title="其他选项" className="mt-6">

@@ -31,6 +31,7 @@ export const C = {
   doneNext: (time: string) => `明天第一次 ${time}`,
   past: "想起什么，还可以补记或改。",
   future: "先看看安排，到那天再记。",
+  nothingPlanned: "这一天的计划中没有需要服用的补剂。",
   earlier: "稍早",
   allRecorded: "都记了",
   count: (done: number, total: number) => `${done}/${total}`,

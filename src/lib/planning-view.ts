@@ -4,11 +4,12 @@
 //
 // The person's plan and context are kept in `profile.plans` and `profile.context`. They are written with
 // `updateProfile` like everything else there, and are never part of a family summary.
-import { answers, dayOf, included, itemOf, momentMeta, reminderStateOf, routineItems, slotsOn, type RoutineItem } from "./day.ts";
+import { answers, versionsOf, dayOf, included, itemOf, momentMeta, reminderStateOf, routineItems, slotsOn, type RoutineItem } from "./day.ts";
 import {
-  CONTEXT_KEYS, SAMPLE_PLANS, contextEntry, durationSoFar, endLine, planStatusLine, reviewLine, reviewPrompt, shareable, summarizePlans,
+  CONTEXT_KEYS, KIND_OF, SAMPLE_PLANS, contextEntry, durationSoFar, endLine, planStatusLine, reviewLine, reviewPrompt, shareable, summarizePlans,
   type ContextKey, type PersonalContext, type PlanEdit, type PlanMissing, type ReviewPrompt, type ShareableContext, type SupplementPlan,
 } from "./plan.ts";
+import { entryOn, lastDay, withVersion, type ScheduleEntry } from "./plan-schedule.ts";
 import { isActive, unchecked, type Profile } from "./profile.ts";
 import { nextReminders, summaryForFamily, type FamilySummary, type Reminder } from "./reminders.ts";
 import { needsReview, reviewRoutine, type FollowUp, type IntakeRow, type MissingRow, type RoutineReview } from "./review.ts";
@@ -30,6 +31,11 @@ export function planPatch(s: State, id: string, edit: PlanEdit): Partial<Profile
   return { plans: { ...s.profile.plans, [id]: { ...planEditOf(s, id), ...edit } } };
 }
 
+/** For `updateProfile`: a schedule the person confirmed, from today on. Days before today keep the version they had. */
+export function schedulePatch(s: State, id: string, next: Omit<ScheduleEntry, "from">, today: string): Partial<Profile> {
+  return planPatch(s, id, { schedule: withVersion(versionsOf(s, id), next, today) });
+}
+
 /** For `updateProfile`. null takes the entry away. What is written is always private: sharing it is not offered.
  * Once the routine is the person's own, the supplements with something else to ask now are marked for another look. */
 export function contextPatch<K extends ContextKey>(s: State, key: K, data: Omit<NonNullable<PersonalContext[K]>, "updatedOn" | "private"> | null, today: string): Partial<Profile> {
@@ -46,7 +52,7 @@ export function contextPatch<K extends ContextKey>(s: State, key: K, data: Omit<
 // ---------------------------------------------------------------------------
 
 /** The plan as the person wrote it. Before the first-time flow has ended, the demo plan stands in, marked "sample" field by field. */
-export function planOf(s: State, id: string): SupplementPlan {
+export function planOf(s: State, id: string, today?: string): SupplementPlan {
   const demo = s.onboarded ? undefined : SAMPLE_PLANS.find((p) => p.supplementId === id);
   const plan: SupplementPlan = demo
     ? { ...demo, provenance: { ...demo.provenance } }
@@ -61,6 +67,16 @@ export function planOf(s: State, id: string): SupplementPlan {
   if (edit.reviewOn) { plan.reviewOn = edit.reviewOn; plan.provenance.reviewOn = "user-entered"; }
   if (edit.recurrenceNote?.trim()) { plan.recurrenceNote = edit.recurrenceNote.trim(); plan.provenance.recurrenceNote = "user-entered"; }
   plan.status = s.profile.lifecycle[id] ?? "active";
+  /* A confirmed schedule says more than the kind and the end date written before there was one. */
+  const now = today ? entryOn(versionsOf(s, id), today) : null;
+  if (now && today) {
+    plan.kind = KIND_OF[now.rule.kind];
+    plan.provenance.kind = "user-entered";
+    const last = lastDay(now.rule);
+    if (last) { plan.plannedUntil = { date: last, setBy: now.source === "clinician" ? "clinician" : "me" }; plan.provenance.plannedUntil = "user-entered"; }
+    else delete plan.plannedUntil;
+    if (last && last < today && plan.status === "active") plan.status = "ended";
+  }
   return plan;
 }
 
@@ -77,7 +93,7 @@ export type PlanView = {
 };
 
 export function planView(s: State, id: string, today: string): PlanView {
-  const plan = planOf(s, id);
+  const plan = planOf(s, id, today);
   return {
     plan,
     status: planStatusLine(plan, today),
@@ -130,7 +146,7 @@ export function routineView(s: State, today: string): RoutineView | null {
   const context = contextOf(s);
   const day = dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => isActive(s.profile, e.id)) })).filter((m) => m.entries.length > 0);
   const inDay = new Set(day.flatMap((m) => m.entries.map((e) => e.id)));
-  const review = reviewRoutine({ items, profiles, plans: list.map((x) => planOf(s, x.id)), answers: a, context, today, day, names: Object.fromEntries(list.map((x) => [x.id, x.name])) });
+  const review = reviewRoutine({ items, profiles, plans: list.map((x) => planOf(s, x.id, today)), answers: a, context, today, day, names: Object.fromEntries(list.map((x) => [x.id, x.name])) });
 
   const raised = new Set(ingredientTotals(items, profiles).filter((t) => t.attention).map((t) => t.key));
   const askTotals = review.intake.filter((r) => raised.has(r.key));

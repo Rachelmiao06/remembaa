@@ -3,9 +3,9 @@ export type View2 =
   | { name: "index" }
   | { name: "article"; id: string; /** Opens at the place where the bottle is checked. */ check?: true; /** 补剂说明 instead of 服用管理. */ tab?: "learn" }
   | { name: "about" | "health"; /** Opens at the medicines or the circumstances. With "about" it is the address used before 用药与健康状况 had its own page. */ part?: "medicines" | "context" }
-  | { name: "calendar" | "reminders" | "family" | "family-preview" | "review" | "add" };
+  | { name: "calendar" | "plans" | "reminders" | "family" | "family-preview" | "review" | "add" };
 
-const NAMED = ["calendar", "about", "health", "reminders", "family", "family-preview", "review", "add"] as const;
+const NAMED = ["calendar", "plans", "about", "health", "reminders", "family", "family-preview", "review", "add"] as const;
 /** A sample's id, or a typed supplement's ("extra-N"). The page itself says so when the id is not in the list. */
 const ID = /^(multivitamin|omega|biosil|magnesium|theanine|extra-\d+)$/;
 

@@ -1,5 +1,7 @@
 "use client";
 // What the person can change about one supplement. Every write goes through the same store calls as before.
+import { NOTES } from "@/features/planning/words";
+import { askOnPatch } from "@/lib/plan-notices";
 import { useState } from "react";
 import { StatusMark } from "@/components/ui";
 import { Button, FieldRow, Fold, Group, Notice, Picks, Segments, TextButton, TYPE, Unverified, css } from "@/features/secondary/controls";
@@ -124,10 +126,13 @@ export function Status({ s, id, onRemoved }: { s: State; id: string; onRemoved?:
   const [newBottle, setNewBottle] = useState(false);
   const p = s.profile;
   const life = p.lifecycle[id] ?? "active";
+  const last = p.pauses?.[id]?.at(-1);
+  const held = life === "paused" && last && !last.to ? last : null;
   return (
     <Group title={ITEM.status}>
       <div className="mt-3"><Segments label={ITEM.status} options={LIFECYCLES.map((l) => ({ id: l, label: LIFECYCLE_LABEL[l] }))} value={life} onChange={(l) => updateProfile({ lifecycle: { ...p.lifecycle, [id]: l } })} /></div>
       <p aria-live="polite" className={`mt-2 ${TYPE.secondary}`}>{life === "active" ? ITEM.statusActive : life === "paused" ? ITEM.statusPaused : ITEM.statusArchived}</p>
+      {held ? <FieldRow type="date" label={NOTES.askOnLabel} note={NOTES.askOnNote} value={held.askOn ?? ""} onChange={(d) => updateProfile(askOnPatch(s, id, d))} /> : null}
       {isKnown(id) ? (
         <div className="mt-3">
           <TextButton onPress={() => { updateItem(id, { verified: false, backPhoto: false }); setNewBottle(true); }}>{ITEM.newBottle}</TextButton>

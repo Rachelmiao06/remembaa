@@ -23,6 +23,8 @@ export type Timeline2Props = {
   /** Drawn inside the top group, under its rows. */
   topNote?: ReactNode;
   end: string;
+  /** Said when the list is empty because the plan has nothing on this day. */
+  nothing?: string | null;
   actions: Row2Actions;
 };
 
@@ -149,9 +151,9 @@ const Sub = ({ children }: { children: ReactNode }) => <p className={`pt-2 pb-1 
  * A hand-drawn line joins the groups and takes on their colours with the scroll (InkLine.tsx).
  * The list is a layer of its own, clipped to its own box, so nothing in it can be drawn over the tab bar.
  */
-export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack, topNote, end, actions }: Timeline2Props) {
+export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack, topNote, end, actions, nothing }: Timeline2Props) {
   const moves = useMoves();
-  if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{day.scheduled ? T.empty : T.notScheduled}</p>;
+  if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{nothing ?? (day.scheduled ? T.empty : T.notScheduled)}</p>;
   const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={note} actions={actions} />;
   /* The line that follows a finished group stays in view even when the group folds into one line. */
   const done = (p: PeriodVM) => (ack?.periodId === p.id ? <AckLine label={p.label} ack={ack} /> : null);
