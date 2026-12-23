@@ -49,6 +49,8 @@ export type Profile = {
   plans: Record<string, PlanEdit>;
   /** 近况. Private: never part of a family summary. Read with `contextOf`, written with `contextPatch`. */
   context: PersonalContext;
+  /** 小羊动一动. Absent in data saved before it existed, and until the person chooses: on. Read with `sheepMoves`. */
+  sheepMotion?: boolean;
 };
 
 export function initialProfile(): Profile {
@@ -69,6 +71,9 @@ export function initialProfile(): Profile {
     context: {},
   };
 }
+
+/** Whether the sheep may move. Only an explicit "off" stops it; the phone's reduced-motion setting always does. */
+export const sheepMoves = (p: Pick<Profile, "sheepMotion">) => p.sheepMotion !== false;
 
 export const isActive = (p: Profile, id: string) => (p.lifecycle[id] ?? "active") === "active";
 

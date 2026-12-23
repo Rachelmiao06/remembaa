@@ -7,7 +7,8 @@ import { sheetOptions } from "./options";
 import { Shell2 } from "./calm";
 import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
-import { Timeline2 } from "./Timeline2";
+import { linkedPeriod, momentIn } from "./link";
+import { Timeline2, TOP_GROUP } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
 import { SavedNotice2 } from "./SavedNotice2";
 import { Unplaced2 } from "./Unplaced2";
@@ -17,6 +18,9 @@ import { buildDay, type RowVM } from "@/features/today/model";
 import { SnoozeSheet } from "@/features/today/Reminders";
 import type { Ack } from "@/features/today/Timeline";
 import { useNow } from "@/features/today/useNow";
+import { motionOf, poseOf } from "@/features/sheep/cues";
+import { useCue } from "@/features/sheep/useCue";
+import { hourPart } from "@/lib/daypart";
 import { isSample, openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
@@ -46,6 +50,18 @@ export function Today2() {
   /** The group last ticked in while it was on top. It stays on top until something else falls due. */
   const [stayId, setStayId] = useState<string | null>(null);
 
+  /** The moment a calendar reminder linked to, and the day it was opened: tomorrow it means nothing. */
+  const [link, setLink] = useState<{ moment: string; date: string } | null>(null);
+  useEffect(() => {
+    if (!today) return;
+    const id = window.setTimeout(() => {
+      const moment = momentIn(window.location.search);
+      setLink((old) => (old?.moment === moment ? old : moment ? { moment, date: today } : null));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [today]);
+  const { cue, n: cueKey, play, stop } = useCue();
+
   const day = useMemo(() => buildDay(state, date, today, hhmm), [state, date, today, hhmm]);
 
   /* Simulated delivery, exactly as on the current Today: noted as shown so the caps hold, drawn in the page. */
@@ -63,13 +79,21 @@ export function Today2() {
   const total = day.rows.length;
   const allDone = mode === "today" && total > 0 && day.recorded === total;
 
-  /* Which group is on top: the one with something due now, else the one just ticked in, else the first with anything open. */
+  /* Which group is on top: the one a reminder linked to, else the one with something due now, else the one just ticked in, else the first with anything open. */
   const periodOf = (key: string | null) => (key ? day.periods.find((p) => p.rows.some((r) => r.key === key))?.id ?? null : null);
   const dueId = periodOf(day.focusKey);
+  const linkedId = live && link?.date === today ? linkedPeriod(link.moment, day.periods) : null;
   const topId = !live ? null
-    : dueId ?? (stayId && day.periods.some((p) => p.id === stayId) ? stayId : day.periods.find((p) => p.rows.some((r) => !r.record))?.id ?? null);
+    : linkedId ?? dueId ?? (stayId && day.periods.some((p) => p.id === stayId) ? stayId : day.periods.find((p) => p.rows.some((r) => !r.record))?.id ?? null);
+
+  /* A reminder's group is on top by now. If something longer stands above it, bring it into view. */
+  useEffect(() => {
+    if (linkedId) document.getElementById(TOP_GROUP)?.scrollIntoView({ block: "nearest" });
+  }, [linkedId]);
 
   function shift(days: number) {
+    stop();
+    setLink(null);
     setOffset((o) => o + days);
     setConfirmKey(null);
     setAck(null);
@@ -87,6 +111,8 @@ export function Today2() {
     if (r.slot.momentId === topId) setStayId(topId);
     const period = day.periods.find((p) => p.id === r.slot.momentId);
     const finishes = !!period && !r.record && period.rows.every((x) => x.key === r.key || x.record);
+    /* The record is kept by now; the sheep only answers it. */
+    play({ mark: value, finishes });
     if (!finishes) return;
     let extra: Ack["extra"] = null;
     const note = state.profile.familyNote.trim();
@@ -148,6 +174,8 @@ export function Today2() {
   const inTop = reminders.filter((r) => r.momentId !== null && r.momentId === topId);
   const others = reminders.filter((r) => !inTop.includes(r));
 
+  const pose = poseOf({ mode, allDone, noted: ack !== null, night: now !== null && hourPart(hhmm) === "night" });
+
   return (
     <Shell2 tab="today">
       <SavedNotice2 s={state} />
@@ -158,7 +186,9 @@ export function Today2() {
         sample={isSample(state)}
         greeting={!now ? "" : mode !== "today" ? greeting2(mode, callName) : allDone ? greeting2("done", callName) : hello.greeting}
         summary={summary}
-        pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
+        pose={pose}
+        motion={motionOf(pose, cue)}
+        motionKey={cueKey}
         word={now && mode === "today" ? hello.word : ""}
         onShift={shift}
         onToday={() => shift(-offset)}

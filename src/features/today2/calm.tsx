@@ -4,6 +4,8 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
+import { sheepMoves } from "@/lib/profile";
+import { useStore } from "@/lib/store";
 
 export const TYPE = {
   /** The greeting: the sheep speaking, in handwriting. */
@@ -101,6 +103,8 @@ const SCALE = {
 /** Phone-width column with the two tabs: 今天 at /, 我的手记 at /journal. Flows pass tab={null}. */
 export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  /* 小羊动一动 is off: every decorative motion inside looks for this mark. */
+  const still = !sheepMoves(useStore().profile);
   /*
    * A page that is left stays in the document, hidden. A sheet still open in it would keep the next page
    * from being tapped at all, so leaving closes it (its own close event then resets the page's state).
@@ -110,7 +114,7 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
     return () => page?.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach((d) => d.close());
   }, []);
   return (
-    <div ref={root} style={SCALE} className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface font-body text-ink">
+    <div ref={root} data-still={still ? "" : undefined} style={SCALE} className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface font-body text-ink">
       <main className="flex-1">{children}</main>
       {tab ? (
         <nav aria-label="主导航" className="sticky bottom-0 z-10 grid grid-cols-2 border-t-(length:--hairline) border-line-soft bg-surface pb-[env(safe-area-inset-bottom)]">

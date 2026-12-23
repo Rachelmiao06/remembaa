@@ -14,6 +14,8 @@ import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { State } from "@/lib/store";
 import { J } from "./content";
 import type { View2 } from "./view";
+import css from "@/features/sheep/sheep.module.css";
+import { useOnce } from "@/features/sheep/useOnce";
 
 type Props = { s: State; today: string | null; open: (v: View2) => void };
 
@@ -155,13 +157,15 @@ function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
 }
 
 export function Index2({ s, today, open }: Props) {
+  /* Nothing is planned today: the sheep looks up from its book, once. A planned day with no record gets no such look. */
+  const looksUp = useOnce("journal-empty", today !== null && slotsFor(s, today).length === 0);
   return (
     <div className="px-5 pt-[max(env(safe-area-inset-top),0.5rem)]">
       {/* The sheep leans on the last character of the title: its elbow rests on the top of 记, its feet stand on the title's baseline. */}
       <header className="flex min-h-[5.5rem] items-end justify-between gap-3 pb-2">
         <h1 tabIndex={-1} className={`relative ${TYPE.title} outline-none!`}>
           {J.title}
-          <Sheep pose="read" className="pointer-events-none absolute -bottom-[0.1rem] left-[calc(100%-0.3rem)] h-[4.75rem] w-[4.35rem]" />
+          <Sheep pose="read" className={`pointer-events-none absolute -bottom-[0.1rem] left-[calc(100%-0.3rem)] h-[4.75rem] w-[4.35rem]${looksUp ? ` ${css.lookUp}` : ""}`} />
         </h1>
         {!isSample(s) ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
       </header>

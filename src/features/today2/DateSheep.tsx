@@ -7,7 +7,7 @@ import { penFilter } from "@/components/ui/PenFilterDefs";
 
 const GRAIN = penFilter("grain");
 
-/** 100 by 96 units. The wool rests at y=66; the feet end at y=90. Static: nothing here moves. */
+/** 100 by 96 units. The wool rests at y=66; the feet end at y=90. Its motions are classes from src/features/sheep, passed in. */
 export function DateSheep({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="20 30 100 96" className={`block overflow-visible ${className}`} style={{ filter: penFilter("line") }} aria-hidden="true" focusable="false">

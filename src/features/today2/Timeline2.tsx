@@ -70,10 +70,13 @@ const countOf = (p: PeriodVM) => (
   <span className={`shrink-0 ${TYPE.secondary} lining-nums`} aria-label={C.countAria(p.recorded, p.rows.length)}>{C.count(p.recorded, p.rows.length)}</span>
 );
 
+/** Where the group on top is found, to bring it into view. */
+export const TOP_GROUP = "top-group";
+
 /** A group shown in full: the time at 23px, its label, how many are recorded, then every row. */
-function OpenGroup({ p, due, after, children }: { p: PeriodVM; due: boolean; after?: ReactNode; children: ReactNode }) {
+function OpenGroup({ p, due, id, after, children }: { p: PeriodVM; due: boolean; id?: string; after?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={`${p.time} ${p.label}`} className="relative pb-2">
+    <section id={id} aria-label={`${p.time} ${p.label}`} className="relative scroll-mb-[4rem] pb-2">
       <div className={`${GUTTER} min-h-(--tap) items-center pr-5 pl-2`}>
         <span aria-hidden="true" className={`${NODE} ${due ? "bg-butter" : "bg-surface"}`} />
         <h2 className="flex items-baseline gap-3">
@@ -147,7 +150,7 @@ export function Timeline2({ day, mode, topId, topDue, openIds, onToggle, confirm
         {mode !== "past" && !top ? day.periods.map(compact) : null}
         {mode !== "past" && top ? (
           <>
-            <OpenGroup p={top} due={topDue} after={done(top)}>{rows(top, topNote)}</OpenGroup>
+            <OpenGroup id={TOP_GROUP} p={top} due={topDue} after={done(top)}>{rows(top, topNote)}</OpenGroup>
             {later.length ? <Sub>{C.later}</Sub> : null}
             {later.map(compact)}
             {earlier.length ? <Sub>{C.earlier}</Sub> : null}

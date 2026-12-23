@@ -4,6 +4,8 @@ import { T, WEEKDAYS_ZH } from "@/features/today/content";
 import { C, WEEKDAY_SHORT } from "./content";
 import { Icon, Quiet, QuietLink, TYPE } from "./calm";
 import { DateSheep } from "./DateSheep";
+import type { Motion } from "@/features/sheep/cues";
+import css from "@/features/sheep/sheep.module.css";
 
 export type Header2Props = {
   /** YYYY-MM-DD, or "" before the clock is read. */
@@ -16,6 +18,9 @@ export type Header2Props = {
   greeting: string;
   summary: string;
   pose: SheepPose;
+  /** How the sheep answers the latest record, and which record that was: a new one starts it afresh. */
+  motion: Motion | null;
+  motionKey: number;
   /** What the sheep says while it waits ("早!" in the morning), or "" for nothing. */
   word: string;
   onShift: (days: number) => void;
@@ -37,17 +42,18 @@ const WAIT_SEAT = `${SEAT} bottom-[2.05rem] h-[3.84rem] w-[4rem] -translate-x-[2
 const ARROW = "flex size-(--tap) items-center justify-center rounded-flat border-0 bg-transparent text-ink";
 
 /** The sheep on the date, small; beside it the month and weekday, the day arrows, the greeting and the day's progress. */
-export function Header2({ date, isToday, setup, sample, greeting, summary, pose, word, onShift, onToday }: Header2Props) {
+export function Header2({ date, isToday, setup, sample, greeting, summary, pose, motion, motionKey, word, onShift, onToday }: Header2Props) {
   const [y, m, d] = date ? date.split("-").map(Number) : [0, 0, 0];
   const weekday = date ? new Date(y, m - 1, d).getDay() : 0;
   const seat = POSE_SEAT[pose];
+  const moves = motion ? css[motion] : "";
   return (
     <header className="px-5 pt-[max(env(safe-area-inset-top),0.5rem)]">
       <div className="grid grid-cols-[auto_1fr] items-end gap-x-5 border-b-(length:--hairline) border-line-soft pb-2.5">
         <time dateTime={date || undefined} className="relative ml-1.5 flex min-h-[6.25rem] min-w-[4.25rem] items-end justify-center">
           <span className="sr-only">{date ? `${m}月${d}日，${WEEKDAYS_ZH[weekday]}` : ""}</span>
           <span aria-hidden="true" className={`block ${TYPE.date}`}>{date ? d : ""}</span>
-          {seat ? <Sheep pose={pose} className={seat} /> : <DateSheep className={WAIT_SEAT} />}
+          {seat ? <Sheep key={motionKey} pose={pose} className={`${seat} ${moves}`} /> : <DateSheep key={motionKey} className={`${WAIT_SEAT} ${moves}`} />}
           {!seat && word ? <span aria-hidden="true" className={`absolute bottom-[5.3rem] -left-1 -rotate-6 ${TYPE.voice}`}>{word}</span> : null}
         </time>
         <div className="min-w-0">

@@ -1,0 +1,68 @@
+/*
+ * The sheep's small motions, from docs/design/motion.html. Each plays once, takes 600ms or less and ends in the
+ * still drawing: no fill mode, no loop. The class goes on the <svg> of a pose (src/components/ui/Sheep.tsx,
+ * DateSheep.tsx) and moves its parts by their place in the drawing:
+ *   head: the last <g> directly in the <svg> (inside the walking sheep for "note")
+ *   pencil: the middle paths of "note"; tick: its last path
+ * A part with its own place in the drawing repeats that place in every keyframe.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .nod > g:last-of-type { animation: nod 0.42s ease-out; }
+  .tilt > g:last-of-type { --at: translate(46px, 50px); --rest: -5deg; animation: tilt 0.56s ease-in-out; }
+  .tilt > g:last-of-type:first-child { animation: none; }
+  .tilt > g:first-child > g { --at: translate(93px, 37px); --rest: 4deg; animation: tilt 0.56s ease-in-out; }
+
+  .jot > path:not(:first-of-type, :last-of-type), .arrive > path:not(:first-of-type, :last-of-type) { animation: write 0.5s ease-in-out; }
+  .jot > path:last-of-type, .arrive > path:last-of-type { stroke-dasharray: 30; animation: tick 0.5s ease-out; }
+  .arrive { transform-origin: 50% 100%; animation: settle 0.36s ease-out; }
+
+  .curl { transform-origin: 50% 100%; animation: settle 0.6s ease-out; }
+  .curl > g:last-of-type { animation: lie-down 0.6s ease-in-out; }
+  .stir > g:last-of-type { animation: stir 0.45s ease-in-out; }
+
+  .lookUp > g:last-of-type { animation: look-up 0.6s ease-in-out; }
+}
+
+/* The person turned it off: Shell2 marks the page. */
+:global([data-still]) :is(.nod, .tilt, .jot, .arrive, .curl, .stir, .lookUp),
+:global([data-still]) :is(.nod, .tilt, .jot, .arrive, .curl, .stir, .lookUp) * { animation: none !important; }
+
+@keyframes nod {
+  0%, 100% { transform: translate(46px, 50px) rotate(-5deg); }
+  20% { transform: translate(45px, 47px) rotate(-12deg); }
+  52% { transform: translate(47px, 55px) rotate(10deg); }
+  80% { transform: translate(46px, 49px) rotate(-7deg); }
+}
+@keyframes tilt {
+  0%, 100% { transform: var(--at) rotate(var(--rest)); }
+  35%, 65% { transform: var(--at) rotate(calc(var(--rest) + 16deg)); }
+}
+/* The pencil swings from the hand that holds it. */
+@keyframes write {
+  0%, 100% { transform: translate(112px, 48px) rotate(0deg) translate(-112px, -48px); }
+  25% { transform: translate(112px, 48px) rotate(9deg) translate(-112px, -48px); }
+  70% { transform: translate(112px, 48px) rotate(-14deg) translate(-112px, -48px); }
+}
+@keyframes tick {
+  0%, 20% { stroke-dashoffset: 30; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes settle {
+  0% { transform: translateY(-4px) scale(0.96, 1.06); }
+  45% { transform: scale(1.06, 0.92); }
+  100% { transform: none; }
+}
+@keyframes lie-down {
+  0% { transform: translate(38px, 50px) rotate(-4deg); }
+  30% { transform: translate(38px, 47px) rotate(-10deg); }
+  80% { transform: translate(36px, 66px) rotate(-28deg); }
+  100% { transform: translate(36px, 64px) rotate(-24deg); }
+}
+@keyframes stir {
+  0%, 100% { transform: translate(36px, 64px) rotate(-24deg); }
+  40% { transform: translate(36px, 60px) rotate(-15deg); }
+}
+@keyframes look-up {
+  0%, 100% { transform: translate(36px, 42px) rotate(-16deg); }
+  35%, 70% { transform: translate(38px, 39px) rotate(4deg); }
+}

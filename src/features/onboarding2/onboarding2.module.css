@@ -13,3 +13,6 @@
   .photo { display: none; }
   .row { animation: none; }
 }
+/* 小羊动一动 is off (Shell2). */
+:global([data-still]) .photo { display: none; }
+:global([data-still]) .row { animation: none; }

@@ -133,3 +133,51 @@ test("the family sees the same counts as Today and the Journal, also when one wa
   assert.equal(counts.taken, slots.filter((x) => s.intake[T][slotKey(x.momentId, x.id)]).length);
   assert.equal(counts.taken + counts.skipped + counts.unsure + counts.unrecorded, slots.length);
 });
+
+test("a reminder's link: puts its own group on top only while something in it is unrecorded", async () => {
+  const { momentIn, linkedPeriod } = await import("../features/today2/link.ts");
+  assert.equal(momentIn("?moment=evening&now=09:00"), "evening");
+  assert.equal(momentIn("?now=09:00"), null);
+  assert.equal(momentIn("?moment="), null);
+  const day = [{ id: "morning", rows: [{ record: {} }, {}] }, { id: "evening", rows: [{ record: {} }] }];
+  assert.equal(linkedPeriod("morning", day), "morning"); // one of two still open
+  assert.equal(linkedPeriod("evening", day), null); // all recorded
+  assert.equal(linkedPeriod("afternoon", day), null); // not on today's list
+  assert.equal(linkedPeriod("jdm-morning", day), null);
+  assert.equal(linkedPeriod(null, day), null);
+});
+
+test("the sheep: one answer per record, the same for 不确定 and 今天不吃, and asleep once everything is recorded or it is night", async () => {
+  const { motionOf, poseOf } = await import("../features/sheep/cues.ts");
+  const at = { mode: "today", allDone: false, noted: false, night: false } as const;
+  assert.equal(poseOf(at), "wait");
+  assert.equal(poseOf({ ...at, noted: true, night: true }), "note");
+  assert.equal(poseOf({ ...at, noted: true, allDone: true }), "sleep");
+  assert.equal(poseOf({ ...at, night: true }), "sleep");
+  assert.equal(poseOf({ ...at, mode: "past" }), "sleep");
+  assert.equal(poseOf({ ...at, mode: "future", night: true }), "wait");
+  const cue = { n: 1, mark: "taken", finishes: false } as const;
+  assert.equal(motionOf("wait", null), null);
+  assert.equal(motionOf("wait", cue), "nod");
+  assert.equal(motionOf("note", cue), "jot");
+  assert.equal(motionOf("note", { ...cue, finishes: true }), "arrive");
+  assert.equal(motionOf("sleep", { ...cue, finishes: true }), "curl");
+  for (const pose of ["wait", "note", "sleep"] as const) assert.equal(motionOf(pose, { ...cue, mark: "skipped" }), motionOf(pose, { ...cue, mark: "unsure" }));
+});
+
+test("the sheep's switch: on for data saved before it existed, and an explicit off is kept", async () => {
+  const { sheepMoves } = await import("./profile.ts");
+  const { hydrate } = await import("./store.ts");
+  const old = hydrate({ onboarded: true }, "2026-12-23");
+  assert.equal(sheepMoves(old.profile), true);
+  const off = hydrate({ profile: { ...old.profile, sheepMotion: false } }, "2026-12-23");
+  assert.equal(sheepMoves(off.profile), false);
+});
+
+test("the sheep's motions are short, play once and stop for reduced motion", () => {
+  const css = read("features/sheep/sheep.module.css");
+  assert.doesNotMatch(css, /infinite|forwards|both/);
+  for (const [, seconds] of css.matchAll(/animation: [\w-]+ ([\d.]+)s/g)) assert.ok(Number(seconds) <= 0.6, seconds);
+  const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/, "");
+  assert.doesNotMatch(outside, /animation: (?!none)/);
+});

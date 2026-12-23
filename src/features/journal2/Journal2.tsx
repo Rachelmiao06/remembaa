@@ -19,6 +19,7 @@ import { Shell2, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
 import { IdentityAsk } from "@/features/today2/Sheets2";
+import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { TextAction } from "@/components/ui";
 import { isKnown, routineItems } from "@/lib/day";
 import { useStore } from "@/lib/store";
@@ -59,6 +60,7 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
       {view.name === "about" ? (
         <>
           <div className="*:pb-0!"><AboutMe s={s} onBack={back} /></div>
+          <div className="pb-[30px]"><SheepSetting s={s} /></div>
           {today ? <ContextSection s={s} today={today} openReview={() => open({ name: "review" })} /> : null}
         </>
       ) : null}
