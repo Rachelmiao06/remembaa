@@ -185,9 +185,9 @@ export type IntakeRow = {
   complete: boolean;
   /**
    * A comparison of numbers. "above-limit" / "at-limit": the amounts that were read, checked or not, exceed or equal a
-   * published value. "not-above-limit": complete, confirmed, and every value counts supplements only. "not-compared": everything else.
+   * published value. "over-reference": only a level that is not a limit was reached. "not-above-limit": complete, confirmed, and every value counts supplements only. "not-compared": everything else.
    */
-  compare: "above-limit" | "at-limit" | "not-above-limit" | "not-compared";
+  compare: "above-limit" | "at-limit" | "over-reference" | "not-above-limit" | "not-compared";
   text: string;
   basis: ReviewBasis;
 };
@@ -257,9 +257,9 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
     const complete = notCounted.length === 0;
     let compare: IntakeRow["compare"] = "not-compared";
     let text: string;
-    if (t.compare === "above-limit" || t.compare === "at-limit" || t.compare === "above-assessed-range") {
+    if (t.compare === "above-limit" || t.compare === "at-limit" || t.compare === "above-assessed-range" || t.compare === "over-reference" || (t.attention && t.key === "folate")) {
       // Raised from every amount that was read. The sentence itself says what is unverified.
-      compare = t.compare === "at-limit" ? "at-limit" : "above-limit";
+      compare = t.compare === "at-limit" ? "at-limit" : t.compare === "over-reference" ? "over-reference" : t.compare === "cannot-compare" ? "not-compared" : "above-limit";
       text = t.text;
     } else if (confirmedTotal === null) {
       text = `${t.nameZh}：还没有核对过的数量，所以这里不加总，也没有对照。`;

@@ -2,6 +2,8 @@
 // The rules organize what the label says. They never set a dose, never say a combination
 // is safe, and never propose making up a missed dose.
 import type { Ask, AmountUnit, FactStatus, Flag, Food, MomentId, PharmacistQuestion, Provenance, Supplement } from "./supplements.ts";
+import { meaningOf } from "./supplements.ts";
+import { INGREDIENTS, REFERENCE_VALUES } from "../evidence/values.ts";
 
 export type Tri = "no" | "yes" | "unsure";
 
@@ -224,9 +226,11 @@ export type LimitScope = "supplemental" | "added" | "total";
 /** One published number from one authority. No authority outranks another: each is shown with its name. */
 export type ReferenceValue = {
   authority: string;
-  /** Short name used when comparing: "美国", "欧洲". */
+  /** Id of the record in data/evidence/reference-values.json that this comes from. */
+  id: string;
+  /** Short name used when comparing: "美国", "欧洲". Names the age group when one authority has several. */
   place: string;
-  /** Year of the document that was read. */
+  /** Year the authority set the value, not the year of the table it was read in. */
   year: number;
   /** How the document is named next to the authority, e.g. "2019 年表，预印稿". */
   edition: string;
@@ -275,7 +279,7 @@ const ODS = "https://ods.od.nih.gov/factsheets/";
 // Levels", Vitamins and Elements, adult rows 19 to >70 years. The file is headed "PREPUBLICATION COPY:
 // UNCORRECTED PROOFS", so every value from it is marked provisional.
 // European numbers: EFSA "Overview on Tolerable Upper Intake Levels", version 11 (2025), read in full;
-// vitamin B6 also on the 2023 opinion. See docs/research/06 and 09 for what was read and what was not.
+// vitamin B6 also on the 2023 opinion. Each value carries the year of its own opinion, not of the overview. See docs/research/06 and 09 for what was read and what was not.
 const DRI_UL = "https://www.nationalacademies.org/cdn/materials/9fb9faeb-1faf-41d1-b2f7-381c9b8bdbef";
 const EFSA_UL = "https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf";
 const EFSA_B6 = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10189633/fullTextXML";
@@ -285,23 +289,13 @@ const READ_ON = "2026-12-22";
 
 /** Said with every comparison: who the numbers are for, and who has to ask separately. */
 export const POPULATION_NOTE = "这些是给一般成年人的数字；怀孕、哺乳、不满 19 岁或肾功能不好，要另外问医生。";
-const ADULTS = "19 岁以上的一般成年人";
-
-const us = (value: number, scope: LimitScope, counts: string): ReferenceValue => ({
-  authority: "美国国家科学院", place: "美国", year: 2019, edition: "2019 年表，预印稿", value, term: "upper-limit", scope, counts,
-  population: ADULTS, verified: true, provisional: true, readUrl: DRI_UL, checkedOn: READ_ON,
-});
-const eu = (value: number, scope: LimitScope, counts: string, more: Partial<ReferenceValue> = {}): ReferenceValue => ({
-  authority: "欧洲 EFSA", place: "欧洲", year: 2025, edition: "2025 年汇总表", value, term: "upper-limit", scope, counts,
-  population: "一般成年人", verified: true, readUrl: EFSA_UL, checkedOn: READ_ON, ...more,
-});
-
-function entry(key: string, nameZh: string, unit: AmountUnit, values: ReferenceValue[], notCounted: string, appliesTo: string, odsPage: string): UpperLimit {
-  const names = [...new Set(values.map((v) => v.authority))];
+function entry(key: string, nameZh: string, unit: AmountUnit, notCounted: string, appliesTo: string, odsPage: string): UpperLimit {
+  const values = valuesOf(key);
+  const names = [...new Set(values.map((v) => v.authority.split("，")[0]))];
   const verified = values.every((v) => v.verified);
   return {
     key, nameZh, unit, values, notCounted, appliesTo,
-    source: names.length > 0 ? `${names.join("；")}的上限表` : "美国国家科学院上限表（预印稿）",
+    source: names.length > 0 ? `${names.join("；")}的参考值表` : "美国国家科学院上限表（预印稿）",
     url: `${ODS}${odsPage}`,
     verified,
     readUrl: values.find((v) => v.readUrl)?.readUrl ?? (verified ? DRI_UL : null),
@@ -310,6 +304,38 @@ function entry(key: string, nameZh: string, unit: AmountUnit, values: ReferenceV
 }
 
 const ALL_FOOD = "食物和补充剂加起来";
+const FORTIFIED = "只算补充剂和强化食品里的";
+
+/** What a value counts, where the scope alone does not say it all. The numbers themselves are never typed here. */
+const COUNTS: Record<string, string> = {
+  "nasem-magnesium": "只算补充剂和药里的镁",
+  "efsa-magnesium": "算补充剂、水和加进食物里的镁；甘氨酸镁算不算，那份表没写明",
+  "nasem-folate": "只算补充剂和强化食品里的合成叶酸；甲基叶酸算不算，那份表没写明",
+  "efsa-folate": "算补充剂和强化食品里的叶酸和两种甲基叶酸盐",
+  "nasem-niacin": `${FORTIFIED}合成形式`,
+  "efsa-nicotinic-acid": `${ALL_FOOD}，只管“烟酸”这种形式`,
+  "efsa-nicotinamide": `${ALL_FOOD}，只管“烟酰胺”这种形式`,
+  "nasem-vitamin-e": `${FORTIFIED}α-生育酚`,
+  "efsa-vitamin-e": `${ALL_FOOD}；在吃抗凝药或抗血小板药的人不适用`,
+  "nasem-vitamin-a": `${ALL_FOOD}，只算视黄醇这一类，β-胡萝卜素不算`,
+  "efsa-vitamin-a": `${ALL_FOOD}，只算视黄醇这一类，β-胡萝卜素不算`,
+  "efsa-vitamin-b6": `${ALL_FOOD}，怀孕和哺乳期也是这个数`,
+};
+/** Calcium has two US rows. Nobody is asked their age here, so both are shown with the age they are for. */
+const PLACE: Record<string, string> = { "nasem-calcium-19-50": "美国（19 到 50 岁）", "nasem-calcium-51": "美国（51 岁以上）", "efsa-nicotinic-acid": "欧洲（烟酸）", "efsa-nicotinamide": "欧洲（烟酰胺）" };
+
+/** The rows of one ingredient, taken from the evidence records: one copy of every number. */
+function valuesOf(group: string): ReferenceValue[] {
+  return REFERENCE_VALUES.filter((v) => v.sumGroup === group && (v.kind === "UL" || v.kind === "safe-level") && v.value !== null).map((v) => {
+    const scope: LimitScope = v.scope === "total" ? "total" : v.scope === "supplements-and-medicines" ? "supplemental" : "added";
+    const counts = COUNTS[v.id] ?? ALL_FOOD;
+    const term = v.kind === "UL" ? ("upper-limit" as const) : ("reference-level" as const);
+    const more = { id: v.id, place: PLACE[v.id] ?? (v.authority === "NASEM" ? "美国" : "欧洲"), year: v.year, value: v.value!, term, scope, counts, population: v.population.labelZh, verified: true, checkedOn: READ_ON };
+    return v.authority === "NASEM"
+      ? { ...more, authority: v.id.startsWith("nasem-calcium") ? `美国国家科学院，${v.population.labelZh}` : "美国国家科学院", edition: "2019 年表，预印稿", provisional: true, readUrl: DRI_UL }
+      : { ...more, authority: "欧洲 EFSA", edition: v.setBy === "SCF" ? `沿用 ${v.year} 年的意见` : `${v.year}`, readUrl: v.id === "efsa-vitamin-b6" ? EFSA_B6 : EFSA_UL };
+  });
+}
 
 /**
  * Published adult reference values. An ingredient missing here has nothing on file.
@@ -317,26 +343,20 @@ const ALL_FOOD = "食物和补充剂加起来";
  * There is no entry for omega-3, EPA or DHA: no authority set an upper limit for them (see ASSESSED_INTAKES).
  */
 export const UPPER_LIMITS: UpperLimit[] = [
-  entry("magnesium", "镁", "mg", [
-    us(350, "supplemental", "只算补充剂和药里的镁"),
-    eu(250, "added", "算补充剂、水和加进食物里的镁；甘氨酸镁算不算，那份表没写明"),
-  ], "药里的镁（比如含镁的胃药、泻药）", "食物本身的镁不算；两家算的范围不一样", "Magnesium-HealthProfessional/"),
-  entry("vitamin-d", "维生素 D", "mcg", [us(100, "total", ALL_FOOD), eu(100, "total", ALL_FOOD)], "食物里的", ALL_FOOD, "VitaminD-HealthProfessional/"),
-  entry("calcium", "钙", "mg", [us(2000, "total", `${ALL_FOOD}；这是 51 岁以上的数字，19 到 50 岁是 2500 毫克`)], "食物里的", ALL_FOOD, "Calcium-HealthProfessional/"),
-  entry("zinc", "锌", "mg", [us(40, "total", ALL_FOOD), eu(25, "total", ALL_FOOD)], "食物里的", ALL_FOOD, "Zinc-HealthProfessional/"),
-  entry("iron", "铁", "mg", [
-    us(45, "total", ALL_FOOD),
-    eu(40, "total", ALL_FOOD, { term: "reference-level" }),
-  ], "食物里的", ALL_FOOD, "Iron-HealthProfessional/"),
-  entry("vitamin-b6", "维生素 B6", "mg", [
-    us(100, "total", ALL_FOOD),
-    eu(12, "total", `${ALL_FOOD}，怀孕和哺乳期也是这个数`, { year: 2023, edition: "2023", readUrl: EFSA_B6 }),
-  ], "食物里的", ALL_FOOD, "VitaminB6-HealthProfessional/"),
-  entry("folate", "叶酸", "mcg", [
-    us(1000, "added", "只算补充剂和强化食品里的合成叶酸"),
-    eu(1000, "added", "算叶酸和两种甲基叶酸盐"),
-  ], "强化食品里的", "只算补充剂和强化食品里的；瓶身上的 DFE 数字要先换算才能比", "Folate-HealthProfessional/"),
-  entry("vitamin-k", "维生素 K", "mcg", [], "", "公开资料没有定上限", "VitaminK-HealthProfessional/"),
+  entry("magnesium", "镁", "mg", "药里的镁（比如含镁的胃药、泻药）", "食物本身的镁不算；两家算的范围不一样", "Magnesium-HealthProfessional/"),
+  entry("vitamin-d", "维生素 D", "mcg", "食物里的", ALL_FOOD, "VitaminD-HealthProfessional/"),
+  entry("calcium", "钙", "mg", "食物里的", `${ALL_FOOD}；美国按年龄分两个数字`, "Calcium-HealthProfessional/"),
+  entry("zinc", "锌", "mg", "食物里的", ALL_FOOD, "Zinc-HealthProfessional/"),
+  entry("iron", "铁", "mg", "食物里的", `${ALL_FOOD}；欧洲没有定上限`, "Iron-HealthProfessional/"),
+  entry("vitamin-b6", "维生素 B6", "mg", "食物里的", ALL_FOOD, "VitaminB6-HealthProfessional/"),
+  entry("folate", "叶酸", "mcg", "强化食品里的", `${FORTIFIED}；瓶身上的 DFE 数字不能直接拿来比`, "Folate-HealthProfessional/"),
+  entry("vitamin-a", "维生素 A", "mcg", "食物里的", "只算视黄醇这一类，β-胡萝卜素没有定上限", "VitaminA-HealthProfessional/"),
+  entry("vitamin-e", "维生素 E", "mg", "食物里的", "两家算的范围不一样", "VitaminE-HealthProfessional/"),
+  entry("niacin", "烟酸类（维生素 B3）", "mg", "食物里的", "两家按不同的形式算", "Niacin-HealthProfessional/"),
+  entry("selenium", "硒", "mcg", "食物里的", ALL_FOOD, "Selenium-HealthProfessional/"),
+  entry("iodine", "碘", "mcg", "食物里的", ALL_FOOD, "Iodine-HealthProfessional/"),
+  entry("vitamin-k", "维生素 K", "mcg", "", "公开资料没有定上限", "VitaminK-HealthProfessional/"),
+  entry("vitamin-b12", "维生素 B12", "mcg", "", "公开资料没有定上限", "VitaminB12-HealthProfessional/"),
 ];
 
 /**
@@ -367,7 +387,7 @@ export const ASSESSED_INTAKES: AssessedIntake[] = [
   },
 ];
 
-/** Above this daily EPA plus DHA the row is shown with a heart-rhythm question. From abstracts only: a reason to ask, not a threshold of harm. */
+/** Above this daily EPA plus DHA the row is shown with a heart-rhythm question. No authority wrote it: it comes from the trials pooled in Gencer 2021 (read in part). A reason to ask, not a threshold of harm. */
 export const EPA_DHA_ASK_ABOVE = 2000;
 
 /**
@@ -387,6 +407,8 @@ export type TotalCompare =
   | "above-limit"
   /** The amounts that were read add up to exactly one published value, and exceed none. */
   | "at-limit"
+  /** No upper limit was reached, but a level that is NOT a limit was (EFSA's 40 mg for iron). A reason to ask, never called a limit. */
+  | "over-reference"
   /** Complete, every amount confirmed, every value counts supplements only, and the sum is below all. A comparison of numbers, never "safe". */
   | "not-above-limit"
   /** Below every value, but the sum is unverified or leaves out food, water or medicines: nothing can be concluded. */
@@ -434,6 +456,8 @@ export function worthShowing(t: IngredientTotal): boolean {
 const UNIT_ZH: Record<AmountUnit, string> = { mg: "毫克", mcg: "微克" };
 const MCG_PER: Record<AmountUnit, number> = { mg: 1000, mcg: 1 };
 const EPSILON = 1e-6;
+/** Minerals whose label may print the salt's weight. */
+const ELEMENTAL = new Set(INGREDIENTS.filter((i) => i.elementalBasis).map((i) => i.appKey ?? i.id));
 
 function show(n: number): string {
   return String(Math.round(n * 10) / 10);
@@ -468,6 +492,8 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
   const order: string[] = [];
   const byKey: Record<string, Group> = {};
   const used: Supplement[] = [];
+  const dfe = new Set<string>();
+  const basisUnknown = new Set<string>();
   for (const item of items) {
     const profile = profiles.find((p) => p.id === item.id);
     if (!profile) continue;
@@ -478,6 +504,9 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
         order.push(ing.key);
       }
       const group = byKey[ing.key];
+      const meaning = meaningOf(profile.id, ing);
+      if (meaning.labelUnit === "mcg DFE") dfe.add(ing.key);
+      if (meaning.basis !== "elemental") basisUnknown.add(ing.key);
       const raw = dailyAmount(ing.perServing.value, profile.facts.servingUnits.value, item.amount, item.perDay);
       const daily = raw === null ? null : (raw * MCG_PER[ing.unit]) / MCG_PER[group.unit];
       const status = weakest([ing.perServing.status, profile.facts.servingUnits.status]);
@@ -542,7 +571,7 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
       compare = "above-assessed-range";
       text = `${amount}EFSA（2012）和美国 FDA（2019）看过出血等几项风险，只看到每天 ${show(assessed.assessedUpTo / 1000)} 克为止；这不是上限，也没有评估心律方面的风险。现在的量已经超出他们看过的范围，带着瓶子问医生或药师。`;
     } else if (b.known > EPA_DHA_ASK_ABOVE + EPSILON) {
-      text = `${amount}${noLimit}几项大型试验的摘要里，每天 2 到 4 克、本来就有心脏病或风险高的人，房颤（一种心律不齐）略多一些。有心脏或心律方面的问题，带着瓶子问医生。`;
+      text = `${amount}${noLimit}几项大型试验合起来看，服用鱼油的人房颤（一种心律不齐）略多一些，剂量较大时更明显。有心脏或心律方面的问题，带着瓶子问医生。`;
     } else {
       text = `${amount}${noLimit}这里不做对照。`;
     }
@@ -580,6 +609,13 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
       continue;
     }
 
+    // A folate figure in DFE is another unit. It is never converted here and never compared as micrograms.
+    if (dfe.has(key) && known > 0) {
+      const large = limit.values.some((v) => known >= v.value - EPSILON);
+      out.push(row("cannot-compare", `读到的${nameZh}是每天 ${show(known)} 微克。瓶身上的${nameZh}常按“膳食叶酸当量”（DFE）标注，和公开的参考数字不是同一个单位，所以没有对照。${large ? "这个数字不小，带着瓶子问问药师。" : "想弄清楚，可以带着瓶子问药师。"}`, { limit, attention: large }));
+      continue;
+    }
+
     const caps = limit.values.map((v) => ({ v, cap: (v.value * MCG_PER[limit.unit]) / MCG_PER[unit] }));
     const above = caps.filter((c) => known > c.cap + EPSILON);
     const at = caps.filter((c) => Math.abs(known - c.cap) <= EPSILON);
@@ -588,7 +624,9 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
     const amount = `${confirmed ? "核对过的" : "读到的"}${nameZh}加起来是每天 ${show(known)} ${u}${b.status === "confirmed" ? "" : "（还没对过瓶身）"}。`;
     const more = unknownFrom.length > 0 ? `${quote(unknownFrom)}里的含量还没读到，实际可能更多。` : "";
     const refs = `${caps.length > 1 ? "各机构的数字不一样" : "公开的参考数字"}：${limit.values.map((v) => describeValue(v, limit.unit, unit)).join("；")}。`;
-    const capText = (c: { v: ReferenceValue; cap: number }) => `${c.v.place}的 ${show(c.cap)} ${u}`;
+    const capText = (c: { v: ReferenceValue; cap: number }) => `${c.v.place}的${c.v.term === "reference-level" ? "参考水平" : ""} ${show(c.cap)} ${u}`;
+    /* A label may print the weight of the whole compound. Asked only where it could change the comparison. */
+    const basis = ELEMENTAL.has(key) && basisUnknown.has(key) && known > 0 ? `标签上的数字是${nameZh}本身的重量，还是整个化合物的重量，也请一并确认。` : "";
     const left = limit.notCounted ? `${limit.notCounted}还没算。` : "";
 
     if (above.length > 0 || at.length > 0) {
@@ -598,7 +636,8 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
       const where = guess + (all
         ? (caps.length > 1 ? "已经高过这几个数字。" : "已经高过这个数字。")
         : [...above.map((c) => `高过${capText(c)}`), ...at.map((c) => `正好到了${capText(c)}`), ...below.map((c) => `没到${capText(c)}`)].join("，") + "。");
-      out.push(row(above.length > 0 ? "above-limit" : "at-limit", `${amount}${more}${refs}${where}${left}${POPULATION_NOTE}带着瓶子问问药师。`, { limit, exceeded: above.map((c) => c.v), attention: true }));
+      const onlyLevel = [...above, ...at].every((c) => c.v.term === "reference-level");
+      out.push(row(onlyLevel ? "over-reference" : above.length > 0 ? "above-limit" : "at-limit", `${amount}${more}${refs}${where}${left}${basis}${POPULATION_NOTE}带着瓶子问问药师。`, { limit, exceeded: above.map((c) => c.v), attention: true }));
     } else if (unknownFrom.length > 0) {
       const text = known > 0
         ? `读到的${nameZh}是每天 ${show(known)} ${u}，${quote(unknownFrom)}里的含量还没读到，所以加不出总数，也没法对照。得看瓶身背面才知道。`
@@ -742,7 +781,7 @@ export function planDay(
     const ids = t.parts.map((x) => x.id);
     // One product alone can be above a published value: these are listed whether or not anything is shared.
     if (t.compare === "above-limit" || t.compare === "at-limit") unresolved.push({ kind: "overlap-above-limit", supplementIds: ids, text: t.text, url: t.limit?.url });
-    else if (t.attention) unresolved.push({ kind: "total-to-ask", supplementIds: ids, text: t.text });
+    else if (t.attention) unresolved.push({ kind: "total-to-ask", supplementIds: ids, text: t.text, url: t.limit?.url });
     else if (t.compare === "cannot-compare" && t.shared) unresolved.push({ kind: "overlap-cannot-compare", supplementIds: ids, text: t.text, url: t.limit?.url });
   }
   if (a.meds === null) {

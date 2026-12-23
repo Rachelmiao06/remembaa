@@ -8,6 +8,7 @@ import {
   ASSESSED_INTAKES, POPULATION_NOTE, UPPER_LIMITS, addMinutes, allowedMoments, applicableQuestions, buildDay, constraintsFor, dailyAmount, daysLeft,
   ingredientTotals, pillsPerDay, planDay, relevantFlags, worthShowing, type Answers, type Item, type UpperLimit,
 } from "./schedule.ts";
+import { REFERENCE_VALUES } from "../evidence/values.ts";
 
 const base: Answers = { meds: "no", thinner: null, bp: null, breakfast: "08:00", dinner: "18:30", skipsBreakfast: false };
 const ids = (day: ReturnType<typeof buildDay>, m: string) => day.find((x) => x.id === m)?.entries.map((e) => e.id) ?? [];
@@ -171,7 +172,7 @@ test("an unread amount means the overlap cannot be compared, never that it is fi
 });
 
 test("every upper limit has a number or an explicit null, a scope and a source", () => {
-  assert.ok(UPPER_LIMITS.length <= 12);
+  assert.ok(UPPER_LIMITS.length <= 16);
   assert.equal(new Set(UPPER_LIMITS.map((l) => l.key)).size, UPPER_LIMITS.length);
   for (const l of UPPER_LIMITS) {
     assert.ok(l.appliesTo.length > 0 && l.source.length > 0);
@@ -179,7 +180,7 @@ test("every upper limit has a number or an explicit null, a scope and a source",
     // F6: every value names its authority, year, scope and population.
     for (const v of l.values) {
       assert.ok(v.value > 0 && v.authority.length > 0 && v.place.length > 0 && v.counts.length > 0 && v.population.length > 0, l.key);
-      assert.ok(v.year >= 2000 && v.year <= 2026, l.key);
+      assert.ok(v.year >= 1997 && v.year <= 2026, l.key);
       assert.ok(["supplemental", "added", "total"].includes(v.scope), l.key);
     }
   }
@@ -189,6 +190,65 @@ test("every upper limit has a number or an explicit null, a scope and a source",
   assert.equal(UPPER_LIMITS.find((l) => l.key === "iron")!.values[1].term, "reference-level");
   // F15: the US table that was read is a prepublication copy, and says so.
   for (const l of UPPER_LIMITS) for (const v of l.values.filter((x) => x.place === "美国")) assert.ok(v.provisional && v.edition.includes("预印稿"), l.key);
+});
+
+const totalOf = (key: string, nameZh: string, value: number, unit: "mg" | "mcg" = "mg", more: Partial<Supplement["ingredients"][number]> = {}) => {
+  const p = withIngredient("theanine", key, nameZh, value, true, unit);
+  const one: Supplement = { ...p, ingredients: [{ ...p.ingredients[0], ...more }] };
+  return ingredientTotals([asItem(one)], [one]).find((t) => t.key === key)!;
+};
+
+test("every published number is the one in the evidence records, with the year of its own opinion", () => {
+  for (const l of UPPER_LIMITS) {
+    const rows = REFERENCE_VALUES.filter((v) => v.sumGroup === l.key && v.value !== null);
+    assert.deepEqual(l.values.map((v) => [v.id, v.value, v.year, v.term]), rows.map((v) => [v.id, v.value, v.year, v.kind === "UL" ? "upper-limit" : "reference-level"]), l.key);
+    assert.ok(rows.every((v) => v.unit === l.unit), l.key);
+    if (l.values.length === 0) assert.ok(REFERENCE_VALUES.some((v) => v.sumGroup === l.key && v.kind === "no-UL"), `${l.key}: "none" is on record, not assumed`);
+  }
+  const year = (key: string) => UPPER_LIMITS.find((l) => l.key === key)!.values.find((v) => v.place === "欧洲")!.year;
+  assert.deepEqual(["magnesium", "zinc", "selenium", "iron"].map(year), [2001, 2002, 2023, 2024]);
+  for (const key of ["vitamin-a", "vitamin-e", "niacin", "selenium", "iodine"]) assert.ok(UPPER_LIMITS.some((l) => l.key === key), key);
+});
+
+test("iron: 40 mg is a level and not a limit; reaching it asks, and never says 上限", () => {
+  const row = totalOf("iron", "铁", 42);
+  assert.equal(row.compare, "over-reference");
+  assert.equal(row.attention, true);
+  assert.match(row.text, /高过欧洲的参考水平 40 毫克，没到美国的 45 毫克/);
+  assert.match(row.text, /没有定上限，给的参考水平是 40 毫克/);
+  assert.match(row.text, /问问药师/);
+  assert.equal(totalOf("iron", "铁", 46).compare, "above-limit");
+});
+
+test("calcium: both US ages and Europe are named, because nobody was asked their age", () => {
+  const row = totalOf("calcium", "钙", 2200);
+  assert.equal(row.compare, "above-limit");
+  assert.deepEqual(row.limit!.values.map((v) => [v.place, v.value]), [["美国（19 到 50 岁）", 2500], ["美国（51 岁以上）", 2000], ["欧洲", 2500]]);
+  assert.match(row.text, /高过美国（51 岁以上）的 2000 毫克，没到美国（19 到 50 岁）的 2500 毫克，没到欧洲的 2500 毫克/);
+});
+
+test("magnesium: whose weight the label prints is asked until it is known", () => {
+  const ask = /镁本身的重量，还是整个化合物的重量/;
+  assert.match(totalOf("magnesium", "镁", 300).text, ask);
+  assert.doesNotMatch(totalOf("magnesium", "镁", 300, "mg", { basis: "elemental" }).text, ask);
+  assert.doesNotMatch(totalOf("vitamin-b6", "维生素 B6", 50).text, ask);
+});
+
+test("folate in DFE is never compared as micrograms, and a large figure is still a question", () => {
+  const small = totalOf("folate", "叶酸", 200, "mcg", { labelUnit: "mcg DFE" });
+  assert.equal(small.compare, "cannot-compare");
+  assert.equal(small.attention, false);
+  assert.match(small.text, /DFE/);
+  const large = totalOf("folate", "叶酸", 1200, "mcg", { labelUnit: "mcg DFE" });
+  assert.equal(large.compare, "cannot-compare");
+  assert.equal(large.attention, true);
+  assert.match(large.text, /问问药师/);
+  assert.doesNotMatch(large.text, /高过|超过/);
+  assert.equal(totalOf("folate", "叶酸", 1200, "mcg").compare, "above-limit");
+  // A routine made before the unit was on file keeps the old copy: the number still means DFE.
+  const multi = get("multivitamin");
+  const old: Supplement = { ...multi, facts: { ...multi.facts, servingUnits: known(1) }, ingredients: [{ key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", perServing: known(1200) }] };
+  assert.equal(ingredientTotals([asItem(old)], [old]).find((t) => t.key === "folate")!.compare, "cannot-compare");
 });
 
 test("every upper limit says whether its number was read on a page, which page, and when", () => {

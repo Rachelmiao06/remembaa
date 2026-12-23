@@ -46,6 +46,12 @@ export type Ingredient = {
   nameZh: string;
   unit: AmountUnit;
   perServing: Fact<number>;
+  /** Form id from data/evidence/ingredients.json, when the label names one. Missing: not known. */
+  form?: string;
+  /** For minerals: whether the amount is the element's own weight or the whole compound's. Missing: nobody checked. */
+  basis?: "elemental" | "compound";
+  /** Set when the label may count in another unit than `unit`. Such a number is shown, never compared. */
+  labelUnit?: "mcg DFE";
 };
 
 export type LabelWarning = { text: string; status: FactStatus; source: Provenance };
@@ -218,7 +224,7 @@ export const SUPPLEMENTS: Supplement[] = [
     ingredients: [
       { key: "magnesium", nameZh: "镁", unit: "mg", perServing: unknown() },
       { key: "vitamin-k", nameZh: "维生素 K", unit: "mcg", perServing: unknown() },
-      { key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", perServing: unknown() },
+      { key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", form: "methylfolate", labelUnit: "mcg DFE", perServing: unknown() },
       { key: "vitamin-b12", nameZh: "维生素 B12", unit: "mcg", perServing: unknown() },
     ],
     questions: [
@@ -309,7 +315,7 @@ export const SUPPLEMENTS: Supplement[] = [
       claim: read("瓶身写的是：支持肌肉功能和放松、心血管健康。", FRONT),
     },
     overlap: "复合维生素里可能也含少量镁，背面还没读。两样加起来的数，值得带着两个瓶子问药师。",
-    ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", perServing: read(250, FRONT) }],
+    ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", form: "glycinate", perServing: read(250, FRONT) }],
     questions: [
       {
         id: "magnesium-meds",
@@ -388,6 +394,15 @@ export function byId(id: string): Supplement {
   const found = SUPPLEMENTS.find((s) => s.id === id);
   if (!found) throw new Error(`Unknown supplement ${id}`);
   return found;
+}
+
+/**
+ * What a number on this product's label means: its form, basis and unit. A routine keeps the facts of the day it was
+ * made, and those older copies lack these fields, so the product's own entry fills them in. It never changes an amount.
+ */
+export function meaningOf(productId: string, i: Ingredient): Pick<Ingredient, "form" | "basis" | "labelUnit"> {
+  const own = SUPPLEMENTS.find((s) => s.id === productId)?.ingredients.find((x) => x.key === i.key);
+  return { form: i.form ?? own?.form, basis: i.basis ?? own?.basis, labelUnit: i.labelUnit ?? own?.labelUnit };
 }
 
 /** The weakest status among facts: one sample or unverified fact keeps the whole card unconfirmed. */
