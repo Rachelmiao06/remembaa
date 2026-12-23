@@ -127,8 +127,12 @@ export function Row({ r, mode, confirming, actions }: { r: RowVM; mode: "today" 
           {rec.mark !== "taken" ? <TextAction onPress={() => actions.onToTaken(r)} className="mr-[18px]">{T.toTaken}</TextAction> : null}
           <TextAction onPress={actions.onKeep}>{T.keep}</TextAction>
         </div>
-      ) : r.snoozedUntil && !rec ? (
-        <p role="status" className="col-span-2 col-start-2 mt-1 text-ink-soft">{T.snoozed(r.snoozedUntil)}</p>
+      ) : (r.snoozedUntil || r.silentTonight) && !rec ? (
+        <div className="col-span-2 col-start-2 mt-1 text-ink-soft">
+          <p role="status">{r.snoozedUntil ? T.snoozed(r.snoozedUntil) : T.snoozedTonight}</p>
+          <TextAction onPress={() => actions.onUnsure(r)} className="mr-[18px]">{T.unsure}</TextAction>
+          <TextAction onPress={() => actions.onSkip(r)}>{T.skip}</TextAction>
+        </div>
       ) : null}
     </div>
   );

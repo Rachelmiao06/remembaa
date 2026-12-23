@@ -4,15 +4,17 @@ import { AppShell } from "@/features/shell/AppShell";
 import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import { openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
+import { resumeOnboardingHref } from "@/lib/resume";
 import { tipsFor } from "@/lib/literacy";
-import { snoozeChoices } from "@/lib/reminders";
+import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
 import type { MomentId } from "@/lib/supplements";
-import { greeting, T, type DayPart } from "./content";
+import { greeting, nextLabel, T, type DayPart } from "./content";
 import { Header } from "./Header";
 import { ExplainSheet, PhotoOverlay, UnsureSheet, type SheetRecord } from "./ItemSheet";
 import { buildDay, type RowVM } from "./model";
 import { ReminderBand, SnoozeSheet } from "./Reminders";
 import type { RowActions } from "./Row";
+import { SavedNotice } from "./SavedNotice";
 import { Timeline, type Ack } from "./Timeline";
 import { Unplaced } from "./Unplaced";
 import { useNow } from "./useNow";
@@ -47,9 +49,10 @@ export function Today() {
   }, [state, live, remindersOn, today, hhmm]);
   const reminders = useMemo(() => (live ? openReminders(state, { date: today, time: hhmm }) : []), [state, live, today, hhmm]);
   const snoozeOptions = useMemo(
-    () => (snoozeFor && today ? snoozeChoices(reminderStateOf(state, today), snoozeFor) : []),
-    [state, today, snoozeFor],
+    () => (snoozeFor && today ? snoozeChoices(reminderStateOf(state, today), snoozeFor, { date: today, time: hhmm }) : []),
+    [state, today, hhmm, snoozeFor],
   );
+  const snoozeLate = snoozeFor !== null && today !== "" && tooLateToSnooze(reminderStateOf(state, today), snoozeFor, { date: today, time: hhmm });
   const total = day.rows.length;
   const kinds = new Set(day.rows.map((r) => r.id)).size;
   const allDone = mode === "today" && total > 0 && day.recorded === total;
@@ -108,7 +111,7 @@ export function Today() {
     skipLabel: mode === "past" ? T.skipPast : T.skip,
     onSkip: then((r) => record(r, "skipped")),
     onUnsure: explain.status !== "upcoming" ? then((r) => setUnsure(r)) : undefined,
-    onLater: remindersOn && mode === "today" && !explain.snoozedUntil && (explain.status === "due" || explain.status === "overdue")
+    onLater: remindersOn && mode === "today" && !explain.snoozedUntil && !explain.silentTonight && (explain.status === "due" || explain.status === "overdue")
       ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
   } : null;
 
@@ -121,7 +124,7 @@ export function Today() {
   const upcoming = open.find((r) => r.status === "upcoming");
   const next = !now || total === 0 ? null
     : dueNow ? { label: T.now, time: dueNow.slot.time }
-    : upcoming ? { label: T.nextReminder, time: upcoming.slot.time }
+    : upcoming ? { label: nextLabel(upcoming.slot.time, remindersOn, state.profile.quietAfter), time: upcoming.slot.time }
     : { label: T.tomorrow, time: day.firstTime ?? "" };
 
   const first = day.firstTime ?? "";
@@ -131,10 +134,11 @@ export function Today() {
 
   return (
     <AppShell tab="today">
+      <SavedNotice s={state} />
       <Header
         date={date}
         isToday={mode === "today"}
-        onboarded={state.onboarded}
+        setupHref={state.onboarded ? null : resumeOnboardingHref(state)}
         greeting={greeting(part, callName)}
         sub={sub}
         next={next}
@@ -159,6 +163,7 @@ export function Today() {
         label={day.periods.find((p) => p.id === snoozeFor)?.label ?? ""}
         remindersOn={remindersOn}
         choices={snoozeOptions}
+        late={snoozeLate ? state.profile.quietAfter : null}
         onPick={(c) => { if (snoozeFor) snoozeReminder(snoozeFor, c, { date: today, time: hhmm }); setSnoozeFor(null); }}
         onTurnOn={() => { updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
         onClose={() => setSnoozeFor(null)}

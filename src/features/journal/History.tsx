@@ -2,25 +2,13 @@
 import { useState } from "react";
 import { DayMark, DAY_MARK_LABELS, TextAction } from "@/components/ui";
 import { slotsOn } from "@/lib/day";
-import { dateKey, dayStatus, historyOf, slotId, slotKey, type Slot } from "@/lib/intake";
+import { dateKey, dayStatus, historyOf, slotKey, type Slot } from "@/lib/intake";
 import { mark, unmark, type State } from "@/lib/store";
-import type { MomentId } from "@/lib/supplements";
 import { MARKS, MARK_LABEL, MOMENT_LABEL, WEEKDAY_ROW, recordTime, zhDate } from "./content";
 import { Block, Choice, Choices, INPUT, SubView, ViewTitle } from "./parts";
 
-/**
- * What a day is measured against: the current routine, plus anything that was recorded that day
- * for a supplement since archived or moved. The store keeps no past routines, so older days use today's.
- * A day before the routine began has nothing scheduled, so it reads "没安排", not "没记".
- */
-export function slotsFor(s: State, date: string): Slot[] {
-  const base = slotsOn(s, date);
-  const known = new Set(base.map((x) => slotKey(x.momentId, x.id)));
-  const extra = Object.keys(s.intake[date] ?? {})
-    .filter((key) => !known.has(key))
-    .map((key) => ({ momentId: key.split(":")[0] as MomentId, id: slotId(key), time: "" }));
-  return [...base, ...extra];
-}
+/** What a day is measured against. The same answer Today gives for that day: see `slotsOn` in src/lib/day.ts. */
+export const slotsFor: (s: State, date: string) => Slot[] = slotsOn;
 
 const nameOf = (s: State, id: string) => s.items[id]?.name ?? id;
 

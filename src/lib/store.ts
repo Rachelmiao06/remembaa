@@ -6,7 +6,8 @@ import type { Tri } from "./schedule.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { adoptExtras, closeReminder, deliverDue, moveSupplement, placeCustom, renameIn, snoozeMoment } from "./day.ts";
+import { adoptExtras, closeReminder, deliverDue, moveSupplement, noteAdded, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
+import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -30,6 +31,10 @@ export type ItemState = {
   moment?: MomentId | null;
   /** Typed supplement only: the amount in the person's own words. Empty: "as the bottle says". */
   amountText?: string;
+  /** YYYY-MM-DD it joined the routine. Missing: from the routine's first day. Kept by `update`; never set it by hand. */
+  addedOn?: string;
+  /** YYYY-MM-DD it was last taken out, so that putting it back the same day changes nothing. Kept by `update`. */
+  leftOn?: string;
 };
 
 export type DoseMark = "taken" | "skipped";
@@ -74,6 +79,10 @@ export type State = {
   routineSince: string | null;
   /** The reminder ledger of one day (simulated delivery only). */
   reminderDay: ReminderDay | null;
+  /** Set when the saved records could not be read; the raw text was kept. null once the notice is put away. */
+  recovery: Recovery | null;
+  /** True while changes cannot be written to this device. Never saved itself. */
+  saveFailed: boolean;
 };
 
 const KEY = "pill-reminder-prototype-v1";
@@ -108,6 +117,8 @@ function initial(): State {
     onboarded: false,
     routineSince: null,
     reminderDay: null,
+    recovery: null,
+    saveFailed: false,
   };
 }
 
@@ -127,7 +138,8 @@ export function hydrate(saved: Partial<State>, today: string): State {
   if (!day || typeof day.date !== "string" || !day.ledger?.moments) next.reminderDay = null;
   else next.reminderDay = { date: day.date, ledger: { moments: day.ledger.moments, familyNotified: day.ledger.familyNotified ?? [] }, open: day.open ?? {} };
   /* Typed supplements saved as bare names (and their time under overrides["extra:名字"]) become items. */
-  return adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] });
+  next.saveFailed = false;
+  return settleRecords(adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] }), today);
 }
 
 const SERVER = initial();
@@ -140,23 +152,54 @@ let ownPhotoUrl: string | null = null;
 export function setOwnPhoto(url: string) { ownPhotoUrl = url; }
 export function getOwnPhoto() { return ownPhotoUrl; }
 
+/** Saved text that could not be read and could not be copied either. While it is set, nothing is written over it. */
+let unread: string | null = null;
+
+/** The state in the saved text, or null when it cannot be read or cannot be turned into a day. */
+function readSaved(raw: string, today: string): State | null {
+  try {
+    const saved = parseSaved(raw);
+    if (!saved) return null;
+    const next = hydrate(saved, today);
+    slotsOn(next, today);
+    return next;
+  } catch { return null; }
+}
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
+  state = initial();
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      state = hydrate(JSON.parse(raw) as Partial<State>, dateKey(new Date()));
-    } else {
-      state = initial();
-    }
+    if (!raw) return;
+    const today = dateKey(new Date());
+    const saved = readSaved(raw, today);
+    if (saved) { state = saved; return; }
+    const key = keepAside(window.localStorage, KEY, raw, today);
+    if (!key) unread = raw;
+    state = { ...state, recovery: { at: today, key }, saveFailed: !key };
   } catch {
-    state = initial();
+    state = { ...state, saveFailed: true };
   }
 }
 
+function save(): boolean {
+  try {
+    if (unread !== null) {
+      const key = keepAside(window.localStorage, KEY, unread, dateKey(new Date()));
+      if (!key) return false;
+      unread = null;
+      if (state.recovery) state = { ...state, recovery: { ...state.recovery, key } };
+    }
+    window.localStorage.setItem(KEY, JSON.stringify({ ...state, saveFailed: undefined }));
+    return true;
+  } catch { return false; /* storage full or blocked: keep working in memory, and say so */ }
+}
+
 function emit() {
-  try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked: keep working in memory */ }
+  const saveFailed = !save();
+  if (saveFailed !== state.saveFailed) state = { ...state, saveFailed };
   listeners.forEach((l) => l());
 }
 
@@ -170,14 +213,28 @@ export function useStore(): State {
 
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
   load();
-  state = adoptExtras({ ...state, ...(typeof patch === "function" ? patch(state) : patch) });
+  const today = dateKey(new Date());
+  const next = adoptExtras({ ...state, ...(typeof patch === "function" ? patch(state) : patch) });
+  /* Whatever changed and whoever changed it: today's records stay with their supplement. */
+  state = settleRecords(noteAdded(state, next, today), today);
   /* However the first-time flow ends, the routine's first day is kept, once. */
-  if (state.onboarded && !state.routineSince) state = { ...state, routineSince: dateKey(new Date()) };
+  if (state.onboarded && !state.routineSince) state = { ...state, routineSince: today };
   emit();
 }
 
+/** Change an item. A different amount or way of taking it was not checked against the bottle, unless the patch says so. */
 export function updateItem(id: string, patch: Partial<ItemState>) {
-  update((s) => ({ items: { ...s.items, [id]: { ...s.items[id], ...patch } } }));
+  update((s) => {
+    const old = s.items[id];
+    const next = { ...old, ...patch };
+    if (patch.verified === undefined && (next.amount !== old.amount || next.food !== old.food)) next.verified = false;
+    return { items: { ...s.items, [id]: next } };
+  });
+}
+
+/** Put the "could not be read" notice away. The copy of the old text stays where it is. */
+export function dismissRecovery() {
+  update({ recovery: null });
 }
 
 export function go(view: View, extra: Partial<State> = {}) {
@@ -215,15 +272,24 @@ export function moveItem(id: string, to: MomentId, today: string) {
   update((s) => moveSupplement(s, id, to, today));
 }
 
+/** What came of adding a name. "exists": something in the list already goes by it, and `id` is that one. */
+export type AddResult = { status: "added" | "exists"; id: string } | { status: "empty"; id: null };
+
+/** What a screen says when a name is already in the list. */
+export const ALREADY_LISTED = "已经有这一样了。";
+
 /**
  * Add a supplement by name. It becomes an item like any other, with nothing known about it and no time
- * until the person picks one. Returns its id, or null when the name is empty.
+ * until the person picks one. A name already in the list, typed or sample, adds nothing and says so.
  */
-export function addCustom(name: string): string | null {
+export function addCustom(name: string): AddResult {
+  load();
   const clean = name.trim();
-  if (!clean) return null;
-  update((s) => (s.extras.includes(clean) ? {} : { extras: [...s.extras, clean] }));
-  return Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].name === clean) ?? null;
+  if (!clean) return { status: "empty", id: null };
+  const there = routineItems(state).find((x) => x.name.trim() === clean);
+  if (there) return { status: "exists", id: there.id };
+  update((s) => ({ extras: [...s.extras, clean] }));
+  return { status: "added", id: Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].name === clean) as string };
 }
 
 /** Rename any item. Its id, records, time and plan stay as they are. */

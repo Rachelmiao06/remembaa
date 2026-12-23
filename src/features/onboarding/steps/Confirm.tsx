@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Amount, PenCheckbox, StatusMark, TextAction } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { FOOD_LABEL, SUPPLEMENTS, type Supplement } from "@/lib/supplements";
-import { update, updateItem, type State } from "@/lib/store";
+import { addCustom, ALREADY_LISTED, update, updateItem, type State } from "@/lib/store";
 import { COPY } from "../content";
 import { FIELD, FilePick, Frame, Headline, Primary, Stepper } from "../parts";
 
@@ -56,17 +56,21 @@ function Item({ s, x }: { s: State; x: Supplement }) {
 export function AddByName({ open: startOpen = false }: { open?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [draft, setDraft] = useState("");
+  const [note, setNote] = useState<string | null>(null);
   if (!open) return <TextAction onPress={() => setOpen(true)}>{c.add}</TextAction>;
   return (
-    <form className="flex items-end gap-4" onSubmit={(e) => {
+    <form onSubmit={(e) => {
       e.preventDefault();
-      const name = draft.trim();
-      if (!name) return;
-      update((st) => ({ extras: [...st.extras, name] }));
-      setDraft(""); setOpen(startOpen);
+      const r = addCustom(draft);
+      if (r.status === "empty") return;
+      if (r.status === "exists") { setNote(ALREADY_LISTED); return; }
+      setDraft(""); setNote(null); setOpen(startOpen);
     }}>
-      <input autoFocus={!startOpen} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={COPY.add.name} placeholder={c.addPlaceholder} className={FIELD} />
+      <div className="flex items-end gap-4">
+      <input autoFocus={!startOpen} value={draft} onChange={(e) => { setDraft(e.target.value); setNote(null); }} aria-label={COPY.add.name} placeholder={c.addPlaceholder} className={FIELD} />
       <button type="submit" className="min-h-(--tap) shrink-0 rounded-flat border-0 bg-transparent underline decoration-1 underline-offset-[5px]">{COPY.add.submit}</button>
+      </div>
+      <p aria-live="polite" className="text-ink-soft">{note}</p>
     </form>
   );
 }

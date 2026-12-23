@@ -5,7 +5,7 @@ import { routineItems, slotsOf, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
 import { useState } from "react";
-import { addCustom, updateProfile, type State } from "@/lib/store";
+import { addCustom, ALREADY_LISTED, updateProfile, type State } from "@/lib/store";
 import { T, dotDate, partsOf, zhClock, type View } from "./content";
 import { slotsFor } from "./History";
 import { INPUT, NoPicture } from "./parts";
@@ -80,7 +80,7 @@ function Line({ x }: { x: RoutineItem }) {
  * Add one by name, here in the Journal. It joins the list at once with nothing known about it,
  * and its page opens so a time can be picked. The app does not look anything up or guess.
  */
-function AddOne({ s, open }: Pick<Props, "s" | "open">) {
+function AddOne({ open }: Pick<Props, "open">) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -88,12 +88,11 @@ function AddOne({ s, open }: Pick<Props, "s" | "open">) {
   return (
     <form className="py-2" onSubmit={(e) => {
       e.preventDefault();
-      const name = draft.trim();
-      if (!name) { setNote(T.addEmpty); return; }
-      if (s.extras.includes(name)) { setNote(T.addTaken); return; }
-      const id = addCustom(name);
+      const r = addCustom(draft);
+      if (r.status === "empty") { setNote(T.addEmpty); return; }
+      if (r.status === "exists") { setNote(ALREADY_LISTED); return; }
       setDraft(""); setAdding(false); setNote(null);
-      if (id) open({ name: "article", id });
+      open({ name: "article", id: r.id });
     }}>
       <label className="block">
         <span className="block font-medium">{T.addLabel}</span>
@@ -147,7 +146,7 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
           </li>
         ))}
       </ul>
-      <div className="border-t-(length:--hairline) border-line-soft pt-1 pr-5 pb-3 pl-[92px]"><AddOne s={s} open={open} /></div>
+      <div className="border-t-(length:--hairline) border-line-soft pt-1 pr-5 pb-3 pl-[92px]"><AddOne open={open} /></div>
       {archived.length ? (
         <div className="border-t-(length:--hairline) border-line-soft px-5 pt-4 pb-3">
           <p className="type-kicker">{T.archivedHead}</p>

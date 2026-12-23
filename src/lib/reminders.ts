@@ -147,6 +147,8 @@ export type MomentLedger = {
   mealQuiet?: boolean;
   /** The whole moment stopped asking for today. */
   quiet?: boolean;
+  /** Set when a snooze would have landed in quiet time, so no time was promised. "meal": only the with-food items. */
+  tonight?: "all" | "meal";
 };
 
 export type ReminderLedger = {
@@ -302,7 +304,7 @@ export function nextReminders(state: ReminderState, now: Now): Reminder[] {
       items: candidate.ids,
       ...write(state, moment, candidate, recorded > 0),
       privacy: state.settings.privacy,
-      snoozes: snoozeChoices(state, moment.id),
+      snoozes: snoozeChoices(state, moment.id, now),
     });
   }
 
@@ -344,8 +346,14 @@ function familyNotice(state: ReminderState, nowMin: number, start: number, quiet
 // Snooze and delivery: the only ways the ledger changes
 // ---------------------------------------------------------------------------
 
-/** Which snooze buttons would still lead to another reminder for this moment. */
-export function snoozeChoices(state: ReminderState, momentId: MomentId): SnoozeChoice[] {
+const lands = (choice: SnoozeChoice, nowMin: number) => nowMin + (choice.kind === "later" ? choice.minutes : MEAL_SNOOZE_MINUTES);
+const isDelivered = (state: ReminderState, at: number) => at < Math.min(bounds(state).quiet, 1440);
+
+/**
+ * Which snooze buttons would still lead to another reminder for this moment. Pass `now`: without it the
+ * quiet hour is not looked at, and a button may be offered that `applySnooze` then answers with silence.
+ */
+export function snoozeChoices(state: ReminderState, momentId: MomentId, now?: Now): SnoozeChoice[] {
   const moment = state.moments.find((m) => m.id === momentId);
   if (!moment) return [];
   const L = ledgerOf(state, momentId);
@@ -355,13 +363,31 @@ export function snoozeChoices(state: ReminderState, momentId: MomentId): SnoozeC
   if ((L.laterCount ?? 0) < MAX_LATER_SNOOZES) out.push({ kind: "later", minutes: 10 }, { kind: "later", minutes: 30 });
   const hasMealItem = left.some((id) => foodOf(state, id) === "with");
   if (hasMealItem && !L.mealQuiet && (L.mealCount ?? 0) < MAX_MEAL_SNOOZES) out.push({ kind: "meal" });
-  return out;
+  return now ? out.filter((c) => isDelivered(state, lands(c, toMin(now.time)))) : out;
+}
+
+/** True when the only thing against another snooze is the quiet hour: it is too late to be called again today. */
+export function tooLateToSnooze(state: ReminderState, momentId: MomentId, now: Now): boolean {
+  return snoozeChoices(state, momentId).length > 0 && snoozeChoices(state, momentId, now).length === 0;
+}
+
+/**
+ * What a snoozed item may say at `time`: the time it will be asked again, or that nothing more comes
+ * tonight. A time is only given when a reminder can really appear then.
+ */
+export function waitingFor(ledger: MomentLedger | undefined, food: Food, quietAfter: string, time: string): { until: string | null; tonight: boolean } {
+  if (!ledger) return { until: null, tonight: false };
+  const until = ledger.laterUntil ?? (food === "with" ? ledger.mealUntil : undefined);
+  if (until === undefined) return { until: null, tonight: ledger.tonight === "all" || (ledger.tonight === "meal" && food === "with") };
+  const quiet = toMin(quietAfter);
+  return toMin(until) >= quiet || toMin(time) >= quiet ? { until: null, tonight: true } : { until, tonight: false };
 }
 
 /**
  * The person answered a reminder with "过会儿" or "还没吃饭".
  * Past the cap, the answer is still respected: the moment (or its meal items) goes quiet for the
  * day and the items simply stay unrecorded. A snooze never records anything.
+ * One that would land at or after the quiet hour goes quiet too, marked `tonight`: no time is promised.
  */
 export function applySnooze(state: ReminderState, momentId: MomentId, choice: SnoozeChoice, now: Now): ReminderState {
   const moment = state.moments.find((m) => m.id === momentId);
@@ -371,24 +397,24 @@ export function applySnooze(state: ReminderState, momentId: MomentId, choice: Sn
   const { left } = progress(state, moment);
   if (left.length === 0) return state;
 
+  const tooLate = !isDelivered(state, lands(choice, nowMin));
   if (choice.kind === "later") {
+    if (tooLate) return withLedger(state, momentId, { ...L, laterUntil: undefined, quiet: true, tonight: "all" });
     const count = (L.laterCount ?? 0) + 1;
     if (count > MAX_LATER_SNOOZES || L.delivered >= MAX_NUDGES_PER_MOMENT) {
       return withLedger(state, momentId, { ...L, laterUntil: undefined, quiet: true });
     }
-    const until = nowMin + choice.minutes;
-    if (until >= 1440) return withLedger(state, momentId, { ...L, laterUntil: undefined, quiet: true });
-    return withLedger(state, momentId, { ...L, laterCount: count, laterUntil: toHHMM(until) });
+    return withLedger(state, momentId, { ...L, laterCount: count, laterUntil: toHHMM(lands(choice, nowMin)) });
   }
 
   // "还没吃饭" only concerns with-food items. Empty-stomach and any-time items keep their own track.
   if (!left.some((id) => foodOf(state, id) === "with")) return state;
   const count = (L.mealCount ?? 0) + 1;
-  const until = nowMin + MEAL_SNOOZE_MINUTES;
-  if (count > MAX_MEAL_SNOOZES || L.delivered >= MAX_NUDGES_PER_MOMENT || until >= 1440) {
+  if (tooLate) return withLedger(state, momentId, { ...L, mealUntil: undefined, mealQuiet: true, tonight: L.tonight ?? "meal" });
+  if (count > MAX_MEAL_SNOOZES || L.delivered >= MAX_NUDGES_PER_MOMENT) {
     return withLedger(state, momentId, { ...L, mealUntil: undefined, mealQuiet: true });
   }
-  return withLedger(state, momentId, { ...L, mealCount: count, mealUntil: toHHMM(until) });
+  return withLedger(state, momentId, { ...L, mealCount: count, mealUntil: toHHMM(lands(choice, nowMin)) });
 }
 
 /** Record that a reminder was actually shown, so the caps hold and it is not produced twice. */

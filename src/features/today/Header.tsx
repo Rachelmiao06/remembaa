@@ -8,7 +8,8 @@ export type HeaderProps = {
   /** YYYY-MM-DD, or "" before the clock is read. */
   date: string;
   isToday: boolean;
-  onboarded: boolean;
+  /** Where setting up starts, or picks up again. null once it is done. */
+  setupHref: string | null;
   greeting: [string, string];
   sub: string;
   /** Right of the greeting: a small label over a time. */
@@ -33,14 +34,14 @@ const POSE_BOX: Partial<Record<SheepPose, string>> = {
  */
 const NO_WORD = "[clip-path:polygon(27%_-10%,110%_-10%,110%_110%,-10%_110%,-10%_22%,27%_22%)]";
 
-export function Header({ date, isToday, onboarded, greeting, sub, next, pose, morning, onShift, onToday }: HeaderProps) {
+export function Header({ date, isToday, setupHref, greeting, sub, next, pose, morning, onShift, onToday }: HeaderProps) {
   const [y, m, d] = date ? date.split("-").map(Number) : [0, 0, 0];
   const weekday = date ? new Date(y, m - 1, d).getDay() : 0;
   return (
     <header className="relative px-5 pt-1 pb-6">
-      {!onboarded ? (
+      {setupHref ? (
         <p className="flex items-baseline justify-between gap-3">
-          <TextAction href="/onboarding" className="text-ink-soft">{T.setup}</TextAction>
+          <TextAction href={setupHref} className="text-ink-soft">{T.setup}</TextAction>
           <StatusMark status="sample">{T.sampleData}</StatusMark>
         </p>
       ) : null}

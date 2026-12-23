@@ -2,7 +2,7 @@
 import { SUPPLEMENTS, type MomentId, type Supplement } from "./supplements.ts";
 import { allowedMoments, buildDay, type Answers, type Item, type Moment } from "./schedule.ts";
 import type { ItemState, ReminderDay, State } from "./store.ts";
-import { shiftDate, slotId, slotKey, type Slot } from "./intake.ts";
+import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
 import {
   applySnooze, dueNow, emptyLedger, markDelivered, nextReminders, snoozeChoices,
@@ -138,6 +138,7 @@ export function adoptExtras(s: State): State {
   let changed = names.length !== s.extras.length || names.some((n, i) => n !== s.extras[i]);
   const items = { ...s.items };
   const overrides = { ...s.overrides };
+  const lifecycle = { ...s.profile.lifecycle };
   const used = [...Object.keys(items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId))];
   let next = Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
   for (const name of names) {
@@ -157,10 +158,12 @@ export function adoptExtras(s: State): State {
     const it = items[id];
     if (!it.custom || !it.included || names.includes(it.name)) continue;
     changed = true;
+    /* Added again one day, it starts in use, not paused or put away. */
+    delete lifecycle[id];
     if (used.filter((u) => u === id).length > 1) items[id] = { ...it, included: false };
     else delete items[id];
   }
-  return changed ? { ...s, extras: names, items, overrides } : s;
+  return changed ? { ...s, extras: names, items, overrides, profile: { ...s.profile, lifecycle } } : s;
 }
 
 /** A new name for any item. Empty, unchanged, or already used by another typed supplement: nothing changes. */
@@ -199,9 +202,86 @@ export function scheduledOn(s: State, date: string): boolean {
   return !s.routineSince || date >= s.routineSince;
 }
 
-/** The slots a given day is measured against. Empty before the routine began. */
+const hasMoment = (s: State, id: string) => {
+  const it = s.items[id];
+  return !!it?.included && (!it.custom || !!it.moment);
+};
+
+/**
+ * Notes the day a supplement joined the routine (for a typed one: got its first time), so that earlier
+ * days do not wait for it. Taking one out and putting it back on the same day changes nothing.
+ */
+export function noteAdded(before: State, after: State, today: string): State {
+  let items = after.items;
+  for (const id of Object.keys(after.items)) {
+    const was = hasMoment(before, id);
+    const is = hasMoment(after, id);
+    if (was === is) continue;
+    const it = { ...after.items[id] };
+    if (!is) it.leftOn = today;
+    else {
+      if (it.leftOn !== today) it.addedOn = today;
+      delete it.leftOn;
+    }
+    items = { ...items, [id]: it };
+  }
+  return items === after.items ? after : { ...after, items };
+}
+
+/**
+ * The one answer to "what does this day consist of", for Today, the day before and the Journal alike.
+ * A day is judged by what was recorded for it: a supplement recorded under another moment than today's
+ * routine has is shown once, where it was recorded, and does not ask again. One that joined the routine
+ * later is not expected. Whatever was recorded is always in the list, also for a supplement since
+ * paused, archived or removed, and on a day before the routine began.
+ */
 export function slotsOn(s: State, date: string): Slot[] {
-  return scheduledOn(s, date) ? slotsOf(s) : [];
+  const recorded = s.intake[date] ?? {};
+  const base = scheduledOn(s, date) ? slotsOf(s).filter((x) => !(date < (s.items[x.id].addedOn ?? ""))) : [];
+  const keys = new Set(base.map((x) => slotKey(x.momentId, x.id)));
+  const a = answers(s);
+  const elsewhere = Object.keys(recorded).filter((key) => !keys.has(key)).map((key): Slot => {
+    const momentId = key.slice(0, key.indexOf(":")) as MomentId;
+    return { momentId, id: slotId(key), time: momentMeta(a, momentId).time };
+  });
+  if (elsewhere.length === 0) return base;
+  const moved = new Set(elsewhere.map((x) => x.id));
+  const all = [...base.filter((x) => recorded[slotKey(x.momentId, x.id)] || !moved.has(x.id)), ...elsewhere];
+  return ORDER.flatMap((m) => all.filter((x) => x.momentId === m));
+}
+
+/**
+ * Run after every change to the state. When a supplement now sits in one other moment, its record of
+ * `date` goes along, so the day does not ask again for something already recorded. Where that is not
+ * one-to-one (twice a day, not in the day at all, two records) the record stays put and `slotsOn`
+ * shows it where it is. No record is ever made up or dropped.
+ */
+export function settleRecords(s: State, date: string): State {
+  const day = s.intake[date];
+  if (!day) return s;
+  const slots = slotsOf(s);
+  let next = day;
+  for (const id of new Set(Object.keys(day).map(slotId))) {
+    const to = slots.filter((x) => x.id === id).map((x) => slotKey(x.momentId, id));
+    const from = Object.keys(day).filter((key) => slotId(key) === id);
+    if (to.length !== 1 || from.length !== 1 || from[0] === to[0]) continue;
+    next = { ...next, [to[0]]: day[from[0]] };
+    delete next[from[0]];
+  }
+  return next === day ? s : { ...s, intake: { ...s.intake, [date]: next } };
+}
+
+/** The records of a day as the reminders read them: a moment that `slotsOn` leaves out, because its supplement was recorded elsewhere that day, counts as recorded. */
+function marksFor(s: State, date: string): Record<string, IntakeRecord> {
+  const day = s.intake[date] ?? {};
+  const shown = new Set(slotsOn(s, date).map((x) => slotKey(x.momentId, x.id)));
+  const out = { ...day };
+  for (const x of slotsOf(s)) {
+    const key = slotKey(x.momentId, x.id);
+    const other = Object.keys(day).find((k) => slotId(k) === x.id);
+    if (!out[key] && !shown.has(key) && other) out[key] = day[other];
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -263,7 +343,7 @@ export function reminderStateOf(s: State, date: string): ReminderState {
     moments: dayOf(s),
     items: Object.fromEntries(routineItems(s).map((x) => [x.id, { name: x.name, food: s.items[x.id].food }])),
     lifecycle: s.profile.lifecycle,
-    marks: s.intake[date] ?? {},
+    marks: marksFor(s, date),
     settings: { remindersOn: s.profile.remindersOn, privacy: s.profile.reminderPrivacy, quietAfter: s.profile.quietAfter },
     ...(call ? { family: { callName: call, greeting: true } } : {}),
     ledger: reminderDayOf(s, date).ledger,
@@ -303,7 +383,7 @@ export function openReminders(s: State, now: Now): Reminder[] {
     else delete moments[m.id];
     const then: Now = { date: now.date, time: shown.at };
     const r = dueNow(nextReminders({ ...real, ledger: { ...day.ledger, moments } }, then), then).find((x) => x.momentId === m.id);
-    if (r) out.push({ ...r, snoozes: snoozeChoices(real, m.id) });
+    if (r) out.push({ ...r, snoozes: snoozeChoices(real, m.id, now) });
   }
   return out;
 }

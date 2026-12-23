@@ -36,6 +36,7 @@ export const T = {
   backToday: "回到今天",
   dayNav: "换一天看",
   nextReminder: "下一次提醒",
+  nextPlain: "下一次",
   now: "现在",
   tomorrow: "明天第一次",
   viewing: "在看",
@@ -53,6 +54,7 @@ export const T = {
   unsure: "不确定吃没吃",
   takenLabel: "吃了，记一下",
   snoozed: (time: string) => `好，${time} 再提醒。`,
+  snoozedTonight: "今晚不再提醒了，想起来随时来记。",
   notScheduled: "这一天，安排还没开始。",
   // The simulated reminder. Title, body and the snooze words come from src/lib/reminders.ts.
   simKicker: "模拟提醒",
@@ -63,6 +65,8 @@ export const T = {
   snoozeLead: (label: string) => `${label}的这几样，什么时候再叫你？`,
   snoozeSim: "到点以后，提醒会出现在这一页里。手机不会响：真的通知还没做出来。",
   snoozeNone: "这个时间今天提醒过几次了，不再提醒。先放着，想起来再记。",
+  snoozeLate: (quiet: string) => `${quiet} 以后不提醒，过会儿就来不及叫你了。先放着，想起来随时来记。`,
+  snoozeLateOk: "好，今晚不用提醒了",
   snoozeOff: "提醒现在关着，所以到点不会叫你。先放着，想起来再记。",
   snoozeTurnOn: "打开提醒",
   snoozeCancel: "先不用",
@@ -112,6 +116,9 @@ export const T = {
 };
 
 export const MARK_WORD = { taken: "吃了", skipped: "没吃", unsure: "不确定" } as const;
+
+/** The word over the next time. "提醒" only when one will really appear at that time. */
+export const nextLabel = (time: string, remindersOn: boolean, quietAfter: string) => (remindersOn && time < quietAfter ? T.nextReminder : T.nextPlain);
 
 /** The small word above a name. An item with no record is never called missed. */
 export const KICKER: Partial<Record<ItemStatus, string>> = {

@@ -41,11 +41,13 @@ export function ReminderBand({ reminders, onSnooze, onClose }: {
 }
 
 /** "过会儿再提醒" from the item due now: the same snooze choices the reminder itself would offer. */
-export function SnoozeSheet({ open, label, remindersOn, choices, onPick, onTurnOn, onClose }: {
+export function SnoozeSheet({ open, label, remindersOn, choices, late, onPick, onTurnOn, onClose }: {
   open: boolean;
   label: string;
   remindersOn: boolean;
   choices: SnoozeChoice[];
+  /** The quiet hour (HH:MM), when it is too late for another reminder today: one honest option instead of times. */
+  late?: string | null;
   onPick: (c: SnoozeChoice) => void;
   onTurnOn: () => void;
   onClose: () => void;
@@ -56,6 +58,12 @@ export function SnoozeSheet({ open, label, remindersOn, choices, onPick, onTurnO
         <>
           <p>{T.snoozeOff}</p>
           <TextAction onPress={onTurnOn}>{T.snoozeTurnOn}</TextAction>
+        </>
+      ) : late ? (
+        <>
+          <p>{T.snoozeLate(late)}</p>
+          {/* A snooze this late is kept by the rules as "nothing more tonight". */}
+          <TextAction onPress={() => onPick({ kind: "later", minutes: 10 })}>{T.snoozeLateOk}</TextAction>
         </>
       ) : choices.length === 0 ? (
         <p>{T.snoozeNone}</p>

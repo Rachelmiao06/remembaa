@@ -3,7 +3,7 @@
 // where the app would explain something it says that nothing was looked up. Tracking is never held back.
 import { StatusMark, TextAction } from "@/components/ui";
 import { answers, momentMeta, routineItem, routineItems, UNKNOWN } from "@/lib/day";
-import type { State } from "@/lib/store";
+import { addCustom, type State } from "@/lib/store";
 import { T, zhNum } from "./content";
 import { Block, NoPicture, SubView, ViewTitle } from "./parts";
 import { Continue } from "./ArticleExtras";
@@ -22,6 +22,8 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
   }
   const list = routineItems(s);
   const pos = list.findIndex((x) => x.id === id);
+  /* Deleted from the list: its page stays for the records, with nothing left to arrange. */
+  const gone = pos < 0;
   const at = item.moment ? momentMeta(answers(s), item.moment) : null;
   return (
     <SubView onBack={onBack} meta={pos >= 0 ? `${String(pos + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}` : undefined}>
@@ -43,7 +45,14 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
           </p>
         </div>
 
-        <Block title="排在什么时间">
+        {gone ? (
+          <div className="mt-[30px] border-t-(length:--hairline) border-ink px-5 pt-3">
+            <p>{T.removed}</p>
+            <TextAction onPress={() => { addCustom(item.name); }}>{T.putBack}</TextAction>
+          </div>
+        ) : null}
+
+        {gone ? null : <Block title="排在什么时间">
           {at ? (
             <div className="mt-[18px]">
               <p className="type-kicker text-ink-soft">你自己选的</p>
@@ -55,7 +64,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
             </div>
           ) : <p className="mt-[14px] font-display text-lede font-black">{UNKNOWN.unplaced}</p>}
           {item.lifecycle === "active" ? <Moment s={s} id={id} today={today} bare /> : <p className="mt-3 text-ink-soft">提醒现在停着，所以“今天”里看不到它。</p>}
-        </Block>
+        </Block>}
 
         <Block title="成分对照">
           <p className="mt-[14px] leading-[1.75]">{UNKNOWN.overlap}。它里面有什么，我们还没查过，所以没法和别的几样对照。</p>
@@ -68,7 +77,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
 
         <Continue name={item.name} />
         <SupplementHistory s={s} id={id} openCalendar={openCalendar} />
-        <Manage s={s} id={id} today={today} />
+        {gone ? null : <Manage s={s} id={id} today={today} onRemoved={onBack} />}
         <div className="mt-[30px] border-t-(length:--rule) border-ink px-5 pt-2">
           <TextAction onPress={onBack} underline={false}>{T.back}</TextAction>
         </div>

@@ -4,8 +4,8 @@ import { StatusMark, TextAction } from "@/components/ui";
 import { WHY_LABEL, monthsSince, type WhyStarted } from "@/lib/profile";
 import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
 import { isKnown, placementOf, UNKNOWN } from "@/lib/day";
-import { moveItem, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
-import { LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, durationText } from "./content";
+import { moveItem, removeCustom, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
+import { LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, T, durationText } from "./content";
 import { Choice, Choices, Field, INPUT } from "./parts";
 
 const FOODS: Food[] = ["with", "empty", "any"];
@@ -107,7 +107,24 @@ export function Moment({ s, id, today, bare }: { s: State; id: string; today: st
   );
 }
 
-export function Manage({ s, id, today }: { s: State; id: string; today: string | null }) {
+/** Delete a typed supplement, after a second look. Its records are not touched. */
+function Remove({ name, id, onRemoved }: { name: string; id: string; onRemoved?: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <div>
+      <h3 className={SUB}>{T.removeHead}</h3>
+      {asking ? (
+        <div role="group" aria-label={T.remove} className="mt-1">
+          <p role="status">{T.removeAsk(name)}</p>
+          <TextAction onPress={() => { removeCustom(id); onRemoved?.(); }} className="mr-[18px] font-medium">{T.removeYes}</TextAction>
+          <TextAction onPress={() => setAsking(false)}>{T.removeNo}</TextAction>
+        </div>
+      ) : <TextAction onPress={() => setAsking(true)}>{T.remove}</TextAction>}
+    </div>
+  );
+}
+
+export function Manage({ s, id, today, onRemoved }: { s: State; id: string; today: string | null; onRemoved?: () => void }) {
   const [newBottle, setNewBottle] = useState(false);
   const p = s.profile;
   const life = p.lifecycle[id] ?? "active";
@@ -139,7 +156,7 @@ export function Manage({ s, id, today }: { s: State; id: string; today: string |
             {LIFECYCLES.map((l) => <Choice key={l} on={life === l} onPress={() => updateProfile({ lifecycle: { ...p.lifecycle, [id]: l } })}>{LIFECYCLE_LABEL[l]}</Choice>)}
           </Choices>
           <p className="mt-2 text-ink-soft">
-            {life === "active" ? "它在每天的安排里。" : life === "paused" ? "先不出现在“今天”里，随时可以回来。停不停药这类事，还是问医生。" : "收起来了。以前记过的都还在，想回来点“照常”。"}
+            {life === "active" ? "它在每天的安排里。" : life === "paused" ? "先不出现在“今天”里，今天记过的还看得到。随时可以回来。停不停药这类事，还是问医生。" : "收起来了。以前记过的都还在，想回来点“照常”。"}
           </p>
 
           <h3 className={SUB}>从什么时候开始吃的</h3>
@@ -159,6 +176,8 @@ export function Manage({ s, id, today }: { s: State; id: string; today: string |
               }}>{WHY_LABEL[w]}</Choice>
             ))}
           </Choices>
+
+          {known ? null : <Remove name={s.items[id].name} id={id} onRemoved={onRemoved} />}
         </div>
       </details>
     </section>

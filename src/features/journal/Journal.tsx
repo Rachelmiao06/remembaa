@@ -11,6 +11,7 @@ import { Article } from "./Article";
 import { Calendar } from "./History";
 import { AboutMe } from "./AboutMe";
 import { Family } from "./Family";
+import { SavedNotice } from "./SavedNotice";
 
 /** Reads ?s=<id>. Alone inside Suspense, so the rest of the page can be prerendered. */
 function UrlSupplement({ onId }: { onId: (id: string | null) => void }) {
@@ -41,6 +42,7 @@ export function Journal() {
   return (
     <AppShell tab="journal" lifted={view.name === "index"}>
       <Suspense fallback={null}><UrlSupplement onId={fromUrl} /></Suspense>
+      <SavedNotice s={s} />
       {view.name === "index" ? <Index s={s} today={today} open={(v) => { setFrom({ name: "index" }); open(v); }} /> : null}
       {view.name === "article" ? (
         <Article key={view.id} s={s} id={view.id} today={today} onBack={home} openCalendar={() => { setFrom(view); open({ name: "calendar" }); }} />
