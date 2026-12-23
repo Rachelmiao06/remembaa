@@ -1,17 +1,21 @@
 "use client";
 // The long-term plan of one supplement: the person's own answers and dates, and what the sources say about taking it for long.
 // Which date is near, due or passed, and when a question is suggested, is decided in src/lib/plan.ts. Only the words are here.
+import { useState } from "react";
 import { CONTINUE } from "@/features/journal/content";
 import { PersonalFields } from "@/features/journal/Manage";
-import { css, FieldRow, Fold, Group, InfoRow, Picks, Segments, SourceLine, TextButton, TYPE } from "@/features/secondary/controls";
+import { Button, css, FieldRow, Fold, Group, InfoRow, Segments, SourceLine, TextButton, TYPE } from "@/features/secondary/controls";
 import { longDate, PLAN_NAME, WHY_NAME } from "@/features/secondary/labels";
-import { PLAN_KIND_LABEL, endState, reviewState, type PlanKind, type SupplementPlan } from "@/lib/plan";
+import { needsSchedule, versionsOf } from "@/lib/day";
+import { endState, reviewState, type SupplementPlan } from "@/lib/plan";
+import { entryOn } from "@/lib/plan-schedule";
 import { planEditOf, planPatch, planView, type PlanEdit } from "@/lib/planning-view";
 import { updateProfile, type State } from "@/lib/store";
 import { PLAN } from "./content";
 import { From } from "./parts";
+import { ScheduleEditor } from "./ScheduleEditor";
+import { EDIT, SOURCE_NAME, md, ruleText, standing } from "./words";
 
-const KINDS = Object.keys(PLAN_KIND_LABEL) as PlanKind[];
 const WHO = [{ id: "me", label: PLAN.me }, { id: "clinician", label: PLAN.clinician }] as const;
 
 function reviewText(plan: SupplementPlan, today: string): string | null {
@@ -53,15 +57,31 @@ export function PlanBlock({ s, id, today }: { s: State; id: string; today: strin
   /* "suggested-prompt" is a date taken over from a prompt. Nothing on screen makes one, so the two choices are enough. */
   const review = edit.reviewOn ? { date: edit.reviewOn.date, setBy: edit.reviewOn.setBy === "clinician" ? ("clinician" as const) : ("me" as const) } : undefined;
   const lines = [reviewText(plan, today), endText(plan, today)].filter(Boolean);
+  const versions = versionsOf(s, id);
+  const now = entryOn(versions, today);
+  const pauses = s.profile.pauses?.[id] ?? [];
+  const open = needsSchedule(s, id) || now?.rule.kind === "unknown";
+  const active = plan.status !== "paused" && plan.status !== "archived";
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
   const started = plan.startedOn || plan.startedAbout;
   return (
     <Group title={PLAN.head}>
       <dl className="mt-1">
-        <InfoRow label={PLAN.now}>{by.kind ? PLAN_NAME[plan.kind] : PLAN.unset} <From by={by.kind} /></InfoRow>
+        <InfoRow label={PLAN.now}>{now ? ruleText(now.rule, today) : by.kind ? PLAN_NAME[plan.kind] : EDIT.legacy} <From by={by.kind} /></InfoRow>
+        {now && now.rule.kind !== "unknown" ? <InfoRow label={EDIT.source}>{SOURCE_NAME[now.source]}</InfoRow> : null}
         <InfoRow label={PLAN.so}>{started ? v.duration : PLAN.empty} <From by={by.started} /></InfoRow>
         <InfoRow label={PLAN.why}>{plan.why ? WHY_NAME[plan.why] : PLAN.empty} <From by={by.why} /></InfoRow>
         {plan.recurrenceNote ? <InfoRow label={PLAN.whoSaid}>{plan.recurrenceNote} <From by={by.recurrenceNote} /></InfoRow> : null}
       </dl>
+      {now && active && standing(now.rule, today) ? <p className={`mt-1 ${TYPE.body} lining-nums`}>{standing(now.rule, today)}</p> : null}
+      {open ? <p className={`mt-1 ${TYPE.body}`}>{EDIT.confirmFirst}</p> : null}
+      {editing ? <ScheduleEditor key={id} s={s} id={id} today={today} onDone={(ok) => { setEditing(false); setSaved(ok); }} /> : (
+        <>
+          <Button quiet onPress={() => { setEditing(true); setSaved(false); }} className="mt-2 mb-1 w-full">{now ? EDIT.change : EDIT.open}</Button>
+          <p role="status" className={TYPE.secondary}>{saved ? EDIT.saved : null}</p>
+        </>
+      )}
       {lines.map((l) => <p key={l} className={`mt-2 ${TYPE.body} lining-nums`}>{l}</p>)}
       {prompt ? (
         <div className={`my-3 px-4 py-3.5 ${css.panel}`}>
@@ -74,12 +94,19 @@ export function PlanBlock({ s, id, today }: { s: State; id: string; today: strin
       <Fold title={PLAN.edit}>
         <p className={TYPE.secondary}>{PLAN.editNote}</p>
         <PersonalFields s={s} id={id} today={today} />
-        <h3 className={`mt-4 ${TYPE.name}`}>{PLAN.kind}</h3>
-        <Picks single label={PLAN.kind} options={KINDS.map((k) => ({ id: k, label: k === "unknown" ? "暂不确定" : PLAN_NAME[k] }))} value={by.kind ? [plan.kind] : []} onToggle={(kind) => set({ kind })} />
-        {plan.kind === "clinician-recurring" ? <div className="mt-4"><FieldRow wide rows={2} max={80} label={PLAN.recurrence} value={edit.recurrenceNote ?? ""} onChange={(recurrenceNote) => set({ recurrenceNote })} /></div> : null}
+        {plan.kind === "clinician-recurring" || edit.recurrenceNote ? <div className="mt-4"><FieldRow wide rows={2} max={80} label={PLAN.recurrence} value={edit.recurrenceNote ?? ""} onChange={(recurrenceNote) => set({ recurrenceNote })} /></div> : null}
         <DateField label={PLAN.review} hint={PLAN.reviewHint} value={review} onChange={(reviewOn) => set({ reviewOn })} />
-        <DateField label={PLAN.until} hint={PLAN.untilHint} value={edit.plannedUntil} onChange={(plannedUntil) => set({ plannedUntil })} />
+        {/* A date written before schedules existed. A new one is set as part of the schedule. */}
+        {!now && edit.plannedUntil ? <DateField label={PLAN.until} hint={PLAN.untilHint} value={edit.plannedUntil} onChange={(plannedUntil) => set({ plannedUntil })} /> : null}
       </Fold>
+      {versions.length || pauses.length ? (
+        <Fold title={EDIT.history}>
+          <ul className="lining-nums">
+            {versions.map((e) => <li key={e.from} className="py-1.5"><span className={`block ${TYPE.meta}`}>{EDIT.since(md(e.from, today))}</span>{ruleText(e.rule, today)}</li>)}
+            {pauses.map((p) => <li key={`p${p.from}`} className="py-1.5"><span className={`block ${TYPE.meta}`}>{EDIT.heldSpan(md(p.from, today), p.to && md(p.to, today))}</span>已暂停</li>)}
+          </ul>
+        </Fold>
+      ) : null}
       <Fold title={PLAN.sourcesHead}>
         <p className={TYPE.secondary}>{longTerm ? PLAN.noDuration : PLAN.nobodyLooked}</p>
         {longTerm ? (

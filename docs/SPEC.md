@@ -56,7 +56,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 
 ### 6. Long-term supplement plan (我的补充计划)
 - Prototype: per supplement: reason for starting, start or approximate duration, current schedule, planned duration, review date, end date, status, open questions, history of schedule changes. Plan kinds: ongoing, fixed duration, clinician-directed recurring, as needed.
-- Prototype: a review date is distinct from a stop date. No invented cycling. User-entered plans, verified information and sample data are visibly different.
+- Prototype: a review date is distinct from a stop date. No invented cycling: a schedule on weekdays, for a fixed time or in cycles exists only as the person typed, previewed and confirmed it (`src/lib/plan-schedule.ts`). User-entered plans, verified information and sample data are visibly different.
 
 ### 7. Whole-routine review
 - Prototype: duplicate ingredients, cumulative intake from confirmed amounts only, applicable upper limits with their scope and source, documented interactions, relevant personal circumstances, upcoming reviews, and what is missing or unverified, stated first.

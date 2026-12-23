@@ -1,14 +1,16 @@
 "use client";
 // 用药与健康状况: the medicine questions and 近况, both optional. An unanswered question stays unanswered, never "no".
 // 近况 is private. Nothing here changes a time, an amount or a reminder.
-import { useEffect, useRef } from "react";
-import { FieldRow, Group, NavRow, Page, Picks, Segments, SwitchRow, TextButton, TYPE } from "@/features/secondary/controls";
+import { useEffect, useRef, useState } from "react";
+import { FieldRow, Notice, Group, NavRow, Page, Picks, Segments, SwitchRow, TextButton, TYPE } from "@/features/secondary/controls";
 import { BACK, CONTEXT_NAME } from "@/features/secondary/labels";
 import { COMBO, CONTEXT } from "@/features/planning/content";
-import { CONTEXT_KEYS, type ContextKey } from "@/lib/plan";
+import { PERIOD } from "@/features/planning/words";
+import { CONTEXT_KEYS, periodsOf, type ContextKey, type PersonalContext } from "@/lib/plan";
 import { contextOf, contextPatch, routineView } from "@/lib/planning-view";
 import { setMedAnswers, updateProfile, type State } from "@/lib/store";
 import { HEALTH, MED_QUESTIONS, TRIS, TRI_LABEL } from "./content";
+import { Periods } from "./Periods";
 import { ReviewNotice } from "./ReviewNotice";
 
 /** What was not compared because a question is open. The same three cases as `unchecked` in src/lib/profile.ts. */
@@ -38,11 +40,17 @@ export function Health({ s, today, part, onBack, openReview, openItem }: { s: St
   const follow = s.meds === "yes" || s.meds === "unsure";
   const c = contextOf(s);
   const chosen = CONTEXT_KEYS.filter((k) => c[k]);
-  const found = today && chosen.length ? routineView(s, today)?.circumstances.length ?? 0 : 0;
+  const circumstances = today && chosen.length ? routineView(s, today)?.circumstances ?? [] : [];
+  const found = circumstances.length;
+  const [dropping, setDropping] = useState(false);
+  const cycle = c.menstruation;
+  const putCycle = (patch: Partial<NonNullable<PersonalContext["menstruation"]>>) => put("menstruation", { note: cycle?.note, significantChange: cycle?.significantChange, periods: cycle?.periods, clinicianNote: cycle?.clinicianNote, ...patch });
   const gap = gaps(s);
   const put = <K extends ContextKey>(key: K, data: Parameters<typeof contextPatch<K>>[2]) => { if (today) updateProfile(contextPatch(s, key, data, today)); };
   const toggle = (key: ContextKey) => {
-    if (c[key]) put(key, null);
+    /* Dates and notes that would go with it are not dropped by one tap. */
+    if (key === "menstruation" && (cycle?.periods?.length || cycle?.clinicianNote || cycle?.note)) setDropping(true);
+    else if (c[key]) put(key, null);
     else if (key === "newMedication" || key === "newConcern") put(key, { text: "" });
     else put(key, {});
   };
@@ -66,11 +74,21 @@ export function Health({ s, today, part, onBack, openReview, openItem }: { s: St
         {today ? (
           <Group id="health-context" title={CONTEXT.head} note={CONTEXT.lead}>
             <Picks label={CONTEXT.head} options={CONTEXT_KEYS.map((k) => ({ id: k, label: CONTEXT_NAME[k] }))} value={chosen} onToggle={toggle} />
+            {dropping ? (
+              <div role="group" aria-label={CONTEXT_NAME.menstruation}>
+                <Notice className="mt-3">
+                  <p role="status">{PERIOD.dropAsk}</p>
+                  <TextButton onPress={() => { put("menstruation", null); setDropping(false); }} className="mr-6">{PERIOD.dropYes}</TextButton>
+                  <TextButton onPress={() => setDropping(false)}>{PERIOD.cancel}</TextButton>
+                </Notice>
+              </div>
+            ) : null}
             {c.menstruation ? (
               <>
                 {updated("menstruation")}
-                <SwitchRow label={CONTEXT.significant} note={CONTEXT.significantNote} on={Boolean(c.menstruation.significantChange)} onChange={(significantChange) => put("menstruation", { note: c.menstruation?.note, significantChange })} />
-                <FieldRow wide label={CONTEXT.menstruationNote} max={60} value={c.menstruation.note ?? ""} onChange={(note) => put("menstruation", { note, significantChange: c.menstruation?.significantChange })} />
+                <SwitchRow label={CONTEXT.significant} note={CONTEXT.significantNote} on={Boolean(c.menstruation.significantChange)} onChange={(significantChange) => putCycle({ significantChange })} />
+                <FieldRow wide label={CONTEXT.menstruationNote} max={60} value={c.menstruation.note ?? ""} onChange={(note) => putCycle({ note })} />
+                {today ? <Periods list={periodsOf(c)} today={today} onChange={(periods) => putCycle({ periods })} clinicianNote={c.menstruation.clinicianNote ?? ""} onNote={(clinicianNote) => putCycle({ clinicianNote })} found={circumstances.filter((f) => f.about === "menstruation")} /> : null}
               </>
             ) : null}
             {(["pregnancy", "planningPregnancy", "breastfeeding"] as const).map((k) => (c[k] ? <div key={k}>{updated(k)}</div> : null))}

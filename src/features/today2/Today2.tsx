@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { greeting2, helloAt, C } from "./content";
 import { sheetOptions } from "./options";
+import { NotToday, PlanNotes } from "@/features/planning/PlanNotes";
 import { Shell2 } from "./calm";
 import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
@@ -22,7 +23,7 @@ import { useNow } from "@/features/today/useNow";
 import { motionOf, poseOf } from "@/features/sheep/cues";
 import { useCue } from "@/features/sheep/useCue";
 import { hourPart } from "@/lib/daypart";
-import { isSample, openReminders, reminderStateOf } from "@/lib/day";
+import { isSample, notPlannedOn, openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
@@ -192,10 +193,10 @@ export function Today2() {
   const first = day.firstTime ?? "";
   const upcoming = day.rows.find((r) => !r.record && r.status === "upcoming");
   const summary = !now || total === 0 ? "" : mode === "past" ? C.past : mode === "future" ? C.future
-    : allDone ? `${C.progress(total, total)} · ${C.doneNext(first)}`
+    : allDone ? `${C.progress(total, total)} ${first ? ` · ${C.doneNext(first)}` : ""}`
     : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn, state.profile.quietAfter), upcoming.slot.time)}` : ""}`
     : C.planned(total, day.periods.length);
-  const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone ? T.endDone(first) : T.endToday;
+  const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone && first ? T.endDone(first) : T.endToday;
 
   const snooze = (r: { momentId: MomentId | null }, c: Parameters<typeof snoozeReminder>[1]) => { if (r.momentId) snoozeReminder(r.momentId, c, { date: today, time: hhmm }); };
   const inTop = reminders.filter((r) => r.momentId !== null && r.momentId === topId);
@@ -220,6 +221,7 @@ export function Today2() {
         onToday={() => shift(-offset)}
       />
       <ReminderNote reminders={others} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
+      {live ? <PlanNotes s={state} today={today} /> : null}
       {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
       {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
       {day.periods.length > 0 || day.unplaced.length === 0 ? <Timeline2
@@ -233,7 +235,9 @@ export function Today2() {
         topNote={<ReminderNote reminders={inTop} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="my-2" />}
         end={end}
         actions={actions}
+        nothing={day.scheduled && notPlannedOn(state, date).length > 0 ? C.nothingPlanned : null}
       /> : null}
+      {today ? <NotToday s={state} date={date} today={today} canRecord={mode === "today"} /> : null}
       <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet

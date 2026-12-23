@@ -1,7 +1,7 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
 import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
-import { itemStatus, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
+import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
 import { waitingFor } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
@@ -45,6 +45,7 @@ export type DayVM = {
   /** The one item shown in the butter band: the first due now, else the first from earlier still open. */
   focusKey: string | null;
   recorded: number;
+  /** The first time on the day after this one. null: nothing is planned then. */
   firstTime: string | null;
   /** False for a day before the routine began. */
   scheduled: boolean;
@@ -108,7 +109,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
     periods, rows,
     focusKey: focus?.key ?? null,
     recorded: rows.filter((r) => r.record).length,
-    firstTime: periods[0]?.time ?? null,
+    firstTime: slotsOn(s, shiftDate(date, 1)).map((x) => x.time).sort()[0] ?? null,
     scheduled,
     unplaced: scheduled && date >= today ? unplacedOf(s).filter((x) => !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name })) : [],
     moments: MOMENTS.map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: m.time }; }),

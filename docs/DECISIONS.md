@@ -285,3 +285,18 @@
   - Not: A sharing switch that sends nothing
   - Scope: Family sharing
   - Source: conversation
+
+- 2026-12-23 · Let a confirmed schedule decide which days ask and remind
+  - Decision: A supplement can be planned daily, on chosen weekdays, for a fixed time, in cycles, when needed, or with its duration or its days not known yet. The person types every length and date, sees a month preview, and confirms. A confirmed complete cycle continues by itself after a pause. A pause by hand never ends by itself: on a day the person chose, the app asks. A schedule whose days are not known is never read as daily. Earlier versions are kept, so past days are not rewritten.
+  - Why: "Never invent cycle lengths or assume supplements require scheduled breaks." "If the user explicitly confirmed a complete recurring cycle, follow that schedule. Otherwise, ask for confirmation before resuming after a pause." "an unknown or unconfirmed supplement schedule must never default to daily reminders."
+  - Not: An end date typed on its own changing the days
+  - Not: A daily calendar alarm for something that is not taken every day
+  - Scope: Plans, Today, Journal, reminders, calendar export
+  - Source: conversation (first quote); the owner's words as passed on by the release and iOS sessions (second and third)
+  - Replaces: "Not: Invented cycling schedules" stays true; the rule that no plan ever changes the days does not
+
+- 2026-12-23 · Record period dates as optional private context
+  - Decision: Start and end dates may be typed under 用药与健康状况, with what a clinician said in the person's own words. They show in the month and choose which sourced questions are listed. Nothing is predicted, and no schedule, reminder or amount changes. They are never in the family summary, a reminder, the calendar file or an address.
+  - Why: "Never automatically stop, resume or modify intake based solely on menstruation or predicted dates." "Do not build a full period-tracking application."
+  - Scope: Health context, records
+  - Source: conversation
