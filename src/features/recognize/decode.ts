@@ -5,8 +5,11 @@ import { fromScan } from "@/lib/barcode";
 export type Reader = "browser" | "bundled";
 export type Scan = { is: "read"; digits: string[]; by: Reader } | { is: "none" } | { is: "unopened" };
 
-/** Long edges to try. Small is fast and forgiving of blur; large finds bars that are a small part of a photo. */
-const EDGES = [1600, 3000];
+/**
+ * Sizes and tilts to try, one after the other until something is read. Small is fast and forgiving of blur; large finds bars that are a
+ * small part of a photo; a few degrees either way helps with bars on a turned bottle. The benchmark uses the same list.
+ */
+const PASSES = [{ edge: 1600, turn: 0 }, { edge: 3000, turn: 0 }, { edge: 1200, turn: 0 }, { edge: 2200, turn: 8 }, { edge: 2200, turn: -8 }];
 
 type NativeDetector = { detect: (c: HTMLCanvasElement) => Promise<{ rawValue: string; format: string }[]> };
 type NativeClass = { new (o: { formats: string[] }): NativeDetector; getSupportedFormats?: () => Promise<string[]> };
@@ -43,12 +46,16 @@ async function viaBundled(canvas: HTMLCanvasElement): Promise<string[]> {
   return found.flatMap((c) => (c.isValid ? fromScan(c.text, c.format) ?? [] : []));
 }
 
-function draw(img: HTMLImageElement, edge: number): HTMLCanvasElement {
+function draw(img: HTMLImageElement, edge: number, turn: number): HTMLCanvasElement {
   const scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-  canvas.getContext("2d", { willReadFrequently: true })!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const [w, h, angle] = [Math.max(1, Math.round(img.naturalWidth * scale)), Math.max(1, Math.round(img.naturalHeight * scale)), (turn * Math.PI) / 180];
+  canvas.width = Math.ceil(w * Math.cos(angle) + h * Math.abs(Math.sin(angle)));
+  canvas.height = Math.ceil(h * Math.cos(angle) + w * Math.abs(Math.sin(angle)));
+  const ink = canvas.getContext("2d", { willReadFrequently: true })!;
+  ink.translate(canvas.width / 2, canvas.height / 2);
+  ink.rotate(angle);
+  ink.drawImage(img, -w / 2, -h / 2, w, h);
   return canvas;
 }
 
@@ -59,8 +66,8 @@ export async function readBarcode(file: Blob, only?: Reader): Promise<Scan> {
     img.src = url;
     try { await img.decode(); } catch { return { is: "unopened" }; }
     const longest = Math.max(img.naturalWidth, img.naturalHeight);
-    for (const edge of EDGES.filter((e, i) => i === 0 || longest > EDGES[i - 1])) {
-      const canvas = draw(img, edge);
+    for (const { edge, turn } of PASSES.filter((p) => p.edge !== 3000 || longest > 1600)) {
+      const canvas = draw(img, edge, turn);
       for (const [by, look] of [["browser", viaBrowser], ["bundled", viaBundled]] as const) {
         if (only && only !== by) continue;
         const digits = [...new Set(await look(canvas))];

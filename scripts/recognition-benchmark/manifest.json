@@ -1,0 +1,1700 @@
+{
+ "about": "Recognition benchmark. Written before the code it judged was changed (cases marked tune were looked at while improving; holdout cases were first run after the code was finished). accept = DSLD label ids that are the exact package (every label version of it); empty = the exact package is not in DSLD and nothing may be offered as it. product = pattern on \"brand | name\" for the same product in another size or strength.",
+ "images": {
+  "pack-multivitamin": {
+   "file": "public/assets/products/multivitamin.png",
+   "sha256": "9af50995f417edfd971e83416aceeba9e30c92d659e940815c82a68625c37cf6",
+   "licence": "The project's own cutout of a retailer listing image, private prototype only (src/lib/product-images.ts)"
+  },
+  "pack-omega": {
+   "file": "public/assets/products/omega.png",
+   "sha256": "325ec6ba3d6a8ebc316a04c8486087d7fa9c8802385a98716705e4e46241756d",
+   "licence": "The project's own cutout of a retailer listing image, private prototype only (src/lib/product-images.ts)"
+  },
+  "pack-biosil": {
+   "file": "public/assets/products/biosil.png",
+   "sha256": "ce421891639d603898dd00dfb74bd11458a2ee9d8ca519f21f1734ec70ada3c2",
+   "licence": "The project's own cutout of a retailer listing image, private prototype only (src/lib/product-images.ts)"
+  },
+  "pack-magnesium": {
+   "file": "public/assets/products/magnesium.png",
+   "sha256": "96de405f7e21cbe97bb89a4126ea71f344258d2feb36f72c4c78db54d130d61e",
+   "licence": "The project's own cutout of a retailer listing image, private prototype only (src/lib/product-images.ts)"
+  },
+  "pack-theanine": {
+   "file": "public/assets/products/theanine.png",
+   "sha256": "d2e5f42b938adf15470dc21dd467031b0b50c89f60523a365806a6366499c9a0",
+   "licence": "The project's own cutout of a retailer listing image, private prototype only (src/lib/product-images.ts)"
+  },
+  "off-0033984041615": {
+   "url": "https://images.openfoodfacts.org/images/products/003/398/404/1615/front_fr.8.full.jpg",
+   "sha256": "c336b245258dc05cdff2587ff3c1ea74aff9f977e8dfbaf6e54566463793e326",
+   "page": "https://world.openfoodfacts.org/product/0033984041615",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0737870202165": {
+   "url": "https://images.openfoodfacts.org/images/products/073/787/020/2165/front_en.3.full.jpg",
+   "sha256": "09dbf5e00d67a4f03f1f6e35fecbcdac609a3c20d7adb1f41d7c0568a8736683",
+   "page": "https://world.openfoodfacts.org/product/0737870202165",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0074312572449": {
+   "url": "https://images.openfoodfacts.org/images/products/007/431/257/2449/front_en.3.full.jpg",
+   "sha256": "6815179a80f80f82c305dc0f428903b2aea81df03954873f502dd5ac3ab07389",
+   "page": "https://world.openfoodfacts.org/product/0074312572449",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0727783903778": {
+   "url": "https://images.openfoodfacts.org/images/products/072/778/390/3778/front_en.3.full.jpg",
+   "sha256": "eb05a91c274c1c184f1e7b50fa30b68bad1015e1e738acec836372ceb4b6cfab",
+   "page": "https://world.openfoodfacts.org/product/0727783903778",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0768990417603": {
+   "url": "https://images.openfoodfacts.org/images/products/076/899/041/7603/front_en.3.full.jpg",
+   "sha256": "8ad7f41402257e75750514e8aba07162640e98317c6cdf08d1cf065a6002881a",
+   "page": "https://world.openfoodfacts.org/product/0768990417603",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0768990021534": {
+   "url": "https://images.openfoodfacts.org/images/products/076/899/002/1534/front_en.3.full.jpg",
+   "sha256": "2da9d1a11a267a990423b98c98bca57749f4ea8edb6fd693cb0fdfa0dcf5c385",
+   "page": "https://world.openfoodfacts.org/product/0768990021534",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0048107170592": {
+   "url": "https://images.openfoodfacts.org/images/products/004/810/717/0592/front_en.9.full.jpg",
+   "sha256": "e3c6771e1eb5e6600144c52b95314d4ee5767ecd5fc589070897e22ac4a36ccb",
+   "page": "https://world.openfoodfacts.org/product/0048107170592",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0031604028121": {
+   "url": "https://images.openfoodfacts.org/images/products/003/160/402/8121/front_fr.3.full.jpg",
+   "sha256": "5b6327c6f33c2be5b9304545f37ad9c3a7f1e8ef2d27a5e6578d8e4d8e4f528c",
+   "page": "https://world.openfoodfacts.org/product/0031604028121",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033984039148": {
+   "url": "https://images.openfoodfacts.org/images/products/003/398/403/9148/front_es.3.full.jpg",
+   "sha256": "ffd36859bed3535fcdb9f9f7b4da68ee8de5ea1169e56723e385c9ec29d0efc6",
+   "page": "https://world.openfoodfacts.org/product/0033984039148",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033674172001": {
+   "url": "https://images.openfoodfacts.org/images/products/003/367/417/2001/front_en.3.full.jpg",
+   "sha256": "7e11868b17dcf3207bb018b60b9298afd54286b63ae8e96d51a446308191e8c2",
+   "page": "https://world.openfoodfacts.org/product/0033674172001",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0768990027604": {
+   "url": "https://images.openfoodfacts.org/images/products/076/899/002/7604/front_en.5.full.jpg",
+   "sha256": "dc9d01083cec32b497107664b45971b907d1a67c07917969b9a29c56635eb5a7",
+   "page": "https://world.openfoodfacts.org/product/0768990027604",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033984008304": {
+   "url": "https://images.openfoodfacts.org/images/products/003/398/400/8304/front_it.6.full.jpg",
+   "sha256": "028a5f9c2061cd1c0e74fd9e803f24c0fe4e0796787b609f9ee6450cd544ed47",
+   "page": "https://world.openfoodfacts.org/product/0033984008304",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033674119242": {
+   "url": "https://images.openfoodfacts.org/images/products/003/367/411/9242/front_en.3.full.jpg",
+   "sha256": "8d0742b933ded0880f9a84732c7a4e9c2f99b0a59f781f8fe81df90dfc932edc",
+   "page": "https://world.openfoodfacts.org/product/0033674119242",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0031604026219": {
+   "url": "https://images.openfoodfacts.org/images/products/003/160/402/6219/front_en.10.full.jpg",
+   "sha256": "90b818b753fb4fbf5e0211a06657a52227bc5d15db259483da8464d4b5b5b422",
+   "page": "https://world.openfoodfacts.org/product/0031604026219",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0048107158552": {
+   "url": "https://images.openfoodfacts.org/images/products/004/810/715/8552/front_en.3.full.jpg",
+   "sha256": "9e9f39f79f05792f2ede33a8c59a88daf28251c3d5fb1ddeef09db5f2423be3c",
+   "page": "https://world.openfoodfacts.org/product/0048107158552",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033674115824": {
+   "url": "https://images.openfoodfacts.org/images/products/003/367/411/5824/front_en.4.full.jpg",
+   "sha256": "ddc7a25ca10542ca509c3168b35a37ab044b353ffa60fa122aba21d2f192cd0b",
+   "page": "https://world.openfoodfacts.org/product/0033674115824",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-6940863612665": {
+   "url": "https://images.openfoodfacts.org/images/products/694/086/361/2665/front_en.3.full.jpg",
+   "sha256": "3c3b6cbf29909ac13110a57e94864368a2624ab20cd1885caf14c07df37d0fc0",
+   "page": "https://world.openfoodfacts.org/product/6940863612665",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-6973925322202": {
+   "url": "https://images.openfoodfacts.org/images/products/697/392/532/2202/front_zh.6.full.jpg",
+   "sha256": "3009a2fd133a87b38eec3aa39b9e59ecaca7687282502db3aa380d97f12afe0d",
+   "page": "https://world.openfoodfacts.org/product/6973925322202",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-9311770612241": {
+   "url": "https://images.openfoodfacts.org/images/products/931/177/061/2241/front_en.3.full.jpg",
+   "sha256": "dd2e6849544dae25eb3ba545e3bd0fd20d8de3aed6d82430e9532fb959dd9fa2",
+   "page": "https://world.openfoodfacts.org/product/9311770612241",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-93566490": {
+   "url": "https://images.openfoodfacts.org/images/products/000/009/356/6490/front_id.3.full.jpg",
+   "sha256": "1455ab4e5664ccabc30ebb0e52182ed6dbab9d089ae9acc95cf2ef80a9819f2a",
+   "page": "https://world.openfoodfacts.org/product/93566490",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-5000309008276": {
+   "url": "https://images.openfoodfacts.org/images/products/500/030/900/8276/front_en.5.full.jpg",
+   "sha256": "210c6b19dfdc933a46927c2b04490664cea6ea5ec31b5163072becfe66003cb9",
+   "page": "https://world.openfoodfacts.org/product/5000309008276",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-9300807320686": {
+   "url": "https://images.openfoodfacts.org/images/products/930/080/732/0686/front_ro.3.full.jpg",
+   "sha256": "2015f043238c45e4be4c5301116bae3bbf155f837e2bcb2ecb21e9d7e6527ba7",
+   "page": "https://world.openfoodfacts.org/product/9300807320686",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-9300807302996": {
+   "url": "https://images.openfoodfacts.org/images/products/930/080/730/2996/front_fr.3.full.jpg",
+   "sha256": "73df51091d7999ef5238f9ec0af1a8ccc37d841a8097084e8a55c5accad60259",
+   "page": "https://world.openfoodfacts.org/product/9300807302996",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-00146295": {
+   "url": "https://images.openfoodfacts.org/images/products/000/000/014/6295/front_en.3.full.jpg",
+   "sha256": "10db52ea50c1f723c5e5474843b5da390964edcf015199e50bdf0daa0d9d8bfa",
+   "page": "https://world.openfoodfacts.org/product/00146295",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0096619915958": {
+   "url": "https://images.openfoodfacts.org/images/products/009/661/991/5958/front_en.24.full.jpg",
+   "sha256": "7907109c7b72ec4d9be947f783404c3e955cd0780577e8898c1f829d134f5d80",
+   "page": "https://world.openfoodfacts.org/product/0096619915958",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-4894532238750": {
+   "url": "https://images.openfoodfacts.org/images/products/489/453/223/8750/front_en.4.full.jpg",
+   "sha256": "ace10f28c2f94ac9e1bbb57672351d895bffe1351e1423c0a70a6f825946ece8",
+   "page": "https://world.openfoodfacts.org/product/4894532238750",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-9300807287378": {
+   "url": "https://images.openfoodfacts.org/images/products/930/080/728/7378/front_en.15.full.jpg",
+   "sha256": "d014d22d6a88b8c249891dddc1982d3defbdea48b51f5c85585cfd81a75c4a9c",
+   "page": "https://world.openfoodfacts.org/product/9300807287378",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "commons-now-ginkgo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/RECALLED_-_Various_dietary_supplements_%2825353760234%29.jpg",
+   "sha256": "bc926d87aec3de3edd24fcffee471b91742d9632673cffa4d173207b53a42594",
+   "page": "https://commons.wikimedia.org/wiki/File:RECALLED_-_Various_dietary_supplements_(25353760234).jpg",
+   "licence": "Wikimedia Commons, Public domain, The U.S. Food and Drug Administration"
+  },
+  "commons-nb-magnesium": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Magnesium_Glycinate.jpg/1280px-Magnesium_Glycinate.jpg",
+   "sha256": "d5eb2cca922d839e9231238e317230be0e12c1a26b385b6626951fb885fb5392",
+   "page": "https://commons.wikimedia.org/wiki/File:Magnesium_Glycinate.jpg",
+   "licence": "Wikimedia Commons, CC BY-SA 4.0, SilverBullet X"
+  },
+  "commons-metamucil": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Metamucil_Fiber_Gummies.jpg/1280px-Metamucil_Fiber_Gummies.jpg",
+   "sha256": "e5c7d5f2e7061973028768a5e864e861f5b152e1b624893b2d792f365ba20050",
+   "page": "https://commons.wikimedia.org/wiki/File:Metamucil_Fiber_Gummies.jpg",
+   "licence": "Wikimedia Commons, CC BY-SA 4.0, Macerr"
+  },
+  "commons-prevagen": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Regular-strength-prevagen.jpg",
+   "sha256": "6e263141b0f21055f698959964ac9c9a04db673af99bcb6f22ecf776804f8212",
+   "page": "https://commons.wikimedia.org/wiki/File:Regular-strength-prevagen.jpg",
+   "licence": "Wikimedia Commons, CC BY-SA 4.0, Quincy Bioscience"
+  },
+  "commons-naturemade-japan": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Super-fish-oil.jpg/1280px-Super-fish-oil.jpg",
+   "sha256": "efe6eb68f05f9618f69d4eb827a6dc4254bb8f82b92706a2fb0c142d62de0e58",
+   "page": "https://commons.wikimedia.org/wiki/File:Super-fish-oil.jpg",
+   "licence": "Wikimedia Commons, CC BY-SA 4.0, 些細な日常"
+  },
+  "off-0074312413834": {
+   "url": "https://images.openfoodfacts.org/images/products/007/431/241/3834/front_en.22.full.jpg",
+   "sha256": "81409e967b3d94a18db5169a84279cebb418e8297ef51d296019907dcedd2938",
+   "page": "https://world.openfoodfacts.org/product/0074312413834",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "commons-cupboard": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/My_Longevity_Supplement_Stack.jpg/3840px-My_Longevity_Supplement_Stack.jpg",
+   "sha256": "c63f304734e5f3e05aa69edfcb4536e2c6a62c2f067c59ce95a719512e0178c2",
+   "page": "https://commons.wikimedia.org/wiki/File:My_Longevity_Supplement_Stack.jpg",
+   "licence": "Wikimedia Commons, CC BY 2.0, ben_hoffman2003"
+  },
+  "off-0031604014858-2": {
+   "url": "https://images.openfoodfacts.org/images/products/003/160/401/4858/2.jpg",
+   "sha256": "e838e0150e9fc2a86c839a72c89e4e96366c7f7b05514c08ad68ad539ab773b9",
+   "page": "https://world.openfoodfacts.org/product/0031604014858",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033674127001-4": {
+   "url": "https://images.openfoodfacts.org/images/products/003/367/412/7001/4.jpg",
+   "sha256": "bbfbbc1e1ff8682bac1fab6c5e9c80c70ee4de733282ab3aa8defaccc76ac88a",
+   "page": "https://world.openfoodfacts.org/product/0033674127001",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0033674131084-4": {
+   "url": "https://images.openfoodfacts.org/images/products/003/367/413/1084/4.jpg",
+   "sha256": "baa8606f21f913b8c9b9f9eec631280918bdffca96330fb67399d64450224125",
+   "page": "https://world.openfoodfacts.org/product/0033674131084",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0074312572449-2": {
+   "url": "https://images.openfoodfacts.org/images/products/007/431/257/2449/2.jpg",
+   "sha256": "2ab3b4fdacf48d5dc8d6bde9b6d2e6bd03076d02c982784c1cddd42a50eebf0c",
+   "page": "https://world.openfoodfacts.org/product/0074312572449",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "off-0733739003676-1": {
+   "url": "https://images.openfoodfacts.org/images/products/073/373/900/3676/1.jpg",
+   "sha256": "acb4eb33a80b3f437f6a8856e1bc15afc17e50b5000387aae2dc0962d8fa54b3",
+   "page": "https://world.openfoodfacts.org/product/0733739003676",
+   "licence": "Open Food Facts contributors, photo CC BY-SA 3.0; the packaging shown belongs to its maker"
+  },
+  "dsld-307738": {
+   "url": "https://api.ods.od.nih.gov/dsld/s3/pdf/307738.pdf",
+   "sha256": "5fa3e614b24c31628b2720550ccbb33c80f449ef92483aa41181e751afec5299",
+   "page": "https://dsld.od.nih.gov/label/307738",
+   "licence": "Label image offered by NIH DSLD; the artwork belongs to its maker, so it is linked and not stored"
+  },
+  "dsld-288754": {
+   "url": "https://api.ods.od.nih.gov/dsld/s3/pdf/288754.pdf",
+   "sha256": "27dadde148743ef1029edfec31335c0b006014d7576ab2ae8b6c061b5f824acc",
+   "page": "https://dsld.od.nih.gov/label/288754",
+   "licence": "Label image offered by NIH DSLD; the artwork belongs to its maker, so it is linked and not stored"
+  },
+  "dsld-321716": {
+   "url": "https://api.ods.od.nih.gov/dsld/s3/pdf/321716.pdf",
+   "sha256": "d531b01ced3ba838315aabb0adaa0ca4e3760ecee545a289bdaaafb8c6a9bce3",
+   "page": "https://dsld.od.nih.gov/label/321716",
+   "licence": "Label image offered by NIH DSLD; the artwork belongs to its maker, so it is linked and not stored"
+  }
+ },
+ "cases": [
+  {
+   "id": "known-multi",
+   "type": "front",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    38562,
+    178378,
+    252991,
+    295321
+   ],
+   "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+   "note": "Her bottle. The picture is a newer label than any in DSLD",
+   "image": "pack-multivitamin"
+  },
+  {
+   "id": "known-omega",
+   "type": "front",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    26339,
+    42775,
+    42781,
+    59296,
+    59301,
+    187518,
+    187527,
+    214305,
+    223030,
+    223207,
+    288750,
+    288754,
+    321716
+   ],
+   "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+   "note": "Her bottle, 60 soft gels",
+   "image": "pack-omega"
+  },
+  {
+   "id": "known-biosil",
+   "type": "front",
+   "category": "known product",
+   "split": "tune",
+   "accept": [],
+   "product": "biosil.*advanced|biosil",
+   "note": "Her bottle, 90 capsules: DSLD has 30, 60 and 120 only",
+   "image": "pack-biosil"
+  },
+  {
+   "id": "known-magnesium",
+   "type": "front",
+   "category": "known product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Her bottle: not in DSLD",
+   "image": "pack-magnesium"
+  },
+  {
+   "id": "known-theanine",
+   "type": "front",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    7614,
+    30163,
+    51403,
+    201846,
+    212233,
+    243576,
+    265078,
+    307738
+   ],
+   "product": "jarrow formulas \\| theanine",
+   "note": "Her bottle, 60 capsules",
+   "image": "pack-theanine"
+  },
+  {
+   "id": "front-0033984041615",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    45180,
+    63155,
+    63800,
+    241200
+   ],
+   "product": "solgar.*turmeric root",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033984041615"
+  },
+  {
+   "id": "front-0737870202165",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    62507,
+    64816,
+    232211,
+    232635,
+    232659
+   ],
+   "product": "life extension.*super digestive enzymes$",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0737870202165"
+  },
+  {
+   "id": "front-0074312572449",
+   "type": "front",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    62846,
+    62911,
+    67611,
+    242522,
+    242532
+   ],
+   "product": "nature's bounty.*hair,? skin.*gumm",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0074312572449"
+  },
+  {
+   "id": "front-0727783903778",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    326602
+   ],
+   "product": "new chapter.*prenatal.*berry citrus",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0727783903778"
+  },
+  {
+   "id": "front-0768990417603",
+   "type": "front",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    31672,
+    42708,
+    43094,
+    59211,
+    60899,
+    187479,
+    188808,
+    223199,
+    223305,
+    288735
+   ],
+   "product": "nordic naturals \\| omega-3( 690 mg)?( lemon)?$",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0768990417603"
+  },
+  {
+   "id": "front-0768990021534",
+   "type": "front",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    251574,
+    288744,
+    288767
+   ],
+   "product": "nordic naturals \\| ultimate omega 2x lemon$",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0768990021534"
+  },
+  {
+   "id": "front-0048107170592",
+   "type": "front",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    75241,
+    259806,
+    336375
+   ],
+   "product": "gnc.*(triple strength fish oil mini|fish oil mini)",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0048107170592"
+  },
+  {
+   "id": "front-0031604028121",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    179854
+   ],
+   "product": "nature made.*flaxseed oil 1400",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0031604028121"
+  },
+  {
+   "id": "front-0033984039148",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    44488,
+    44491,
+    65787
+   ],
+   "product": "solgar.*super ginkgo",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033984039148"
+  },
+  {
+   "id": "front-0033674172001",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    40347,
+    79580,
+    213186,
+    328065
+   ],
+   "product": "nature's way.*spirulina",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033674172001"
+  },
+  {
+   "id": "front-0768990027604",
+   "type": "front",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    32126,
+    42861,
+    59363,
+    188657,
+    223557,
+    321717
+   ],
+   "product": "nordic naturals \\| omega-3( 690 mg)?( lemon)?$",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0768990027604"
+  },
+  {
+   "id": "front-0033984008304",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    44307,
+    200939,
+    242493
+   ],
+   "product": "solgar.*choline",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033984008304"
+  },
+  {
+   "id": "front-0033674119242",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    78397,
+    199532,
+    212910,
+    251585,
+    304653,
+    317029,
+    328130
+   ],
+   "product": "nature's way.*fenugreek",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033674119242"
+  },
+  {
+   "id": "front-0031604026219",
+   "type": "front",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    24784,
+    179679,
+    271464
+   ],
+   "product": "nature made.*d3.*5000",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0031604026219"
+  },
+  {
+   "id": "front-0048107158552",
+   "type": "front",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    69424,
+    299222
+   ],
+   "product": "gnc.*sport$|mega men sport",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0048107158552"
+  },
+  {
+   "id": "front-0033674115824",
+   "type": "front",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    78287,
+    78292,
+    205141,
+    212410,
+    242454,
+    273394,
+    333747
+   ],
+   "product": "nature's way.*fortify",
+   "note": "Phone photo by a volunteer. Truth: the DSLD labels with the barcode the photo is filed under",
+   "image": "off-0033674115824"
+  },
+  {
+   "id": "front-6940863612665",
+   "type": "front",
+   "category": "Chinese-market",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "By-Health women's multivitamin. Not in DSLD by barcode or by name",
+   "image": "off-6940863612665"
+  },
+  {
+   "id": "front-6973925322202",
+   "type": "front",
+   "category": "Chinese-market",
+   "split": "tune",
+   "accept": [],
+   "product": "muscletech.*nitro.?tech",
+   "note": "MuscleTech Nitro Tech, Chinese edition: DSLD has only US editions. Not in DSLD by barcode or by name",
+   "image": "off-6973925322202"
+  },
+  {
+   "id": "front-9311770612241",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [],
+   "product": "swisse.*men",
+   "note": "Swisse Men's, 100 tablets, Australia. Not in DSLD by barcode or by name",
+   "image": "off-9311770612241"
+  },
+  {
+   "id": "front-93566490",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Blackmores I-Folic, Indonesian edition. Not in DSLD by barcode or by name",
+   "image": "off-93566490"
+  },
+  {
+   "id": "front-5000309008276",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Centrum Fruity Chewables, UK: the US \"Fresh & Fruity\" is another product. Not in DSLD by barcode or by name",
+   "image": "off-5000309008276"
+  },
+  {
+   "id": "front-9300807320686",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "blackmores.*d3",
+   "note": "Blackmores Vitamin D3 1000 IU. Not in DSLD by barcode or by name",
+   "image": "off-9300807320686"
+  },
+  {
+   "id": "front-9300807302996",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "blackmores.*probio",
+   "note": "Blackmores Probiotics+. Not in DSLD by barcode or by name",
+   "image": "off-9300807302996"
+  },
+  {
+   "id": "front-00146295",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Centrum Advance, UK. Not in DSLD by barcode or by name",
+   "image": "off-00146295"
+  },
+  {
+   "id": "front-0096619915958",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "kirkland.*d3",
+   "note": "Kirkland D3 1000 IU, Canada: DSLD has 2000 IU. Not in DSLD by barcode or by name",
+   "image": "off-0096619915958"
+  },
+  {
+   "id": "front-4894532238750",
+   "type": "front",
+   "category": "Chinese-market",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Watsons Vitamin C + Zinc, Hong Kong. Not in DSLD by barcode or by name",
+   "image": "off-4894532238750"
+  },
+  {
+   "id": "front-9300807287378",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    284055
+   ],
+   "product": "blackmores.*fish oil 1000",
+   "note": "Blackmores Fish Oil 1000, 400 capsules. In DSLD by name; the barcode there is not a valid number",
+   "image": "off-9300807287378"
+  },
+  {
+   "id": "commons-now-ginkgo",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    13617,
+    39104,
+    42892,
+    78074,
+    78076,
+    212312,
+    314353
+   ],
+   "product": "now \\| ginkgo biloba 60 mg",
+   "note": "US FDA recall picture, only 205 x 411 px",
+   "image": "commons-now-ginkgo"
+  },
+  {
+   "id": "commons-nb-magnesium",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Nature's Bounty Magnesium Glycinate 240 mg: not in DSLD",
+   "image": "commons-nb-magnesium"
+  },
+  {
+   "id": "commons-metamucil",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    274295
+   ],
+   "product": "metamucil.*gumm",
+   "note": "72 gummies",
+   "image": "commons-metamucil"
+  },
+  {
+   "id": "commons-prevagen",
+   "type": "front",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    208606,
+    239021,
+    293713
+   ],
+   "product": "prevagen",
+   "note": "Regular strength, 30 capsules; extra strength and chewables also exist",
+   "image": "commons-prevagen"
+  },
+  {
+   "id": "commons-naturemade-japan",
+   "type": "front",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Nature Made Super Fish Oil, Japanese edition: not a US label",
+   "image": "commons-naturemade-japan"
+  },
+  {
+   "id": "hard-multi-blur",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "tune",
+   "accept": [
+    38562,
+    178378,
+    252991,
+    295321
+   ],
+   "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+   "note": "Made from a picture above: blur",
+   "image": "pack-multivitamin",
+   "transform": "blur"
+  },
+  {
+   "id": "hard-omega-glare",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "tune",
+   "accept": [
+    26339,
+    42775,
+    42781,
+    59296,
+    59301,
+    187518,
+    187527,
+    214305,
+    223030,
+    223207,
+    288750,
+    288754,
+    321716
+   ],
+   "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+   "note": "Made from a picture above: glare",
+   "image": "pack-omega",
+   "transform": "glare"
+  },
+  {
+   "id": "hard-theanine-angle",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "tune",
+   "accept": [
+    7614,
+    30163,
+    51403,
+    201846,
+    212233,
+    243576,
+    265078,
+    307738
+   ],
+   "product": "jarrow formulas \\| theanine",
+   "note": "Made from a picture above: angle",
+   "image": "pack-theanine",
+   "transform": "angle"
+  },
+  {
+   "id": "hard-omega-partial",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    26339,
+    42775,
+    42781,
+    59296,
+    59301,
+    187518,
+    187527,
+    214305,
+    223030,
+    223207,
+    288750,
+    288754,
+    321716
+   ],
+   "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+   "note": "Made from a picture above: partial",
+   "image": "pack-omega",
+   "transform": "partial"
+  },
+  {
+   "id": "hard-multi-dark",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    38562,
+    178378,
+    252991,
+    295321
+   ],
+   "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+   "note": "Made from a picture above: dark",
+   "image": "pack-multivitamin",
+   "transform": "dark"
+  },
+  {
+   "id": "hard-iron-angle-dark",
+   "type": "front",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    3783,
+    17556,
+    62253,
+    76174
+   ],
+   "product": "nature's bounty.*iron 65",
+   "note": "Made from a picture above: angle+dark",
+   "image": "off-0074312413834",
+   "transform": "angle+dark"
+  },
+  {
+   "id": "group-five",
+   "type": "group",
+   "category": "known product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Synthetic: the five cutouts side by side on one plain picture, 3000 px wide",
+   "images": [
+    "pack-multivitamin",
+    "pack-omega",
+    "pack-biosil",
+    "pack-magnesium",
+    "pack-theanine"
+   ],
+   "transform": "row",
+   "expect": [
+    {
+     "name": "multi",
+     "accept": [
+      38562,
+      178378,
+      252991,
+      295321
+     ],
+     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)"
+    },
+    {
+     "name": "omega",
+     "accept": [
+      26339,
+      42775,
+      42781,
+      59296,
+      59301,
+      187518,
+      187527,
+      214305,
+      223030,
+      223207,
+      288750,
+      288754,
+      321716
+     ],
+     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$"
+    },
+    {
+     "name": "biosil",
+     "accept": [],
+     "product": "biosil"
+    },
+    {
+     "name": "magnesium",
+     "accept": [],
+     "product": ""
+    },
+    {
+     "name": "theanine",
+     "accept": [
+      7614,
+      30163,
+      51403,
+      201846,
+      212233,
+      243576,
+      265078,
+      307738
+     ],
+     "product": "jarrow formulas \\| theanine"
+    }
+   ]
+  },
+  {
+   "id": "group-five-hard",
+   "type": "group",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Synthetic: the same row, smaller, turned, dim and slightly blurred",
+   "images": [
+    "pack-multivitamin",
+    "pack-omega",
+    "pack-biosil",
+    "pack-magnesium",
+    "pack-theanine"
+   ],
+   "transform": "row+hard",
+   "expect": [
+    {
+     "name": "multi",
+     "accept": [
+      38562,
+      178378,
+      252991,
+      295321
+     ],
+     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)"
+    },
+    {
+     "name": "omega",
+     "accept": [
+      26339,
+      42775,
+      42781,
+      59296,
+      59301,
+      187518,
+      187527,
+      214305,
+      223030,
+      223207,
+      288750,
+      288754,
+      321716
+     ],
+     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$"
+    },
+    {
+     "name": "biosil",
+     "accept": [],
+     "product": "biosil"
+    },
+    {
+     "name": "magnesium",
+     "accept": [],
+     "product": ""
+    },
+    {
+     "name": "theanine",
+     "accept": [
+      7614,
+      30163,
+      51403,
+      201846,
+      212233,
+      243576,
+      265078,
+      307738
+     ],
+     "product": "jarrow formulas \\| theanine"
+    }
+   ]
+  },
+  {
+   "id": "group-cupboard",
+   "type": "group",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Real photo of a cupboard: 14 packages, one (Swisse) mostly hidden",
+   "image": "commons-cupboard",
+   "expect": [
+    {
+     "name": "NOW NAC 1000 mg, 120 tablets",
+     "accept": [
+      36293,
+      53398,
+      70150,
+      210367,
+      244423,
+      313862
+     ],
+     "product": "^now \\| nac 1000 mg$"
+    },
+    {
+     "name": "Solaray Vitamin C 1000 mg timed release, 250 capsules",
+     "accept": [
+      255056,
+      296239
+     ],
+     "product": "solaray.*vitamin c.*1000 mg timed"
+    },
+    {
+     "name": "Lake Avenue L-Serine 900 mg, 120",
+     "accept": [
+      272419,
+      319372
+     ],
+     "product": "lake avenue.*l-serine 900"
+    },
+    {
+     "name": "BioGaia Gastrus, 30",
+     "accept": [
+      311007
+     ],
+     "product": "biogaia.*gastrus"
+    },
+    {
+     "name": "DoNotAge Ca-AKG, 366",
+     "accept": [
+      315485
+     ],
+     "product": "donotage.*ca-akg"
+    },
+    {
+     "name": "DoNotAge Sirt6 Activator, 366",
+     "accept": [
+      315496
+     ],
+     "product": "donotage.*sirt6"
+    },
+    {
+     "name": "DoNotAge Pure Quercetin, 366 (DSLD has 60 only)",
+     "accept": [],
+     "product": "donotage.*pure quercetin"
+    },
+    {
+     "name": "DoNotAge Pure Resveratrol, 366 (DSLD has 60 only)",
+     "accept": [],
+     "product": "donotage.*pure resveratrol"
+    },
+    {
+     "name": "DoNotAge Pure NMN, 366 (DSLD has 60 only)",
+     "accept": [],
+     "product": "donotage.*pure nmn"
+    },
+    {
+     "name": "DoNotAge Pure TMG, 366 (DSLD has 60 only)",
+     "accept": [],
+     "product": "donotage.*pure tmg"
+    },
+    {
+     "name": "DoNotAge Pure Fisetin, 366 (DSLD has 60 only)",
+     "accept": [],
+     "product": "donotage.*pure fisetin"
+    },
+    {
+     "name": "DoNotAge Spermidine",
+     "accept": [],
+     "product": ""
+    },
+    {
+     "name": "Swisse Hair Skin Nails, mostly hidden",
+     "accept": [],
+     "product": ""
+    }
+   ]
+  },
+  {
+   "id": "bar-photo-0031604014858",
+   "type": "barcode",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    8961,
+    179476,
+    271368,
+    278221,
+    302772
+   ],
+   "product": ".",
+   "note": "Phone photo of the back by a volunteer, not framed for a barcode. All of the 64 back photos looked at in which bars were visible",
+   "image": "off-0031604014858-2"
+  },
+  {
+   "id": "bar-photo-0033674127001",
+   "type": "barcode",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    63161
+   ],
+   "product": ".",
+   "note": "Phone photo of the back by a volunteer, not framed for a barcode. All of the 64 back photos looked at in which bars were visible",
+   "image": "off-0033674127001-4"
+  },
+  {
+   "id": "bar-photo-0033674131084",
+   "type": "barcode",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    39672,
+    54070,
+    78453,
+    249553,
+    251601,
+    327971
+   ],
+   "product": ".",
+   "note": "Phone photo of the back by a volunteer, not framed for a barcode. All of the 64 back photos looked at in which bars were visible",
+   "image": "off-0033674131084-4"
+  },
+  {
+   "id": "bar-photo-0074312572449",
+   "type": "barcode",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    62911,
+    67611,
+    242532
+   ],
+   "product": ".",
+   "note": "Phone photo of the back by a volunteer, not framed for a barcode. All of the 64 back photos looked at in which bars were visible",
+   "image": "off-0074312572449-2"
+  },
+  {
+   "id": "bar-photo-0733739003676",
+   "type": "barcode",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    13843,
+    47719,
+    69516,
+    70177,
+    204804,
+    314387
+   ],
+   "product": ".",
+   "note": "Phone photo of the back by a volunteer, not framed for a barcode. All of the 64 back photos looked at in which bars were visible",
+   "image": "off-0733739003676-1"
+  },
+  {
+   "id": "bar-label-theanine",
+   "type": "barcode",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    7614,
+    30163,
+    51403,
+    201846,
+    212233,
+    243576,
+    265078,
+    307738
+   ],
+   "product": "jarrow formulas \\| theanine",
+   "note": "The printed code on the flat DSLD label scan",
+   "image": "dsld-307738"
+  },
+  {
+   "id": "bar-label-omega",
+   "type": "barcode",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    42781,
+    59301,
+    187527,
+    223030,
+    288754
+   ],
+   "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+   "note": "Fish gelatin edition, code printed sideways. The other 60-count edition has another code",
+   "image": "dsld-288754"
+  },
+  {
+   "id": "bar-label-omega-hard",
+   "type": "barcode",
+   "category": "difficult photo",
+   "split": "holdout",
+   "accept": [
+    26339,
+    42775,
+    59296,
+    187518,
+    214305,
+    223207,
+    288750,
+    321716
+   ],
+   "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+   "note": "Flat DSLD label scan, turned, blurred and darkened",
+   "image": "dsld-321716",
+   "transform": "angle+dark"
+  },
+  {
+   "id": "bar-made-shared",
+   "type": "barcode",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    239024,
+    253165,
+    264442,
+    264443,
+    293709,
+    293710
+   ],
+   "product": "prevagen",
+   "note": "Drawn by us from the digits. DSLD gives this one code to two different products",
+   "barcode": "0894047001393"
+  },
+  {
+   "id": "bar-made-byhealth",
+   "type": "barcode",
+   "category": "Chinese-market",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "Drawn by us from the digits of the By-Health bottle",
+   "barcode": "6940863612665"
+  },
+  {
+   "id": "text-01",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    38562,
+    178378,
+    252991,
+    295321
+   ],
+   "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+   "note": "",
+   "query": "new chapter every woman's one daily 40+ 96"
+  },
+  {
+   "id": "text-02",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    26339,
+    42775,
+    42781,
+    59296,
+    59301,
+    187518,
+    187527,
+    214305,
+    223030,
+    223207,
+    288750,
+    288754,
+    321716
+   ],
+   "product": "nordic naturals.*ultimate omega",
+   "note": "",
+   "query": "挪威小鱼 ultimate omega 60粒"
+  },
+  {
+   "id": "text-03",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    7614,
+    30163,
+    51403,
+    201846,
+    212233,
+    243576,
+    265078,
+    307738
+   ],
+   "product": "jarrow formulas \\| theanine",
+   "note": "",
+   "query": "杰诺茶氨酸200"
+  },
+  {
+   "id": "text-04",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "not in DSLD",
+   "query": "nordic naturals magnesium glycinate"
+  },
+  {
+   "id": "text-05",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    7614,
+    30163,
+    51403,
+    201846,
+    212233,
+    243576,
+    265078,
+    307738
+   ],
+   "product": "jarrow formulas \\| theanine",
+   "note": "typing slip",
+   "query": "jarow theanine 200"
+  },
+  {
+   "id": "text-06",
+   "type": "text",
+   "category": "known product",
+   "split": "tune",
+   "accept": [
+    26339,
+    42775,
+    42781,
+    59296,
+    59301,
+    187518,
+    187527,
+    214305,
+    223030,
+    223207,
+    288750,
+    288754,
+    321716
+   ],
+   "product": "nordic naturals.*ultimate omega",
+   "note": "two typing slips",
+   "query": "nordic natural ultimat omga 60"
+  },
+  {
+   "id": "text-07",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    19197,
+    19198,
+    62676,
+    207311,
+    239461,
+    239474
+   ],
+   "product": "kirkland.*fish oil",
+   "note": "",
+   "query": "柯克兰鱼油"
+  },
+  {
+   "id": "text-08",
+   "type": "text",
+   "category": "Chinese-market",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "",
+   "query": "汤臣倍健钙片"
+  },
+  {
+   "id": "text-09",
+   "type": "text",
+   "category": "Chinese-market",
+   "split": "tune",
+   "accept": [],
+   "product": "",
+   "note": "",
+   "query": "养生堂维生素C"
+  },
+  {
+   "id": "text-10",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "tune",
+   "accept": [
+    313951
+   ],
+   "product": "swisse.*liver",
+   "note": "the US label; the bottle sold in China can differ",
+   "query": "swisse 护肝片"
+  },
+  {
+   "id": "text-11",
+   "type": "text",
+   "category": "similar variants",
+   "split": "tune",
+   "accept": [
+    12582,
+    12584,
+    14148,
+    14150,
+    14155,
+    14158,
+    14160,
+    14161,
+    14162,
+    14164,
+    14165,
+    26917,
+    26926,
+    47866,
+    49724,
+    49725,
+    49726,
+    49732,
+    49733,
+    70210,
+    70212,
+    70213,
+    70214,
+    70219,
+    70220,
+    204892,
+    204893,
+    244362,
+    244449,
+    244582,
+    313877
+   ],
+   "product": "now \\|.*(niacin|b-3)",
+   "note": "must not become D3",
+   "query": "now vitamin b3 500"
+  },
+  {
+   "id": "text-12",
+   "type": "text",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    18918,
+    18935,
+    81872,
+    81875,
+    204780,
+    204787,
+    254937,
+    254951,
+    257057,
+    257058,
+    257064,
+    257065,
+    257066,
+    257067,
+    257069
+   ],
+   "product": "centrum.*(silver women|women 50)",
+   "note": "",
+   "query": "善存银片 女士 50+"
+  },
+  {
+   "id": "text-13",
+   "type": "text",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    1025,
+    36182,
+    74851,
+    75135
+   ],
+   "product": "gnc.*vitamin d-3.*1000",
+   "note": "",
+   "query": "健安喜 维生素D3 1000"
+  },
+  {
+   "id": "text-14",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    1247,
+    24968,
+    24970,
+    24971,
+    24972,
+    24973,
+    24975,
+    25169,
+    59924,
+    59927,
+    59928,
+    59930,
+    59931,
+    60114,
+    65490,
+    81716,
+    81845,
+    82063,
+    202750,
+    202872,
+    202899,
+    202992,
+    203063,
+    203219,
+    209426,
+    253169,
+    262176,
+    266057,
+    269246,
+    269277,
+    269314,
+    269359,
+    302671
+   ],
+   "product": "doctor's best.*coq10",
+   "note": "",
+   "query": "多特倍斯 辅酶Q10 100"
+  },
+  {
+   "id": "text-15",
+   "type": "text",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "no such strength: 200 must not be offered as 2000",
+   "query": "jarrow formulas theanine 2000"
+  },
+  {
+   "id": "text-16",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    218046,
+    218171,
+    228327,
+    228341,
+    228356,
+    228367,
+    228372,
+    250846,
+    250851,
+    250853,
+    250856,
+    250859,
+    250862,
+    250864,
+    250904,
+    267554,
+    273846
+   ],
+   "product": "culturelle.*digest",
+   "note": "typing slip",
+   "query": "culturel digestive health"
+  },
+  {
+   "id": "text-17",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Bio Island, Australia",
+   "query": "佰澳朗德 DHA"
+  },
+  {
+   "id": "text-18",
+   "type": "text",
+   "category": "unfamiliar product",
+   "split": "holdout",
+   "accept": [
+    3756,
+    3776,
+    4184,
+    4219,
+    4221,
+    17181,
+    17301,
+    17400,
+    29221,
+    49483,
+    49486,
+    49512,
+    60159,
+    60164,
+    60254,
+    65689,
+    72877,
+    74333,
+    74338,
+    76091,
+    76202,
+    236914,
+    242510
+   ],
+   "product": "nature's bounty.*magnesium",
+   "note": "typing slip",
+   "query": "natures bounty magnesuim"
+  },
+  {
+   "id": "text-19",
+   "type": "text",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "Solgar labels say K or K2: neither may be passed off as K1",
+   "query": "solgar vitamin k1"
+  },
+  {
+   "id": "text-20",
+   "type": "text",
+   "category": "Chinese-market",
+   "split": "holdout",
+   "accept": [],
+   "product": "",
+   "note": "parent company of Doctor's Best, not that brand",
+   "query": "金达威 鱼油"
+  },
+  {
+   "id": "text-21",
+   "type": "text",
+   "category": "similar variants",
+   "split": "holdout",
+   "accept": [
+    251574,
+    288744,
+    288767
+   ],
+   "product": "nordic naturals \\| ultimate omega 2x",
+   "note": "",
+   "query": "ultimate omega 2x 90"
+  }
+ ]
+}

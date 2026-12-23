@@ -1,7 +1,7 @@
 # scripts/dsld: NIH DSLD validation
 
 Scripts behind `docs/research/08-dsld-validation.md` and `docs/design/dsld-demo.html`. Run 2026-12-22.
-Python 3 standard library only. No key. Nothing here is imported by the app.
+Python 3 standard library only. No key. The app imports none of these scripts; it reads one file that `build_index.py` writes.
 
 | File | What it does |
 |---|---|
@@ -12,6 +12,7 @@ Python 3 standard library only. No key. Nothing here is imported by the app.
 | `analyze.py` | Prints the ingredient rows of the best label and what differs between label versions. |
 | `probes.py` | Media files, pagination, error responses, off-market events, totals. |
 | `build_demo.py` | Cuts `results.json` down to `public/assets/dsld-demo/demo.json` (23 KB) for the demo page. |
+| `build_index.py` | Cuts the full DSLD download (one 93 MB zip, kept in `cache/bulk/`, not in git) down to `public/data/dsld-index.tsv.gz`: names, counts, years, market flags, barcodes and which known ingredients, never amounts. One row is one package (brand, name, count, form, barcode): 152,648 rows, 2.38 MB. `retrievedOn` on line 1 is the zip's own file date, so copy the zip with `cp -p`. About 8 s. Research: `docs/research/11-product-recognition-and-search.md`, `12-recognition-gap-and-benchmark.md`. |
 | `cache/` | Raw responses, one JSON file per URL (`url`, `status`, `retrieved`, `ms`, `headers`, `body`), about 22 MB. `_api-docs.html` is the API's own documentation page. |
 
 ```

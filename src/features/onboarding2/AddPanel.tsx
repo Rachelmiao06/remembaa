@@ -7,6 +7,7 @@ import { KINDS, search, type Hit } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
 import { Icon, Quiet, QuietFile } from "./parts";
+import { BarcodeFinder, LabelResults, LabelTextFinder, type PickedLabel } from "@/features/recognize/Finder";
 
 const c = COPY.manual;
 const SHOWN = 5;
@@ -64,6 +65,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
   /* While a Chinese keyboard is composing, the letters are not what the person means yet. */
   const [composing, setComposing] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  /* Text copied from a photo of the label. Kept here, so a search in between does not lose it. */
+  const [copied, setCopied] = useState("");
   const local = useRef<HTMLInputElement>(null);
   const field = input ?? local;
   const query = composing ? "" : text.trim();
@@ -87,6 +90,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
     onAdded?.(hit.sample.id);
     clear();
   };
+  /* The person said which label is theirs. That names the product; it confirms no amount. */
+  const pick = { onPick: (l: PickedLabel) => addName(l.itemName), onKeep: addName, isListed: (n: string) => isListed(s, n) };
   const toggleKind = (name: string) => {
     if (onAdded || !s.extras.includes(name)) { addName(name); return; }
     update((st) => removeExtra(st, name));
@@ -109,7 +114,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
         <Icon name="search" className="size-5" />
         <input ref={field} value={text} onChange={(e) => { setText(e.target.value); setOpenKey(null); }}
           onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
-          aria-label={c.search} placeholder={c.search} maxLength={40} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
+          aria-label={c.search} placeholder={c.search} maxLength={80} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
           className={`min-h-(--tap) w-full min-w-0 rounded-flat border-0 bg-transparent p-0 text-ink placeholder:text-ink-soft focus:outline-0! ${TYPE.body}`} />
         {text ? <button type="button" aria-label={c.clear} onClick={() => { clear(); field.current?.focus(); }} className="flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent"><Icon name="close" className="size-5" /></button> : null}
       </form>
@@ -131,14 +136,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
             })}
           </ul>
           {group(c.samples, shown.filter((h) => h.from === "sample"))}
-          {group(c.labels, shown.filter((h) => h.from === "label"))}
-          {products.length > SHOWN ? <p className={`mt-2 ${TYPE.meta} lining-nums`}>{c.more(products.length - SHOWN)}</p> : null}
-          {products.length === 0 && kinds.length === 0 ? (
-            <>
-              <p className={`mt-3 ${TYPE.secondary}`}>{c.nothing}</p>
-              <button type="button" onClick={() => addName(query)} className={`mt-3 min-h-[3rem] w-full rounded-flat border-(length:--rule) border-ink bg-surface px-3 py-2 break-all ${TYPE.body}`}>{c.byName(query)}</button>
-            </>
-          ) : <Quiet underline className="mt-1 max-w-full text-left break-all text-ink!" onPress={() => addName(query)}>{c.byName(query)}</Quiet>}
+          <LabelResults query={query} {...pick} />
         </>
       ) : (
         <>
@@ -154,6 +152,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
               );
             })}
           </ul>
+          <BarcodeFinder {...pick} />
+          <LabelTextFinder text={copied} onText={setCopied} {...pick} />
           {onPhoto ? (
             <QuietFile capture onPick={onPhoto} className="mt-3 text-ink!"><Icon name="camera" className="size-5" /><span className="underline decoration-1 underline-offset-4">{c.help}</span></QuietFile>
           ) : null}

@@ -7,11 +7,13 @@ Source: the "full database" CSV zip that dsld.od.nih.gov offers for download (CC
 Kept per label: id, brand, product name, count, entry year, market flag, barcodes, and WHICH of our ~60 known
 ingredients the name or the facts panel mentions. Left out on purpose: every amount, serving size, direction and
 warning, so nothing in this file can turn into an instruction.
-Labels with the same brand, name and count are one row: the newest label, with the barcodes of all of them.
+One row is one package: same brand, name, count, form AND barcode; the newest label stands for the older ones.
+Labels without a valid barcode join the row with the same brand, name, count and form when there is exactly one, else they are a row of their own.
+So a barcode never points at the label of another edition (Ultimate Omega 60 has two: ordinary and fish gelatin).
 
 Output, both read by src/lib/product-search.ts:
   public/data/dsld-index.tsv.gz   line 1 = JSON about the data; "#brand" starts a brand; then one tab-separated row each:
-                                  id(base36) name count+unit year(2 digits, "-" after it = off market) nameKinds otherKinds barcodes(base36, no leading zeros)
+                                  id(base36) name size+form year(2 digits, "-" after it = off market) nameKinds otherKinds barcodes(base36, no leading zeros)
 """
 import csv, collections, datetime, gzip, hashlib, io, json, pathlib, re, sys, unicodedata, urllib.request, zipfile
 
@@ -47,17 +49,31 @@ def gtin(raw):
     return d.lstrip("0")
 
 
-UNITS = [(r"tablet|caplet|pill|lozenge|wafer", "t"), (r"capsule|softgel|soft gel|vcap|gelcap|liquid cap|perle", "c"),
-         (r"gumm|chew|piece", "g"), (r"packet|sachet|stick|pack", "p")]
+# Form of the thing: t tablet, c capsule, s softgel, g gummy, z lozenge, p packet; for what is poured, the size of the
+# container: l fluid ounces, m millilitres, w ounces, k grams. These are package sizes, never an amount to take.
+PIECES = [(r"soft ?gel|liquid cap|pearl|perle|fish gel", "s"), (r"gumm|jell(y|ies)|soft chew", "g"), (r"lozenge", "z"), (r"tablet|caplet|pill|wafer", "t"),
+          (r"packet|sachet|stick|pack\b|pouch", "p"), (r"cap(sule)?\(?s?\)?|vcap|vegcap", "c")]
+POURED = [(r"([\d.]+)\s*fl\.?\s*o", "l"), (r"([\d.]+)\s*ml\b", "m"), (r"([\d.]+)\s*(?:oz|ounce)", "w"), (r"([\d.]+)\s*(?:g|grams?)\b(?!\()", "k"), (r"([\d.]+)\s*gram", "k")]
+FORM = {"E0161": "s", "E0176": "g", "E0174": "z", "E0155": "t", "E0159": "c"}
 
 
-def count(net):
+def size(net, form):
     m = re.match(r"\s*(\d{1,4})\s+([^;\d]+)", net)
     if m:
-        for rx, code in UNITS:
+        for rx, code in PIECES:
             if re.search(rx, m[2], re.I):
+                # "60 Capsule(s)" on a label filed as softgel is a softgel: the form field is the more careful one.
+                if code == "c" and "E0161" in form:
+                    code = "s"
                 return m[1] + code
-    return ""
+    for rx, code in POURED:
+        if m := re.search(rx, net, re.I):
+            try:
+                n = float(m[1])
+            except ValueError:
+                continue
+            return f"{n:g}{code}" if n else ""
+    return next((c for k, c in FORM.items() if k in form), "")
 
 
 KINDS = [(k["code"], re.compile("|".join(f"(?:{r})" for r in k["label"]))) for k in TERMS["kinds"]]
@@ -105,11 +121,9 @@ def main():
     groups, labels = {}, 0
     for r in rows(z, "ProductOverview"):
         labels += 1
-        brand, name, n = clean(r["Brand Name"]), clean(r["Product Name"]), count(r["Net Contents"])
-        g = groups.setdefault((plain(brand), plain(name), n), {"date": "", "codes": set()})
+        brand, name, n = clean(r["Brand Name"]), clean(r["Product Name"]), size(r["Net Contents"], r["Supplement Form [LanguaL]"])
         code = gtin(r["Bar Code"])
-        if code:
-            g["codes"].add(code)
+        g = groups.setdefault((plain(brand), plain(name), n), {}).setdefault(code, {"date": "", "codes": {code} if code else set()})
         stamp = (r["Date Entered into DSLD"], int(r["DSLD ID"]))
         if stamp > (g["date"], g.get("id", 0)):
             own = kinds(plain(name))
@@ -117,9 +131,19 @@ def main():
                 own.insert(0, "mv")
             g.update(date=stamp[0], id=stamp[1], brand=brand, name=name, n=n, off=r["Market Status"] != "On Market",
                      own=own, inside=[k for k in sorted(inside[r["DSLD ID"]]) if k not in own])
+    packages = []
+    for same in groups.values():
+        bare = same.pop(None, None)
+        coded = list(same.values())
+        if bare and len(coded) == 1:
+            newer = max(bare, coded[0], key=lambda g: (g["date"], g["id"]))
+            coded = [{**newer, "codes": coded[0]["codes"]}]
+        elif bare:
+            coded.append(bare)
+        packages += coded
 
     by = collections.defaultdict(list)
-    for g in groups.values():
+    for g in packages:
         by[g["brand"]].append(g)
     body, codes = [], set()
     for brand in sorted(by, key=plain):
@@ -129,7 +153,9 @@ def main():
             body.append("\t".join([b36(g["id"]), g["name"], g["n"], g["date"][2:4] + ("-" if g["off"] else ""), "".join(g["own"]),
                                    "".join(g["inside"]), ",".join(b36(int(c)) for c in sorted(g["codes"]))]))
     meta = {"source": "NIH Dietary Supplement Label Database (DSLD), https://dsld.od.nih.gov/", "licence": "CC0 1.0", "dataDate": taken,
-            "labels": labels, "products": len(groups), "brands": len(by), "barcodes": len(codes),
+            # The day the zip was downloaded: the file's own date, set when it was written. Copy the zip with its date (cp -p).
+            "retrievedOn": datetime.date.fromtimestamp(ZIP.stat().st_mtime).isoformat(),
+            "labels": labels, "products": len(packages), "brands": len(by), "barcodes": len(codes),
             "zipSha256": hashlib.sha256(ZIP.read_bytes()).hexdigest(),
             "note": "Transcribed US labels. None was compared with a person's bottle. No amounts."}
     text = "\n".join([json.dumps(meta), *body]) + "\n"
