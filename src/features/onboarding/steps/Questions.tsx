@@ -18,7 +18,7 @@ export function Meds({ s, progress, back, next }: { s: State; progress: number; 
   const more = s.meds === "yes" || s.meds === "unsure";
   const left = unchecked(answers(s)).filter((t) => (thinner.length > 0 || !t.includes("抗凝")) && (bp.length > 0 || !t.includes("降压")));
   return (
-    <Frame progress={progress} onBack={back} footer={<Primary onPress={next}>继续</Primary>}>
+    <Frame progress={progress} onBack={back} footer={<Primary onPress={next}>下一步</Primary>}>
       <Headline sub={c.why}>{c.title}</Headline>
       <section>
         <h2 className="font-display text-name font-black">{who}在吃医生开的药吗？</h2>
@@ -62,7 +62,7 @@ export function Why({ s, progress, back, next }: { s: State; progress: number; b
     updateProfile({ why });
   };
   return (
-    <Frame progress={progress} onBack={back} footer={<Primary onPress={next}>继续</Primary>}>
+    <Frame progress={progress} onBack={back} footer={<Primary onPress={next}>下一步</Primary>}>
       <Headline sub={c.why}>{c.title}</Headline>
       <TextAction onPress={() => { updateProfile({ why: {} }); next(); }}>{c.skipAll}</TextAction>
       <ul className="mt-2 border-b-(length:--hairline) border-ink">

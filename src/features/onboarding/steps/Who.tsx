@@ -8,7 +8,7 @@ import { ChoiceRow, FIELD, Frame, Primary } from "../parts";
 export function Who({ s, progress, next }: { s: State; progress: number; next: () => void }) {
   const c = COPY.who;
   return (
-    <Frame progress={progress} footer={s.who === "other" ? <Primary onPress={next}>继续</Primary> : undefined}>
+    <Frame progress={progress} footer={s.who === "other" ? <Primary onPress={next}>下一步</Primary> : undefined}>
       <div className="relative mb-12 pt-[76px]">
         {/* The sheep waits on the wordmark, right above the question mark it is asking. */}
         <Sheep pose="wait" className="absolute top-[-22px] left-[158px] h-[118px] w-[110px]" />
