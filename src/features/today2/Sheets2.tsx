@@ -81,7 +81,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
             {unread ? EXPLAIN.directionsUnread : (
               <>
                 {confirmed ? null : <span className="block">{C.labelUnverified}：</span>}
-                {C.amount(row.amount, row.unit, row.how)}
+                {confirmed ? C.amount(row.amount, row.unit, row.how) : row.how}
               </>
             )}
             {row.sure ? null : <StatusMark status="unverified" className="ml-3">{C.unsure}</StatusMark>}

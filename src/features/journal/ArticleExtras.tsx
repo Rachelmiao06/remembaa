@@ -10,7 +10,7 @@ import { isActive, unchecked } from "@/lib/profile";
 import { applicableQuestions, ingredientTotals, worthShowing, type QuestionWhy } from "@/lib/schedule";
 import type { State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
-import { ITEM } from "./content";
+import { ITEM, T } from "./content";
 import { CheckBottle, Moment } from "./Manage";
 
 export function Schedule({ s, id, today, locked }: { s: State; id: string; today: string | null; locked?: boolean }) {
@@ -27,8 +27,9 @@ export function Schedule({ s, id, today, locked }: { s: State; id: string; today
         <InfoRow label={ITEM.time}>{moments.length ? moments.map((m) => <span key={m.id} className="block">{m.time} {m.label}</span>) : ITEM.none}</InfoRow>
         {unread ? <InfoRow label={ITEM.amount}><Unverified>{ITEM.unread}</Unverified></InfoRow> : (
           <>
-            <InfoRow label={ITEM.amount}>{flat(`${item.amount} ${label.unit}`)}</InfoRow>
-            <InfoRow label={ITEM.perDay}>{flat(ITEM.times(label.perDay))}</InfoRow>
+            {/* A number nobody checked stands only in the check itself, just below. */}
+            <InfoRow label={ITEM.amount}>{item.verified ? `${item.amount} ${label.unit}` : <Unverified>{T.unverifiedAmount}</Unverified>}</InfoRow>
+            {item.verified ? <InfoRow label={ITEM.perDay}>{ITEM.times(label.perDay)}</InfoRow> : null}
             <InfoRow label={ITEM.how}>{flat(FOOD_NAME[item.food])}</InfoRow>
           </>
         )}

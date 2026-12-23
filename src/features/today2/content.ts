@@ -41,8 +41,6 @@ export const C = {
   pending: "用量待核对",
   verify: "核对用量",
   dose: (n: number, unit: string) => `每次 ${n} ${unit}`,
-  /** Never "每次": nobody compared it with the bottle, so it is not an instruction. */
-  unchecked: (n: number, unit: string) => `${n} ${unit}待核对`,
   confirmBottle: "先确认瓶身信息",
   /** On the group whose time it is, by the clock and not by where the page is scrolled to. */
   now: "现在",

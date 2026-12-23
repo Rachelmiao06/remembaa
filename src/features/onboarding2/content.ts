@@ -180,6 +180,7 @@ export const COPY = {
     pick: (name: string) => `${name}放在什么时候`,
     typedAmount: "吃多少照瓶身",
     typedReason: "时间是你选的。",
+    pending: "用量待核对",
     unsure: "没认准",
     unsureFirst: "先认准是不是这一瓶，再核对用量。",
     start: "就这样开始",

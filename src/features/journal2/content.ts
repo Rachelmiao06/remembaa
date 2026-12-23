@@ -21,7 +21,6 @@ export const J = {
   pending: "用量待核对",
   confirm: "待确认产品",
   review: "需要重新查看",
-  unchecked: (n: number, unit: string) => `${n} ${unit}待核对`,
   archived: "已停用",
   personal: "个人信息",
   about: "个人资料与作息",
