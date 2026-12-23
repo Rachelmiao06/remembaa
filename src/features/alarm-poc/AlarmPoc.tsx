@@ -3,7 +3,7 @@
 // away: the Shortcut. This page only hands times over; it cannot tell whether the phone took them.
 // What to do with it: docs/design/iphone-reminder-test.md
 import { useRef, useState, useSyncExternalStore } from "react";
-import { css, Button, Fold, Group, Notice, Page, SwitchRow, TYPE } from "@/features/secondary/controls";
+import { css, Button, Fold, Group, Notice, Page, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
 import { useStore } from "@/lib/store";
 import { dayOf } from "@/lib/day";
 import { isActive } from "@/lib/profile";
@@ -80,7 +80,7 @@ export function AlarmPoc() {
             <ul className="mt-3 flex flex-col gap-3.5">
               {moments.map((m) => (
                 <li key={m.id} className="flex gap-4">
-                  <span className={`w-[4.25rem] shrink-0 ${TYPE.timeSmall}`}>{m.time}</span>
+                  <span className={`w-[4.25rem] shrink-0 ${TIME}`}>{m.time}</span>
                   <span className="min-w-0">
                     <span className={`block ${TYPE.body} lining-nums`}>{REMINDER_TITLE}· {m.time}</span>
                     <span className={`block break-words ${TYPE.meta}`}>{withNames ? m.names.join("、") : m.label}</span>

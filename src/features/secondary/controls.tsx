@@ -8,6 +8,10 @@ import { Icon, TYPE, type IconName } from "@/features/today2/calm";
 import css from "./secondary.module.css";
 
 export { css, Icon, TYPE };
+/** The three roles these screens add to TYPE. A change of the shared heading style is made here, once. */
+export const TITLE = TYPE.title;
+export const HEADING = TYPE.section;
+export const TIME = "font-numeral text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums"; // 18px
 export const PLAIN = "border-0 bg-transparent p-0 text-left text-ink rounded-flat";
 
 /** A page under the Journal: the way back, its title, and one line only when the title cannot carry it. Focus moves to the title. */
@@ -21,7 +25,7 @@ export function Page({ title, back, onBack, backHref, lead, aside, children }: {
       {backHref ? <Link href={backHref} className={way}>{label}</Link> : <button type="button" onClick={onBack} className={way}>{label}</button>}
       <header className="flex items-start justify-between gap-3 pt-3">
         <div className="min-w-0">
-          <h1 ref={ref} tabIndex={-1} className={`break-words ${TYPE.title} outline-none!`}>{title}</h1>
+          <h1 ref={ref} tabIndex={-1} className={`break-words ${TITLE} outline-none!`}>{title}</h1>
           {lead ? <p className={`mt-2 ${TYPE.secondary}`}>{lead}</p> : null}
         </div>
         {aside}
@@ -34,7 +38,7 @@ export function Page({ title, back, onBack, backHref, lead, aside, children }: {
 export function Group({ title, note, id, children, className = "" }: { title?: ReactNode; note?: ReactNode; id?: string; children: ReactNode; className?: string }) {
   return (
     <section id={id} className={`scroll-mt-4 pt-9 ${className}`}>
-      {title ? <h2 tabIndex={id ? -1 : undefined} className={`${TYPE.section} outline-none!`}>{title}</h2> : null}
+      {title ? <h2 tabIndex={id ? -1 : undefined} className={`${HEADING} outline-none!`}>{title}</h2> : null}
       {note ? <p className={`mt-1 ${TYPE.secondary}`}>{note}</p> : null}
       {children}
     </section>

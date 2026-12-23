@@ -1,7 +1,7 @@
 "use client";
 // 个人资料与作息: who it is for, when meals are, and the doors to health and reminders. The answer 健康目标 is not
 // asked any more, because nothing used it; what was saved stays in `profile.goals`.
-import { FieldRow, Group, NavRow, Page, Segments, SwitchRow, TYPE } from "@/features/secondary/controls";
+import { FieldRow, Group, NavRow, Page, Segments, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
 import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { dayOf } from "@/lib/day";
 import { contextOf } from "@/lib/planning-view";
@@ -36,7 +36,7 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           <dl className="mt-3 flex flex-col gap-3.5" aria-live="polite">
             {day.map((m) => (
               <div key={m.id} className="flex gap-4">
-                <dt className={`w-[4.25rem] shrink-0 ${TYPE.timeSmall}`}>{m.time}<span className={`block ${TYPE.meta}`}>{m.label}</span></dt>
+                <dt className={`w-[4.25rem] shrink-0 ${TIME}`}>{m.time}<span className={`block ${TYPE.meta}`}>{m.label}</span></dt>
                 <dd className={`min-w-0 break-words ${TYPE.body}`}>{m.names.join("、")}</dd>
               </div>
             ))}

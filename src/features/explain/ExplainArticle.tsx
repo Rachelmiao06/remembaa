@@ -2,7 +2,7 @@
 // 补剂说明 of fish oil and magnesium, inside the supplement's page: the question it answers, precautions, the optional question, nine parts. Every part shows its short answer;
 // the rest opens on tap. An answer moves and marks parts and opens the first one.
 import { useEffect, useState } from "react";
-import { css, Icon, TYPE } from "@/features/secondary/controls";
+import { css, Icon, TYPE, HEADING } from "@/features/secondary/controls";
 import { EXPLAIN, arrange, explanationOf, type Explanation } from "@/lib/explain";
 import type { State } from "@/lib/store";
 import { Figure } from "./Figures";
@@ -57,7 +57,7 @@ export function ExplainArticle({ s, id }: { s: State; id: string }) {
   return (
     <>
       <div className="pt-7">
-        <h2 className={TYPE.section}>{e.title}</h2>
+        <h2 className={HEADING}>{e.title}</h2>
         <p className={`mt-2 ${TYPE.secondary}`}>{EXPLAIN.notReviewed}</p>
         <SafetyBox title={e.ask.title}>
           <ul className="list-disc pl-5">{e.ask.article.map((l, i) => <li key={i} className="mt-1"><Words line={l} /></li>)}</ul>
@@ -72,7 +72,7 @@ export function ExplainArticle({ s, id }: { s: State; id: string }) {
             <section key={p.no} id={sectionId(id, p.no)} className={`scroll-mt-4 pt-6 ${p.marked ? MARKED : ""}`}>
               <h3>
                 <button type="button" aria-expanded={open} aria-controls={body} onClick={() => setHand((h) => ({ key, open: { ...(h.key === key ? h.open : {}), [p.no]: !open } }))}
-                  className={`flex min-h-(--tap) w-full items-center justify-between gap-3 rounded-flat border-0 bg-transparent p-0 text-left text-ink ${TYPE.section}`}>
+                  className={`flex min-h-(--tap) w-full items-center justify-between gap-3 rounded-flat border-0 bg-transparent p-0 text-left text-ink ${HEADING}`}>
                   {p.title}
                   <span aria-hidden="true" className={`flex shrink-0 items-center gap-0.5 ${TYPE.meta}`}>{open ? EXPLAIN.less : EXPLAIN.more}<Icon name={open ? "up" : "down"} className="size-[1.125rem]" /></span>
                 </button>

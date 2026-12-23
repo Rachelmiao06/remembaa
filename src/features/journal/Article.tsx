@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { ExplainArticle } from "@/features/explain/ExplainArticle";
 import { PlanBlock } from "@/features/planning/PlanBlock";
-import { Fold, Group, Page, Segments, SourceLine, TYPE } from "@/features/secondary/controls";
+import { Fold, Group, Page, Segments, SourceLine, TYPE, HEADING } from "@/features/secondary/controls";
 import { isKnown, routineItems } from "@/lib/day";
 import { explanationOf } from "@/lib/explain";
 import { ASPECT_LABEL, articleFor, glanceFor, type ArticleItem } from "@/lib/literacy";
@@ -38,7 +38,7 @@ function Learn({ id }: { id: string }) {
       {article?.note ? <p className="mt-3">{article.note}</p> : null}
       <div className="mt-2">
         {article?.sections.map((x, i) => (
-          <Fold key={x.id} title={<span className={TYPE.section}>{x.title}</span>} open={i < 2}>{x.items.map((item, n) => <Para key={n} item={item} />)}</Fold>
+          <Fold key={x.id} title={<span className={HEADING}>{x.title}</span>} open={i < 2}>{x.items.map((item, n) => <Para key={n} item={item} />)}</Fold>
         ))}
       </div>
     </Group>

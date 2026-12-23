@@ -33,7 +33,7 @@ export function Profile({ s, set }: { s: State; set: (p: Partial<State>) => void
           <dl className="mt-3 flex flex-col gap-4" aria-live="polite">
             {day.map((m) => (
               <div key={m.id} className="flex gap-4">
-                <dt className={`w-[4.25rem] shrink-0 ${TYPE.timeSmall}`}>{m.time}<span className={`block ${TYPE.meta}`}>{s.skipsBreakfast && m.id === "morning" ? "上午" : MOMENT_NAME[m.id]}</span></dt>
+                <dt className={`w-[4.25rem] shrink-0 font-numeral text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums`}>{m.time}<span className={`block ${TYPE.meta}`}>{s.skipsBreakfast && m.id === "morning" ? "上午" : MOMENT_NAME[m.id]}</span></dt>
                 <dd className={TYPE.body}>
                   {listNames(m.entries.map((e) => s.items[e.id].name))}
                   <span className={`block ${TYPE.meta}`}>{foodLine(s, m.entries.map((e) => e.id))}</span>
