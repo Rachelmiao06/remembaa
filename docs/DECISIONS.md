@@ -239,3 +239,11 @@
   - Scope: Today
   - Source: conversation
   - Replaces: "Move the Today timeline with scrolling: gradient line, highlighter strokes, a sleeping sheep" for the filled line, the per-group highlighter strokes and the sheep at the end of the timeline
+
+- 2026-12-23 · Show the current time on Today without a highlighter stroke
+  - Decision: No time on the Today timeline has a highlighter stroke, the current time included. The current time is shown by its coloured node, the travelling gradient and the type hierarchy. The yellow highlighter stays under the selected tab of the bottom navigation only.
+  - Why: reason not given
+  - Not: A highlighter under the current time; a highlighter under any time that was scrolled past
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the highlighter stroke under the current time
