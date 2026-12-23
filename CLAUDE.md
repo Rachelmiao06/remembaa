@@ -23,6 +23,8 @@ Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm 
 | `docs/design/ux.html` | UX Designer |
 | `src/lib/supplements.ts`, `src/lib/schedule.ts`, their tests, `docs/INTELLIGENCE.md` | Supplement Intelligence |
 | `public/assets/products/`, `src/lib/product-images.ts`, `src/components/product/`, `docs/design/packshots.html` | Product Imagery |
+| `docs/design/motion.html` | Motion Designer |
+| `src/lib/reminders.ts`, its test, `docs/NOTIFICATIONS.md` | Notification Logic |
 | `src/features/today/` | Today Builder |
 | `src/features/journal/` | Journal Builder |
 | `src/lib/store.ts`, `src/lib/day.ts`, `src/app/`, `src/features/journey/`, `CLAUDE.md`, `docs/SPEC.md`, `docs/DECISIONS.md`, `package.json` | Main agent |

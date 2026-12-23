@@ -89,3 +89,10 @@
   - Not: Treating an image match as verification of dose or formulation
   - Scope: Product imagery, all screens
   - Source: conversation
+
+- 2026-12-22 · Let the sheep's motion carry time, progress, reminders and family messages
+  - Decision: The sheep sleeps on the time, wakes with a yellow trumpet for a reminder, walks the timeline, reacts to each checkbox, celebrates a finished routine, delivers a family envelope and sleeps at day's end. Motion never delays a tap, respects reduced motion and plays silently. It is reviewed as an isolated prototype before it enters the app.
+  - Why: The sheep is a recurring character that lives inside the product.
+  - Not: Bouncing icons, heavy confetti, repeating loops
+  - Scope: Today, notifications
+  - Source: conversation
