@@ -7,7 +7,7 @@ import { REMIND } from "@/features/journal/content";
 import { useClock } from "@/features/journal/parts";
 import { needsSchedule, routineItems } from "@/lib/day";
 import { STRINGS } from "@/lib/reminders";
-import { updateProfile, type State } from "@/lib/store";
+import { update, updateProfile, type State } from "@/lib/store";
 import { onWake } from "@/lib/wake";
 import { phone, type Permission } from "./bridge";
 import { PHONE } from "./content";
@@ -36,7 +36,7 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
   return (
     <Page title={REMIND.title} back={BACK} onBack={onBack}>
       <Group className="pt-4!">
-        <SwitchRow label={PHONE.on} note={PHONE.onNote} on={p.remindersOn} onChange={(remindersOn) => updateProfile({ remindersOn })} />
+        <SwitchRow label={PHONE.on} note={PHONE.onNote} on={p.remindersOn} onChange={(remindersOn) => { updateProfile({ remindersOn }); if (!remindersOn) update({ phoneOfferOff: true }); }} />
         {denied ? <NavRow label={PHONE.denied} note={PHONE.deniedNote} onPress={() => { void phone.openSettings(); }} /> : null}
         {p.remindersOn && waiting > 0 ? <NavRow label={PHONE.waiting(waiting)} note={PHONE.waitingNote} href="/journal?v=plans" /> : null}
       </Group>

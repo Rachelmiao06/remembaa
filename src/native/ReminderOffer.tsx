@@ -32,8 +32,10 @@ export function ReminderOffer({ s, today }: { s: State; today: string }) {
   return (
     <div className="mx-5 mt-3 flex flex-wrap items-center gap-x-4">
       <p className={TYPE.body}>{PHONE.offer}</p>
-      <Quiet onPress={() => updateProfile({ remindersOn: true })}>{PHONE.offerOn}</Quiet>
-      <Quiet onPress={() => update({ phoneOfferOff: true })}>{PHONE.offerOff}</Quiet>
+      <span className="flex gap-x-4">
+        <Quiet onPress={() => updateProfile({ remindersOn: true })}>{PHONE.offerOn}</Quiet>
+        <Quiet onPress={() => update({ phoneOfferOff: true })}>{PHONE.offerOff}</Quiet>
+      </span>
     </div>
   );
 }

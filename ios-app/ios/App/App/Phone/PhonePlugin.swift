@@ -11,7 +11,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override func load() {
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
             PhoneCenter.shared.onNews = { [weak self] in self?.bridge?.triggerWindowJSEvent(eventName: "jidemie:news") }
         }
     }
