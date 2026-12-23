@@ -171,3 +171,11 @@
   - Not: Another mandatory onboarding step; changing the scientific evidence by the answer; inferring that the person needs the supplement
   - Scope: Supplement explanations at all three depths; fish oil and magnesium first, as a proposal until reviewed
   - Source: conversation
+
+- 2026-12-23 · Make the revised onboarding, Today and Journal the one product preview, in typeface set A
+  - Decision: The revised onboarding, the Today with the small sheep header and the revised Journal become the product at the main addresses, as one coherent local preview. Typeface set A is used: Fraunces for dates and times, Resource Han Rounded for names and body, Yozai handwriting for the sheep's words, the current serif for the logo. The earlier screens stay in the code, unlinked, until you say to remove them.
+  - Why: You want to experience the product as a whole, not as disconnected preview pages.
+  - Not: Sets B and C; more separate preview pages
+  - Scope: Whole product, local preview only
+  - Source: conversation
+  - Replaces: "in a separate preview" of "Calm the visual hierarchy of Today and Journal, in a separate preview", and the preview-only status of the revised onboarding
