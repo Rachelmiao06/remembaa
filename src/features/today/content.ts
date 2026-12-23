@@ -76,6 +76,7 @@ export const T = {
   snoozeTurnOn: "打开提醒",
   snoozeCancel: "先不用",
   edited: "补记",
+  toldAsk: "与正在用的药有关，先问药师",
   askPharmacist: (n: number) => `有 ${n} 件事要问药师`,
   photo: (name: string) => `放大看${name}的瓶子`,
   photoClose: "点一下，或按 Esc 关上",

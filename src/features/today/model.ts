@@ -1,5 +1,6 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
+import { named } from "@/lib/combo";
 import { guideFor, kindOfItem, kindQuestions } from "@/lib/kind-guide";
 import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
@@ -26,6 +27,8 @@ export type RowVM = {
   /** The person asked for later, but later is quiet time: nothing more comes tonight, and no time is shown. */
   silentTonight: boolean;
   questions: number;
+  /** The person said they take the very medicine one of the questions is about. That is said in words on the row, never only by an icon. */
+  told: boolean;
   /** Typed supplements only: general facts of its kind are known, so `questions` counts. */
   kindRead?: boolean;
   /** False for a supplement the person typed in: `amount`, `unit`, `how` and `questions` mean nothing then. */
@@ -76,6 +79,8 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           const item = s.items[slot.id];
           const status = itemStatus(s.intake, date, slot, today, hhmm);
           const record = s.intake[date]?.[key];
+          const asked = isKnown(slot.id) ? applicableQuestions([byId(slot.id)], a).questions : kindQuestions([{ ...item, id: slot.id }], a).questions;
+          const told = asked.some(named);
           const waits = waitingFor(record ? undefined : ledger[id], item.food, s.profile.quietAfter, hhmm);
           const snoozedUntil = waits.until;
           const silentTonight = waits.tonight;
@@ -86,7 +91,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
               glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
-              questions: kindQuestions([{ ...item, id: slot.id }], a).questions.length, kindRead: guide !== null && guide.questions.length > 0,
+              questions: asked.length, told, kindRead: guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }
@@ -100,7 +105,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             amountStatus: item.verified ? "confirmed" : directionStatus(profile),
             glance: glanceFor(slot.id)?.text ?? profile.claim,
             status, record, snoozedUntil, silentTonight,
-            questions: applicableQuestions([profile], a).questions.length,
+            questions: asked.length, told,
             known: true, sure: item.sure, amountText: null,
           };
         });

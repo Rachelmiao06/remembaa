@@ -66,10 +66,13 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           </section>
           {guide ? null : (
             <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
-              <MixedQuestions s={state} id={row.id} />
-              <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
-              <p className="mt-1">{T.unknownAsk}。</p>
-              <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+              {row.questions > 0 ? <MixedQuestions s={state} id={row.id} /> : (
+                <>
+                  <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
+                  <p className="mt-1">{T.unknownAsk}。</p>
+                  <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+                </>
+              )}
             </section>
           )}
         </>

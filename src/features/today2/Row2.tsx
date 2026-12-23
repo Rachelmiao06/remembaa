@@ -62,6 +62,7 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
             <p className="col-start-1 row-start-1">{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</p>
           ) : null}
         </div>
+        {r.told ? <p className="mt-0.5 font-body text-[0.875rem] leading-[1.4]"><span className="bg-butter/40 box-decoration-clone px-1">{T.toldAsk}</span></p> : null}
       </div>
       <PenCheckbox state={rec ? rec.mark : "empty"} write label={r.name} disabled={mode === "future"} onPress={() => actions.onCheck(r)} className="justify-self-end" />
       {confirming && rec ? (
