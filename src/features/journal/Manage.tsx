@@ -87,7 +87,7 @@ export function CheckBottle({ s, id, today, locked }: { s: State; id: string; to
     <Fold id="check-bottle" title={ITEM.check} summary={s.items[id].verified ? ITEM.checked : ITEM.checkOpen}>
       {locked ? <p className={TYPE.secondary}>{ITEM.checkLocked}</p> : <CheckForm s={s} id={id} today={today} />}
     </Fold>
-    {facts ? <Fold title={ITEM.panel} summary={panelOf(s.items[id].panel) ? ITEM.panelDone : ITEM.panelOpen}><PanelForm s={s} id={id} today={today} /></Fold> : null}
+    {facts ? <Fold id="facts-panel" title={ITEM.panel} summary={panelOf(s.items[id].panel) ? ITEM.panelDone : ITEM.panelOpen}><PanelForm s={s} id={id} today={today} /></Fold> : null}
     </>
   );
 }

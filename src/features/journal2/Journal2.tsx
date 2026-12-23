@@ -38,6 +38,9 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
     if (!check) return;
     const t = window.setTimeout(() => {
       const el = document.querySelector<HTMLDetailsElement>("details#check-bottle");
+      /* The amounts of the facts panel are part of the same errand. */
+      const panel = document.querySelector<HTMLDetailsElement>("details#facts-panel");
+      if (panel) panel.open = true;
       if (!el) return;
       el.open = true;
       el.scrollIntoView({ block: "start" });
