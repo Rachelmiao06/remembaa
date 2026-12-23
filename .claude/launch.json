@@ -12,6 +12,18 @@
         "3210"
       ],
       "port": 3210
+    },
+    {
+      "name": "design",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3211",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 3211
     }
   ]
 }

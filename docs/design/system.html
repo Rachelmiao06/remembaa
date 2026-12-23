@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual system: pen-line editorial (Today and Journal)</title>
+<style>
+  :root {
+    /* Proposed tokens for src/app/globals.css */
+    --color-paper: #F6F4EF;      /* page behind the screens */
+    --color-surface: #FFFFFF;    /* every screen */
+    --color-ink: #141414;        /* all text, all lines */
+    --color-ink-soft: #55534E;   /* meta text, 7.7:1 on white */
+    --color-line-soft: #D8D5CD;  /* inner hairlines only, never text */
+    --color-pink: #F7A8CE;       /* bubblegum */
+    --color-blue: #7C9CEB;       /* cornflower */
+    --color-butter: #F6DC6A;     /* butter */
+    --color-sage: #A9BF9B;       /* sage, occasional */
+    --font-display: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --font-ui: -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+    --rule: 1.5px;
+    --hairline: 1px;
+    --pen: 1.6px;
+    --radius: 0px;
+    --tap: 44px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font: 15px/1.55 var(--font-ui); }
+  h1, h2, h3, p, figure, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  img { display: block; }
+  .page { max-width: 1340px; margin: 0 auto; padding: 44px 32px 96px; }
+
+  /* ---------- Owner notes (English) ---------- */
+  .doc-h { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: var(--rule) solid var(--color-ink); padding-bottom: 14px; }
+  .doc-h h1 { font: 900 44px/1.05 var(--font-display); letter-spacing: -.01em; }
+  .doc-h p { font: italic 16px var(--font-display); color: var(--color-ink-soft); }
+  .sec { margin-top: 72px; }
+  .sec > h2 { font: 900 26px/1.2 var(--font-display); border-top: var(--rule) solid var(--color-ink); padding-top: 12px; display: flex; gap: 14px; align-items: baseline; }
+  .sec > h2 i { font: italic 400 16px var(--font-display); color: var(--color-ink-soft); }
+  .note { max-width: 70ch; color: var(--color-ink-soft); margin-top: 6px; }
+  .note b { color: var(--color-ink); font-weight: 600; }
+  .cap { font: 600 13px var(--font-ui); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 12px; }
+
+  /* ---------- Drawing language ---------- */
+  .d { fill: none; stroke: var(--color-ink); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .w { fill: #fff; }
+  .k { fill: var(--color-ink); stroke: none; }
+  .halo { fill: none; stroke: #fff; stroke-width: 7px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .bar { fill: none; stroke: var(--color-ink); stroke-width: 5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .c-butter { fill: var(--color-butter); } .c-blue { fill: var(--color-blue); } .c-pink { fill: var(--color-pink); } .c-sage { fill: var(--color-sage); }
+  svg.illo, svg.pose { filter: url(#pen); overflow: visible; display: block; }
+  svg.mark { filter: url(#pen-s); overflow: visible; display: block; }
+  .no-illo .illo { display: none !important; }
+
+  /* ---------- System strip ---------- */
+  .strip { display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: var(--rule) solid var(--color-ink); margin-top: 20px; }
+  .strip > div { padding: 22px 22px 26px 0; border-top: var(--hairline) solid var(--color-ink); }
+  .strip > div + div { padding-left: 22px; }
+  .s-pal { grid-column: span 7; } .s-rule { grid-column: span 5; border-left: var(--hairline) solid var(--color-ink); }
+  .s-type { grid-column: span 7; } .s-marks { grid-column: span 5; border-left: var(--hairline) solid var(--color-ink); }
+  .s-sheep { grid-column: span 12; padding-left: 0 !important; }
+  .sw { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; }
+  .sw li { font-size: 13px; line-height: 1.4; padding-right: 10px; }
+  .sw span { display: block; height: 74px; margin-bottom: 8px; border: var(--hairline) solid var(--color-ink); }
+  .sw b { display: block; font: 600 14px ui-monospace, Menlo, monospace; }
+  .sw em { font-style: normal; color: var(--color-ink-soft); }
+  .rule-line { font: 900 27px/1.3 var(--font-display); }
+  .rule-line + p { margin-top: 12px; color: var(--color-ink-soft); }
+  .spec { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; align-items: end; }
+  .spec .big { font: 900 132px/.8 var(--font-display); letter-spacing: -.04em; font-variant-numeric: lining-nums; grid-row: span 3; }
+  .spec .hd { font: 900 34px/1.15 var(--font-display); }
+  .spec .bd { font: 400 17px/1.5 var(--font-ui); }
+  .spec .mt { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  .spec-lab { font-size: 13px; color: var(--color-ink-soft); margin-top: 12px; }
+  .marks { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 10px 26px; align-items: center; }
+  .marks.three { grid-template-columns: repeat(3, auto); margin-bottom: 22px; }
+  .marks small { display: block; font-size: 13px; color: var(--color-ink-soft); }
+  .poses { display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; }
+  .poses li { padding: 0 18px; border-left: var(--hairline) solid var(--color-line-soft); }
+  .poses li:first-child { border-left: 0; padding-left: 0; }
+  .poses svg { width: 100%; height: 130px; }
+  .poses b { display: block; font: 900 22px var(--font-display); margin-top: 8px; }
+  .poses small { font-size: 13px; color: var(--color-ink-soft); }
+
+  /* ---------- Phones ---------- */
+  .stage { display: flex; flex-wrap: wrap; gap: 44px 40px; align-items: flex-start; margin-top: 24px; }
+  .col { flex: none; width: 393px; }
+  .phone { width: 393px; background: var(--color-surface); border: var(--rule) solid var(--color-ink); border-radius: 46px; overflow: hidden; position: relative; font: 17px/1.5 var(--font-ui); color: var(--color-ink); }
+  .statusbar { height: 50px; padding: 18px 30px 0; font: 600 16px var(--font-ui); display: flex; justify-content: space-between; }
+  .sp { font: 500 14px var(--font-ui); letter-spacing: .2em; }
+  .it { font: italic 400 16px var(--font-display); }
+  .num { font-family: var(--font-display); font-variant-numeric: lining-nums; }
+  .st { font: 500 14px var(--font-ui); letter-spacing: .08em; color: var(--color-ink-soft); white-space: nowrap; }
+  .st.ok { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+  .st.un { border-bottom: 1.5px dotted currentColor; padding-bottom: 1px; }
+  .st.sm::before { content: "〔"; } .st.sm::after { content: "〕"; } .st.sm { letter-spacing: 0; }
+  .lnk { font: 400 17px var(--font-ui); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; min-height: var(--tap); display: inline-flex; align-items: center; color: inherit; }
+  .cb { width: 48px; height: 48px; padding: 2px; border: 0; background: none; display: block; }
+  .cb svg { width: 44px; height: 44px; }
+
+  .tabbar { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-top: var(--rule) solid var(--color-ink); height: 88px; background: var(--color-surface); }
+  .tab { position: relative; text-align: center; padding-top: 18px; font: 400 21px var(--font-display); color: var(--color-ink-soft); }
+  .tab.on { font-weight: 900; color: var(--color-ink); }
+  .tab.on::before { content: ""; position: absolute; top: -3px; left: 50%; width: 64px; margin-left: -32px; border-top: 5px solid var(--color-ink); }
+  .tabbar.lifted .tab.on::before { display: none; }
+  .no-illo .tabbar.lifted .tab.on::before { display: block; }
+  .tabbar .illo { position: absolute; left: 232px; bottom: 100%; margin-bottom: -4px; width: 128px; height: 107px; }
+
+  /* ---------- Today ---------- */
+  .t-head { position: relative; padding: 4px 20px 24px; }
+  .t-meta { display: flex; justify-content: space-between; align-items: baseline; }
+  .t-date { position: relative; height: 196px; margin-top: 78px; }
+  .no-illo .t-date { margin-top: 18px; }
+  .t-date .big { position: absolute; left: -12px; top: 0; font: 900 252px/196px var(--font-display); letter-spacing: -.045em; font-variant-numeric: lining-nums; }
+  .t-date .wk { position: absolute; right: 2px; top: 22px; writing-mode: vertical-rl; font: 900 27px/1 var(--font-display); letter-spacing: .12em; }
+  .t-head .illo { position: absolute; left: 172px; top: 21px; width: 150px; height: 161px; }
+  .t-greet { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-top: 26px; }
+  .t-greet .nx { text-align: right; padding-bottom: 4px; }
+  .t-greet .nx .num { display: block; font-weight: 900; font-size: 46px; line-height: 1; margin-top: 6px; }
+  .greet { font: 900 40px/1.16 var(--font-display); letter-spacing: -.01em; }
+  .t-sub { margin-top: 10px; max-width: 300px; }
+
+  .tl { position: relative; }
+  .tl::before { content: ""; position: absolute; left: 43px; top: 0; bottom: 0; border-left: var(--rule) solid var(--color-ink); }
+  .p-head { position: relative; display: flex; align-items: baseline; gap: 12px; padding: 22px 20px 4px 86px; border-top: var(--hairline) solid var(--color-ink); background: linear-gradient(var(--color-surface), var(--color-surface)) 0 0 / 30px 100% no-repeat; }
+  .p-head::before { content: ""; position: absolute; left: 37px; top: 38px; width: 13px; height: 13px; border: var(--rule) solid var(--color-ink); border-radius: 50%; background: var(--color-surface); }
+  .p-time { font: 900 46px/1 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.01em; }
+  .p-name { font: 500 17px var(--font-ui); letter-spacing: .12em; }
+  .p-count { margin-left: auto; color: var(--color-ink-soft); }
+  .row { position: relative; display: grid; grid-template-columns: 56px 1fr 48px; column-gap: 14px; padding: 14px 12px 22px 16px; align-items: start; }
+  .row .ph { width: 56px; height: 80px; object-fit: cover; }
+  .r-name { font: 900 25px/1.2 var(--font-display); }
+  .r-why { margin-top: 3px; line-height: 1.45; }
+  .r-amt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; }
+  .r-amt .n { font: 900 36px/1 var(--font-display); font-variant-numeric: lining-nums; margin-right: -4px; }
+  .r-amt.soft .n { font-weight: 400; color: var(--color-ink-soft); }
+  .r-src { flex-basis: 100%; order: -1; color: var(--color-ink-soft); }
+  .r-at { text-align: center; font: italic 400 16px/1.1 var(--font-display); margin-top: -2px; }
+  .row.done .r-why { color: var(--color-ink-soft); }
+
+  .row.now { background: var(--color-butter); grid-template-columns: 96px 1fr; padding: 22px 14px 14px 16px; margin: 8px 0 0; }
+  .row.now .ph { width: 96px; height: 150px; }
+  .row.now .illo { position: absolute; right: 8px; top: -71px; width: 106px; height: 80px; }
+  .row.now .r-name { font-size: 32px; margin-top: 4px; }
+  .row.now .r-amt .n { font-size: 54px; }
+  .row.now .st { color: var(--color-ink); }
+  .now-act { grid-column: 1 / -1; display: grid; grid-template-columns: 96px 1fr; column-gap: 14px; align-items: center; margin-top: 14px; border-top: var(--hairline) solid var(--color-ink); padding-top: 8px; }
+  .now-act .cb { width: 64px; height: 64px; justify-self: center; } .now-act .cb svg { width: 60px; height: 60px; }
+  .now-act b { font: 900 25px var(--font-display); display: block; }
+  .now-act .lnk + .lnk { margin-left: 18px; }
+  .t-end { padding: 20px 20px 40px 86px; border-top: var(--hairline) solid var(--color-ink); position: relative; background: var(--color-surface); color: var(--color-ink-soft); }
+  .t-end .it { display: block; color: var(--color-ink); font-size: 20px; }
+
+  /* ---------- Journal ---------- */
+  .j-mast { position: relative; padding: 4px 20px 28px; text-align: center; border-bottom: var(--rule) solid var(--color-ink); }
+  .j-issue { display: flex; justify-content: space-between; }
+  .j-title { font: 900 70px/1 var(--font-display); letter-spacing: .02em; margin-top: 46px; }
+  .j-kick { margin-top: 16px; }
+  .j-about { font: 400 21px/1.6 var(--font-display); max-width: 310px; margin: 22px auto 0; }
+  .j-about b { font-weight: 900; font-size: 30px; line-height: 1; font-variant-numeric: lining-nums; }
+  .j-edit { margin-top: 6px; color: var(--color-ink-soft); }
+  .j-mast .illo { position: absolute; right: -34px; top: 20px; width: 118px; height: 129px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-h h2 { font: 900 30px/1.2 var(--font-display); }
+  .j-week { padding: 22px 20px 20px; border-bottom: var(--hairline) solid var(--color-ink); }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; text-align: center; }
+  .days li { padding: 4px 0 6px; }
+  .days .wd { font-size: 15px; color: var(--color-ink-soft); display: block; }
+  .days .dn { font: 400 31px/1.15 var(--font-display); font-variant-numeric: lining-nums; display: block; }
+  .days svg { width: 26px; height: 26px; margin: 6px auto 0; }
+  .days .today { border-top: 5px solid var(--color-ink); margin-top: -5px; }
+  .days .today .dn { font-weight: 900; } .days .today .wd { color: var(--color-ink); }
+  .legend { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 4px; margin-top: 12px; font-size: 14px; color: var(--color-ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .legend svg { width: 15px; height: 15px; }
+  .j-list { padding-top: 22px; }
+  .j-list .sec-h { padding: 0 20px; }
+  .feat { display: grid; grid-template-columns: 1fr 158px; column-gap: 12px; margin-top: 12px; padding-left: 20px; border-top: var(--hairline) solid var(--color-ink); }
+  .feat .no { font: 900 104px/.86 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.04em; margin: 22px 0 0 -4px; }
+  .feat h3 { font: 900 36px/1.15 var(--font-display); margin-top: 12px; }
+  .feat p { margin-top: 4px; line-height: 1.45; }
+  .feat img { width: 158px; height: 268px; object-fit: cover; object-position: 50% 62%; }
+  .li { display: grid; grid-template-columns: 72px 1fr 48px; align-items: center; padding: 14px 0 14px 20px; border-top: var(--hairline) solid var(--color-line-soft); min-height: 92px; }
+  .li:first-of-type { border-top-color: var(--color-ink); }
+  .li .no { font: 400 46px/1 var(--font-display); font-variant-numeric: lining-nums; }
+  .li h3 { font: 900 24px/1.2 var(--font-display); }
+  .li p { line-height: 1.4; }
+  .li img { width: 48px; height: 64px; object-fit: cover; }
+  .j-add { padding: 4px 20px 12px 92px; border-top: var(--hairline) solid var(--color-line-soft); }
+  .j-note { position: relative; background: var(--color-blue); padding: 24px 20px 104px; }
+  .no-illo .j-note { padding-bottom: 34px; }
+  .j-note blockquote { margin: 12px 0 0; font: 700 25px/1.5 var(--font-display); max-width: 330px; }
+  .j-note .sig { margin-top: 12px; }
+
+  /* ---------- Article ---------- */
+  .a-nav { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; min-height: var(--tap); }
+  .a-top { padding: 22px 20px 0; text-align: center; }
+  .a-title { font: 900 58px/1.1 var(--font-display); margin-top: 16px; letter-spacing: .01em; }
+  .a-meta { margin-top: 18px; color: var(--color-ink-soft); }
+  .a-stand { font: 400 22px/1.6 var(--font-display); padding: 22px 26px 0; text-align: center; }
+  .a-photo { position: relative; height: 330px; background: var(--color-pink); overflow: hidden; margin-top: 30px; }
+  .a-photo img { position: absolute; right: -34px; top: -56px; width: 236px; height: 425px; }
+  .a-stat { position: absolute; left: 20px; bottom: 20px; width: 170px; }
+  .a-stat .n { font: 900 66px/.95 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.03em; display: block; }
+  .a-stat .st { color: var(--color-ink); }
+  .a-sec { padding: 30px 20px 0; }
+  .a-sec h2 { display: grid; grid-template-columns: 62px 1fr; align-items: end; border-bottom: var(--hairline) solid var(--color-ink); padding-bottom: 10px; }
+  .a-sec h2 .num { font: 400 62px/.85 var(--font-display); }
+  .a-sec h2 span + span { font: 900 29px/1.2 var(--font-display); }
+  .a-sec p { margin-top: 14px; line-height: 1.75; }
+  .a-sec .src { color: var(--color-ink-soft); font-size: 15px; }
+  .a-fig { margin: 20px -20px 0; padding: 14px 12px 0; border-top: var(--hairline) solid var(--color-line-soft); border-bottom: var(--hairline) solid var(--color-line-soft); }
+  .a-fig svg { width: 100%; height: auto; }
+  .a-fig figcaption { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 4px 8px 16px; line-height: 1.45; }
+  .a-fig figcaption b { font: 900 19px var(--font-display); display: block; }
+  .a-next { margin: 30px 0 0; padding: 18px 20px 40px; border-top: var(--rule) solid var(--color-ink); display: flex; justify-content: space-between; align-items: baseline; }
+  .a-next b { font: 900 23px var(--font-display); }
+
+  /* ---------- Test and references ---------- */
+  .test { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 24px; }
+  .pair { display: flex; gap: 22px; }
+  .slot { zoom: .62; }
+  .slot-lab { font: 600 13px var(--font-ui); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+  .eval { margin-top: 18px; max-width: 62ch; }
+  .eval p + p { margin-top: 6px; }
+  .refs { margin-top: 18px; }
+  .refs li { display: grid; grid-template-columns: 190px 1fr; gap: 20px; padding: 12px 0; border-top: var(--hairline) solid var(--color-line-soft); }
+  .refs b { font: 900 18px var(--font-display); }
+</style>
+</head>
+<body>
+
+<!-- Shared drawing parts. The sheep is built from one wool shape and one face, then posed. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pen" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pen-s" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="1" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- pencil grain, only on the one coloured detail -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="2" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.6" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in"/>
+    </filter>
+
+    <path id="s-wool" class="d w" d="M30 50 q-8 -10 4 -16 q2 -12 16 -9 q8 -10 20 -3 q12 -6 18 5 q12 1 9 13 q8 9 -2 16 q1 11 -12 10 q-8 8 -18 2 q-10 7 -19 -1 q-13 2 -13 -9 q-9 -3 -3 -8 z"/>
+    <g id="s-skull">
+      <path class="d w" d="M-9 -4 q-11 -2 -14 5 q7 4 14 -1"/>
+      <path class="d w" d="M9 -4 q11 -2 14 5 q-7 4 -14 -1"/>
+      <path class="d w" d="M0 -13 q10 0 11 11 q1 13 -10 15 q-12 1 -12 -13 q0 -12 11 -13 z"/>
+      <path class="d w" d="M-7 -10 q-3 -6 3 -7 q3 -5 8 -1 q6 0 3 7"/>
+    </g>
+    <g id="s-head">
+      <use href="#s-skull"/>
+      <circle class="k" cx="-4.2" cy="-1" r="1.35"/><circle class="k" cx="5" cy="-1.2" r="1.35"/>
+      <path class="d" d="M-1 6 h3.6"/>
+    </g>
+    <g id="s-walk">
+      <path class="d" d="M25 46 q-8 -3 -7 4 q1 5 6 2"/>
+      <path class="d" d="M40 66 l-2 22 l5 0 M51 68 l0 21 l5 0 M74 68 l1 21 l5 0 M84 66 l3 22 l5 0"/>
+      <use href="#s-wool"/>
+      <use href="#s-head" transform="translate(93 37) rotate(4)"/>
+    </g>
+
+    <!-- POSE: waiting. Sits on the date with a cup. -->
+    <g id="pose-wait">
+      <path class="d" d="M100 78 q10 -3 9 4 q-1 5 -7 3"/>
+      <use href="#s-wool" transform="translate(5 30)"/>
+      <path class="halo" d="M50 95 q-3 20 0 40 l-7 1"/><path class="d" d="M50 95 q-3 20 0 40 l-7 1"/>
+      <path class="halo" d="M72 96 q4 18 1 38 l7 2"/><path class="d" d="M72 96 q4 18 1 38 l7 2"/>
+      <path class="d" d="M84 76 q9 6 17 -2"/>
+      <path class="d c-butter" filter="url(#grain)" d="M97 60 l2 14 h10 l2 -14 z"/>
+      <path class="d" d="M97 60 l2 14 h10 l2 -14 z M111 63 q6 1 1 7 M101 54 q-3 -4 0 -8 M106 55 q3 -4 0 -9"/>
+      <use href="#s-head" transform="translate(46 50) rotate(-5)"/>
+      <g class="d" transform="translate(4 4) scale(1.15)"><path d="M5 3 h13 l.5 9 h-13.5 z M5 7.5 h13 M2 17 h20 M12 12 v12 M27 3 v12 M27 20 v.6"/></g>
+    </g>
+    <!-- POSE: peeking over the top edge of whatever is due now. y=60 is that edge. -->
+    <g id="pose-peek">
+      <path class="d w" d="M14 60 q-7 -14 6 -20 q4 -13 18 -10 q12 -7 21 4 q13 2 9 16 q5 5 1 10"/>
+      <use href="#s-head" transform="translate(42 43) rotate(3)"/>
+      <path class="d w" d="M17 54 v8 q0 5 5 5 q5 0 5 -5 v-8 M57 54 v8 q0 5 5 5 q5 0 5 -5 v-8"/>
+    </g>
+    <!-- POSE: reading. Leans an elbow on a headline. -->
+    <g id="pose-read">
+      <path class="d" d="M58 84 q4 16 10 30 l7 -1 M76 82 q6 16 14 28 l7 -2"/>
+      <g transform="rotate(-12 60 66)"><use href="#s-wool" transform="translate(9 24) scale(.9)"/></g>
+      <path class="d" d="M92 50 q8 -4 9 3 q0 5 -6 4"/>
+      <path class="d" d="M38 64 q-14 3 -26 -3 l-4 3"/>
+      <path class="d" d="M44 72 q-8 9 -17 7"/>
+      <path class="d c-blue" filter="url(#grain)" d="M12 72 l15 -3 l2 12 l-15 3 z"/>
+      <path class="d" d="M12 72 l15 -3 l2 12 l-15 3 z M19.5 70.5 l2 12"/>
+      <use href="#s-head" transform="translate(36 42) rotate(-16)"/>
+    </g>
+    <!-- POSE: lifting. Holds the tab indicator overhead. -->
+    <g id="pose-lift">
+      <path class="bar" d="M16 12 l88 -2"/>
+      <path class="d" d="M40 54 q-11 -18 -13 -40 M80 54 q10 -18 13 -42"/>
+      <path class="d" d="M48 84 v12 h-5 M70 84 v12 h5"/>
+      <use href="#s-wool" transform="translate(8 28) scale(.85)"/>
+      <use href="#s-head" transform="translate(58 52)"/>
+      <path class="d c-blue" filter="url(#grain)" d="M47.5 44.5 q10.5 -5 21.5 -.5 l.5 4.5 q-11 -4.5 -22 .5 z"/>
+      <path class="d" d="M47.5 44.5 q10.5 -5 21.5 -.5 l.5 4.5 q-11 -4.5 -22 .5 z"/>
+    </g>
+    <!-- POSE: noting. Has just drawn the tick. -->
+    <g id="pose-note">
+      <use href="#s-walk"/>
+      <path class="d" d="M100 52 q8 2 12 -4"/>
+      <path class="d c-butter" filter="url(#grain)" d="M107 26 l8 -3 l17 48 l-8 3 z"/>
+      <path class="d w" d="M124 74 l8 -3 l0 12 z"/>
+      <path class="d" d="M107 26 l8 -3 l17 48 l-8 3 z"/>
+      <path class="d" d="M131 90 l5 6 l12 -17"/>
+    </g>
+    <!-- POSE: asleep. The day is done. -->
+    <g id="pose-sleep">
+      <path class="d" d="M70 76 l-5 6 M92 76 l5 6"/>
+      <use href="#s-wool" transform="translate(22 14)"/>
+      <path class="d c-sage" filter="url(#grain)" d="M12 76 q2 -9 21 -8 q19 0 21 8 q-2 8 -21 7 q-19 0 -21 -7 z"/>
+      <path class="d" d="M12 76 q2 -9 21 -8 q19 0 21 8 q-2 8 -21 7 q-19 0 -21 -7 z"/>
+      <g transform="translate(36 64) rotate(-24)"><use href="#s-skull"/><path class="d" d="M-6 -1 h4 M3 -1 h4 M-1 6 h3"/></g>
+      <path class="d" d="M112 20 h7 l-7 8 h7 M126 8 h5 l-5 6 h5 M136 0 h3.5 l-3.5 4 h3.5"/>
+    </g>
+
+    <!-- Checkbox states and day marks: the same pen, no colour -->
+    <g id="cb-empty"><path class="d w" d="M8.5 9.5 l26.5 -1 l1 26.5 l-27 .5 z"/></g>
+    <g id="cb-ticked"><use href="#cb-empty"/><path class="d" style="stroke-width:2.6px" d="M14 21 l7.5 9 l19 -27"/></g>
+    <g id="cb-skipped"><use href="#cb-empty"/><path class="d" style="stroke-width:2.2px" d="M15 22.5 l14.5 -.5"/></g>
+    <g id="cb-unsure"><use href="#cb-empty"/><path class="d" style="stroke-width:2.2px" d="M17 17.5 q0 -5.5 5.5 -5.5 q5.5 0 5 5 q-.5 3.5 -5 5.5 v3 M22.5 31 v.7"/></g>
+    <g id="dm-full"><circle class="d" style="fill:#141414" cx="12" cy="12" r="8.5"/></g>
+    <g id="dm-part"><path class="k" d="M12 3.5 a8.5 8.5 0 0 0 0 17 z"/><circle class="d" cx="12" cy="12" r="8.5"/></g>
+    <g id="dm-skip"><circle class="d" cx="12" cy="12" r="8.5"/><path class="d" d="M7.5 12 h9"/></g>
+    <g id="dm-none"><circle class="d" style="stroke-dasharray:.1 4.2" cx="12" cy="12" r="8.5"/></g>
+    <g id="dm-off"><path class="d" d="M8 12 h8"/></g>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <header class="doc-h">
+    <h1>Pen-line editorial</h1>
+    <p>Visual system for Today and Journal. All data shown is sample data.</p>
+  </header>
+
+  <!-- ================= 1. SYSTEM STRIP ================= -->
+  <section class="sec">
+    <h2>1. The system <i>white paper, black pen, one coloured detail</i></h2>
+    <div class="strip">
+      <div class="s-pal">
+        <p class="cap">Palette</p>
+        <ul class="sw">
+          <li><span style="background:#FFFFFF"></span><b>#FFFFFF</b>Surface. <em>Every screen.</em></li>
+          <li><span style="background:#141414"></span><b>#141414</b>Ink. <em>All text, all lines. 18:1.</em></li>
+          <li><span style="background:#F6DC6A"></span><b>#F6DC6A</b>Butter. <em>Today: what is due now. Ink on it 13:1.</em></li>
+          <li><span style="background:#7C9CEB"></span><b>#7C9CEB</b>Cornflower. <em>Journal: the family note. Ink on it 6.8:1.</em></li>
+          <li><span style="background:#F7A8CE"></span><b>#F7A8CE</b>Bubblegum. <em>Articles: the opening photo. Ink on it 10:1.</em></li>
+          <li><span style="background:#A9BF9B"></span><b>#A9BF9B</b>Sage. <em>Occasional: rest and done. Ink on it 9:1.</em></li>
+        </ul>
+        <p class="spec-lab">Accents are fills behind ink text or a drawn detail. No accent is ever a text colour (white on cornflower is only 2.7:1). Meta text is #55534E (7.7:1). Soft hairline #D8D5CD is for lines only.</p>
+      </div>
+      <div class="s-rule">
+        <p class="cap">Line and colour rule</p>
+        <p class="rule-line">Everything is white with a thin black line; each view gets one coloured thing, and each drawing gets one coloured detail.</p>
+        <p>Flat surfaces, 0 radius, no shadows. Structure comes from a 1.5px rule, a 1px hairline and type size. The pen line is 1.6px with round caps and a slight wobble.</p>
+      </div>
+      <div class="s-type">
+        <p class="cap">Type</p>
+        <div class="spec">
+          <span class="big">22</span>
+          <p class="hd">鱼油，到底在补什么？</p>
+          <p class="bd">正文 17px，行距 1.5。给心脏和血管用的好油脂，随早餐吃。</p>
+          <p class="mt"><span class="sp">下一次提醒</span><span class="it">Vol. 1 — No. 12</span><span class="st ok">已核对</span></p>
+        </div>
+        <p class="spec-lab"><b>Display</b> "Iowan Old Style", "Songti SC", Georgia, serif: weight 900 for dates, times, headlines and amounts, 400 for index numerals. <b>UI and body</b> -apple-system, "PingFang SC": 17px minimum for anything read as a sentence. <b>Meta</b> 14px letter-spaced sans, or 16px italic serif for Latin and numerals only (Chinese is never slanted).</p>
+      </div>
+      <div class="s-marks">
+        <p class="cap">Amount status</p>
+        <div class="marks three" style="font-size:17px">
+          <div><span class="st ok">已核对</span><small>Confirmed: solid underline</small></div>
+          <div><span class="st un">未核对</span><small>Unverified: dotted, amount turns light</small></div>
+          <div><span class="st sm">示例</span><small>Sample: bracketed</small></div>
+        </div>
+        <p class="cap">Checkbox, 44px target</p>
+        <div class="marks">
+          <div><svg class="mark" width="44" height="44" viewBox="0 0 44 44"><use href="#cb-empty"/></svg><small>Empty</small></div>
+          <div><svg class="mark" width="44" height="44" viewBox="0 0 44 44"><use href="#cb-ticked"/></svg><small>吃了</small></div>
+          <div><svg class="mark" width="44" height="44" viewBox="0 0 44 44"><use href="#cb-skipped"/></svg><small>这次没吃</small></div>
+          <div><svg class="mark" width="44" height="44" viewBox="0 0 44 44"><use href="#cb-unsure"/></svg><small>不确定</small></div>
+        </div>
+      </div>
+      <div class="s-sheep">
+        <p class="cap">The sheep: 慢慢 (Manman). Unhurried, takes the routine seriously, never in a hurry about you.</p>
+        <ul class="poses">
+          <li><svg class="pose" viewBox="0 0 140 150"><use href="#pose-wait"/></svg><b>等</b><small>Waiting. Sits on the date until breakfast is recorded.</small></li>
+          <li><svg class="pose" viewBox="0 0 90 70"><use href="#pose-peek"/><path class="d" d="M2 60 h86"/></svg><b>探</b><small>Peeking. Hangs over the edge of whatever is due now.</small></li>
+          <li><svg class="pose" viewBox="0 0 150 100"><use href="#pose-note"/></svg><b>记</b><small>Noting. For a second after a box is ticked.</small></li>
+          <li><svg class="pose" viewBox="0 0 110 120"><use href="#pose-read"/></svg><b>读</b><small>Reading. Leans on the Journal masthead.</small></li>
+          <li><svg class="pose" viewBox="0 0 120 100"><use href="#pose-lift"/></svg><b>举</b><small>Lifting. Holds the tab indicator.</small></li>
+          <li><svg class="pose" viewBox="0 0 150 90"><use href="#pose-sleep"/></svg><b>睡</b><small>Asleep. When today is all recorded.</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2 + 3. SCREENS ================= -->
+  <section class="sec">
+    <h2>2 and 3. The screens <i>390pt wide, shown full length</i></h2>
+    <p class="note">Morning of a sample day, 08:41. Fish oil is recorded, the multivitamin is due, two are still ahead. Today owns butter, Journal owns cornflower, an article owns bubblegum.</p>
+
+    <div class="stage">
+
+      <!-- ---------- TODAY ---------- -->
+      <div class="col">
+        <p class="cap">Today · 今天</p>
+        <article class="phone" id="today">
+          <div class="statusbar"><span>08:41</span><span class="st sm">示例数据</span></div>
+          <header class="t-head">
+            <div class="t-meta"><span class="sp">十二月</span><span class="it">Tuesday, 2026</span></div>
+            <div class="t-date">
+              <span class="big">22</span>
+              <span class="wk">星期二</span>
+            </div>
+            <svg class="illo" viewBox="0 0 140 150" aria-hidden="true"><use href="#pose-wait"/></svg>
+            <div class="t-greet">
+              <h1 class="greet">妈，早饭<br>吃过了吗？</h1>
+              <p class="nx"><span class="sp">下一次提醒</span><span class="num">15:30</span></p>
+            </div>
+            <p class="t-sub">鱼油记好了。还有一样也是随早餐的。</p>
+          </header>
+
+          <section class="tl">
+            <div class="p-head"><span class="p-time">08:30</span><span class="p-name">随早餐</span><span class="it p-count">1 / 2</span></div>
+
+            <div class="row done">
+              <img class="ph" src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子">
+              <div>
+                <h3 class="r-name">鱼油</h3>
+                <p class="r-why">补 Omega-3，身体自己造不了的好油脂。</p>
+                <p class="r-amt"><span class="n">2</span>粒<span>随餐吃</span><span class="st ok">已核对</span></p>
+              </div>
+              <div>
+                <button class="cb" aria-label="鱼油，已记下"><svg class="mark" viewBox="0 0 44 44"><use href="#cb-ticked"/></svg></button>
+                <p class="r-at">08:34</p>
+              </div>
+            </div>
+
+            <div class="row now">
+              <svg class="illo" viewBox="0 0 90 68" aria-hidden="true"><use href="#pose-peek"/></svg>
+              <img class="ph" src="../../public/assets/supplements/multivitamin.jpg" alt="综合维生素的瓶子">
+              <div>
+                <span class="sp">现在</span>
+                <h3 class="r-name">综合维生素</h3>
+                <p class="r-why">把饭菜里可能缺的补齐一点。</p>
+                <p class="r-amt"><span class="n">1</span>片<span>随餐吃</span><span class="st ok">已核对</span></p>
+              </div>
+              <div class="now-act">
+                <button class="cb" aria-label="综合维生素，吃了"><svg class="mark" viewBox="0 0 44 44"><use href="#cb-empty"/></svg></button>
+                <div>
+                  <b>吃了，记一下</b>
+                  <a class="lnk">过会儿再提醒</a><a class="lnk">不确定吃没吃</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-head" style="margin-top:0;border-top:0"><span class="p-time">15:30</span><span class="p-name">下午</span><span class="it p-count">1</span></div>
+            <div class="row">
+              <img class="ph" src="../../public/assets/supplements/theanine.jpg" alt="茶氨酸的瓶子">
+              <div>
+                <h3 class="r-name">茶氨酸</h3>
+                <p class="r-why">茶里的氨基酸，可能影响大脑信号。</p>
+                <p class="r-amt soft"><span class="r-src">资料上写的，还没对过瓶身</span><span class="n">1</span>粒<span>空腹</span><span class="st un">未核对</span></p>
+              </div>
+              <button class="cb" aria-label="茶氨酸，还没记"><svg class="mark" viewBox="0 0 44 44"><use href="#cb-empty"/></svg></button>
+            </div>
+
+            <div class="p-head"><span class="p-time">19:00</span><span class="p-name">晚饭后</span><span class="it p-count">1</span></div>
+            <div class="row">
+              <img class="ph" src="../../public/assets/supplements/magnesium.jpg" alt="镁的瓶子">
+              <div>
+                <h3 class="r-name">镁</h3>
+                <p class="r-why">肌肉和神经放松时要用到它。</p>
+                <p class="r-amt soft"><span class="n">3</span>粒<span>随餐吃</span><span class="st sm">示例</span></p>
+              </div>
+              <button class="cb" aria-label="镁，还没记"><svg class="mark" viewBox="0 0 44 44"><use href="#cb-empty"/></svg></button>
+            </div>
+
+            <div class="t-end"><span class="it">4 样，3 个时间。</span>今天就这些。没记的不算漏，想起来再记。</div>
+          </section>
+
+          <nav class="tabbar"><span class="tab on">今天</span><span class="tab">我的手记</span></nav>
+        </article>
+      </div>
+
+      <!-- ---------- JOURNAL ---------- -->
+      <div class="col">
+        <p class="cap">Journal · 我的手记 (index)</p>
+        <article class="phone" id="journal">
+          <div class="statusbar"><span>08:41</span><span class="st sm">示例数据</span></div>
+          <header class="j-mast">
+            <div class="j-issue"><span class="it">Vol. 1</span><span class="it">No. 12 — 2026</span></div>
+            <h1 class="j-title">我的手记</h1>
+            <svg class="illo" viewBox="0 0 110 120" aria-hidden="true"><use href="#pose-read"/></svg>
+            <p class="sp j-kick">吃什么 · 为什么 · 怎么吃</p>
+            <p class="j-about">我，五十八岁。每天吃 <b>4</b> 样，分 <b>3</b> 次。早饭八点，晚饭六点半，不喝咖啡。</p>
+            <p class="j-edit"><a class="lnk">改一改关于我</a></p>
+          </header>
+
+          <section class="j-week">
+            <div class="sec-h"><h2>这一周</h2><span class="it">12.16 — 12.22</span></div>
+            <ul class="days">
+              <li><span class="wd">三</span><span class="dn">16</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-full"/></svg></li>
+              <li><span class="wd">四</span><span class="dn">17</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-skip"/></svg></li>
+              <li><span class="wd">五</span><span class="dn">18</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-part"/></svg></li>
+              <li><span class="wd">六</span><span class="dn">19</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-none"/></svg></li>
+              <li><span class="wd">日</span><span class="dn">20</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-off"/></svg></li>
+              <li><span class="wd">一</span><span class="dn">21</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-full"/></svg></li>
+              <li class="today"><span class="wd">今天</span><span class="dn">22</span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-part"/></svg></li>
+            </ul>
+            <p class="legend">
+              <span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-full"/></svg>都记了</span>
+              <span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-part"/></svg>记了几样</span>
+              <span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-skip"/></svg>没吃</span>
+              <span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-none"/></svg>没记</span>
+              <span><svg class="mark" viewBox="0 0 24 24"><use href="#dm-off"/></svg>没安排</span>
+            </p>
+          </section>
+
+          <section class="j-list">
+            <div class="sec-h"><h2>我的补剂</h2><span class="it">4 样</span></div>
+            <div class="feat">
+              <div>
+                <p class="no">01</p>
+                <h3>鱼油</h3>
+                <p>到底在补什么？为什么要随餐吃？</p>
+                <a class="lnk">读这一篇</a>
+              </div>
+              <img src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子">
+            </div>
+            <div class="li"><span class="no">02</span><div><h3>综合维生素</h3><p>饭菜里可能缺的，补齐一点。</p></div><img src="../../public/assets/supplements/multivitamin.jpg" alt=""></div>
+            <div class="li"><span class="no">03</span><div><h3>茶氨酸</h3><p>茶叶里的成分。<span class="st un">用量未核对</span></p></div><img src="../../public/assets/supplements/theanine.jpg" alt=""></div>
+            <div class="li"><span class="no">04</span><div><h3>镁</h3><p>晚饭后的那一样。<span class="st sm">示例</span></p></div><img src="../../public/assets/supplements/magnesium.jpg" alt=""></div>
+            <p class="j-add"><a class="lnk">添加一样</a></p>
+          </section>
+
+          <section class="j-note">
+            <div class="sec-h"><span class="sp">家人的话</span><span class="it">12.20</span></div>
+            <blockquote>妈，镁是晚饭后吃的，别和早上的弄混啦。周末视频。</blockquote>
+            <p class="sig">女儿留的</p>
+          </section>
+
+          <nav class="tabbar lifted">
+            <span class="tab">今天</span><span class="tab on">我的手记</span>
+            <svg class="illo" viewBox="0 0 120 100" aria-hidden="true"><use href="#pose-lift"/></svg>
+          </nav>
+        </article>
+      </div>
+
+      <!-- ---------- ARTICLE ---------- -->
+      <div class="col">
+        <p class="cap">Journal · article opening (鱼油)</p>
+        <article class="phone" id="article">
+          <div class="statusbar"><span>08:41</span><span class="st sm">示例内容</span></div>
+          <div class="a-nav"><a class="lnk" style="text-decoration:none">‹ 我的手记</a><span class="it">01 / 04</span></div>
+          <header class="a-top">
+            <p class="sp">我的补剂 · 第一篇</p>
+            <h1 class="a-title">鱼油，<br>到底在<br>补什么？</h1>
+            <p class="a-meta"><span class="it">3 min</span> · 来源 2 条 · 待药师看过</p>
+          </header>
+          <p class="a-stand">它补的是一种身体自己造不了的油脂。有没有用、适不适合你，这篇陪你弄明白，再带着问题去问药师。</p>
+
+          <div class="a-photo">
+            <img src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子，瓶盖开着">
+            <p class="a-stat"><span class="n">1280</span>毫克 Omega-3<br>每 2 粒，瓶身上写的<br><span class="st sm">示例</span></p>
+          </div>
+
+          <section class="a-sec">
+            <h2><span class="num">1</span><span>它是什么</span></h2>
+            <p>鱼油里要紧的是 Omega-3：一类身体需要、却没法自己合成的脂肪酸，只能从吃的里来，比如深海鱼。</p>
+            <p>你这瓶每 2 粒含 1280 毫克。这是瓶身上的数字，不是给你定的量。</p>
+          </section>
+
+          <section class="a-sec">
+            <h2><span class="num">2</span><span>为什么随餐吃</span></h2>
+            <figure class="a-fig">
+              <svg class="illo" viewBox="0 0 350 152" role="img" aria-label="左：空腹时门关着，小羊驮着胶囊在门外等。右：饭碗先进门，门开了，小羊驮着胶囊跟进去。">
+                <!-- panel 1: empty stomach, the door stays shut -->
+                <path class="d" d="M10 12 l5 -5 v19"/>
+                <path class="d" d="M4 142 q80 -2 152 1"/>
+                <path class="d w" d="M112 142 v-80 q0 -3 3 -3 h30 q3 0 3 3 v80"/>
+                <circle class="k" cx="119" cy="104" r="1.8"/>
+                <use href="#s-walk" transform="translate(-14 62) scale(.9)"/>
+                <rect class="d c-pink" filter="url(#grain)" x="18" y="69" width="32" height="13" rx="6.5" transform="rotate(-7 34 75)"/>
+                <rect class="d" x="18" y="69" width="32" height="13" rx="6.5" transform="rotate(-7 34 75)"/>
+                <circle class="k" cx="88" cy="76" r="1.2"/><circle class="k" cx="95" cy="73" r="1.2"/><circle class="k" cx="102" cy="70" r="1.2"/>
+                <!-- panel 2: with a meal, the bowl opens the door and the capsule follows -->
+                <path class="d" d="M190 10 q6 -7 11 -1 q3 5 -10 17 h13"/>
+                <path class="d" d="M186 142 q80 2 160 -1"/>
+                <path class="d w" d="M306 142 v-80 q0 -3 3 -3 h30 q3 0 3 3 v80"/>
+                <path class="d w" d="M306 60 l-13 10 v78 l13 -6"/>
+                <path class="d" d="M268 134 v8 h-4 M284 134 v8 h4"/>
+                <path class="d w" d="M259 112 q17 -17 34 0 M258 112 h36 q-2 22 -18 22 q-16 0 -18 -22 z"/>
+                <path class="d" d="M270 96 q-3 -4 0 -8 M279 94 q3 -4 0 -9"/>
+                <use href="#s-walk" transform="translate(156 62) scale(.9)"/>
+                <rect class="d c-pink" filter="url(#grain)" x="188" y="69" width="32" height="13" rx="6.5" transform="rotate(-7 204 75)"/>
+                <rect class="d" x="188" y="69" width="32" height="13" rx="6.5" transform="rotate(-7 204 75)"/>
+                <path class="d" d="M160 104 h10 M157 114 h12"/>
+              </svg>
+              <figcaption>
+                <span><b>空腹</b>门开得小，油在外面等。</span>
+                <span><b>随餐</b>饭菜把门叫开，油跟着进去。</span>
+              </figcaption>
+            </figure>
+            <p>鱼油是油。吃饭时，身体才会放出消化油脂的胆汁和酶，鱼油这时候进来，更容易被吸收。</p>
+            <p class="src">来源：示例文字，待补出处。</p>
+          </section>
+
+          <div class="a-next"><b>3　有没有用</b><span class="it">next</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. NO-ILLUSTRATION TEST ================= -->
+  <section class="sec">
+    <h2>4. The same two screens without the drawings <i>does the layout stand on type alone?</i></h2>
+    <div class="test">
+      <div>
+        <div class="pair">
+          <div><p class="slot-lab">Today, with</p><div class="slot" data-slot="today-on"></div></div>
+          <div><p class="slot-lab">Today, without</p><div class="slot" data-slot="today-off"></div></div>
+        </div>
+        <div class="eval">
+          <p><b>Holds.</b> The 250px date, the greeting and the butter band still make a composition; what is lost is warmth and the sense that someone is waiting with you, and the two afternoon rows read plainer.</p>
+          <p><b>Changed because of the test:</b> the weekday became a vertical line beside the date and the next reminder moved to the bottom right of the greeting, so the header is complete without the sheep; "now" is a full-bleed band with a larger photo and numeral instead of depending on the peeking sheep; the space above the date closes when there is no drawing.</p>
+        </div>
+      </div>
+      <div>
+        <div class="pair">
+          <div><p class="slot-lab">Journal, with</p><div class="slot" data-slot="journal-on"></div></div>
+          <div><p class="slot-lab">Journal, without</p><div class="slot" data-slot="journal-off"></div></div>
+        </div>
+        <div class="eval">
+          <p><b>Holds, after two fixes.</b> The masthead, the numerals 01 to 04 and the cropped bottle carry it. The first version failed in two places: the tab bar had no indicator once the sheep was gone, and the family note kept an empty third.</p>
+          <p><b>Changed because of the test:</b> the indicator returns to the tab bar and the note closes to its text when there is no drawing; the masthead got the issue line and the spaced kicker so its top right is not a hole. Still the weakest part either way: rows 02 to 04 are the most conventional thing on the screen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. REFERENCES ================= -->
+  <section class="sec">
+    <h2>5. What came from each reference</h2>
+    <ul class="refs">
+      <li><b>Graphic energy</b><span>Took: display type as the composition (the 250px date), a character that sits on and overlaps the type, one flat saturated block running edge to edge. Did not copy: the pixel typeface, the green and hot-pink scheme, the dinosaur, the skateboard, the repeated word bands.</span></li>
+      <li><b>Editorial</b><span>Took: the centred masthead and headline, mixed serif weights, small italic meta lines, numerals as objects (01, 1280), a photo cropped off the frame. Did not copy: the rounded card grid, the round "Join" button, the grey canvas, the watercolour illustration.</span></li>
+      <li><b>Rainy Day</b><span>Took: the thin wobbly black pen, white shapes, one coloured detail per drawing, dot eyes, a few hand-drawn marks, a character that uses its surroundings. Did not copy: any of its characters, the rain, the lettering, its compositions. The sheep is new.</span></li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  // Section 4 reuses the exact markup of the two screens, once as is and once with every drawing removed.
+  for (const id of ["today", "journal"]) {
+    const src = document.getElementById(id);
+    for (const off of [false, true]) {
+      const copy = src.cloneNode(true);
+      copy.removeAttribute("id");
+      if (off) copy.classList.add("no-illo");
+      document.querySelector('[data-slot="' + id + (off ? "-off" : "-on") + '"]').append(copy);
+    }
+  }
+</script>
+</body>
+</html>
