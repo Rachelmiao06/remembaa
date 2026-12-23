@@ -26,9 +26,10 @@ function Fold({ title, open, children, className = "" }: { title: string; open?:
 
 /** The bottles a finding is about, standing on one line. */
 function Bottles({ s, ids, small }: { s: State; ids: string[]; small?: boolean }) {
-  const box = small ? "h-[3.5rem]! w-[2.5rem]!" : ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!";
+  /* Up to five share one row and shrink together on a narrow phone. */
+  const box = (ids.length > 5 ? "" : "min-w-0 shrink! ") + (small ? "h-[3.5rem]! w-[2.5rem]!" : ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!");
   return (
-    <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+    <div className={`flex min-w-0 items-end gap-x-3 gap-y-2 ${ids.length > 5 ? "flex-wrap" : ""}`}>
       {ids.map((id) => (isKnown(id) ? <ProductSlot key={id} id={id} alt={s.items[id].name} className={box} /> : <NoPicture key={id} className={box} />))}
     </div>
   );
