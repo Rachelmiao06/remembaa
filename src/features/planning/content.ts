@@ -3,9 +3,9 @@
 export const BACK = "‹ 返回";
 
 export const PLAN = {
-  head: "长期服用计划",
+  head: "服用计划",
   so: "已服用",
-  now: "计划",
+  now: "服用日程",
   why: "服用原因",
   empty: "未填写",
   unset: "未设置",
@@ -17,8 +17,8 @@ export const PLAN = {
   promptHead: "建议在下次就诊时询问",
   prompt: (name: string) => `${name}已服用一段时间。可以询问：“按我目前的情况，还适合继续服用吗？”`,
   promptNote: "提醒时间（服用半年后）由应用设定，不是医学建议。",
-  edit: "编辑计划",
-  editNote: "选填。到期仅作提示，不会自动更改服用安排。",
+  edit: "服用原因与咨询日期",
+  editNote: "选填，不会更改服用日程。",
   kind: "计划类型",
   review: "咨询日期",
   reviewHint: "计划咨询医生或药师的日期，并非停用日期。",
@@ -36,7 +36,7 @@ export const PLAN = {
   reviewPassed: (date: string, by: string) => `咨询日期 ${date} 已过（${by}）。可在方便时咨询医生或药师，或更改日期。`,
   endLater: (date: string, by: string) => `计划服用至 ${date}（${by}）。`,
   endSoon: (date: string, by: string) => `计划服用至 ${date}（${by}），即将到期。后续安排请先咨询医生或药师。`,
-  endReached: (date: string, by: string) => `计划结束日期 ${date} 已到（${by}）。服用安排不会自动更改，请与医生商量后更新计划。`,
+  endReached: (date: string, by: string) => `计划结束日期 ${date} 已到（${by}）。后续安排请咨询医生或药师。`,
 } as const;
 
 export const COMBO = {

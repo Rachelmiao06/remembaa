@@ -31,6 +31,7 @@ export const C = {
   doneNext: (time: string) => `明天第一次 ${time}`,
   past: "想起什么，还可以补记或改。",
   future: "先看看安排，到那天再记。",
+  nothingPlanned: "这一天的计划中没有需要服用的补剂。",
   earlier: "稍早",
   allRecorded: "都记了",
   count: (done: number, total: number) => `${done}/${total}`,
@@ -39,6 +40,9 @@ export const C = {
   collapse: (label: string) => `收起${label}`,
   pending: "用量待核对",
   verify: "核对用量",
+  dose: (n: number, unit: string) => `每次 ${n} ${unit}`,
+  /** Never "每次": nobody compared it with the bottle, so it is not an instruction. */
+  unchecked: (n: number, unit: string) => `${n} ${unit} · 待核对`,
   confirmBottle: "先确认瓶身信息",
   /** On the group whose time it is, by the clock and not by where the page is scrolled to. */
   now: "现在",

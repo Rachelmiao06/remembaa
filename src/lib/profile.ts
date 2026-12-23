@@ -54,6 +54,10 @@ export type Profile = {
   plans: Record<string, PlanEdit>;
   /** 近况. Private: never part of a family summary. Read with `contextOf`, written with `contextPatch`. */
   context: PersonalContext;
+  /** When each one was paused by hand, and resumed. Kept from the day this existed; shown in the month, never used to decide a day. */
+  pauses?: Record<string, { from: string; to?: string; /** The day the person wants to be asked about going on. Nothing resumes by itself. */ askOn?: string }[]>;
+  /** Ids of plan notices already put away. */
+  seenNotices?: string[];
   /** 小羊动一动. Absent in data saved before it existed, and until the person chooses: on. Read with `sheepMoves`. */
   sheepMotion?: boolean;
   /** 文字大小. Absent: standard. Read with `textScale`. */

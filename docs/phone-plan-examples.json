@@ -1,0 +1,2202 @@
+[
+ {
+  "name": "daily",
+  "expect": "theanine every afternoon",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [
+    {
+     "id": "2026-12-23:morning:due:1",
+     "day": "2026-12-23",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:afternoon:due:1",
+     "day": "2026-12-23",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:evening:due:1",
+     "day": "2026-12-23",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:morning:due:1",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:afternoon:due:1",
+     "day": "2026-12-24",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:evening:due:1",
+     "day": "2026-12-24",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:morning:due:1",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:afternoon:due:1",
+     "day": "2026-12-25",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:evening:due:1",
+     "day": "2026-12-25",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:morning:due:1",
+     "day": "2026-12-26",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:afternoon:due:1",
+     "day": "2026-12-26",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:evening:due:1",
+     "day": "2026-12-26",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:morning:due:1",
+     "day": "2026-12-27",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:afternoon:due:1",
+     "day": "2026-12-27",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:evening:due:1",
+     "day": "2026-12-27",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:morning:due:1",
+     "day": "2026-12-28",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:afternoon:due:1",
+     "day": "2026-12-28",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:evening:due:1",
+     "day": "2026-12-28",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:morning:due:1",
+     "day": "2026-12-29",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:afternoon:due:1",
+     "day": "2026-12-29",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:evening:due:1",
+     "day": "2026-12-29",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    }
+   ],
+   "notices": [],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
+  "name": "cycle 3 on 2 off",
+  "expect": "no theanine on 12-26 and 12-27; pauseStarts on 12-25",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [
+    {
+     "id": "2026-12-23:morning:due:1",
+     "day": "2026-12-23",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:afternoon:due:1",
+     "day": "2026-12-23",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:evening:due:1",
+     "day": "2026-12-23",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:morning:due:1",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:afternoon:due:1",
+     "day": "2026-12-24",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:evening:due:1",
+     "day": "2026-12-24",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:morning:due:1",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:afternoon:due:1",
+     "day": "2026-12-25",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:evening:due:1",
+     "day": "2026-12-25",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:morning:due:1",
+     "day": "2026-12-26",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:evening:due:1",
+     "day": "2026-12-26",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:morning:due:1",
+     "day": "2026-12-27",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:evening:due:1",
+     "day": "2026-12-27",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:morning:due:1",
+     "day": "2026-12-28",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:afternoon:due:1",
+     "day": "2026-12-28",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:evening:due:1",
+     "day": "2026-12-28",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:morning:due:1",
+     "day": "2026-12-29",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:afternoon:due:1",
+     "day": "2026-12-29",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:evening:due:1",
+     "day": "2026-12-29",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    }
+   ],
+   "notices": [
+    {
+     "id": "pauseStarts:theanine:2026-12-25",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "kind": "pauseStarts"
+    }
+   ],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
+  "name": "fixed, ends 12-24",
+  "expect": "no theanine after 12-24; planEnds on 12-24",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [
+    {
+     "id": "2026-12-23:morning:due:1",
+     "day": "2026-12-23",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:afternoon:due:1",
+     "day": "2026-12-23",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:evening:due:1",
+     "day": "2026-12-23",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:morning:due:1",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:afternoon:due:1",
+     "day": "2026-12-24",
+     "time": "15:30",
+     "moment": "afternoon",
+     "label": "下午，两餐之间",
+     "items": [
+      {
+       "id": "theanine",
+       "name": "茶氨酸",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:evening:due:1",
+     "day": "2026-12-24",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:morning:due:1",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:evening:due:1",
+     "day": "2026-12-25",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:morning:due:1",
+     "day": "2026-12-26",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:evening:due:1",
+     "day": "2026-12-26",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:morning:due:1",
+     "day": "2026-12-27",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:evening:due:1",
+     "day": "2026-12-27",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:morning:due:1",
+     "day": "2026-12-28",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:evening:due:1",
+     "day": "2026-12-28",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:morning:due:1",
+     "day": "2026-12-29",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:evening:due:1",
+     "day": "2026-12-29",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    }
+   ],
+   "notices": [
+    {
+     "id": "planEnds:theanine:2026-12-24",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "kind": "planEnds"
+    }
+   ],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
+  "name": "unknown",
+  "expect": "theanine never listed",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [
+    {
+     "id": "2026-12-23:morning:due:1",
+     "day": "2026-12-23",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:evening:due:1",
+     "day": "2026-12-23",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:morning:due:1",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:evening:due:1",
+     "day": "2026-12-24",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:morning:due:1",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:evening:due:1",
+     "day": "2026-12-25",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:morning:due:1",
+     "day": "2026-12-26",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:evening:due:1",
+     "day": "2026-12-26",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:morning:due:1",
+     "day": "2026-12-27",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:evening:due:1",
+     "day": "2026-12-27",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:morning:due:1",
+     "day": "2026-12-28",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:evening:due:1",
+     "day": "2026-12-28",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:morning:due:1",
+     "day": "2026-12-29",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:evening:due:1",
+     "day": "2026-12-29",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    }
+   ],
+   "notices": [],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
+  "name": "no schedule confirmed yet",
+  "expect": "no reminders at all: state is unconfirmed",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [],
+   "notices": [],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ },
+ {
+  "name": "as needed",
+  "expect": "theanine never listed",
+  "plan": {
+   "made": {
+    "date": "2026-12-23",
+    "time": "07:00"
+   },
+   "until": "2026-12-29",
+   "reminders": [
+    {
+     "id": "2026-12-23:morning:due:1",
+     "day": "2026-12-23",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-23:evening:due:1",
+     "day": "2026-12-23",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:morning:due:1",
+     "day": "2026-12-24",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-24:evening:due:1",
+     "day": "2026-12-24",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:morning:due:1",
+     "day": "2026-12-25",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-25:evening:due:1",
+     "day": "2026-12-25",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:morning:due:1",
+     "day": "2026-12-26",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-26:evening:due:1",
+     "day": "2026-12-26",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:morning:due:1",
+     "day": "2026-12-27",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-27:evening:due:1",
+     "day": "2026-12-27",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:morning:due:1",
+     "day": "2026-12-28",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-28:evening:due:1",
+     "day": "2026-12-28",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:morning:due:1",
+     "day": "2026-12-29",
+     "time": "08:30",
+     "moment": "morning",
+     "label": "早饭后",
+     "items": [
+      {
+       "id": "multivitamin",
+       "name": "复合维生素",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "omega",
+       "name": "鱼油",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      },
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      }
+     ]
+    },
+    {
+     "id": "2026-12-29:evening:due:1",
+     "day": "2026-12-29",
+     "time": "19:00",
+     "moment": "evening",
+     "label": "晚饭后",
+     "items": [
+      {
+       "id": "biosil",
+       "name": "BioSil 胶原",
+       "amount": null,
+       "sure": false,
+       "verified": false
+      },
+      {
+       "id": "magnesium",
+       "name": "甘氨酸镁",
+       "amount": null,
+       "sure": true,
+       "verified": false
+      }
+     ]
+    }
+   ],
+   "notices": [],
+   "lock": {
+    "title": "记得咩？",
+    "body": "该看看今天的安排啦"
+   }
+  }
+ }
+]

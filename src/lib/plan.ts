@@ -3,12 +3,14 @@
 // - A plan is what the person (or their clinician) said. The app never invents a schedule or a cycle.
 // - A REVIEW date is "a good moment to ask". An END date exists only when the person typed one.
 //   Neither ever changes a status, a schedule or an amount by itself.
+// - A SCHEDULE is what the person confirmed after a preview (plan-schedule.ts). Only that decides which days are planned.
 // - The review prompt is a question to bring to a doctor or pharmacist, never an instruction.
 import { WHY_LABEL, monthsSince, type WhyStarted } from "./profile.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 import type { LiteracySource } from "./literacy.ts";
+import { addDays, isDate, type ScheduleEntry, type ScheduleRule } from "./plan-schedule.ts";
 
-export type PlanKind = "ongoing" | "fixed" | "clinician-recurring" | "as-needed" | "unknown";
+export type PlanKind = "ongoing" | "weekdays" | "fixed" | "cyclical" | "clinician-recurring" | "as-needed" | "unknown";
 export type PlanStatus = "active" | "paused" | "ended" | "archived";
 
 /** user-entered: the person typed or picked it. sample: demo data, shown with the 示例 mark. */
@@ -52,11 +54,19 @@ export type SupplementPlan = {
 };
 
 /** The fields of a plan the person writes themselves. Kept in `profile.plans`; the rest of a plan is read from the state. */
-export type PlanEdit = Partial<Pick<SupplementPlan, "kind" | "plannedUntil" | "reviewOn" | "recurrenceNote">>;
+export type PlanEdit = Partial<Pick<SupplementPlan, "kind" | "plannedUntil" | "reviewOn" | "recurrenceNote">> & {
+  /** Every confirmed version of which days are planned, oldest first. Absent: every day, as before schedules existed. */
+  schedule?: ScheduleEntry[];
+};
+
+/** How a confirmed schedule reads as a kind of plan. */
+export const KIND_OF: Record<ScheduleRule["kind"], PlanKind> = { daily: "ongoing", weekdays: "weekdays", fixed: "fixed", cycle: "cyclical", "as-needed": "as-needed", unknown: "unknown" };
 
 export const PLAN_KIND_LABEL: Record<PlanKind, string> = {
   ongoing: "一直在吃",
+  weekdays: "每周固定几天吃",
   fixed: "吃到自己定的日子",
+  cyclical: "吃一段、停一段",
   "clinician-recurring": "按医生说的来",
   "as-needed": "需要时才吃",
   unknown: "还没写计划",
@@ -441,7 +451,13 @@ type Entry<T> = T & { updatedOn: string; private: boolean };
 
 export type PersonalContext = {
   /** A note about periods. `significantChange`: the person says bleeding changed a lot. Never changes a schedule. */
-  menstruation?: Entry<{ note?: string; significantChange?: boolean }>;
+  menstruation?: Entry<{
+    note?: string; significantChange?: boolean;
+    /** First and last days the person typed, oldest first. No `end`: still going, or not filled in. Nothing is predicted from them. */
+    periods?: Period[];
+    /** What a clinician told the person, in the person's words. Shown back, never acted on. */
+    clinicianNote?: string;
+  }>;
   pregnancy?: Entry<object>;
   planningPregnancy?: Entry<object>;
   breastfeeding?: Entry<object>;
@@ -449,6 +465,35 @@ export type PersonalContext = {
   upcomingSurgery?: Entry<{ date?: string }>;
   newConcern?: Entry<{ text: string }>;
 };
+
+export type Period = { start: string; end?: string };
+
+/** An open period is shown for this many days at most, so a forgotten end does not fill the calendar. */
+export const OPEN_PERIOD_DAYS = 10;
+
+/** The whole, believable ones of what was saved. */
+export function periodsOf(context: PersonalContext): Period[] {
+  const list: unknown = context.menstruation?.periods;
+  if (!Array.isArray(list)) return [];
+  return list.filter((p): p is Period => typeof p?.start === "string" && isDate(p.start) && (p.end === undefined || (typeof p.end === "string" && isDate(p.end) && p.end >= p.start)))
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** Whether the person wrote that a period was going on that day. Never true for a day after today. */
+export function inPeriod(periods: Period[], date: string, today: string): boolean {
+  if (date > today) return false;
+  return periods.some((p) => date >= p.start && (p.end ? date <= p.end : date < addDays(p.start, OPEN_PERIOD_DAYS)));
+}
+
+export type PeriodProblem = "start" | "end" | "future" | "overlap";
+
+export function periodProblem(p: Period, others: Period[], today: string): PeriodProblem | null {
+  if (!isDate(p.start)) return "start";
+  if (p.end !== undefined && (!isDate(p.end) || p.end < p.start)) return "end";
+  if (p.start > today || (p.end ?? p.start) > today) return "future";
+  const last = p.end ?? p.start;
+  return others.some((o) => p.start <= (o.end ?? o.start) && last >= o.start) ? "overlap" : null;
+}
 
 export type ContextKey = keyof PersonalContext;
 

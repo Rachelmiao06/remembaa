@@ -285,3 +285,33 @@
   - Not: A sharing switch that sends nothing
   - Scope: Family sharing
   - Source: conversation
+
+- 2026-12-23 · Let a confirmed schedule decide which days ask and remind
+  - Decision: A supplement can be planned daily, on chosen weekdays, for a fixed time, in cycles, when needed, or with its duration or its days not known yet. The person types every length and date, sees a month preview, and confirms. A confirmed complete cycle continues by itself after a pause. A pause by hand never ends by itself: on a day the person chose, the app asks. A schedule whose days are not known is never read as daily. Earlier versions are kept, so past days are not rewritten.
+  - Why: "Never invent cycle lengths or assume supplements require scheduled breaks." "If the user explicitly confirmed a complete recurring cycle, follow that schedule. Otherwise, ask for confirmation before resuming after a pause." "an unknown or unconfirmed supplement schedule must never default to daily reminders."
+  - Not: An end date typed on its own changing the days
+  - Not: A daily calendar alarm for something that is not taken every day
+  - Scope: Plans, Today, Journal, reminders, calendar export
+  - Source: conversation (first quote); the owner's words as passed on by the release and iOS sessions (second and third)
+  - Replaces: "Not: Invented cycling schedules" stays true; the rule that no plan ever changes the days does not
+
+- 2026-12-23 · Record period dates as optional private context
+  - Decision: Start and end dates may be typed under 用药与健康状况, with what a clinician said in the person's own words. They show in the month and choose which sourced questions are listed. Nothing is predicted, and no schedule, reminder or amount changes. They are never in the family summary, a reminder, the calendar file or an address.
+  - Why: "Never automatically stop, resume or modify intake based solely on menstruation or predicted dates." "Do not build a full period-tracking application."
+  - Scope: Health context, records
+  - Source: conversation
+
+- 2026-12-23 · Use the proposal's home pages, with the sheep on the date and the coloured line kept
+  - Decision: On Today every group is open, with a smaller bottle, the amount beside the name and one line about the supplement. The header, the sheep standing on the date and the hand-drawn yellow, pink and blue line stay as they were. 我的手记 shows the week, the plans, every supplement with its time and amount, one card for the combination, then 个人信息 and 偏好设置. An unchecked amount is dotted, says 待核对 beside the number (never 每次, which reads as an instruction), and opens the check when tapped; one whose directions could not be read shows no number.
+  - Why: The owner prefers the proposal's home pages and finds 我的手记 clearer there.
+  - Not: The proposal's own header and gradient on Today
+  - Scope: Today, Journal
+  - Source: conversation
+  - Replaces: groups folded into one line on Today; the words 没认准 on the rows of 我的手记, now 待确认产品 as in the proposal (Today and the sheets keep their own words)
+
+- 2026-12-23 · Treat a supplement without a confirmed schedule as not confirmed, never as daily
+  - Decision: A supplement saved before schedules existed, or left open in setup, stays on Today and can be recorded as before. It gives no reminder of any kind, no calendar alarm and no future planned day until the person confirms its days: 每天 for one or for all shown, or another pattern, at the top of 服用计划. Today says so once on top when reminders are on, and in one line under the list until it is done. The last setup step and the add screen ask 哪几天服用 as an optional question (每天, 需要时, 还没定); 还没定 keeps it off the day's line. Anything outside the screens reads `scheduleState` in `src/lib/day.ts`, and only "due" may remind or complete a group.
+  - Why: "an unknown or unconfirmed supplement schedule must never default to daily reminders."
+  - Not: Reading a routine confirmed before schedules existed as "every day"
+  - Scope: Reminders, Today, Journal, setup, calendar export, phone app
+  - Source: the owner's words as passed on by the release session, which made this choice as delivery owner. Reversible: the owner was asked directly and has not answered yet.

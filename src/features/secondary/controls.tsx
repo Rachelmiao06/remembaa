@@ -128,20 +128,20 @@ export function Picks<T extends string>({ label, options, value, onToggle, singl
  * Label and value on one line, or label above with `wide`. A time that is emptied keeps the last one, because the schedule needs it;
  * a date or a month may be emptied.
  */
-export function FieldRow({ label, note, value, onChange, type = "text", placeholder, max = 40, wide, rows, latest }: {
-  label: string; note?: ReactNode; value: string; onChange: (v: string) => void; type?: "text" | "time" | "date" | "month"; placeholder?: string; max?: number; wide?: boolean; rows?: number; latest?: string;
+export function FieldRow({ label, note, value, onChange, type = "text", placeholder, max = 40, wide, rows, latest, number }: {
+  label: string; note?: ReactNode; value: string; onChange: (v: string) => void; type?: "text" | "time" | "date" | "month"; placeholder?: string; max?: number; wide?: boolean; rows?: number; latest?: string; /** A short whole number: its own keypad, digits only. */ number?: boolean;
 }) {
   const id = useId();
-  const look = `${css.field} ${TYPE.body} lining-nums ${wide ? "w-full" : type === "text" ? "w-[11rem]" : ""}`;
+  const look = `${css.field} ${TYPE.body} lining-nums ${wide ? "w-full" : number ? "w-[5.5rem] text-center" : type === "text" ? "w-[11rem]" : ""}`;
   const about = note ? `${id}-n` : undefined;
   return (
     <div className="py-1.5">
       <div className={wide ? "flex flex-col gap-1.5" : "flex min-h-(--tap) flex-wrap items-center justify-between gap-x-4 gap-y-1"}>
         <label htmlFor={id} className={wide ? TYPE.secondary : TYPE.body}>{label}</label>
         {rows ? <textarea id={id} rows={rows} value={value} maxLength={max} placeholder={placeholder} aria-describedby={about} onChange={(e) => onChange(e.target.value)} className={look} /> : (
-          <input id={id} type={type} value={value} placeholder={placeholder} maxLength={type === "text" ? max : undefined} max={latest} enterKeyHint="done" aria-describedby={about}
+          <input id={id} type={type} value={value} placeholder={placeholder} maxLength={type === "text" ? max : undefined} max={latest} inputMode={number ? "numeric" : undefined} enterKeyHint="done" aria-describedby={about}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }}
-            onChange={(e) => { if (type === "time" && !e.target.value) return; onChange(e.target.value); }} className={look} />
+            onChange={(e) => { if (type === "time" && !e.target.value) return; onChange(number ? e.target.value.replace(/\D/g, "") : e.target.value); }} className={look} />
         )}
       </div>
       {note ? <p id={about} className={`mt-1 ${TYPE.meta}`}>{note}</p> : null}

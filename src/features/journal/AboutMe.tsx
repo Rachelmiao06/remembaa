@@ -2,7 +2,6 @@
 // 个人资料与作息: who it is for, when meals are, and the doors to health and reminders. The answer 健康目标 is not
 // asked any more, because nothing used it; what was saved stays in `profile.goals`.
 import { FieldRow, Group, NavRow, Page, Picks, Segments, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
-import { longDate } from "@/features/secondary/labels";
 import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { dayOf } from "@/lib/day";
 import { contextOf } from "@/lib/planning-view";
@@ -50,25 +49,22 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           </dl>
         </Group>
       ) : null}
-      <Group title={ABOUT.more}>
+      <Group title={ABOUT.size}>
+        <div className="mt-3"><Segments label={ABOUT.size} options={ABOUT.sizes} value={p.textSize ?? "standard"} onChange={(textSize) => updateProfile({ textSize })} /></div>
+      </Group>
+      {/* On the Journal home these stand on the page itself. Only the earlier Journal still needs them here. */}
+      {open ? null : <><Group title={ABOUT.more}>
         <div className="mt-1">
           <NavRow label={HEALTH.title} value={told ? ABOUT.filled : ABOUT.empty} {...door("health")} />
           <NavRow label={REMIND.title} value={p.remindersOn ? ABOUT.on : ABOUT.off} {...door("reminders")} />
         </div>
       </Group>
       <Group title={ABOUT.show}>
-        <div className="mt-3">
-          <p className={`mb-2 ${TYPE.body}`}>{ABOUT.size}</p>
-          <Segments label={ABOUT.size} options={ABOUT.sizes} value={p.textSize ?? "standard"} onChange={(textSize) => updateProfile({ textSize })} />
-        </div>
         <div className="mt-2">
           <SwitchRow label={ABOUT.tips} note={ABOUT.tipsNote} on={p.tipsOn} onChange={(tipsOn) => updateProfile({ tipsOn })} />
           <SheepSetting s={s} />
         </div>
-      </Group>
-      <Group title={ABOUT.data}>
-        <div className="mt-1"><NavRow label={ABOUT.backup} value={s.backedUpOn ? longDate(s.backedUpOn) : ABOUT.notBackedUp} {...door("backup")} /></div>
-      </Group>
+      </Group></>}
     </Page>
   );
 }

@@ -13,16 +13,15 @@ import { Row2, type Row2Actions } from "./Row2";
 export type Timeline2Props = {
   day: DayVM;
   mode: "today" | "past" | "future";
-  /** The group shown open on top: what is due now, or what comes first. null: no group is singled out. */
+  /** The group shown on top: what is due now, or what comes first. null: no group is singled out. */
   topId: string | null;
-  /** Groups the person opened by hand. */
-  openIds: string[];
-  onToggle: (id: string) => void;
   confirmKey: string | null;
   ack: Ack | null;
   /** Drawn inside the top group, under its rows. */
   topNote?: ReactNode;
   end: string;
+  /** Said when the list is empty because the plan has nothing on this day. */
+  nothing?: string | null;
   actions: Row2Actions;
 };
 
@@ -37,9 +36,8 @@ const Node = ({ p }: { p: PeriodVM }) => <span data-node aria-hidden="true" clas
 /** By the clock alone: the time of something in the group is now. Scrolling past a group never puts this on it. */
 const isNow = (p: PeriodVM) => p.rows.some((r) => r.status === "due");
 
-/** The time of a group. The one whose time it is stands in full ink and weight, the others a step quieter. */
-const Time = ({ p, top }: { p: PeriodVM; top?: boolean }) => (
-  <span className={`inline-block shrink-0 ${top ? TYPE.slotTop : TYPE.slot} ${isNow(p) ? "" : "font-medium! text-ink-soft"}`}>{p.time}</span>
+const Time = ({ p }: { p: PeriodVM }) => (
+  <span className={`inline-block shrink-0 ${TYPE.time}`}>{p.time}</span>
 );
 const Now = () => (
   <span className={`shrink-0 whitespace-nowrap ${TYPE.meta} text-ink!`}><span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-dot bg-ink align-middle" />{C.now}</span>
@@ -89,15 +87,15 @@ const countOf = (p: PeriodVM) => (
 /** Where the group on top is found, to bring it into view. */
 export const TOP_GROUP = "top-group";
 
-/** A group shown in full: its time, its label, how many are recorded, then every row. The one on top has the larger time. */
+/** A group: its time, its label, how many are recorded, then every row. */
 function OpenGroup({ p, id, after, children }: { p: PeriodVM; id?: string; after?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} data-slot aria-label={`${p.time} ${p.label}`} className="relative scroll-mb-[4rem] pb-3">
       <div className={`relative flex min-h-[3.25rem] items-center ${TEXT}`}>
         <Node p={p} />
         <h2 className="flex min-w-0 flex-1 items-baseline gap-3">
-          <Time p={p} top={id !== undefined} />
-          <span className={`min-w-0 ${TYPE.secondary}`}>{p.label}</span>
+          <Time p={p} />
+          <span className={`min-w-0 ${TYPE.name}`}>{p.label}</span>
           {isNow(p) ? <Now /> : null}
           <span className="ml-auto">{countOf(p)}</span>
         </h2>
@@ -108,56 +106,19 @@ function OpenGroup({ p, id, after, children }: { p: PeriodVM; id?: string; after
   );
 }
 
-/** A group in one line: time, label, what is in it, a chevron. Opens in place. */
-function CompactGroup({ p, open, onToggle, after, children }: { p: PeriodVM; open: boolean; onToggle: () => void; after?: ReactNode; children: ReactNode }) {
-  const left = p.rows.filter((r) => !r.record);
-  const done = left.length === 0;
-  const bodyId = `group-${p.id}`;
-  return (
-    <section data-slot aria-label={`${p.time} ${p.label}`} className="relative">
-      <h2>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={onToggle}
-          className={`relative flex min-h-[3.75rem] w-full items-center rounded-flat border-0 bg-transparent py-0 text-left text-ink focus-visible:-outline-offset-2 ${TEXT}`}
-        >
-          <Node p={p} />
-          <span className="flex min-w-0 flex-1 items-baseline gap-3">
-            <Time p={p} />
-            <span className={`shrink-0 whitespace-nowrap ${TYPE.secondary}`}>{p.label.split("，")[0]}</span>
-            {isNow(p) ? <Now /> : null}
-            <span className={`ml-auto min-w-[3em] truncate text-right ${TYPE.secondary}`}>{done ? C.allRecorded : left.map((r) => r.name).join("、")}</span>
-            {!done && p.recorded > 0 ? countOf(p) : null}
-            <span aria-hidden="true" className={`-ml-1.5 shrink-0 text-ink-soft ${TYPE.body} ${open ? "rotate-90" : ""}`}>›</span>
-            <span className="sr-only">{open ? C.collapse(p.label) : C.expand(p.label)}</span>
-          </span>
-        </button>
-      </h2>
-      <div id={bodyId} hidden={!open}>{open ? children : null}</div>
-      {after}
-    </section>
-  );
-}
-
 const Sub = ({ children }: { children: ReactNode }) => <p className={`pt-2 pb-1 ${TEXT} ${TYPE.meta}`}>{children}</p>;
 
 /**
- * Today as one list. What is due now sits on top, open and ready to tick; what comes next and what came
- * earlier are one line each and open in place. A past day shows every group open, for corrections.
+ * Today as one list, every group open. What is due now sits on top, then what comes next, then what came earlier.
  * A hand-drawn line joins the groups and takes on their colours with the scroll (InkLine.tsx).
  * The list is a layer of its own, clipped to its own box, so nothing in it can be drawn over the tab bar.
  */
-export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack, topNote, end, actions }: Timeline2Props) {
+export function Timeline2({ day, mode, topId, confirmKey, ack, topNote, end, actions, nothing }: Timeline2Props) {
   const moves = useMoves();
-  if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{day.scheduled ? T.empty : T.notScheduled}</p>;
+  if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{nothing ?? (day.scheduled ? T.empty : T.notScheduled)}</p>;
   const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={note} actions={actions} />;
-  /* The line that follows a finished group stays in view even when the group folds into one line. */
   const done = (p: PeriodVM) => (ack?.periodId === p.id ? <AckLine label={p.label} ack={ack} /> : null);
-  const compact = (p: PeriodVM) => (
-    <CompactGroup key={p.id} p={p} open={openIds.includes(p.id)} onToggle={() => onToggle(p.id)} after={done(p)}>{rows(p)}</CompactGroup>
-  );
+  const group = (p: PeriodVM) => <OpenGroup key={p.id} p={p} after={done(p)}>{rows(p)}</OpenGroup>;
   const at = topId ? day.periods.findIndex((p) => p.id === topId) : -1;
   const top = at >= 0 ? day.periods[at] : null;
   const later = top ? day.periods.slice(at + 1) : [];
@@ -168,14 +129,13 @@ export function Timeline2({ day, mode, topId, openIds, onToggle, confirmKey, ack
     <div className="pt-3">
       <div className="relative isolate overflow-clip">
         <InkLine tones={shown.map(toneOf)} moves={moves} />
-        {mode === "past" ? day.periods.map((p) => <OpenGroup key={p.id} p={p} after={done(p)}>{rows(p)}</OpenGroup>) : null}
-        {mode !== "past" && !top ? day.periods.map(compact) : null}
-        {mode !== "past" && top ? (
+        {!top ? day.periods.map(group) : null}
+        {top ? (
           <>
             <OpenGroup id={TOP_GROUP} p={top} after={done(top)}>{rows(top, topNote)}</OpenGroup>
-            {later.map(compact)}
+            {later.map(group)}
             {earlier.length ? <Sub>{C.earlier}</Sub> : null}
-            {earlier.map(compact)}
+            {earlier.map(group)}
           </>
         ) : null}
         {/* Where the line ends. */}

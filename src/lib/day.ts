@@ -5,6 +5,7 @@ import type { ItemState, ReminderDay, State } from "./store.ts";
 import { keepFacts, withKept, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
+import { entryOn, readVersions, stateOn, type DayState, type ScheduleEntry } from "./plan-schedule.ts";
 import {
   applySnooze, dueNow, emptyLedger, markDelivered, nextReminders, snoozeChoices,
   type Now, type Reminder, type ReminderState, type SnoozeChoice,
@@ -144,7 +145,7 @@ const blankCustom = (name: string, moment: MomentId | null): ItemState => ({
 
 /** Every item id in use or in the records. An id is there more than once when records or earlier lists name it. */
 const usedIds = (s: State): string[] =>
-  [...Object.keys(s.items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId)), ...s.past.flatMap((p) => p.slots.map((x) => x.id))];
+  [...Object.keys(s.items), ...Object.keys(s.profile.plans), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId)), ...s.past.flatMap((p) => p.slots.map((x) => x.id))];
 const nextCustom = (used: string[]): number => Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
 
 /** A new item of its own for `name`, with the label it was found by, even when an earlier item had that name: old records keep the old label. */
@@ -222,6 +223,68 @@ export function slotsOf(s: State): Slot[] {
 }
 
 // ---------------------------------------------------------------------------
+// Which days each one is planned
+// ---------------------------------------------------------------------------
+
+/** The confirmed versions of a supplement's schedule. Anything saved that is not whole is left out, which leaves every day. */
+export const versionsOf = (s: State, id: string): ScheduleEntry[] => readVersions(s.profile.plans[id]?.schedule);
+
+/** What `date` is in the plan of this supplement. Without a confirmed schedule every day is "active". */
+export const planDayOf = (s: State, id: string, date: string): DayState => stateOn(versionsOf(s, id), date);
+
+/**
+ * No schedule was ever confirmed. The supplement stays on Today, so nothing disappears, but it is never taken for
+ * daily: nothing reminds of it until the person says which days. The demo is not asked.
+ */
+export function needsSchedule(s: State, id: string): boolean {
+  return s.onboarded && versionsOf(s, id).length === 0;
+}
+
+/** due: confirmed for that day. off: a pause, another weekday, outside the plan, paused by hand, put away or not in the list. */
+export type ScheduleState = "due" | "off" | "as-needed" | "unconfirmed";
+
+/** The one answer for anything that reminds, counts or completes a group by itself: the phone app, the calendar, a widget. Only "due" may. */
+export function scheduleState(s: State, id: string, date: string): ScheduleState {
+  const it = s.items[id];
+  if (!it?.included || !isActive(s.profile, id)) return "off";
+  if ((s.profile.pauses?.[id] ?? []).some((p) => p.from <= date && (!p.to || date < p.to))) return "off";
+  if (s.onboarded && !entryOn(versionsOf(s, id), date)) return "unconfirmed";
+  const st = planDayOf(s, id, date);
+  return st === "active" ? "due" : st === "as-needed" || st === "unconfirmed" ? st : "off";
+}
+
+/** In the routine, but not planned that day: a pause, another weekday, only when needed, before or after the plan. */
+export function notPlannedOn(s: State, date: string): (Slot & { state: Exclude<DayState, "active"> })[] {
+  if (!scheduledOn(s, date)) return [];
+  const recorded = new Set(Object.keys(s.intake[date] ?? {}));
+  return listOn(s, date).flatMap((x) => {
+    const state = planDayOf(s, x.id, date);
+    return state === "active" || recorded.has(slotKey(x.momentId, x.id)) ? [] : [{ ...x, state }];
+  });
+}
+
+/** Pausing and resuming by hand, with the day it happened. */
+function keepPauses(before: State, after: State, today: string): State {
+  const was = before.profile.lifecycle;
+  const is = after.profile.lifecycle;
+  if (was === is || !before.routineSince) return after;
+  const pauses = { ...after.profile.pauses };
+  let changed = false;
+  for (const id of new Set([...Object.keys(was), ...Object.keys(is)])) {
+    const a = was[id] === "paused";
+    const b = is[id] === "paused";
+    if (a === b) continue;
+    const list = pauses[id] ?? [];
+    const last = list.at(-1);
+    changed = true;
+    if (b) pauses[id] = last?.to === today ? [...list.slice(0, -1), { from: last.from }] : [...list, { from: today }];
+    /* Paused and resumed on one day: there was no day without it. */
+    else pauses[id] = last && !last.to ? (last.from === today ? list.slice(0, -1) : [...list.slice(0, -1), { ...last, to: today }]) : list;
+  }
+  return changed ? { ...after, profile: { ...after.profile, pauses } } : after;
+}
+
+// ---------------------------------------------------------------------------
 // When the routine began
 // ---------------------------------------------------------------------------
 
@@ -248,6 +311,7 @@ function keepPast(before: State, after: State, today: string): State {
 /** Everything that follows from a change to the state, in order. `update` runs it on every change. */
 export function afterChange(before: State, merged: State, today: string): State {
   merged = keepRoutineFacts(merged, today, before);
+  merged = keepPauses(before, merged, today);
   const next = adoptExtras(merged);
   const kept = keepPast(before, next, today);
   /* A deleted typed supplement that earlier days still list keeps its name: adopt again, knowing that. */
@@ -278,12 +342,12 @@ const listOn = (s: State, date: string): Slot[] => s.past.find((p) => date < p.u
  * The one answer to "what does this day consist of", for Today, the day before and the Journal alike.
  * A day is judged by what was recorded for it: a supplement recorded under another moment than today's
  * routine has is shown once, where it was recorded, and does not ask again. A day that is over expects
- * exactly what was in the routine then (`State.past`), whatever happened to the list since. Whatever was recorded is always in the list, also for a supplement since
+ * exactly what was in the routine then, on the days its schedule covered (`State.past`, `versionsOf`), whatever happened to the list since. Whatever was recorded is always in the list, also for a supplement since
  * paused, archived or removed, and on a day before the routine began.
  */
 export function slotsOn(s: State, date: string): Slot[] {
   const recorded = s.intake[date] ?? {};
-  const base = scheduledOn(s, date) ? listOn(s, date) : [];
+  const base = scheduledOn(s, date) ? listOn(s, date).filter((x) => recorded[slotKey(x.momentId, x.id)] || planDayOf(s, x.id, date) === "active") : [];
   const keys = new Set(base.map((x) => slotKey(x.momentId, x.id)));
   const a = answers(s);
   const elsewhere = Object.keys(recorded).filter((key) => !keys.has(key)).map((key): Slot => {
@@ -386,7 +450,8 @@ export function reminderStateOf(s: State, date: string): ReminderState {
   const call = s.who === "other" ? s.callName.trim() : "";
   return {
     date,
-    moments: dayOf(s),
+    /* Only what is confirmed for that day is reminded of. */
+    moments: dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => scheduleState(s, e.id, date) === "due") })).filter((m) => m.entries.length > 0),
     items: Object.fromEntries(routineItems(s).map((x) => [x.id, { name: x.name, food: s.items[x.id].food }])),
     lifecycle: s.profile.lifecycle,
     marks: marksFor(s, date),

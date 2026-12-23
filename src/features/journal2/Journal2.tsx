@@ -8,11 +8,11 @@ import { AboutMe } from "@/features/journal/AboutMe";
 import { Article } from "@/features/journal/Article";
 import { Health } from "@/features/journal/Health";
 import { ReminderSettings } from "@/features/journal/ReminderSettings";
-import { Calendar } from "@/features/journal/History";
 import { useToday } from "@/features/journal/parts";
 import { SharePage } from "@/features/share/SharePage";
 import { BackupPage } from "@/features/backup/BackupPage";
 import { ComboPage } from "@/features/planning/ComboPage";
+import { Records } from "@/features/planning/Records";
 import { AddMore } from "@/features/onboarding2/AddMore";
 import { Shell2, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
@@ -31,6 +31,8 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
   const unsure = view.name === "article" && isKnown(view.id) && s.items[view.id].included && !s.items[view.id].sure;
   /* Sent here to check the bottle: that part is opened and brought up. */
   const check = view.name === "article" && !!view.check && !unsure;
+  /* 记录 and 计划 are two halves of one page. */
+  const records = view.name === "calendar" || view.name === "plans";
   const place = view.name === "article" ? view.id : view.name;
   useEffect(() => {
     if (!check) return;
@@ -59,7 +61,7 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
             </section>
           ) : undefined} />
       ) : null}
-      {view.name === "calendar" ? <Calendar s={s} today={today} onBack={back} /> : null}
+      {records ? <Records s={s} today={today} tab={view.name === "plans" ? "plans" : "records"} onTab={(t) => swap({ name: t === "plans" ? "plans" : "calendar" })} onBack={back} openItem={openItem} openHealth={() => open({ name: "health", part: "context" })} /> : null}
       {view.name === "about" && !view.part ? <AboutMe s={s} onBack={back} open={(name) => open({ name })} openItem={openItem} /> : null}
       {view.name === "health" || (view.name === "about" && view.part) ? <Health s={s} today={today} part={view.part} onBack={back} openReview={() => open({ name: "review" })} openItem={openItem} /> : null}
       {view.name === "reminders" ? <ReminderSettings s={s} onBack={back} /> : null}

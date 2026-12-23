@@ -6,7 +6,8 @@ import type { Tri } from "./schedule.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark, type Slot } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
+import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment, versionsOf } from "./day.ts";
+import { withVersion } from "./plan-schedule.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
 import { isSetupStep, type SetupStep } from "./resume.ts";
@@ -483,8 +484,11 @@ export function removeCustom(id: string) {
   update((s) => {
     if (!s.items[id]?.custom) return {};
     // What was written about it (its long-term plan) goes with it, so a later supplement can never inherit it.
+    // Only which days it was planned stays, for the days that are over; from today on nothing of it is left.
     const plans = { ...s.profile.plans };
     delete plans[id];
+    const versions = versionsOf(s, id);
+    if (versions.length) plans[id] = { schedule: withVersion(versions, { rule: { kind: "daily" }, source: "me" }, dateKey(new Date())) };
     return { extras: s.extras.filter((n) => n !== s.items[id].name), profile: { ...s.profile, plans } };
   });
 }

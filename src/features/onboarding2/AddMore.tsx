@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- the person's own photo, shown on this device, never uploaded */
 import { useState } from "react";
+import { DaysAsk } from "@/features/planning/DaysAsk";
 import { answers } from "@/lib/day";
 import { dateKey } from "@/lib/intake";
 import { placeItem, type State } from "@/lib/store";
@@ -53,6 +54,7 @@ export function AddMore({ s, done }: { s: State; done: () => void }) {
               </div>
             </div>
           ))}
+          <DaysAsk s={s} ids={shown} />
         </section>
       ) : null}
     </Frame>

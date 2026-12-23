@@ -1,9 +1,9 @@
 // The Journal shows what plan.ts, review.ts and reminders.ts compute, and nothing else. State goes through the store, as on screen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answers, included, itemOf, reminderStateOf } from "./day.ts";
+import { answers, included, itemOf, reminderStateOf, routineItems } from "./day.ts";
 import { SAMPLE_PLANS, durationSoFar, reviewPrompt } from "./plan.ts";
-import { contextOf, contextPatch, familyView, planOf, planPatch, planView, routineView } from "./planning-view.ts";
+import { confirmPatch, contextOf, contextPatch, familyView, planOf, planPatch, planView, routineView } from "./planning-view.ts";
 import { summaryForFamily } from "./reminders.ts";
 import { REVIEW_CLOSING, reviewRoutine, reviewText } from "./review.ts";
 import { safetyFor } from "./safety.ts";
@@ -103,6 +103,7 @@ test("the count of times and pieces is the one Today shows, also after a move", 
   const o = await open({ ...mine, extras: ["辅酶Q10"] });
   o.store.placeItem("extra-1", "afternoon", T);
   o.store.updateProfile({ lifecycle: { theanine: "paused" } });
+  o.store.updateProfile(confirmPatch(o.s(), routineItems(o.s()).map((x) => x.id), "daily", T));
   const { day } = routineView(o.s(), T)!;
   assert.deepEqual([day.products, day.times, day.typed, day.paused], [5, reminderStateOf(o.s(), T).moments.length, 1, 1]);
 });
@@ -129,7 +130,10 @@ test("the family preview is exactly summaryForFamily, whatever was chosen earlie
   o.store.mark(T, "morning:extra-1", "taken", T);
   o.store.updateProfile({ why: { omega: "doctor" } });
   o.store.updateProfile(contextPatch(o.s(), "newMedication", { text: "左甲状腺素" }, T));
+  const before = familyView(o.s(), T).summary;
+  o.store.updateProfile(confirmPatch(o.s(), routineItems(o.s()).map((x) => x.id), "daily", T));
   const off = familyView(o.s(), T);
+  assert.deepEqual(before, off.summary, "confirming the days changes no count");
   o.store.updateProfile({ sharing: { on: true, withName: "小满", dailySummary: true, routineChanges: false } });
   const s = o.s();
   const on = familyView(s, T);
