@@ -1,16 +1,16 @@
 "use client";
-import { PenCheckbox } from "@/components/ui";
+import { useEffect, useRef } from "react";
 import { subject, TRI } from "@/features/onboarding/content";
 import { included } from "@/lib/day";
 import type { Tri } from "@/lib/schedule";
 import type { Ask } from "@/lib/supplements";
 import { setMedAnswers, update, type State } from "@/lib/store";
 import { COPY, TYPE } from "./content";
-import { Frame, Icon, Primary, Segments } from "./parts";
+import { Frame, Icon, Primary, Segments, Tick, TimeField } from "./parts";
 
 const c = COPY.you;
 const WHO = [{ value: "self", label: c.self }, { value: "other", label: c.other }] as const;
-const TIME = `min-h-(--tap) rounded-flat border-0 bg-transparent p-0 text-right text-ink lining-nums disabled:text-ink-soft ${TYPE.body}`;
+const GAP = "mt-7 [@media(max-height:620px)]:mt-4";
 
 /** Stage 3. Who it is for, two meals, and the medicine question. Follow-ups show only when the list calls for them. */
 export function You({ s, back, next }: { s: State; back: () => void; next: () => void }) {
@@ -23,11 +23,18 @@ export function You({ s, back, next }: { s: State; back: () => void; next: () =>
     { ask: "bp" as const, label: c.bp, names: namesFor("bp") },
   ].filter((f) => more && f.names.length > 0);
   const medsLabel = c.meds(subject({ ...s, who }));
+  /* A follow-up that has just appeared is brought into view, clear of the footer. */
+  const followRef = useRef<HTMLDivElement>(null);
+  const seen = useRef(follow.length);
+  useEffect(() => {
+    if (follow.length > seen.current) followRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    seen.current = follow.length;
+  }, [follow.length]);
   return (
     <Frame stage={3} onBack={back} footer={<Primary onPress={() => { update({ who }); next(); }}>{c.next}</Primary>}>
       <h1 className={TYPE.h1}>{c.title}</h1>
 
-      <section className="mt-7">
+      <section className={GAP}>
         <h2 className={TYPE.question}>{c.who}</h2>
         <div className="mt-3"><Segments label={c.who} value={who} options={WHO} onPick={(v) => update({ who: v })} /></div>
         {who === "other" ? (
@@ -39,27 +46,27 @@ export function You({ s, back, next }: { s: State; back: () => void; next: () =>
         ) : null}
       </section>
 
-      <section className="mt-8">
+      <section className={GAP}>
         <h2 className={TYPE.question}>{c.meals}</h2>
         <div className="mt-1">
-          <label className="flex min-h-[3.25rem] items-center gap-3 border-b-(length:--hairline) border-line-soft">
+          <label className="flex min-h-[3rem] items-center gap-3 border-b-(length:--hairline) border-line-soft">
             <Icon name="sunrise" className={`size-6 ${s.skipsBreakfast ? "text-ink-soft" : ""}`} />
             <span className={`flex-1 ${TYPE.body} ${s.skipsBreakfast ? "text-ink-soft" : ""}`}>{c.breakfast}</span>
-            <input type="time" value={s.breakfast} disabled={s.skipsBreakfast} onChange={(e) => e.target.value && update({ breakfast: e.target.value })} className={TIME} />
+            <TimeField label={c.breakfast} value={s.breakfast} disabled={s.skipsBreakfast} onChange={(v) => update({ breakfast: v })} />
           </label>
-          <label className="flex min-h-[3.25rem] items-center gap-3 border-b-(length:--hairline) border-line-soft">
+          <label className="flex min-h-[3rem] items-center gap-3 border-b-(length:--hairline) border-line-soft">
             <Icon name="moon" />
             <span className={`flex-1 ${TYPE.body}`}>{c.dinner}</span>
-            <input type="time" value={s.dinner} onChange={(e) => e.target.value && update({ dinner: e.target.value })} className={TIME} />
+            <TimeField label={c.dinner} value={s.dinner} onChange={(v) => update({ dinner: v })} />
           </label>
           <div className="flex items-center justify-between">
             <label htmlFor="ob2-skips" className={TYPE.secondary}>{c.skips}</label>
-            <PenCheckbox id="ob2-skips" state={s.skipsBreakfast ? "taken" : "empty"} label={c.skips} onPress={() => update({ skipsBreakfast: !s.skipsBreakfast })} className="-mr-[6px]" />
+            <Tick id="ob2-skips" on={s.skipsBreakfast} label={c.skips} onLabel={c.on} offLabel={c.off} onPress={() => update({ skipsBreakfast: !s.skipsBreakfast })} className="-mr-[6px]" />
           </div>
         </div>
       </section>
 
-      <section className="mt-6">
+      <section className={GAP}>
         <h2 className={TYPE.question}>{medsLabel}</h2>
         <div className="mt-3">
           <Segments<Tri> label={medsLabel} value={s.meds} options={TRI}
@@ -67,16 +74,18 @@ export function You({ s, back, next }: { s: State; back: () => void; next: () =>
             onClear={() => setMedAnswers({ meds: null, thinner: null, bp: null })} />
         </div>
         {s.meds === null ? <p className={`mt-2 ${TYPE.secondary}`}>{c.medsOpen}</p> : null}
+        <div ref={followRef} className="scroll-mb-32">
         {follow.map((f) => (
           <div key={f.ask} className="mt-5">
             <h3 className={TYPE.body}>{f.label}</h3>
-            <p className={TYPE.meta}>{c.because(f.names)}</p>
+            <p className={TYPE.meta}>{c.because[f.ask](f.names)}</p>
             <div className="mt-2">
               <Segments<Tri> label={f.label} value={s[f.ask]} options={TRI}
                 onPick={(v) => setMedAnswers({ [f.ask]: v })} onClear={() => setMedAnswers({ [f.ask]: null })} />
             </div>
           </div>
         ))}
+        </div>
       </section>
     </Frame>
   );

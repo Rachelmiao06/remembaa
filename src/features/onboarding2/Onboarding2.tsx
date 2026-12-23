@@ -12,21 +12,26 @@ import { Products } from "./Products";
 import { You } from "./You";
 import { Routine } from "./Routine";
 
+/** Steps pushed in this visit and not yet undone. */
+let pushed = 0;
+
 function Flow() {
   const s = useStore();
   const router = useRouter();
   const params = useSearchParams();
   const raw = params.get("step");
   const step: StepId = isStep(raw) ? raw : "add";
-  const go = (to: StepId, extra = "") => router.push(`/onboarding-2?step=${to}${extra}`);
+  const go = (to: StepId) => { pushed += 1; router.push(`/onboarding-2?step=${to}`); };
+  /* Back undoes the last step forward, so the system back gesture and the chevron agree. After a reload there is nothing to undo. */
+  const back = (to: StepId) => { if (pushed > 0) { pushed -= 1; router.back(); } else router.replace(`/onboarding-2?step=${to}`); };
 
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
   switch (step) {
-    case "add": return <Add next={() => go("products")} nextManual={() => go("products", "&add=1")} />;
-    case "products": return <Products s={s} manual={params.get("add") === "1"} back={() => go("add")} next={() => go("you")} />;
-    case "you": return <You s={s} back={() => go("products")} next={() => go("routine")} />;
-    case "routine": return <Routine s={s} back={() => go("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); router.push("/"); }} />;
+    case "add": return <Add next={() => go("products")} nextManual={() => go("products")} />;
+    case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} />;
+    case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
+    case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); router.push("/"); }} />;
   }
 }
 

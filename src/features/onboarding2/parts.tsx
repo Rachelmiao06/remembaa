@@ -1,12 +1,12 @@
 "use client";
 // Building blocks of the revised flow. Flat, white, sans; hairlines only between list rows.
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PenCheckMark, StatusMark } from "@/components/ui";
 import { COPY, TYPE } from "./content";
 
 const PEN = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-export function Icon({ name, className = "size-6" }: { name: "back" | "camera" | "plus" | "sunrise" | "moon" | "arrow"; className?: string }) {
+export function Icon({ name, className = "size-6" }: { name: "back" | "camera" | "plus" | "sunrise" | "moon" | "arrow" | "down"; className?: string }) {
   const d = {
     back: "M15 5l-7 7 7 7",
     camera: "M3.5 8.5h3.2l1.6-2.5h7.4l1.6 2.5h3.2v10.5h-17z M12 16.6a3.3 3.3 0 100-6.6 3.3 3.3 0 000 6.6z",
@@ -14,6 +14,7 @@ export function Icon({ name, className = "size-6" }: { name: "back" | "camera" |
     sunrise: "M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M4.6 10.6l2 2 M19.4 10.6l-2 2",
     moon: "M19 14.5A8 8 0 019.5 5a7.5 7.5 0 109.5 9.5z",
     arrow: "M4 12h15 M14 7l5 5-5 5",
+    down: "M6 9l6 6 6-6",
   }[name];
   return <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true" focusable="false" {...PEN}><path d={d} /></svg>;
 }
@@ -27,9 +28,26 @@ function DemoTag({ open, toggle }: { open: boolean; toggle: () => void }) {
   );
 }
 
-/** One screen: back chevron, the demo tag and "n / 3" on top; the body; one primary action that stays in reach. */
-export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | null; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
+/**
+ * One screen: back chevron, the demo tag and "n / 3" on top; the body; one primary action that stays in reach.
+ * When the body runs on under the footer, a soft fade and a small arrow say so.
+ */
+export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | "last"; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
   const [demo, setDemo] = useState(false);
+  const [more, setMore] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const check = () => {
+      if (!end.current || !foot.current) return;
+      setMore(end.current.getBoundingClientRect().top > foot.current.getBoundingClientRect().top + 4);
+    };
+    check();
+    const watch = new ResizeObserver(check);
+    watch.observe(document.body);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => { watch.disconnect(); window.removeEventListener("scroll", check); };
+  }, []);
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="px-5 pt-[max(env(safe-area-inset-top),8px)]">
@@ -41,21 +59,42 @@ export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | 
           ) : <span />}
           <div className="flex items-center gap-2">
             <DemoTag open={demo} toggle={() => setDemo(!demo)} />
-            {stage ? <span aria-label={COPY.stage(stage)} className={`${TYPE.secondary} lining-nums`}>{stage} / 3</span> : null}
+            {stage === "last"
+              ? <span className={TYPE.secondary}>{COPY.last}</span>
+              : <span aria-label={COPY.stage(stage)} className={`${TYPE.secondary} lining-nums`}>{stage} / 3</span>}
           </div>
         </div>
         <p role="status" className={`${TYPE.meta} text-right`}>{demo ? COPY.demo.line : ""}</p>
       </header>
-      <div className="flex flex-1 flex-col px-5 pt-3 pb-8">{children}</div>
-      <footer className="sticky bottom-0 bg-surface px-5 pt-2 pb-[max(env(safe-area-inset-bottom),16px)]">{footer}</footer>
+      <div className="flex flex-1 flex-col px-5 pt-3 pb-6 [@media(max-height:620px)]:pt-1">
+        {children}
+        <div ref={end} aria-hidden="true" />
+      </div>
+      <footer ref={foot} className="sticky bottom-0 bg-surface px-5 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] [@media(max-height:620px)]:pb-[max(env(safe-area-inset-bottom),10px)]">
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-full flex h-8 items-end justify-center bg-linear-to-t from-surface to-surface/0 text-ink-soft transition-opacity ${more ? "opacity-100" : "opacity-0"}`}>
+          <Icon name="down" className="size-5" />
+        </div>
+        {footer}
+      </footer>
     </div>
   );
 }
 
 export const PRIMARY = `flex min-h-[3.5rem] w-full items-center justify-center gap-2 rounded-flat border-0 bg-ink px-5 text-surface ${TYPE.button}`;
 
-export function Primary({ children, onPress }: { children: ReactNode; onPress: () => void }) {
-  return <button type="button" onClick={onPress} className={PRIMARY}>{children}</button>;
+/** `dim` keeps the button reachable (it explains itself on tap) but shows there is nothing to confirm yet. */
+export function Primary({ children, onPress, dim }: { children: ReactNode; onPress: () => void; dim?: boolean }) {
+  return <button type="button" aria-disabled={dim || undefined} onClick={onPress} className={`${PRIMARY} ${dim ? "opacity-45" : ""}`}>{children}</button>;
+}
+
+/** The primary action when it opens the camera. The photo stays in memory on this device. */
+export function PrimaryFile({ children, onPick }: { children: ReactNode; onPick: (file: File) => void }) {
+  return (
+    <label className={`${PRIMARY} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink`}>
+      {children}
+      <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ""; }} />
+    </label>
+  );
 }
 
 const QUIET = `inline-flex min-h-(--tap) min-w-(--tap) items-center gap-1 rounded-flat border-0 bg-transparent p-0 ${TYPE.secondary}`;
@@ -94,14 +133,32 @@ export function Segments<T extends string>({ label, value, options, onPick, onCl
   );
 }
 
-/** A row of a sheet: one choice, the chosen one ticked. */
-export function PickRow({ children, selected, onPress }: { children: ReactNode; selected: boolean; onPress: () => void }) {
+/** A drawn tick box with this flow's own words for on and off. */
+export function Tick({ on, label, onLabel, offLabel, onPress, id, disabled, className = "" }: {
+  on: boolean; label: string; onLabel: string; offLabel: string; onPress: () => void; id?: string; disabled?: boolean; className?: string;
+}) {
   return (
-    <button type="button" aria-pressed={selected} onClick={onPress}
-      className={`flex min-h-[3.25rem] w-full items-center justify-between rounded-flat border-0 border-b-(length:--hairline) border-line-soft bg-transparent p-0 text-left ${TYPE.body} ${selected ? "font-medium" : ""}`}>
-      {children}
-      {selected ? <PenCheckMark state="taken" className="size-9" /> : null}
+    <button type="button" role="checkbox" id={id} aria-checked={on} aria-label={`${label}，${on ? onLabel : offLabel}`} disabled={disabled} onClick={onPress}
+      className={`block size-[48px] shrink-0 rounded-flat border-0 bg-transparent p-[2px] disabled:opacity-40 ${className}`}>
+      <PenCheckMark state={on ? "taken" : "empty"} />
     </button>
+  );
+}
+
+/**
+ * A time of day in the app's own 24-hour text, whatever the browser language. The native field
+ * lies over it, unseen, so a tap still opens the system picker.
+ */
+export function TimeField({ label, value, disabled, onChange }: { label: string; value: string; disabled?: boolean; onChange: (v: string) => void }) {
+  return (
+    <span className={`relative inline-flex min-h-(--tap) items-center gap-1 rounded-flat has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${TYPE.body} ${disabled ? "text-ink-soft" : ""}`}>
+      <span aria-hidden="true" className="lining-nums">{value}</span>
+      <Icon name="down" className="size-4 text-ink-soft" />
+      <input type="time" aria-label={label} value={value} disabled={disabled}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+        onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* no picker here: the field still takes typing */ } }}
+        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default" />
+    </span>
   );
 }
 

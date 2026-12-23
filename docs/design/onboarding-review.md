@@ -57,3 +57,20 @@ English brand lines are cut off; the routine is still long (345 characters) beca
 375×667 and 320×568 with a 20px root size: the primary action is visible without scrolling on every
 screen, no sideways scroll, every target at least 44px. At 320 with larger text the three-step strip on
 the first screen is partly below the fold, and the shared timeline label (早饭后) wraps one character a line.
+
+## After the independent review (2026-12-22)
+
+Fixed in `src/features/onboarding2/` only, re-walked in headless Chrome at 390×844, 320×568 and with a 20px root size.
+
+- **B1** 手动输入 opens an empty list. A typed item is kept, counted, and shown on the routine under 还没排 until the person picks a time; its amount reads 吃多少照瓶身 · 未核对, with no purpose, dose or food rule, and it counts as one thing to ask a pharmacist.
+- **M1** An unanswered bottle makes the button read 确认 4 样，1 样待定, comes first in the list, keeps 没认准 and its 是 / 不是 on the routine, and its 对过瓶身 box is disabled until 是. 不是 removes it.
+- **M2** The routine has its own rows: sans times 23px, names 18px, body 17px, meta 14 to 15px, hairlines only, editing inline instead of a sheet. 1,246px tall at 390 (was 2,519).
+- **M3** 有 N 件事建议问药师 sits directly under the title and expands in place; 没查到问题，不等于一起吃没问题。 sits above the start button.
+- **M4** Questions that match a "yes" come first under 和妈的回答有关; one line says what the answers changed (medicines, skipped breakfast).
+- **M5** 拍下你的补剂 opens the camera; the next screen says 〔演示〕还认不了你的照片，先用 5 样示例代替。照片不出这台手机。 The demo path is named 〔演示〕不拍，用示例试试.
+- **M6** A fade and arrow above the footer when content continues; the three-step strip is dropped under 620px height; a new follow-up question scrolls clear of the footer; tighter spacing on short screens.
+- **Minor** 24-hour time text over the native field; 最后看一眼 instead of a counter; an emptied name is restored; 先选一样 dimmed; the chevron uses history back; own tick labels (在单子里 / 没算进去); the picked photo is shown; English names wrap to two lines.
+
+Counts at 390×844: screens 4 on every path. Myself (demo set, bottle answered, medicines skipped): 5 taps, 493 characters. Mother on a blood-pressure medicine: 8 taps, 530 characters. Typed list (one item, time picked): 6 taps and 1 text input, 269 characters.
+
+Not done here, needs other owners: Today does not show typed items or the 没认准 mark after the flow (`src/lib/day.ts`, Today); the overlap sentence still says 拍一下瓶身背面 (`src/lib/schedule.ts`).

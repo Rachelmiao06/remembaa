@@ -3,9 +3,11 @@
 import { Sheep } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { SAMPLE_PHOTO } from "@/features/onboarding/content";
-import { setOwnPhoto, update } from "@/lib/store";
+import { SUPPLEMENTS } from "@/lib/supplements";
+import { setOwnPhoto, update, type State } from "@/lib/store";
 import { COPY, TYPE } from "./content";
-import { Frame, Icon, Primary, Quiet, QuietFile } from "./parts";
+import { setSamples } from "./model";
+import { Frame, Icon, PrimaryFile, Quiet, QuietFile } from "./parts";
 
 const c = COPY.add;
 
@@ -13,7 +15,7 @@ const c = COPY.add;
 function ThreeSteps() {
   const cap = `mt-2 block text-center ${TYPE.meta}`;
   return (
-    <ol aria-label={c.stepsLabel} className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-x-1">
+    <ol aria-label={c.stepsLabel} className="[@media(max-height:620px)]:hidden grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-x-1">
       <li>
         <span className="flex h-[60px] items-end justify-center"><img src={SAMPLE_PHOTO} alt="" className="h-[46px] w-[84px] border-(length:--hairline) border-ink object-cover" /></span>
         <span className={cap}>{c.steps[0]}</span>
@@ -42,19 +44,26 @@ function ThreeSteps() {
   );
 }
 
-/** Stage 1. One primary action. The prototype cannot read photos, so every path continues with the sample set. */
+/** The sample bottles come back when a photo or the demo set is chosen after an empty typed list. */
+const withSamples = (s: State): Partial<State> => (SUPPLEMENTS.some((x) => s.items[x.id].included) ? {} : setSamples(s, true));
+
+/**
+ * Stage 1. The primary opens the real camera; the next screen says plainly that nothing was recognised.
+ * The demo set is named as one. Typing starts from an empty list.
+ */
 export function Add({ next, nextManual }: { next: () => void; nextManual: () => void }) {
-  const sample = () => { update({ photo: "sample" }); next(); };
-  const own = (file: File) => { setOwnPhoto(URL.createObjectURL(file)); update({ photo: "own" }); next(); };
+  const sample = () => { update((s) => ({ photo: "sample", ...withSamples(s) })); next(); };
+  const own = (file: File) => { setOwnPhoto(URL.createObjectURL(file)); update((s) => ({ photo: "own", ...withSamples(s) })); next(); };
+  const manual = () => { update((s) => ({ photo: "none", ...setSamples(s, false) })); nextManual(); };
   return (
     <Frame stage={1}
       footer={<>
         <div className="flex justify-around">
           <QuietFile onPick={own}>{c.album}</QuietFile>
-          <Quiet onPress={nextManual}>{c.manual}</Quiet>
+          <Quiet onPress={manual}>{c.manual}</Quiet>
         </div>
-        <Primary onPress={sample}><Icon name="camera" />{c.primary}</Primary>
-        <div className="flex justify-center"><Quiet onPress={sample}>{c.sample}</Quiet></div>
+        <PrimaryFile onPick={own}><Icon name="camera" />{c.primary}</PrimaryFile>
+        <div className="flex justify-center"><Quiet onPress={sample}><span>〔{COPY.demo.tag}〕</span>{c.sample}</Quiet></div>
       </>}>
       {/* Sized in em of the wordmark, so the sheep keeps its place when the text is larger. */}
       <div className={`relative pt-[1.38em] ${TYPE.wordmark}`}>

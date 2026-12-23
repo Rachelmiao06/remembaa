@@ -1,110 +1,244 @@
 "use client";
-import { useState } from "react";
-import { Amount, PenCheckbox, Sheet, TimelineEnd, TimelinePeriod } from "@/components/ui";
+import { useState, type ReactNode } from "react";
+import { StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { MOMENT_LABEL, subject } from "@/features/onboarding/content";
+import { subject } from "@/features/onboarding/content";
 import { answers, dayOf, included, itemOf } from "@/lib/day";
-import { allowedMoments, applicableQuestions, constraintsFor, ingredientTotals } from "@/lib/schedule";
-import { byId, FOOD_LABEL } from "@/lib/supplements";
+import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type Answers, type AppliedQuestion, type QuestionCheck } from "@/lib/schedule";
+import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
 import { COPY, TYPE } from "./content";
-import { Frame, PickRow, Primary, Quiet, Stepper } from "./parts";
+import { extraMoment, momentMeta, MOMENTS, placeExtra, removeExtra } from "./model";
+import { Frame, Icon, Primary, Quiet, Segments, Stepper, Tick } from "./parts";
 
 const c = COPY.routine;
+const LINE = "border-b-(length:--hairline) border-line-soft";
+const FOLLOW: Exclude<Ask, "meds">[] = ["thinner", "bp"];
+
+/** What the answers changed on this screen, as one line. */
+function changedLine(s: State, a: Answers, check: QuestionCheck, all: { ask: Ask }[], who: string): string {
+  const parts: string[] = [];
+  const count = (ask: Ask) => all.filter((q) => q.ask === ask).length;
+  if (a.meds === null) parts.push(c.changed.skipped(check.questions.length).replace(/。$/, ""));
+  else if (a.meds === "no") parts.push(c.changed.noMeds);
+  else {
+    const yes = FOLLOW.filter((k) => a[k] === "yes" && count(k) > 0);
+    const no = FOLLOW.filter((k) => a[k] === "no" && count(k) > 0);
+    if (yes.length > 0) parts.push(c.changed.first(yes.map((k) => c.med[k]), yes.reduce((n, k) => n + count(k), 0)));
+    else if (a.meds === "yes" && count("meds") > 0) parts.push(c.changed.first([c.med.meds], count("meds")));
+    if (no.length > 0) parts.push(c.changed.dropped(no.map((k) => c.med[k]), no.reduce((n, k) => n + count(k), 0)));
+    const unsure = check.questions.filter((q) => q.why === "unsure").length;
+    if (unsure > 0) parts.push(c.changed.unsure(unsure));
+  }
+  if (s.skipsBreakfast) parts.push(c.changed.noBreakfast);
+  const lead = a.meds === null && !s.skipsBreakfast ? "" : c.changed.lead(who);
+  return `${lead}${parts.join("；")}。`;
+}
+
+/** Questions that match a "yes" come first: the follow-up she answered, then medicines in general. */
+function sortQuestions(qs: AppliedQuestion[]): { related: AppliedQuestion[]; others: AppliedQuestion[] } {
+  const related = qs.filter((q) => q.why === "answered-yes").sort((x, y) => Number(x.ask === "meds") - Number(y.ask === "meds"));
+  return { related, others: qs.filter((q) => q.why !== "answered-yes") };
+}
+
+function Questions({ s, title, list }: { s: State; title: string | null; list: AppliedQuestion[] }) {
+  if (list.length === 0) return null;
+  return (
+    <>
+      {title ? <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{title}</h3> : null}
+      <ul>
+        {list.map((q) => (
+          <li key={q.id} className={`${LINE} py-2`}>
+            <p className={TYPE.meta}>{s.items[q.supplementId].name}</p>
+            <p className={TYPE.body}>{q.text}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** One line of the draft: picture, name, amount with its status, why it sits here, and the control to change it. */
+function Row({ picture, name, mark, amount, soft, tag, reason, open, toggle, children }: {
+  picture: ReactNode; name: string; mark?: ReactNode; amount: ReactNode; soft: boolean; tag: string | null; reason: string; open: boolean; toggle: () => void; children?: ReactNode;
+}) {
+  return (
+    <li className={`${LINE} py-3`}>
+      <div className="grid grid-cols-[40px_1fr_auto] items-start gap-x-3">
+        {picture}
+        <div className="min-w-0">
+          <h3 className={`break-words ${TYPE.name}`}>{name}{mark}</h3>
+          <p className={`${TYPE.body} lining-nums ${soft ? "text-ink-soft" : ""}`}>{amount}</p>
+          <p className={TYPE.meta}>{tag ? <span className="mr-2 font-medium text-ink">{tag}</span> : null}{reason}</p>
+        </div>
+        <Quiet underline className="-mt-2 text-ink" onPress={toggle}>{open ? c.close : c.adjust}<span className="sr-only">{name}</span></Quiet>
+      </div>
+      {children}
+    </li>
+  );
+}
 
 /**
- * The proposed day, drawn with Today's own timeline. Verification lives here: every amount
- * carries its status, a flexible item can move, and what the rules cannot settle stays in view.
+ * The proposed day in this flow's own compact rows. What to ask a pharmacist is counted directly under
+ * the title; every amount carries its status; an item the app does not know is placed only by the person.
  */
 export function Routine({ s, back, start }: { s: State; back: () => void; start: () => void }) {
-  const [editId, setEditId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [asks, setAsks] = useState(false);
   const a = answers(s);
+  const who = subject(s);
   const list = included(s);
   const day = dayOf(s);
   const items = list.map((x) => itemOf(s, x));
-  const overlaps = ingredientTotals(items, list).filter((t) => t.shared);
+  const overlaps = ingredientTotals(items, list).filter(worthShowing);
   const check = applicableQuestions(list, a);
-  const edit = editId ? byId(editId) : null;
-  const editItem = edit ? items.find((i) => i.id === edit.id) : undefined;
-  const editMoments = editItem && editItem.perDay === 1 ? allowedMoments(editItem, a) : [];
-  const current = edit ? day.find((m) => m.entries.some((e) => e.id === edit.id))?.id : undefined;
+  const { related, others } = sortQuestions(check.questions);
+  /* A typed item was checked against nothing, so each one counts as something to ask. */
+  const n = check.questions.length + s.extras.length;
+  const unplaced = s.extras.filter((name) => !extraMoment(s, name));
+  const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
+  const moments = MOMENTS.flatMap((id) => {
+    const m = day.find((d) => d.id === id);
+    const typed = s.extras.filter((name) => extraMoment(s, name) === id);
+    if (!m && typed.length === 0) return [];
+    const meta = m ?? momentMeta(a, id);
+    return [{ id, time: meta.time, label: meta.label, entries: m?.entries ?? [], typed }];
+  });
+  const toggle = (key: string) => setOpenId(openId === key ? null : key);
+  const expandable = n > 0 || overlaps.length > 0;
+  const headline = <><span className="bg-pink box-decoration-clone px-1.5 py-0.5">{n > 0 ? c.askCount(n) : c.askNone}</span>{overlaps.length > 0 ? <span className="ml-2 font-normal">· {c.overlapCount(overlaps.length)}</span> : null}</>;
 
   return (
-    <Frame stage={null} onBack={back} footer={<Primary onPress={start}>{c.start}</Primary>}>
-      <h1 className={TYPE.h1}>{c.title(subject(s))}</h1>
+    <Frame stage="last" onBack={back}
+      footer={<>
+        <p className={`mb-2 text-center ${TYPE.meta} text-ink`}>{c.noProofShort}</p>
+        <Primary onPress={start}>{c.start}</Primary>
+      </>}>
+      <h1 className={TYPE.h1}>{c.title(who)}</h1>
       <p className={`mt-1 ${TYPE.secondary}`}>{c.sub}</p>
 
-      <div className="-mx-5 mt-5">
-        {day.map((m) => (
-          <TimelinePeriod key={m.id} time={m.time} label={m.label} count={String(m.entries.length)}>
+      <section className="mt-3 border-y-(length:--hairline) border-line-soft">
+        {expandable ? (
+          <button type="button" aria-expanded={asks} onClick={() => setAsks(!asks)}
+            className={`flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-flat border-0 bg-transparent p-0 text-left ${TYPE.body} font-medium lining-nums`}>
+            <span>{headline}</span>
+            <Icon name="down" className={`size-5 ${asks ? "rotate-180" : ""}`} />
+          </button>
+        ) : <p className={`flex min-h-[3rem] items-center ${TYPE.body} font-medium`}><span>{headline}</span></p>}
+        {asks && expandable ? (
+          <div className="pb-3">
+            {related.length > 0 ? <Questions s={s} title={c.related(who)} list={related} /> : null}
+            <Questions s={s} title={related.length > 0 && others.length > 0 ? c.others : null} list={others} />
+            {s.extras.length > 0 ? (
+              <>
+                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{c.typedTitle}</h3>
+                <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedUnknown([...s.extras])}</p>
+              </>
+            ) : null}
+            {overlaps.length > 0 ? (
+              <>
+                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{c.overlap}</h3>
+                {overlaps.map((t) => (
+                  <div key={t.key} className={`${LINE} py-2`}>
+                    <p className={TYPE.meta}>{t.nameZh} · {t.parts.map((p) => s.items[p.id].name).join(" + ")}</p>
+                    <p className={TYPE.body}>{t.text}</p>
+                  </div>
+                ))}
+              </>
+            ) : null}
+            <p className={`mt-3 ${TYPE.secondary} font-medium text-ink`}>{c.noProof}</p>
+          </div>
+        ) : null}
+      </section>
+      <p className={`mt-2 ${TYPE.secondary} lining-nums`}>{changedLine(s, a, check, list.flatMap((x) => x.questions), who)}</p>
+
+      {unplaced.length > 0 ? (
+        <section className="mt-5">
+          <h2 className={TYPE.question}>{c.unplaced}</h2>
+          <p className={TYPE.secondary}>{c.unplacedSub}</p>
+          <ul>
+            {unplaced.map((name) => (
+              <li key={name} className={`${LINE} py-3`}>
+                <p className={`break-words ${TYPE.name}`}>{name}<StatusMark status="unverified" className="ml-2" /></p>
+                <div className="mt-2"><Segments<MomentId> label={c.pick(name)} value={null} options={picks} onPick={(v) => update((st) => placeExtra(st, name, v))} /></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {moments.map((m) => (
+        <section key={m.id} className="mt-5">
+          <div className={`flex flex-wrap items-baseline gap-x-3 ${LINE} pb-2`}>
+            <h2 className="flex items-baseline gap-3"><span className={TYPE.time}>{m.time}</span><span className={`whitespace-nowrap ${TYPE.secondary} text-ink`}>{m.label}</span></h2>
+            <span className={`ml-auto ${TYPE.meta} lining-nums`}>{c.count(m.entries.length + m.typed.length)}</span>
+          </div>
+          <ul>
             {m.entries.map((e) => {
               const x = byId(e.id);
               const it = s.items[e.id];
               const item = items.find((i) => i.id === e.id);
-              const soft = item ? constraintsFor(item, a, x).some((k) => k.level === "soft") : false;
+              const allowed = item && item.perDay === 1 ? allowedMoments(item, a) : [];
+              const key = `${m.id}:${e.id}`;
               return (
-                <div key={e.id} className="relative grid grid-cols-[56px_1fr] items-start gap-x-[14px] pt-[14px] pr-5 pb-3 pl-4">
-                  <div className="flex h-[80px] w-[56px] items-center justify-center bg-surface"><ProductSlot id={e.id} /></div>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-name font-black">{it.name}</h3>
-                    <Amount className="mt-1" value={e.amount} unit={x.unit} how={FOOD_LABEL[it.food]} status={it.verified ? "confirmed" : "unverified"} />
-                    <p className={`mt-1 ${TYPE.secondary}`}><span className="mr-2 font-medium text-ink">{soft ? c.flex : c.must}</span>{e.reason}</p>
-                    <Quiet underline className="text-ink" onPress={() => setEditId(e.id)}>{c.adjust}<span className="sr-only">{it.name}</span></Quiet>
-                  </div>
-                </div>
+                <Row key={e.id} open={openId === key} toggle={() => toggle(key)}
+                  picture={<ProductSlot id={e.id} className="h-[56px]! w-[40px]!" />}
+                  name={it.name} mark={it.sure ? null : <StatusMark status="unverified" className="ml-2">{c.unsure}</StatusMark>}
+                  soft={!it.verified}
+                  amount={<>{e.amount} {x.unit} · {c.food[it.food]}<StatusMark status={it.verified ? "confirmed" : "unverified"} className="ml-2" /></>}
+                  tag={allowed.length > 1 ? c.flex : null} reason={e.reason}>
+                  {it.sure || m.id !== day.find((d) => d.entries.some((k) => k.id === e.id))?.id ? null : (
+                    <div className={`-mx-5 mt-2 flex flex-wrap items-center justify-between gap-x-4 bg-butter px-5 ${TYPE.secondary} text-ink`}>
+                      <span className="py-2">{COPY.products.uncertain}</span>
+                      <span className="flex gap-3">
+                        <Quiet underline className="justify-center font-medium text-ink" onPress={() => updateItem(e.id, { sure: true })}>{COPY.products.yes}</Quiet>
+                        <Quiet underline className="justify-center text-ink" onPress={() => updateItem(e.id, { included: false, verified: false })}>{COPY.products.no}</Quiet>
+                      </span>
+                    </div>
+                  )}
+                  {openId === key ? (
+                    <div className="pt-3">
+                      <h4 className={TYPE.secondary}>{c.when}</h4>
+                      {allowed.length > 1
+                        ? <div className="mt-2"><Segments<MomentId> label={c.when} value={m.id} options={picks.filter((p) => allowed.includes(p.value))} onPick={(v) => { update((st) => ({ overrides: { ...st.overrides, [e.id]: v } })); setOpenId(`${v}:${e.id}`); }} /></div>
+                        : <p className={TYPE.body}>{c.fixed}</p>}
+                      <h4 className={`mt-4 ${TYPE.secondary}`}>{c.amount}</h4>
+                      <div className="mt-2"><Stepper label={c.amount} value={it.amount} unit={x.unit} onChange={(v) => updateItem(e.id, { amount: v, verified: false })} /></div>
+                      <div className="-ml-[6px] flex items-center gap-1">
+                        <Tick id={`ob2-checked-${key}`} on={it.verified} disabled={!it.sure} label={c.checked} onLabel={c.checkedOn} offLabel={c.checkedOff}
+                          onPress={() => updateItem(e.id, { verified: !it.verified })} />
+                        <label htmlFor={`ob2-checked-${key}`} className={`${TYPE.body} ${it.sure ? "" : "text-ink-soft"}`}>{c.checked}</label>
+                      </div>
+                      <p className={TYPE.meta}>{it.sure ? c.record : c.unsureFirst}</p>
+                    </div>
+                  ) : null}
+                </Row>
               );
             })}
-          </TimelinePeriod>
-        ))}
-        <TimelineEnd summary={c.summary(list.length, day.length)}>
-          {s.extras.length > 0 ? c.waiting([...s.extras]) : c.notDose}
-        </TimelineEnd>
-      </div>
-
-      {overlaps.length > 0 ? (
-        <section className="mt-2">
-          <h2 className={TYPE.question}>{c.overlap}</h2>
-          {overlaps.map((t) => (
-            <div key={t.key} className="mt-2">
-              <p className={TYPE.secondary}>{t.nameZh} · {t.parts.map((p) => s.items[p.id].name).join(" + ")}</p>
-              <p className={TYPE.body}>{t.text}</p>
-            </div>
-          ))}
+            {m.typed.map((name) => {
+              const key = `${m.id}:extra:${name}`;
+              return (
+                <Row key={key} open={openId === key} toggle={() => toggle(key)}
+                  picture={<span aria-hidden="true" className="h-[56px] w-[40px] border-(length:--hairline) border-dashed border-line-soft" />}
+                  name={name} soft amount={<>{c.typedAmount}<StatusMark status="unverified" className="ml-2" /></>}
+                  tag={c.flex} reason={c.typedReason}>
+                  {openId === key ? (
+                    <div className="pt-3">
+                      <h4 className={TYPE.secondary}>{c.when}</h4>
+                      <div className="mt-2"><Segments<MomentId> label={c.pick(name)} value={m.id} options={picks}
+                        onPick={(v) => { update((st) => placeExtra(st, name, v)); setOpenId(`${v}:extra:${name}`); }}
+                        onClear={() => update((st) => placeExtra(st, name, null))} /></div>
+                      <Quiet underline onPress={() => update((st) => removeExtra(st, name))}>{COPY.products.remove}<span className="sr-only">{name}</span></Quiet>
+                    </div>
+                  ) : null}
+                </Row>
+              );
+            })}
+          </ul>
         </section>
-      ) : null}
+      ))}
 
-      <section className="mt-8">
-        <h2 className={TYPE.question}><span className="bg-pink px-1.5 py-0.5">{c.ask}</span></h2>
-        {check.checked && check.questions.length === 0 ? null : <p className={`mt-2 ${TYPE.body}`}>{check.note}</p>}
-        <ul className="mt-1">
-          {check.questions.map((q) => (
-            <li key={q.id} className="border-b-(length:--hairline) border-line-soft py-3">
-              <p className={TYPE.secondary}>{s.items[q.supplementId].name}</p>
-              <p className={TYPE.body}>{q.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className={`mt-3 ${TYPE.body} font-medium`}>{c.noProof}</p>
-      </section>
-
-      <Sheet open={!!edit} onClose={() => setEditId(null)} title={edit ? s.items[edit.id].name : ""} closeLabel={c.sheetClose}>
-        {edit ? (
-          <>
-            <h3 className={`mt-3 ${TYPE.secondary}`}>{c.when}</h3>
-            {editMoments.length > 1 ? editMoments.map((id) => (
-              <PickRow key={id} selected={current === id} onPress={() => update((st) => ({ overrides: { ...st.overrides, [edit.id]: id } }))}>{MOMENT_LABEL[id]}</PickRow>
-            )) : <p className={`mt-1 ${TYPE.body}`}>{c.fixed}</p>}
-            <h3 className={`mt-6 mb-2 ${TYPE.secondary}`}>{c.amount}</h3>
-            <Stepper label={c.amount} value={s.items[edit.id].amount} unit={edit.unit} onChange={(n) => updateItem(edit.id, { amount: n })} />
-            <div className="mt-2 flex items-center gap-2">
-              <PenCheckbox id="ob2-checked" state={s.items[edit.id].verified ? "taken" : "empty"} label={c.checked}
-                onPress={() => updateItem(edit.id, { verified: !s.items[edit.id].verified })} />
-              <label htmlFor="ob2-checked" className={TYPE.body}>{c.checked}</label>
-            </div>
-            <p className={`mt-2 ${TYPE.secondary}`}>{c.record}</p>
-          </>
-        ) : null}
-      </Sheet>
+      <p className={`mt-4 ${TYPE.secondary} lining-nums`}><span className="font-medium text-ink">{c.summary(list.length + s.extras.length, moments.length)}</span>{list.length > 0 ? c.notDose : c.notDoseTyped}</p>
     </Frame>
   );
 }
