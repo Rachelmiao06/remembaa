@@ -7,6 +7,7 @@ import { TextAction } from "@/components/ui/TextAction";
 import { ProductSlot } from "@/components/ProductSlot";
 import { KICKER, KICKER_SNOOZED, MARK_WORD, T } from "./content";
 import { clock, type RowVM } from "./model";
+import { StatusMark } from "@/components/ui/StatusMark";
 import { NOT_RESEARCHED_SHORT } from "@/lib/schedule";
 import { byId } from "@/lib/supplements";
 
@@ -23,15 +24,22 @@ export type RowActions = {
   onKeep: () => void;
 };
 
-const amountOf = (r: RowVM) => ({
+/* For a typed supplement there is no number: the person's own words, or "照瓶身", stand where the unit would. */
+const amountOf = (r: RowVM) => (r.known ? {
   value: r.amount,
   unit: r.unit,
   how: r.how,
   status: r.amountStatus,
   source: r.amountStatus === "unverified" ? T.sourceUnverified : undefined,
-});
+} : { value: null, unit: r.amountText, status: "unverified" as const });
+
+/** Where a picture would be, for a supplement that has none. An empty dashed frame, never a stand-in bottle. */
+export function NoPicture({ size }: { size: "row" | "feature" }) {
+  return <span role="img" aria-label={T.noPicture} className={`block shrink-0 border-(length:--hairline) border-dashed border-ink-soft ${size === "row" ? "h-[72px] w-[52px]" : "h-[132px] w-[88px]"}`} />;
+}
 
 function Photo({ r, size, onPhoto }: { r: RowVM; size: "row" | "feature"; onPhoto: (id: string) => void }) {
+  if (!r.known) return <span className={`flex items-center justify-center ${size === "row" ? "h-[80px] w-[56px]" : "h-[150px] w-[96px]"}`}><NoPicture size={size} /></span>;
   return (
     <button
       type="button"
@@ -45,6 +53,7 @@ function Photo({ r, size, onPhoto }: { r: RowVM; size: "row" | "feature"; onPhot
 }
 
 function Pharmacist({ r, onExplain }: { r: RowVM; onExplain: (r: RowVM) => void }) {
+  if (!r.known) return <TextAction onPress={() => onExplain(r)} className="mr-[18px]">{T.unknownAsk}</TextAction>;
   const bare = byId(r.id).questions.length === 0;
   if (r.questions === 0 && !bare) return null;
   return <TextAction onPress={() => onExplain(r)} className="mr-[18px]">{r.questions === 0 ? NOT_RESEARCHED_SHORT : T.askPharmacist(r.questions)}</TextAction>;
@@ -60,7 +69,7 @@ export function NowItem({ r, past, actions }: { r: RowVM; past: boolean; actions
         kicker={KICKER[r.status] ?? T.now}
         purpose={
           <button type="button" onClick={() => actions.onExplain(r)} className="rounded-flat border-0 bg-transparent p-0 text-left">
-            {r.glance} <span className="whitespace-nowrap underline decoration-1 underline-offset-[5px]">{T.why}</span>
+            {r.glance}{r.known ? <> <span className="whitespace-nowrap underline decoration-1 underline-offset-[5px]">{T.why}</span></> : null}
           </button>
         }
         amount={amountOf(r)}
@@ -103,7 +112,9 @@ export function Row({ r, mode, confirming, actions }: { r: RowVM; mode: "today" 
           <button type="button" aria-haspopup="dialog" className="rounded-flat border-0 bg-transparent p-0 text-left">{r.name}</button>
         </h3>
         <p className={`mt-[3px] leading-[1.45] ${done ? "text-ink-soft" : ""}`}>{r.glance}</p>
-        <Amount {...amountOf(r)} className="mt-2" />
+        {r.known
+          ? <Amount {...amountOf(r)} className="mt-2" />
+          : <p className="mt-2 text-ink-soft">{r.amountText} <StatusMark status="unverified" className="ml-1" /></p>}
       </div>
       <div>
         <PenCheckbox state={rec ? rec.mark : "empty"} label={r.name} disabled={mode === "future"} onPress={() => actions.onCheck(r)} />

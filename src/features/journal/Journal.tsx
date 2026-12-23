@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/features/shell/AppShell";
 import { useStore } from "@/lib/store";
-import { SUPPLEMENTS } from "@/lib/supplements";
+import { isKnown } from "@/lib/day";
 import type { View } from "./content";
 import { useToday } from "./parts";
 import { Index } from "./Index";
@@ -29,7 +29,8 @@ export function Journal() {
 
   const open = useCallback((v: View) => { setView(v); window.scrollTo(0, 0); }, []);
   const fromUrl = useCallback((id: string | null) => {
-    if (id && SUPPLEMENTS.some((x) => x.id === id)) setView({ name: "article", id, fromUrl: true });
+    /* A sample, or a typed supplement ("extra-N"). The page itself says so when the id is not in the list. */
+    if (id && (isKnown(id) || /^extra-\d+$/.test(id))) setView({ name: "article", id, fromUrl: true });
     else setView((v) => (v.name === "article" && v.fromUrl ? { name: "index" } : v));
   }, []);
   const home = () => {

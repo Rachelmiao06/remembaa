@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/features/shell/AppShell";
-import { deliverReminders, dismissReminder, mark, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
+import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import { openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
@@ -14,6 +14,7 @@ import { buildDay, type RowVM } from "./model";
 import { ReminderBand, SnoozeSheet } from "./Reminders";
 import type { RowActions } from "./Row";
 import { Timeline, type Ack } from "./Timeline";
+import { Unplaced } from "./Unplaced";
 import { useNow } from "./useNow";
 
 export function Today() {
@@ -147,7 +148,11 @@ export function Today() {
         onSnooze={(r, c) => { if (r.momentId) snoozeReminder(r.momentId, c, { date: today, time: hhmm }); }}
         onClose={(r) => dismissReminder(r, today)}
       />
-      <Timeline day={day} kinds={kinds} mode={mode} confirmKey={confirmKey} ack={mode === "today" ? ack : null} end={end} actions={actions} />
+      <Unplaced items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />
+      {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
+      {day.periods.length > 0 || day.unplaced.length === 0
+        ? <Timeline day={day} kinds={kinds} mode={mode} confirmKey={confirmKey} ack={mode === "today" ? ack : null} end={end} actions={actions} />
+        : null}
       <ExplainSheet row={explain} state={state} record={explainRecord} onClose={() => setExplainKey(null)} />
       <SnoozeSheet
         open={snoozeFor !== null}
@@ -165,7 +170,7 @@ export function Today() {
         onTaken={() => { if (unsure) record(unsure, "taken"); setUnsure(null); }}
         onClose={() => setUnsure(null)}
       />
-      <PhotoOverlay id={photoId} name={photoId ? state.items[photoId].name : ""} onClose={() => setPhotoId(null)} />
+      <PhotoOverlay id={photoId} name={photoId ? state.items[photoId]?.name ?? "" : ""} onClose={() => setPhotoId(null)} />
     </AppShell>
   );
 }

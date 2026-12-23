@@ -6,20 +6,23 @@ import type { State } from "@/lib/store";
 
 export const MOMENTS: MomentId[] = ["morning", "afternoon", "evening"];
 
-const extraKey = (name: string) => `extra:${name}`;
+/** The item behind a typed name. The store gives every name in `extras` one (see adoptExtras in lib/day). */
+const typedId = (s: State, name: string): string | undefined =>
+  Object.keys(s.items).find((id) => s.items[id].custom && s.items[id].included && s.items[id].name === name);
 
 /** The moment the person chose for a typed supplement. Undefined: not placed, and the app does not place it. */
-export const extraMoment = (s: State, name: string): MomentId | undefined => s.overrides[extraKey(name)];
+export const extraMoment = (s: State, name: string): MomentId | undefined => {
+  const id = typedId(s, name);
+  return id ? s.items[id].moment ?? undefined : undefined;
+};
 
 export function placeExtra(s: State, name: string, to: MomentId | null): Partial<State> {
-  const overrides = { ...s.overrides };
-  if (to) overrides[extraKey(name)] = to;
-  else delete overrides[extraKey(name)];
-  return { overrides };
+  const id = typedId(s, name);
+  return id ? { items: { ...s.items, [id]: { ...s.items[id], moment: to } } } : {};
 }
 
 export function removeExtra(s: State, name: string): Partial<State> {
-  return { extras: s.extras.filter((n) => n !== name), ...placeExtra(s, name, null) };
+  return { extras: s.extras.filter((n) => n !== name) };
 }
 
 /** Sample bottles in the list whose identity question is still open. */
@@ -29,7 +32,8 @@ export const pending = (s: State): Supplement[] => SUPPLEMENTS.filter((x) => s.i
 export const isManual = (s: State) => s.photo === "none" && SUPPLEMENTS.every((x) => !s.items[x.id].included);
 
 export function setSamples(s: State, on: boolean): Partial<State> {
-  return { items: Object.fromEntries(Object.entries(s.items).map(([id, it]) => [id, { ...it, included: on }])) };
+  /* Only the five samples. Typed supplements stay as the person left them. */
+  return { items: { ...s.items, ...Object.fromEntries(SUPPLEMENTS.map((x) => [x.id, { ...s.items[x.id], included: on }])) } };
 }
 
 /** Time and label of one moment under these meal times, from the scheduling rules themselves. */

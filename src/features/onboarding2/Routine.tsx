@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { subject } from "@/features/onboarding/content";
-import { answers, dayOf, included, itemOf } from "@/lib/day";
+import { answers, dayOf, included, isKnown, itemOf } from "@/lib/day";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type Answers, type AppliedQuestion, type QuestionCheck } from "@/lib/schedule";
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
@@ -102,7 +102,8 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
     const typed = s.extras.filter((name) => extraMoment(s, name) === id);
     if (!m && typed.length === 0) return [];
     const meta = m ?? momentMeta(a, id);
-    return [{ id, time: meta.time, label: meta.label, entries: m?.entries ?? [], typed }];
+    /* The shared day already holds the typed ones; here they are drawn from their names, in `typed`. */
+    return [{ id, time: meta.time, label: meta.label, entries: (m?.entries ?? []).filter((e) => isKnown(e.id)), typed }];
   });
   const toggle = (key: string) => setOpenId(openId === key ? null : key);
   const expandable = n > 0 || overlaps.length > 0;

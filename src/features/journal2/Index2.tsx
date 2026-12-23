@@ -58,7 +58,7 @@ function Week({ s, today, open }: Props) {
           );
         })}
       </ul>
-      <p className={`mt-2 ${TYPE.secondary} lining-nums`}>{today ? (slots.length ? J.todayRecorded(done, slots.length) : J.todayNone) : ""}</p>
+      <p className={`mt-2 ${TYPE.secondary} lining-nums`}>{today ? (slots.length ? (done ? J.todayRecorded(done, slots.length) : J.todayPlanned(slots.length)) : J.todayNone) : ""}</p>
     </section>
   );
 }
@@ -135,12 +135,13 @@ function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
 export function Index2({ s, today, open }: Props) {
   return (
     <div className="px-5 pt-[max(env(safe-area-inset-top),0.5rem)]">
+      {/* The sheep leans on the last character of the title: its elbow rests on the top of 记, its feet stand on the title's baseline. */}
       <header className="flex min-h-[5.5rem] items-end justify-between gap-3 pb-2">
-        <div>
-          <h1 tabIndex={-1} className={`${TYPE.title} outline-none`}>{J.title}</h1>
-          {s.onboarded && s.photo === "own" ? null : <StatusMark status="sample">{J.sample}</StatusMark>}
-        </div>
-        <Sheep pose="read" className="pointer-events-none h-[4.75rem] w-[4.35rem] shrink-0" />
+        <h1 tabIndex={-1} className={`relative ${TYPE.title} outline-none`}>
+          {J.title}
+          <Sheep pose="read" className="pointer-events-none absolute -bottom-[0.1rem] left-[calc(100%-0.3rem)] h-[4.75rem] w-[4.35rem]" />
+        </h1>
+        {s.onboarded && s.photo === "own" ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
       </header>
       <button type="button" onClick={() => open({ name: "about" })} className={`${ROW} border-b-(length:--hairline) border-line-soft`}>
         <Icon name="person" />

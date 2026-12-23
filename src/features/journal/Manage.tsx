@@ -3,8 +3,8 @@ import { useState } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
 import { WHY_LABEL, monthsSince, type WhyStarted } from "@/lib/profile";
 import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
-import { placementOf } from "@/lib/day";
-import { moveItem, updateItem, updateProfile, type State } from "@/lib/store";
+import { isKnown, placementOf, UNKNOWN } from "@/lib/day";
+import { moveItem, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
 import { LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, durationText } from "./content";
 import { Choice, Choices, Field, INPUT } from "./parts";
 
@@ -44,19 +44,55 @@ function CheckBottle({ s, id }: { s: State; id: string }) {
 }
 
 /**
+ * A typed supplement: its name, and the amount in the person's own words. Nothing is checked or
+ * suggested here; an empty amount reads "照瓶身". Renaming keeps every record: the id does not change.
+ */
+function NameAmount({ s, id }: { s: State; id: string }) {
+  const item = s.items[id];
+  const [name, setName] = useState(item.name);
+  const [note, setNote] = useState<string | null>(null);
+  const save = () => {
+    const clean = name.trim();
+    if (!clean) { setName(item.name); setNote("名字不能空着，先留着原来的。"); return; }
+    if (clean === item.name) { setNote(null); return; }
+    if (s.extras.includes(clean)) { setNote("这个名字已经有一样在用了，换一个吧。"); return; }
+    renameItem(id, clean);
+    setNote("改好了。以前记过的都还在。");
+  };
+  return (
+    <div>
+      <h3 className={SUB}>名字</h3>
+      <Field label="它叫什么" hint="照瓶子上的名字写就行。改名字不会动以前的记录。">
+        <input type="text" value={name} maxLength={24} onChange={(e) => { setName(e.target.value); setNote(null); }} onKeyDown={(e) => { if (e.key === "Enter") save(); }} className={INPUT} />
+      </Field>
+      <p className="mt-1"><TextAction onPress={save}>改成这个名字</TextAction></p>
+      <p aria-live="polite" className="text-ink-soft">{note}</p>
+
+      <h3 className={SUB}>吃多少</h3>
+      <p className="mt-1 text-ink-soft">这一样我们还没查过，不知道该吃多少，也不会猜。想记的话，把瓶身上那句话抄下来；空着就写“{UNKNOWN.amount}”。</p>
+      <Field label="瓶身上写的吃法" hint="比如“每次 1 粒，一天 1 次”。只是替你记着，不是建议。">
+        <input type="text" value={item.amountText ?? ""} maxLength={24} placeholder={UNKNOWN.amount} onChange={(e) => updateItem(id, { amountText: e.target.value })} className={INPUT} />
+      </Field>
+      <p className="mt-2 text-ink-soft">现在显示的是：{(item.amountText ?? "").trim() || UNKNOWN.amount} <StatusMark status="unverified" className="ml-1" /></p>
+    </div>
+  );
+}
+
+/**
  * Which moment of the day it sits in. The choices are the moments the label allows; when there is
  * only one, the reason is given instead. This moves a reminder, it does not change what is taken.
  */
-function Moment({ s, id, today }: { s: State; id: string; today: string | null }) {
+export function Moment({ s, id, today, bare }: { s: State; id: string; today: string | null; bare?: boolean }) {
   const { current, options, reason } = placementOf(s, id);
-  if (current.length === 0) return null;
+  /* A typed supplement with no time yet still gets the choices: that is how it gets one. */
+  if (current.length === 0 && options.length < 2) return null;
   const now = current.map((m) => MOMENT_LABEL[m]).join("和");
   return (
     <div>
-      <h3 className={SUB}>放在什么时候</h3>
+      {bare ? null : <h3 className={SUB}>放在什么时候</h3>}
       {options.length > 1 ? (
         <>
-          <p className="mt-1 text-ink-soft">{reason}</p>
+          {current.length === 0 ? <p className="mt-1 text-ink-soft">还没排。选一个时间，它才会出现在“今天”和提醒里。</p> : bare ? null : <p className="mt-1 text-ink-soft">{reason}</p>}
           <Choices label="放在什么时候">
             {options.map((m) => (
               <Choice key={m} on={current.includes(m)} onPress={() => { if (today) moveItem(id, m, today); }}>{MOMENT_LABEL[m]}</Choice>
@@ -78,19 +114,25 @@ export function Manage({ s, id, today }: { s: State; id: string; today: string |
   const started = p.startedOn[id] ?? "";
   const months = today ? monthsSince(started, today) : null;
   const why = p.why[id];
+  const known = isKnown(id);
   return (
     <section className="px-5 pt-[30px]">
-      <details className="border-t-(length:--hairline) border-ink">
+      <details open={!known || undefined} className="border-t-(length:--hairline) border-ink">
         <summary className="flex min-h-(--tap) cursor-pointer items-center text-ink-soft underline decoration-1 underline-offset-[5px]">管理这一样</summary>
         <div className="pb-4">
-          <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} />
+          {known ? <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} /> : <NameAmount s={s} id={id} />}
 
-          {life === "active" ? <Moment s={s} id={id} today={today} /> : null}
+          {/* A typed supplement has its time picker in the open, on its page, not folded in here. */}
+          {known && life === "active" ? <Moment s={s} id={id} today={today} /> : null}
 
-          <h3 className={SUB}>换了一瓶</h3>
-          <p className="mt-1 text-ink-soft">新瓶子的写法可能不一样，所以用量会回到“未核对”，等你再对一次。</p>
-          <TextAction onPress={() => { updateItem(id, { verified: false, backPhoto: false }); setNewBottle(true); }}>换了新的一瓶</TextAction>
-          <p aria-live="polite" className="text-ink-soft">{newBottle ? "好，标成未核对了。换瓶的日子，原型里还记不下来。" : null}</p>
+          {known ? (
+            <>
+              <h3 className={SUB}>换了一瓶</h3>
+              <p className="mt-1 text-ink-soft">新瓶子的写法可能不一样，所以用量会回到“未核对”，等你再对一次。</p>
+              <TextAction onPress={() => { updateItem(id, { verified: false, backPhoto: false }); setNewBottle(true); }}>换了新的一瓶</TextAction>
+              <p aria-live="polite" className="text-ink-soft">{newBottle ? "好，标成未核对了。换瓶的日子，原型里还记不下来。" : null}</p>
+            </>
+          ) : null}
 
           <h3 className={SUB}>现在怎么安排</h3>
           <Choices label="现在怎么安排">

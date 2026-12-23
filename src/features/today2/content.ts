@@ -14,8 +14,11 @@ export function greeting2(part: DayPart, callName: string | null): string {
 
 export const C = {
   sample: "示例",
-  planned: (n: number, times: number) => `今天 ${n} 样 · ${times} 个时段`,
-  progress: (done: number, total: number) => `已记录 ${done} / ${total}`,
+  /** What the sheep on the date says, mornings only. Set in the voice typeface. */
+  sheepMorning: "早!",
+  /* Counts are doses ("次"), the same unit as the Journal's line under the seven days. */
+  planned: (n: number, times: number) => `今天 ${n} 次 · ${times} 个时段`,
+  progress: (done: number, total: number) => `已记录 ${done} / ${total} 次`,
   nextAt: (time: string) => `下一次 ${time}`,
   doneNext: (time: string) => `明天第一次 ${time}`,
   past: "想起什么，还可以补记或改。",

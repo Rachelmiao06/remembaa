@@ -1,5 +1,6 @@
 // Every string on Today. Warm, spoken, never scolding. 「咩」 appears once, on the all-done line.
 import type { ItemStatus } from "@/lib/intake";
+import { UNKNOWN } from "@/lib/day";
 
 export const MONTHS = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
 export const WEEKDAYS_ZH = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
@@ -89,6 +90,16 @@ export const T = {
   readAll: "读完整的一篇",
   pharmacistHead: "带去问药师的事",
   uncheckedSource: "这条依据的瓶身信息还没核对",
+  // A supplement the person typed in: nothing was looked up, and every line says so.
+  unknownPurpose: UNKNOWN.purpose,
+  unknownSheet: "它是做什么的、怎么吃、和别的能不能一起，这里都不知道，也不会替你猜。吃没吃，照常可以记。",
+  unknownAsk: UNKNOWN.questions,
+  unknownAmount: "吃多少",
+  unknownManage: "到手记里改名字、换时间",
+  noPicture: "没有图片",
+  unplaced: UNKNOWN.unplaced,
+  unplacedLead: "这几样我们还没查过，所以不替你排时间。选一个，它就排进今天。",
+  place: (name: string) => `${name}放在什么时候`,
   // Unsure sheet
   unsureTitle: "不确定吃没吃？",
   unsureLast: "上一次记下的：",

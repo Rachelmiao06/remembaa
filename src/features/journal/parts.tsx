@@ -114,3 +114,8 @@ export function Source({ source, unverified }: { source: { name: string; url: st
   );
 }
 
+
+/** Where a picture would be, for a supplement that has none. An empty dashed frame, never a stand-in bottle. */
+export function NoPicture({ size = "row", className = "" }: { size?: "row" | "feature"; className?: string }) {
+  return <span role="img" aria-label="没有图片" className={`inline-block shrink-0 border-(length:--hairline) border-dashed border-ink-soft ${size === "row" ? "h-[72px] w-[52px]" : "h-[132px] w-[88px]"} ${className}`} />;
+}

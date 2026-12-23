@@ -1,9 +1,9 @@
 // Turns the prototype state into the day shown on screen.
 import { SUPPLEMENTS, type MomentId, type Supplement } from "./supplements.ts";
 import { allowedMoments, buildDay, type Answers, type Item, type Moment } from "./schedule.ts";
-import type { ReminderDay, State } from "./store.ts";
-import { shiftDate, slotKey, type Slot } from "./intake.ts";
-import { isActive } from "./profile.ts";
+import type { ItemState, ReminderDay, State } from "./store.ts";
+import { shiftDate, slotId, slotKey, type Slot } from "./intake.ts";
+import { isActive, type ItemLifecycle } from "./profile.ts";
 import {
   applySnooze, dueNow, emptyLedger, markDelivered, nextReminders, snoozeChoices,
   type Now, type Reminder, type ReminderState, type SnoozeChoice,
@@ -22,8 +22,161 @@ export function itemOf(s: State, x: Supplement): Item {
   return { id: x.id, amount: it.amount, perDay: x.perDay, food: it.food, prefer: x.prefer, confirmed: it.verified };
 }
 
+// ---------------------------------------------------------------------------
+// One list for every supplement: the five samples and the ones the person typed in
+// ---------------------------------------------------------------------------
+
+const ORDER: MomentId[] = ["morning", "afternoon", "evening"];
+const CUSTOM_ID = /^extra-(\d+)$/;
+
+/**
+ * What every screen says where it knows nothing about a supplement. Honest, never reassuring:
+ * no purpose, no dose, no food rule, no overlap, no interaction is ever made up for a typed item.
+ */
+export const UNKNOWN = {
+  purpose: "这一样我们还没查过",
+  amount: "照瓶身",
+  questions: "还没有人查过，带着瓶子问药师",
+  overlap: "没算进这一样",
+  reason: "时间是你选的。",
+  unplaced: "还没排",
+  article: "这一样我们还没查过，所以这里没有文章，也没有替它写的说明。它是做什么的、吃多少、怎么吃、和别的能不能一起，都以瓶身和药师说的为准。",
+} as const;
+
+/** True for a supplement the app has reference data for (the five samples). */
+export const isKnown = (id: string): boolean => SUPPLEMENTS.some((x) => x.id === id);
+
+/** One supplement of the routine, the same shape whether it is a sample or typed in. */
+export type RoutineItem = {
+  /** Stable: a sample's id, or "extra-N" for a typed one. Never changes when it is renamed. */
+  id: string;
+  name: string;
+  /** False: nothing about it was looked up. Purpose, amount, food rule, questions and overlaps are all unknown. */
+  known: boolean;
+  /** Typed supplement only: the moment the person chose. null for a sample (the rules place it) and for "not placed yet". */
+  moment: MomentId | null;
+  /** False only for a typed supplement with no time yet. It is listed under "还没排", never dropped. */
+  placed: boolean;
+  lifecycle: ItemLifecycle;
+  /** The amount in the person's own words, or "" when they left it to the bottle. Typed supplements only. */
+  amountText: string;
+  verified: boolean;
+};
+
+/** Ids of the typed supplements in the list, in the order they were added. */
+export function customIds(s: State): string[] {
+  const ids = Object.keys(s.items).filter((id) => s.items[id].custom && s.items[id].included);
+  const at = (id: string) => { const i = s.extras.indexOf(s.items[id].name); return i < 0 ? s.extras.length : i; };
+  return ids.sort((a, b) => at(a) - at(b));
+}
+
+/** Every supplement in the list: samples first, then typed ones. Paused and archived ones are included. */
+export function routineItems(s: State): RoutineItem[] {
+  const of = (id: string, known: boolean): RoutineItem => {
+    const it = s.items[id];
+    const moment = known ? null : it.moment ?? null;
+    return {
+      id, name: it.name, known, moment, placed: known || moment !== null,
+      lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified,
+    };
+  };
+  return [...included(s).map((x) => of(x.id, true)), ...customIds(s).map((id) => of(id, false))];
+}
+
+/** One item by id, also when it is no longer in the list (its records still need a name). */
+export function routineItem(s: State, id: string): RoutineItem | null {
+  const found = routineItems(s).find((x) => x.id === id);
+  if (found) return found;
+  const it = s.items[id];
+  if (!it) return null;
+  const known = isKnown(id);
+  return { id, name: it.name, known, moment: null, placed: false, lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified };
+}
+
+/** Typed supplements still in use that have no time yet. Shown under "还没排" with a way to pick one. */
+export function unplacedOf(s: State): RoutineItem[] {
+  return routineItems(s).filter((x) => !x.placed && x.lifecycle === "active");
+}
+
+/** Time and label of one moment under these meal times, from the scheduling rules themselves. */
+export function momentMeta(a: Answers, id: MomentId): Pick<Moment, "id" | "label" | "time"> {
+  const m = buildDay([{ id: "_", amount: 1, perDay: 1, food: "any", prefer: id }], a, { _: id })[0];
+  return { id, label: m.label, time: m.time };
+}
+
+/**
+ * The day: samples placed by the scheduling rules, then each typed supplement in the moment the person
+ * chose. A typed entry carries amount 0 ("no number known") and the plain reason that the time is theirs.
+ */
 export function dayOf(s: State): Moment[] {
-  return buildDay(included(s).map((x) => itemOf(s, x)), answers(s), s.overrides);
+  const a = answers(s);
+  const day = buildDay(included(s).map((x) => itemOf(s, x)), a, s.overrides);
+  const placed = customIds(s).filter((id) => s.items[id].moment);
+  if (placed.length === 0) return day;
+  const moments = new Map<MomentId, Moment>(day.map((m) => [m.id, { ...m, entries: [...m.entries] }]));
+  for (const id of placed) {
+    const to = s.items[id].moment as MomentId;
+    if (!moments.has(to)) moments.set(to, { ...momentMeta(a, to), entries: [] });
+    moments.get(to)!.entries.push({ id, amount: 0, kind: "flex", reason: UNKNOWN.reason });
+  }
+  return ORDER.flatMap((id) => (moments.has(id) ? [moments.get(id)!] : []));
+}
+
+const blankCustom = (name: string, moment: MomentId | null): ItemState => ({
+  name, included: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "", custom: true, moment, amountText: "",
+});
+
+/**
+ * Keeps `items` in step with the names in `extras`, so that appending a name anywhere is enough.
+ * A new name gets an item under the next free "extra-N" (numbers used in the log are never given out again,
+ * so old records cannot attach to a new item). A name that left the list takes its item with it; if it
+ * has records, the item stays, out of the list, so history can still name it. A time saved the old way,
+ * under overrides["extra:名字"], moves onto the item. Returns the same object when nothing is to do.
+ */
+export function adoptExtras(s: State): State {
+  const names = [...new Set(s.extras.map((n) => n.trim()).filter(Boolean))];
+  let changed = names.length !== s.extras.length || names.some((n, i) => n !== s.extras[i]);
+  const items = { ...s.items };
+  const overrides = { ...s.overrides };
+  const used = [...Object.keys(items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId))];
+  let next = Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
+  for (const name of names) {
+    const oldKey = `extra:${name}`;
+    const old = overrides[oldKey] as MomentId | undefined;
+    const id = Object.keys(items).find((k) => items[k].custom && items[k].name === name);
+    if (!id) {
+      items[`extra-${next++}`] = blankCustom(name, old ?? null);
+      changed = true;
+    } else if (!items[id].included || old !== undefined) {
+      items[id] = { ...items[id], included: true, moment: old ?? items[id].moment ?? null };
+      changed = true;
+    }
+    if (old !== undefined) { delete overrides[oldKey]; changed = true; }
+  }
+  for (const id of Object.keys(items)) {
+    const it = items[id];
+    if (!it.custom || !it.included || names.includes(it.name)) continue;
+    changed = true;
+    if (used.filter((u) => u === id).length > 1) items[id] = { ...it, included: false };
+    else delete items[id];
+  }
+  return changed ? { ...s, extras: names, items, overrides } : s;
+}
+
+/** A new name for any item. Empty, unchanged, or already used by another typed supplement: nothing changes. */
+export function renameIn(s: State, id: string, name: string): Partial<State> {
+  const it = s.items[id];
+  const clean = name.trim();
+  if (!it || !clean || clean === it.name) return {};
+  if (!it.custom) return { items: { ...s.items, [id]: { ...it, name: clean } } };
+  if (s.extras.includes(clean)) return {};
+  return { items: { ...s.items, [id]: { ...it, name: clean } }, extras: s.extras.map((n) => (n === it.name ? clean : n)) };
+}
+
+/** The person's time for a typed supplement, or null to take it out of the day. Nothing else changes. */
+export function placeCustom(s: State, id: string, to: MomentId | null): Partial<State> {
+  const it = s.items[id];
+  return it?.custom ? { items: { ...s.items, [id]: { ...it, moment: to } } } : {};
 }
 
 export const logKey = (momentId: string, id: string) => `${momentId}:${id}`;
@@ -67,6 +220,9 @@ export type Placement = {
 /** Where one supplement sits and where it may go. The rules are `allowedMoments`; nothing is decided here. */
 export function placementOf(s: State, id: string): Placement {
   const x = SUPPLEMENTS.find((p) => p.id === id);
+  const typed = s.items[id];
+  /* A typed supplement goes wherever the person says: no label was read that could narrow it. */
+  if (typed?.custom) return { current: typed.included && typed.moment ? [typed.moment] : [], options: typed.included ? ORDER : [], reason: UNKNOWN.reason };
   const day = dayOf(s);
   const current = day.filter((m) => m.entries.some((e) => e.id === id)).map((m) => m.id);
   const reason = day.flatMap((m) => m.entries).find((e) => e.id === id)?.reason ?? "";
@@ -82,13 +238,13 @@ export function placementOf(s: State, id: string): Placement {
 export function moveSupplement(s: State, id: string, to: MomentId, today: string): Partial<State> {
   const { current, options } = placementOf(s, id);
   if (!options.includes(to)) return {};
-  const overrides = { ...s.overrides, [id]: to };
+  const place: Partial<State> = s.items[id]?.custom ? placeCustom(s, id, to) : { overrides: { ...s.overrides, [id]: to } };
   const from = current[0];
   const rec = from ? s.intake[today]?.[slotKey(from, id)] : undefined;
-  if (!rec || from === to || s.intake[today]?.[slotKey(to, id)]) return { overrides };
+  if (!rec || from === to || s.intake[today]?.[slotKey(to, id)]) return place;
   const day = { ...s.intake[today], [slotKey(to, id)]: rec };
   delete day[slotKey(from, id)];
-  return { overrides, intake: { ...s.intake, [today]: day } };
+  return { ...place, intake: { ...s.intake, [today]: day } };
 }
 
 // ---------------------------------------------------------------------------
@@ -105,7 +261,7 @@ export function reminderStateOf(s: State, date: string): ReminderState {
   return {
     date,
     moments: dayOf(s),
-    items: Object.fromEntries(included(s).map((x) => [x.id, { name: s.items[x.id].name, food: s.items[x.id].food }])),
+    items: Object.fromEntries(routineItems(s).map((x) => [x.id, { name: x.name, food: s.items[x.id].food }])),
     lifecycle: s.profile.lifecycle,
     marks: s.intake[date] ?? {},
     settings: { remindersOn: s.profile.remindersOn, privacy: s.profile.reminderPrivacy, quietAfter: s.profile.quietAfter },

@@ -6,7 +6,9 @@ export const J = {
   record: "服用记录",
   month: (m: number) => `${m}月`,
   monthAria: (m: number) => `看 ${m} 月的整月记录，补记或改正`,
-  todayRecorded: (done: number, total: number) => `今天已记录 ${done} / ${total}`,
+  /* Doses ("次"), the same unit and words as the summary on Today (src/features/today2/content.ts). */
+  todayPlanned: (total: number) => `今天 ${total} 次`,
+  todayRecorded: (done: number, total: number) => `今天已记录 ${done} / ${total} 次`,
   todayNone: "今天没有安排",
   list: "我的补剂",
   add: "添加",

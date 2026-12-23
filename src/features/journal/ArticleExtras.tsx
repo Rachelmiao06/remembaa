@@ -1,7 +1,7 @@
 "use client";
 // The parts of an article that come from this person's routine rather than from the literature.
 import { StatusMark } from "@/components/ui";
-import { answers, dayOf, included, itemOf } from "@/lib/day";
+import { answers, dayOf, included, itemOf, routineItems, UNKNOWN } from "@/lib/day";
 import { isActive, unchecked } from "@/lib/profile";
 import { applicableQuestions, ingredientTotals, worthShowing, type QuestionWhy } from "@/lib/schedule";
 import { byId } from "@/lib/supplements";
@@ -41,6 +41,8 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
 export function Overlaps({ s, id }: { s: State; id: string }) {
   const current = included(s).filter((x) => (s.profile.lifecycle[x.id] ?? "active") !== "archived" || x.id === id);
   const totals = ingredientTotals(current.map((x) => itemOf(s, x)), current).filter((t) => worthShowing(t) && t.parts.some((p) => p.id === id));
+  /* Typed supplements: nothing is known about what is in them, so the comparison says it left them out. */
+  const typed = routineItems(s).filter((x) => !x.known && x.lifecycle !== "archived");
   return (
     <Block title="成分对照">
       {totals.length === 0 ? (
@@ -54,6 +56,7 @@ export function Overlaps({ s, id }: { s: State; id: string }) {
           {t.limit ? <Source source={{ name: t.limit.source, url: t.limit.url }} unverified={!t.limit.verified} /> : null}
         </div>
       ))}
+      {typed.length ? <p className="mt-[18px] leading-[1.75] text-ink-soft">{UNKNOWN.overlap}：{typed.map((x) => x.name).join("、")}。成分还没查过，所以对照不了。</p> : null}
     </Block>
   );
 }

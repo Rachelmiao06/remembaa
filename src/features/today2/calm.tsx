@@ -1,20 +1,49 @@
 "use client";
 // The calm kit shared by /today-2 and /journal-2: type scale, pen icons and the shell with its own tab bar.
-// Sizes are in rem so larger system text scales them. Serif (font-display) is for one expressive line a screen.
-import type { ReactNode } from "react";
+// Sizes are in rem so larger system text scales them. The serif (brand) is for one expressive line a screen.
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
+import { fontQuery, fontSetOf, type FontRole } from "./fonts";
+
+/*
+ * One class per type role. Each reads its custom property from the root wrapper (Shell2) and, when the
+ * chosen set leaves the role out, falls back to the current stack. The date and the times share
+ * --font-numeral; they differ only in what they fall back to. Font families themselves live in fonts.ts.
+ */
+export const FONT = {
+  brand: "font-[family-name:var(--font-brand,var(--font-display))]",
+  date: "font-[family-name:var(--font-numeral,var(--font-display))]",
+  time: "font-[family-name:var(--font-numeral,var(--font-ui))]",
+  name: "font-[family-name:var(--font-name,var(--font-ui))]",
+  body: "font-[family-name:var(--font-body,var(--font-ui))]",
+  voice: "font-[family-name:var(--font-voice,var(--font-ui))]",
+} as const;
 
 export const TYPE = {
   /** The one serif line of a screen: the greeting on Today, the title on Journal. */
-  title: "font-display text-[1.875rem] leading-[1.2] font-bold", // 30px
-  section: "font-ui text-[1.25rem] leading-[1.3] font-medium", // 20px
-  time: "font-ui text-[1.4375rem] leading-none font-medium lining-nums tabular-nums", // 23px
-  name: "font-ui text-[1.125rem] leading-[1.3] font-medium", // 18px
-  body: "font-ui text-[1.0625rem] leading-[1.5] font-normal", // 17px
-  secondary: "font-ui text-[0.9375rem] leading-[1.45] font-normal text-ink-soft", // 15px
-  meta: "font-ui text-[0.875rem] leading-[1.4] font-normal text-ink-soft", // 14px
+  title: `${FONT.brand} text-[1.875rem] leading-[1.2] font-bold`, // 30px
+  /** The day of the month the sheep stands on. */
+  date: `${FONT.date} text-[3.375rem] leading-none font-black tracking-index lining-nums`, // 54px
+  section: `${FONT.body} text-[1.25rem] leading-[1.3] font-medium`, // 20px
+  time: `${FONT.time} text-[1.4375rem] leading-none font-medium lining-nums tabular-nums`, // 23px
+  /** A time inside a one-line group. */
+  timeSmall: `${FONT.time} text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums`, // 18px
+  name: `${FONT.name} text-[1.125rem] leading-[1.3] font-medium`, // 18px
+  body: `${FONT.body} text-[1.0625rem] leading-[1.5] font-normal`, // 17px
+  secondary: `${FONT.body} text-[0.9375rem] leading-[1.45] font-normal text-ink-soft`, // 15px
+  meta: `${FONT.body} text-[0.875rem] leading-[1.4] font-normal text-ink-soft`, // 14px
+  /** What the sheep says. */
+  voice: `${FONT.voice} text-[0.9375rem] leading-none font-medium`, // 15px
 } as const;
+
+const onUrl = (run: () => void) => { window.addEventListener("popstate", run); return () => window.removeEventListener("popstate", run); };
+/** The page's query string. "" on the server and in the first frame, so both draw the same. */
+export function useSearch(): string {
+  return useSyncExternalStore(onUrl, () => window.location.search, () => "");
+}
+
+const ROLES: FontRole[] = ["brand", "numeral", "name", "body", "voice"];
 
 const PEN = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -65,8 +94,20 @@ const TABS: { id: TabId; href: string }[] = [
 
 /** Phone-width column with the calm tab bar: 今天 goes to /today-2, 我的手记 to /journal-2. Flows pass tab={null}. */
 export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNode }) {
+  const search = useSearch();
+  const set = fontSetOf(new URLSearchParams(search).get("font"));
+  const keep = fontQuery(search);
+  /* The five role properties. Only the roles the set names are written; the rest fall back in FONT. */
+  const roles = Object.fromEntries(ROLES.flatMap((r) => (set.stacks[r] ? [[`--font-${r}`, set.stacks[r]]] : []))) as CSSProperties;
+  /* Screens borrowed from the current Today and Journal read the shared tokens, so inside the wrapper those follow the set too. */
+  const tokens = {
+    ...(set.stacks.body ? { "--font-ui": "var(--font-body)" } : {}),
+    ...(set.stacks.brand ? { "--font-display": "var(--font-brand)" } : {}),
+  } as CSSProperties;
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface font-ui text-ink">
+    <div style={roles} className="contents">
+    {set.faces ? <style>{set.faces}</style> : null}
+    <div style={tokens} className={`mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface ${FONT.body} text-ink`}>
       <main className="flex-1">{children}</main>
       {tab ? (
         <nav aria-label="主导航" className="sticky bottom-0 z-10 grid grid-cols-2 border-t-(length:--hairline) border-line-soft bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -75,7 +116,7 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
             return (
               <Link
                 key={t.id}
-                href={t.href}
+                href={`${t.href}${keep}`}
                 aria-current={on ? "page" : undefined}
                 className={`relative flex min-h-[3.75rem] items-center justify-center focus-visible:-outline-offset-4 ${TYPE.body} ${
                   on ? "font-medium text-ink after:absolute after:bottom-[0.625rem] after:left-1/2 after:w-8 after:-translate-x-1/2 after:border-t-(length:--rule) after:border-ink after:content-['']" : "text-ink-soft"
@@ -87,6 +128,7 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
           })}
         </nav>
       ) : null}
+    </div>
     </div>
   );
 }

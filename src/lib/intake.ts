@@ -19,6 +19,8 @@ export type ItemStatus = "taken" | "skipped" | "unsure" | "upcoming" | "due" | "
 export type DayStatus = "none" | "complete" | "partial" | "skipped" | "unrecorded";
 
 export const slotKey = (momentId: string, id: string) => `${momentId}:${id}`;
+/** The supplement id of a slot key: everything after the moment. */
+export const slotId = (key: string) => key.slice(key.indexOf(":") + 1);
 
 export function dateKey(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -87,7 +89,7 @@ export function historyOf(log: IntakeLog, id: string): { date: string; momentId:
   return Object.entries(log)
     .flatMap(([date, day]) =>
       Object.entries(day)
-        .filter(([key]) => key.split(":")[1] === id)
+        .filter(([key]) => slotId(key) === id)
         .map(([key, rec]) => ({ date, momentId: key.split(":")[0], record: rec })),
     )
     .sort((a, b) => (a.date === b.date ? b.record.at.localeCompare(a.record.at) : b.date.localeCompare(a.date)));

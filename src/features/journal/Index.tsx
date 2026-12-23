@@ -1,21 +1,22 @@
 "use client";
 import { IndexNumeral, SectionHead, SevenDayStrip, Sheep, StatusMark, TextAction, type StripDay } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { dayOf, included } from "@/lib/day";
+import { routineItems, slotsOf, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
-import { isActive } from "@/lib/profile";
-import { updateProfile, type State } from "@/lib/store";
+import { useState } from "react";
+import { addCustom, updateProfile, type State } from "@/lib/store";
 import { T, dotDate, partsOf, zhClock, type View } from "./content";
 import { slotsFor } from "./History";
+import { INPUT, NoPicture } from "./parts";
 
 type Props = { s: State; today: string | null; open: (v: View) => void };
 
-const lifecycleOf = (s: State, id: string) => s.profile.lifecycle[id] ?? "active";
 
 function About({ s }: { s: State }) {
-  const active = included(s).filter((x) => isActive(s.profile, x.id));
-  const times = dayOf(s).filter((m) => m.entries.some((e) => isActive(s.profile, e.id))).length;
+  /* Samples and typed supplements alike. One with no time yet is still being taken; it just has no slot. */
+  const active = routineItems(s).filter((x) => x.lifecycle === "active");
+  const times = new Set(slotsOf(s).map((x) => x.momentId)).size;
   const who = s.who === "other" && s.callName.trim() ? s.callName.trim() : "我";
   const big = "font-black text-head leading-none lining-nums";
   return (
@@ -63,20 +64,55 @@ function Week({ s, today, open }: Props) {
   );
 }
 
-function Line({ s, id }: { s: State; id: string }) {
+/** The one line under a name. For a typed supplement it says plainly that nothing was looked up. */
+function Line({ x }: { x: RoutineItem }) {
   return (
     <>
-      {glanceFor(id)?.text ?? "还没有写它的故事。"}
-      {s.items[id].verified ? null : <> <StatusMark status="unverified">{T.unverifiedAmount}</StatusMark></>}
-      {lifecycleOf(s, id) === "paused" ? <> <span className="type-status text-ink-soft">{T.paused}</span></> : null}
+      {x.known ? glanceFor(x.id)?.text ?? "还没有写它的故事。" : UNKNOWN.purpose}
+      {x.verified ? null : <> <StatusMark status="unverified">{T.unverifiedAmount}</StatusMark></>}
+      {x.placed ? null : <> <span className="type-status text-ink-soft">{T.unplaced}</span></>}
+      {x.lifecycle === "paused" ? <> <span className="type-status text-ink-soft">{T.paused}</span></> : null}
     </>
   );
 }
 
+/**
+ * Add one by name, here in the Journal. It joins the list at once with nothing known about it,
+ * and its page opens so a time can be picked. The app does not look anything up or guess.
+ */
+function AddOne({ s, open }: Pick<Props, "s" | "open">) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  if (!adding) return <TextAction onPress={() => setAdding(true)}>{T.add}</TextAction>;
+  return (
+    <form className="py-2" onSubmit={(e) => {
+      e.preventDefault();
+      const name = draft.trim();
+      if (!name) { setNote(T.addEmpty); return; }
+      if (s.extras.includes(name)) { setNote(T.addTaken); return; }
+      const id = addCustom(name);
+      setDraft(""); setAdding(false); setNote(null);
+      if (id) open({ name: "article", id });
+    }}>
+      <label className="block">
+        <span className="block font-medium">{T.addLabel}</span>
+        <span className="block text-small text-ink-soft">{T.addHint}</span>
+        <input autoFocus type="text" value={draft} maxLength={24} placeholder={T.addPlaceholder} onChange={(e) => { setDraft(e.target.value); setNote(null); }} className={`${INPUT} mt-2`} />
+      </label>
+      <p className="mt-1">
+        <button type="submit" className="mr-[18px] min-h-(--tap) rounded-flat border-0 bg-transparent p-0 font-ui text-body text-ink underline decoration-1 underline-offset-[5px]">{T.addSubmit}</button>
+        <TextAction onPress={() => { setAdding(false); setDraft(""); setNote(null); }} className="text-ink-soft">{T.addCancel}</TextAction>
+      </p>
+      <p aria-live="polite" className="text-ink-soft">{note}</p>
+    </form>
+  );
+}
+
 function List({ s, open }: Pick<Props, "s" | "open">) {
-  const all = included(s);
-  const shown = all.filter((x) => lifecycleOf(s, x.id) !== "archived");
-  const archived = all.filter((x) => lifecycleOf(s, x.id) === "archived");
+  const all = routineItems(s);
+  const shown = all.filter((x) => x.lifecycle !== "archived");
+  const archived = all.filter((x) => x.lifecycle === "archived");
   const [first, ...rest] = shown;
   const row = "grid min-h-[92px] w-full grid-cols-[72px_1fr_52px] items-center rounded-flat border-0 bg-transparent py-[14px] pr-3 pl-5 text-left font-ui text-body text-ink";
   return (
@@ -86,11 +122,13 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
         <div className="mt-3 grid grid-cols-[1fr_158px] gap-x-3 border-t-(length:--hairline) border-ink pl-5">
           <div className="pb-3">
             <IndexNumeral value={1} size="feature" className="mt-[22px]" />
-            <h3 className="mt-3 font-display text-amount leading-[1.15] font-black">{s.items[first.id].name}</h3>
-            <p className="mt-1 leading-[1.45]"><Line s={s} id={first.id} /></p>
-            <TextAction onPress={() => open({ name: "article", id: first.id })}>{T.read}<span className="sr-only">：{s.items[first.id].name}</span></TextAction>
+            <h3 className="mt-3 font-display text-amount leading-[1.15] font-black break-words">{first.name}</h3>
+            <p className="mt-1 leading-[1.45]"><Line x={first} /></p>
+            <TextAction onPress={() => open({ name: "article", id: first.id })}>{first.known ? T.read : T.openItem}<span className="sr-only">：{first.name}</span></TextAction>
           </div>
-          <ProductSlot id={first.id} size="hero" alt={`${s.items[first.id].name}的瓶子`} className="h-[268px]! w-[158px]! self-end" />
+          {first.known
+            ? <ProductSlot id={first.id} size="hero" alt={`${first.name}的瓶子`} className="h-[268px]! w-[158px]! self-end" />
+            : <NoPicture size="feature" className="mt-[22px] mr-5 justify-self-end" />}
         </div>
       ) : (
         <p className="mt-3 border-t-(length:--hairline) border-ink px-5 pt-4 text-ink-soft">这里还空着。添一样，手记就开张了。</p>
@@ -101,21 +139,21 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
             <button type="button" onClick={() => open({ name: "article", id: x.id })} className={row}>
               <IndexNumeral value={i + 2} />
               <span className="min-w-0">
-                <span className="block font-display text-name font-black">{s.items[x.id].name}</span>
-                <span className="block leading-[1.4]"><Line s={s} id={x.id} /></span>
+                <span className="block font-display text-name font-black break-words">{x.name}</span>
+                <span className="block leading-[1.4]"><Line x={x} /></span>
               </span>
-              <ProductSlot id={x.id} />
+              {x.known ? <ProductSlot id={x.id} /> : <NoPicture />}
             </button>
           </li>
         ))}
       </ul>
-      <p className="border-t-(length:--hairline) border-line-soft pt-1 pr-5 pb-3 pl-[92px]"><TextAction href="/onboarding?add=1">{T.add}</TextAction></p>
+      <div className="border-t-(length:--hairline) border-line-soft pt-1 pr-5 pb-3 pl-[92px]"><AddOne s={s} open={open} /></div>
       {archived.length ? (
         <div className="border-t-(length:--hairline) border-line-soft px-5 pt-4 pb-3">
           <p className="type-kicker">{T.archivedHead}</p>
           <p className="mt-1 text-ink-soft">{T.archivedNote}</p>
           {archived.map((x) => (
-            <TextAction key={x.id} onPress={() => open({ name: "article", id: x.id })} className="mr-5">{s.items[x.id].name}</TextAction>
+            <TextAction key={x.id} onPress={() => open({ name: "article", id: x.id })} className="mr-5">{x.name}</TextAction>
           ))}
         </div>
       ) : null}

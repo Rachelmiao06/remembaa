@@ -74,7 +74,7 @@ export function You({ s, back, next }: { s: State; back: () => void; next: () =>
             onClear={() => setMedAnswers({ meds: null, thinner: null, bp: null })} />
         </div>
         {s.meds === null ? <p className={`mt-2 ${TYPE.secondary}`}>{c.medsOpen}</p> : null}
-        <div ref={followRef} className="scroll-mb-32">
+        <div ref={followRef}>
         {follow.map((f) => (
           <div key={f.ask} className="mt-5">
             <h3 className={TYPE.body}>{f.label}</h3>

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { IndexNumeral, StatusMark, TextAction } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { included } from "@/lib/day";
+import { isKnown, routineItems } from "@/lib/day";
 import { ASPECT_LABEL, articleFor, glanceFor, type ArticleItem, type ArticleSection } from "@/lib/literacy";
 import { FOOD_LABEL, byId } from "@/lib/supplements";
 import { updateProfile, type State } from "@/lib/store";
@@ -10,6 +10,7 @@ import { KIND_SHORT, T, zhNum } from "./content";
 import { Source, SubView } from "./parts";
 import { Continue, Overlaps, Questions, WhyThen } from "./ArticleExtras";
 import { Manage } from "./Manage";
+import { CustomArticle } from "./Custom";
 import { SupplementHistory } from "./History";
 
 function Para({ item }: { item: ArticleItem }) {
@@ -61,11 +62,18 @@ function Review({ s, id }: { s: State; id: string }) {
   );
 }
 
-export function Article({ s, id, today, onBack, openCalendar }: { s: State; id: string; today: string | null; onBack: () => void; openCalendar: () => void }) {
+type ArticleProps = { s: State; id: string; today: string | null; onBack: () => void; openCalendar: () => void };
+
+/** The page of one supplement. A typed one gets the same page with everything unknown said plainly. */
+export function Article(props: ArticleProps) {
+  return isKnown(props.id) ? <KnownArticle {...props} /> : <CustomArticle {...props} />;
+}
+
+function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
   const profile = byId(id);
   const item = s.items[id];
   const article = articleFor(id);
-  const list = included(s);
+  const list = routineItems(s);
   const pos = list.findIndex((x) => x.id === id);
   const confirmed = item.verified;
   return (

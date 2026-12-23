@@ -10,6 +10,7 @@ import { Calendar } from "@/features/journal/History";
 import { useToday } from "@/features/journal/parts";
 import { AddOne } from "@/features/onboarding/AddOne";
 import { Shell2 } from "@/features/today2/calm";
+import { fontQuery } from "@/features/today2/fonts";
 import { useStore } from "@/lib/store";
 import { SUPPLEMENTS } from "@/lib/supplements";
 import { Index2, type View2 } from "./Index2";
@@ -36,7 +37,7 @@ export function Journal2() {
   }, []);
   const home = () => {
     open({ name: "index" });
-    if (window.location.search) router.replace("/journal-2", { scroll: false });
+    if (window.location.search) router.replace(`/journal-2${fontQuery(window.location.search)}`, { scroll: false });
   };
 
   return (

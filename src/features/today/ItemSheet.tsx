@@ -5,7 +5,7 @@ import { StatusMark } from "@/components/ui/StatusMark";
 import { TextAction } from "@/components/ui/TextAction";
 import { ProductSlot } from "@/components/ProductSlot";
 import type { State } from "@/lib/store";
-import { answers } from "@/lib/day";
+import { answers, isKnown } from "@/lib/day";
 import { historyOf } from "@/lib/intake";
 import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { applicableQuestions } from "@/lib/schedule";
@@ -28,10 +28,11 @@ export type SheetRecord = { skipLabel: string; onSkip?: () => void; onUnsure?: (
  */
 export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | null; state: State; record: SheetRecord | null; onClose: () => void }) {
   const id = row?.id ?? null;
-  const sheet = id ? sheetFor(id) : null;
-  const check = id ? applicableQuestions([byId(id)], answers(state)) : null;
+  const known = id !== null && isKnown(id);
+  const sheet = known ? sheetFor(id) : null;
+  const check = known ? applicableQuestions([byId(id)], answers(state)) : null;
   return (
-    <Sheet open={id !== null} onClose={onClose} title={id ? state.items[id].name : ""}>
+    <Sheet open={id !== null} onClose={onClose} title={id ? state.items[id]?.name ?? "" : ""}>
       {record && (record.onSkip || record.onUnsure || record.onLater) ? (
         <section className="border-t-(length:--rule) border-ink pt-2 pb-2">
           <span className="type-kicker mr-[18px]">{T.thisTime}</span>
@@ -57,7 +58,21 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
           </ul>
         </section>
       ) : null}
-      <span className="type-kicker block border-t-(length:--rule) border-ink pt-3">{T.sheetLead}</span>
+      {id && !known ? (
+        <>
+          <section className="border-t-(length:--rule) border-ink pt-3 pb-4">
+            <h3 className="font-display text-lede font-black">{T.pharmacistHead}</h3>
+            <p className="mt-1">{T.unknownAsk}。</p>
+          </section>
+          <section className="border-t-(length:--rule) border-ink pt-3 pb-3">
+            <h3 className="font-display text-lede font-black">{T.unknownPurpose}</h3>
+            <p className="mt-1">{T.unknownSheet}</p>
+            <p className="mt-2 text-ink-soft">{T.unknownAmount}：{row?.amountText} <StatusMark status="unverified" className="ml-1" /></p>
+          </section>
+          <TextAction href={`/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.unknownManage}</TextAction>
+        </>
+      ) : null}
+      {known ? <span className="type-kicker block border-t-(length:--rule) border-ink pt-3">{T.sheetLead}</span> : null}
       {sheet?.items.map((item) => (
         <section key={item.id} className="mt-3 border-b-(length:--hairline) border-line-soft pb-3">
           <h3 className="font-display text-lede font-black">{item.question}</h3>
@@ -69,7 +84,7 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
           </p>
         </section>
       ))}
-      {id ? <TextAction href={`/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.readAll}</TextAction> : null}
+      {known ? <TextAction href={`/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.readAll}</TextAction> : null}
     </Sheet>
   );
 }
@@ -86,7 +101,7 @@ export function UnsureSheet({ id, state, onMark, onTaken, onClose }: { id: strin
     <Sheet open={id !== null} onClose={onClose} title={T.unsureTitle} closeLabel={T.unsureCancel}>
       {id ? (
         <>
-          <p className="font-display text-lede font-black">{state.items[id].name}</p>
+          <p className="font-display text-lede font-black">{state.items[id]?.name}</p>
           <p className="mt-2">
             {last ? <>{T.unsureLast}{when(last.date, last.record.at, last.record.edited)}，{MARK_WORD[last.record.mark]}。</> : T.unsureNone}
           </p>

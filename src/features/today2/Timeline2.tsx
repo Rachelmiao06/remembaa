@@ -105,7 +105,7 @@ function CompactGroup({ p, open, onToggle, after, children }: { p: PeriodVM; ope
         >
           <span aria-hidden="true" className={`${NODE} ${done ? "bg-sage" : "bg-surface"}`} />
           <span className="flex min-w-0 items-center gap-3">
-            <span className={`shrink-0 ${TYPE.name} lining-nums tabular-nums`}>{p.time}</span>
+            <span className={`shrink-0 ${TYPE.timeSmall}`}>{p.time}</span>
             <span className={`min-w-[2em] shrink-[3] truncate ${TYPE.secondary}`}>{p.label}</span>
             <span className={`ml-auto min-w-[3em] truncate text-right ${done ? TYPE.secondary : TYPE.body}`}>
               {done ? C.allRecorded : left.map((r) => r.name).join("、")}

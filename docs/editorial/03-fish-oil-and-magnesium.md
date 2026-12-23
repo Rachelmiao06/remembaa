@@ -1,14 +1,71 @@
-# 03 · 鱼油和甘氨酸镁：两个改写的例子
+# 03 · 鱼油和甘氨酸镁：两个改写的例子（第二稿）
 
-Editorial proposal for the owner's review. **Nothing in the app was changed.** Not yet reviewed for accuracy by a pharmacist. Checked and written 2026-12-22. The side-by-side is `docs/design/editorial-preview.html`.
+Editorial proposal for the owner's review. **Nothing in the app was changed.** Revision 2, reviewed once for accuracy (`04-science-review.md`) and once for style (`05-editorial-review.md`) on 2026-12-23. **Not yet approved by the owner, not reviewed by a pharmacist.** The side-by-side is `docs/design/editorial-preview.html`.
 
-Method: `01-how-people-understand.md` (one angle per supplement, the analogy test, the four kinds of "not sure"). Baseline: `02-audit-of-current-content.md`.
+## Revision 2: what changed
 
-**What "current" means here.** The quoted text is the committed text at `b3938a6` (2026-12-22 23:59). The character counts and timings are the audit's, measured earlier the same day, before commit `70730c2` corrected several sentences; where a sentence changed after the audit it is marked †. The structure the audit measured did not change.
+**This revision is not final.** It applies the two reviews only. A third review, on user relevance, comes next, and the pieces have not been restructured for it.
 
-**Read status** used below: FULL = the page, record or paper was opened and read in full; ABSTRACT = only the abstract; INACCESSIBLE = the site refused or required a login, and nothing was bypassed.
+- **Fish oil analogy replaced.** 毛重 / 净重 broke (packaging is thrown away, there were three layers) and needed a paragraph to explain where it stopped. Now: a bowl of wontons weighed with its soup. 整碗 = the oil, 馄饨 = Omega-3, 馅 = EPA 加 DHA; the soup is swallowed too, so nothing needs explaining away.
+- **Today lines:** fish oil no longer opens with English terms; magnesium says only what is true whatever the back label says.
+- **Sheets** are under 180 字 with everything counted (fish 176, magnesium 178).
+- **Articles** open with the story; the question box comes after two paragraphs. No regulators' limits in the text. The four-a-day directions and the trial-by-trial heart figures are out of the fish oil piece; one calm line stays in the box. The two endings differ.
+- **Database figures** are attributed to the label record. Fish allergy is in; the unread magnesium back label is stated.
+- **Found while revising:** the front of the fish oil bottle does not print "1000". The reviewer's suggested Today line (「瓶上写的 1000…」) would have been false for this bottle, so the line speaks of how fish oil is labelled in general.
+- **Figures:** all text 15px or more; separate 48px buttons with a written cue; each softgel is one full-length bar in both states; the sheep holds the sign that shows where Omega-3 ends; the cart bed now shrinks with the load.
 
-The two pieces are deliberately not the same shape. Fish oil is a label-reading piece built around one picture (three nested numbers). Magnesium is a naming piece built around one idea (the first half of the name is a partner) and then an honest list of what the partner does and does not decide.
+### Where each piece answers the seven questions a reader would ask
+
+| Question | Fish oil | Magnesium |
+|---|---|---|
+| What does it do for my body? | Not answered | Not answered |
+| Why do people take it? | Not answered (only that most buyers want the Omega-3) | Barely: sleep is mentioned in the article |
+| What might I realistically expect? | Not answered | Article, sleep paragraph: one trial, small effect. Nothing else |
+| How would I know it is helping? | Not answered | Not answered |
+| Could it cause harm? | Sheet box and article box | Sheet box, article box, and the 拉肚子 line in the article |
+| Long-term use? | Not answered | Not answered |
+| When to review whether I still need it? | Not answered | Not answered |
+
+Both pieces are still mainly about reading a label. The first two questions had partial answers in the current app text, which this rewrite dropped.
+
+### Accuracy review: item → what was done
+
+| Item | Done |
+|---|---|
+| R1 record called 瓶身 | Now 「标签库的记录」 everywhere; tagged once per depth; the gelatin / fish gelatin mismatch is in source 3 |
+| R2 1000 mg is a name and a rounded figure | 「约 1000」, 「上下」; the rounding is explained in source 3; 「从头到尾都是脂肪」 removed |
+| R3 blood thinners | 「血液稀释药」 as on the label; the article says the label names none and that 华法林、阿司匹林 are ours |
+| R4 the 11 labels | 「超市里常能见到」; 「查到的 11 瓶」; not a sample (source 1). The comparison bar left the figure |
+| R5 atrial fibrillation | One line in the box: slightly more, clearer in the higher-amount trials. The 「数的都是 EPA 加 DHA」 claim and the 1100-next-to-1-gram placement are removed. The ranges, and that no trial tested this amount, are in source 4, now marked full text read |
+| R6 magnesium Today and first sheet sentence | Reviewer's wording, without 它 so it fits one line |
+| R7 why three capsules | 「多半是这么来的」; back label unread; the sum changes if other forms are mixed in |
+| R8 gentle on the stomach | 「有没有这样的研究，我们还没读到」 |
+| R9 magnesium directions | 未核对 on the sheet; the reason is under 没读到的 |
+| R10 fish allergy | On both depths. The fish source and fish gelatin come from the record and the bottle front; the advice to ask is ours, because the label's allergy warning names only iodine |
+| R11 three labels, not four | Corrected in A3 |
+| M16 US 350 mg, could not be verified | Removed from the copy. NCCIH's sleep page, read 2026-12-23, also gives 350 mg for adults |
+| O1, O2, O3 | Taken: score out of 28; other scales showed no difference (source 2); loose stools, checked on NCCIH's sleep page |
+| O4 | No longer applies: limits removed |
+| O5 | Taken, as the fish oil ending: nine of the 11 do not list EPA and DHA |
+
+### Style review: must-change item → what was done
+
+| Item | Done |
+|---|---|
+| 1 sheet ≤ 180 字, ≤ 3 numbers | Yes. Milligram figures: fish 1000, 640, 1280; magnesium 250, 1800. Counts such as 两粒 and 三粒 are not included |
+| 2 one caveat per supplement | Fish: 「不等于更好，只是同样的量少吞几粒」, article only. Magnesium: 「粉多粉少不分高下」, article only |
+| 3 no opening on English terms; explain Omega-3 | Yes, explained where it first appears on the sheet, and in the article's second paragraph |
+| 4 links and source lines | Rewritten |
+| 5 box of three short lines, story first | Three items each. The fish heart item is longer than one line because it carries its reason |
+| 6 endings | Fish: turn the bottle round and check. Magnesium: the three capsules in her hand. The suggested 「三粒就三粒」 was not used: it could read as approving the amount |
+| 7 figures | Done, including `aria-live` captions |
+| 8 我们 once per piece | Prose: fish 0, magnesium 1 |
+
+Not taken: the reviewer's shorter heart sentence kept the claim the accuracy review marked OVERSTATED.
+
+**What "current" means here.** The quoted text is the committed text at `b3938a6` (2026-12-22 23:59). The character counts and timings are the audit's, measured before commit `70730c2` corrected several sentences; a sentence that changed after the audit is marked †.
+
+**Read status:** FULL = opened and read in full; ABSTRACT = only the abstract; INACCESSIBLE = refused or behind a login, nothing bypassed.
 
 ---
 
@@ -65,123 +122,103 @@ Key paragraphs:
 
 ### A3. Angle and whether the premise held
 
-Angle (名字, label reading): **"1000 毫克" is the weight of the oil. The numbers that studies count are EPA and DHA, and the label gives them per two softgels.**
+Angle (名字, label reading): **"1000 毫克" is the weight of the oil. Omega-3 is a part of it, EPA and DHA a part of that, and the label gives them per two softgels.**
 
 Premise check: **held, with one correction.**
 
-- Of DSLD labels for products named "Fish Oil 1000 mg", the 11 opened all list **300 mg total omega-3 per 1000 mg softgel** (four of them state it as 600 per 2 softgels). Ids: 239474, 206583, 210614, 211710, 212324, 239401, 239467, 239916, 240777, 294083, 318762. FULL records. They are the first results of a name search, not a random sample, and the article says "11 瓶", not "most fish oil".
-- Correction: 300 is total omega-3, not EPA+DHA. Only two of the 11 break EPA+DHA out: 260 (210614) and 250 per softgel (294083). The copy says exactly that.
+- Of DSLD labels for products named "Fish Oil 1000 mg", the 11 opened all list **300 mg total omega-3 per 1000 mg softgel** (three of them, 211710, 240777 and 294083, state it as 600 per 2 softgels). Ids: 239474, 206583, 210614, 211710, 212324, 239401, 239467, 239916, 240777, 294083, 318762. FULL records. They are the first results of a name search, not a random sample, and the article says "11 瓶", not "most fish oil".
+- Correction: 300 is total omega-3, not EPA+DHA. Only two of the 11 break EPA+DHA out: 260 (210614) and 250 per softgel (294083). The copy says nine of the 11 do not list them.
 - Two of the 11 (206583, 239916) call the ingredient "Fish Oil concentrate" and still list 300. So the word tells nothing; the copy uses this.
-- This bottle, DSLD 321716 (same product name, 60 softgels, entered 2024-11-22), per 2 softgels: total omega-3 1280, EPA 650, DHA 450, other omega-3 180; the label text calls each softgel 1000 mg. Per softgel: 640 / 325 / 225 / 90, leaving 360 mg other fat. FULL record, **not yet matched to the bottle in hand → 未核对, said once.**
+- This bottle, DSLD 321716 (same product name, 60 softgels, entered 2024-11-22), per 2 softgels: total omega-3 1280, EPA 650, DHA 450, other omega-3 180; the label text calls each softgel 1000 mg. Per softgel: 640 / 325 / 225 / 90, leaving 360 mg other fat. FULL record, **not yet matched to the bottle in hand; tagged once per depth.** The bottle front (photo) says fish gelatin, the record says gelatin, so this may be another label version. The front does not print "1000" at all; that number exists only in the record.
 
 ### A4. Today line (3 seconds)
 
-> **鱼油不全是 Omega-3，瓶上要找 EPA 和 DHA 两行**
+> **鱼油标 1000 毫克，说的是整粒油有多重**　（下面的链接：那里面都有什么）
 
-12 汉字. No number (the amounts are unverified), no hedge. It is the sheet's first idea in short form.
+15 字, a number counted as one.
 
-### A5. Sheet (30 seconds), as it would appear
+### A5. Sheet (30 seconds)
 
-> 鱼油　关上
+> **一粒鱼油，像一碗馄饨**
 >
-> **这一粒里，Omega-3 占多少？**
+> 整碗连汤称，一粒约 1000 毫克油。光数馄饨是 640 毫克，那才是 Omega-3，买鱼油多半冲着它去的那类脂肪。瓶子正面的 1280，是两粒加起来的。
 >
-> 一粒装着 1000 毫克的油，其中 Omega-3 是 640 毫克；Omega-3 里研究得最多的两种，EPA 和 DHA，加起来 550。瓶身正面的 1280，是两粒的 Omega-3。
+> 〔小图：Omega-3 640 / 别的脂肪 / 整粒 1000〕
 >
-> ▪ **带去问医生** 瓶身自己写着：在吃抗凝药（比如华法林）、准备做手术、或者对碘过敏，先问医生。心律不齐过，也把「每天两粒，EPA 加 DHA 1100 毫克」这个数带上。
+> ▪ **先问医生** 美国标签库的记录提醒：在用血液稀释药（华法林、阿司匹林这类都去问一声）、快做手术、对碘过敏，先问医生。对鱼过敏，或者有过心跳不齐，也先问。
 >
-> 1000 毫克像毛重，是整粒油的分量；油里有好几种脂肪，Omega-3 只是一部分。常见的「1000 毫克鱼油」一粒只有 300 毫克 Omega-3，这一瓶浓缩过，所以多。浓不等于更好，只是同样的量少吞几粒。
+> 记录里的吃法：一天两粒，随餐。
 >
-> 〔小图：一粒画成一条，EPA 加 DHA 550 / Omega-3 640 / 整粒 1000〕
+> **读下去：翻到瓶子背面，先看哪一行**
 >
-> 瓶身写：一天两粒，随餐。
->
-> **读下去：一粒 1000 毫克，为什么只有三百是 Omega-3**
->
-> 依据：NIH 膳食补充剂标签库，同名产品 321716 号（2024 年录入）· 记录读过 · 〔还没和你这瓶对过〕
+> 数字也来自这条记录，〔还没和你这瓶对过〕
 >
 > 这一次　今天不吃　不确定吃没吃
 
-Explanation 107 字 + question for the doctor 50 字. The answer is the first sentence; the safety box is second, before the analogy; timing is one line; one source line; the skip actions move to the bottom.
+176 字, counting title, box, figure labels, link and source line (not the app's own buttons).
 
 ### A6. Article (2 minutes)
 
-**一粒 1000 毫克的鱼油，Omega-3 为什么只有三百？** (516 字 of prose; the question box sits under the title so it is seen before the story)
+**鱼油的 1000 毫克，是连汤称的**　（一粒油里的三个数 · 读完约两分钟）
 
-▪ **带去问医生**
-> - 瓶身自己写着：在吃抗凝药（比如华法林）、准备做手术、或者对碘过敏，先问医生。[3]
-> - 心脏或心律有过问题：带上「每天 EPA 加 DHA 1100 毫克」这个数。
-> - 标签上还印着一种一天四粒的吃法，那是 2200 毫克。要不要那样吃，标签说了不算，问医生。[3]
-
-> 超市里最常见的那种鱼油，瓶身上印着「1000 毫克」。翻到背面的成分表，Omega-3 那一行写的是 300。我们在美国 NIH 的标签库里调出 11 瓶名字就叫「鱼油 1000 毫克」的，11 瓶都是这个数。[1]
+> 超市里常能见到一种鱼油，瓶子上印着「1000 毫克」。翻到背面的成分表，一粒里的 Omega-3 却只有 300 毫克。美国有个公开的标签库，专门收各家补充剂的标签；在里面查到的 11 瓶这样的鱼油，瓶瓶都是 300。[1]
 >
-> 没有谁少装。1000 毫克是整粒油的分量，像称东西时的毛重。一粒鱼油从头到尾都是脂肪，Omega-3 只是其中一种；而 Omega-3 里面，研究做得最多的又只有两样，EPA 和 DHA。[2] 那 11 瓶里有两瓶把这两样单独列了出来：一粒 250 和 260 毫克。[1]
+> 没有谁少装，每个数都是真的，只是称的东西不一样。买一碗馄饨，连汤一起称是一个数，光数馄饨，数就小了，只算馅，又小一圈。鱼油也是这样：1000 毫克是整粒的油；Omega-3 是油里的一类脂肪，买鱼油多半冲着它去；Omega-3 里头，研究得最多的又是两样，叫 EPA 和 DHA。[2] 剩下的是别的脂肪，好比汤，也一起喝进肚子。
+
+▪ **先问医生**
+
+> - 在用血液稀释药、快做手术、对碘过敏：标签库的记录写着，先问医生。它没点名是哪些药，华法林、阿司匹林这类都去问一声。[3]
+> - 对鱼过敏：油来自鳀鱼和沙丁鱼，瓶子正面还写着胶囊壳是鱼明胶，也先问。[3]
+> - 有过心跳不齐，或者心脏有过毛病：带上瓶子问医生。七项大试验合起来看，吃 Omega-3 的人里，房颤（心跳乱了节奏的一种）稍多一点，吃得多的几项里更明显。[4]
+
+> 你这瓶比那 11 瓶浓。照标签库里同名产品的记录，一粒也是 1000 毫克上下的油，馄饨多了一倍还不止：Omega-3 有 640 毫克，其中的馅，EPA 加 DHA，是 550。[3] 〔还没和你这瓶对过〕 光看 1000 毫克，两种鱼油一模一样；数一数馄饨，才看得出差别。
 >
-> 所以一粒鱼油有三层数字：整粒油，油里的 Omega-3，Omega-3 里的 EPA 加 DHA。越往里，数越小。
+> 〔图〕
 >
-> 〔图：三层数字，画成一粒。见 A7〕
+> 瓶子正面那个 1280，数的是两粒。数字后头跟着一行小小的英文，per 2 Soft Gels，就是「每两粒」。所以 1280 比 1000 还大，不是印错了：一个数两粒，一个数一粒。而且它数的是馄饨，不是馅；两粒的馅，是 1100。
 >
-> 你这一瓶浓缩过。照标签库里同名产品的记录，一粒也是 1000 毫克的油，里面 Omega-3 有 640，其中 EPA 325、DHA 225。[3] 〔未核对〕 这组数还没和你手里的瓶子对过。
+> 「浓缩」两个字倒不用太当真。那 11 瓶里有两瓶，成分表上也写着浓缩鱼油，Omega-3 照样是 300。[1] 真的浓，也不等于更好，只是同样的量少吞几粒。
 >
-> 这瓶有两处容易看岔。瓶身正面的 1280 是两粒加起来的，不是一粒的。它也是 Omega-3 的总数，EPA 加 DHA 是 1100。另外，「浓缩」两个字不能当数字用：那 11 瓶里有两瓶的成分表也写着浓缩鱼油，Omega-3 照样是 300。[1]
->
-> 毛重和净重这个比法有一处不贴切：称东西时去掉的是包装，鱼油里 EPA、DHA 以外的那部分也是油，一样吃进肚子。净重高，说的是同样的量少吞几粒，没有说更好。
->
-> 这一点有研究可以对照。试验里说的「每天多少」，数的都是 EPA 加 DHA。一项把七个大型试验合起来的分析看到，吃鱼油的人里房颤（一种心律不齐）略多，每天超过 1 克的试验里更明显。[4] 另一项试验请两万五千多位没有心血管病的中老年人每天吃 840 毫克，五年多下来，每一千人里出现房颤的是 37 个，吃安慰剂的是 34 个，这点差别分不清是不是碰巧。[5] 两项我们都只读到摘要。你这瓶照标签吃，每天是 1100 毫克。心脏或心律有过问题的话，把这个数带给医生看。
+> 你手边这瓶，现在就可以转过去看看。表的最上头有一行 Serving Size，写的是下面这些数按几粒算；看清了几粒，再往下找 EPA 和 DHA。不是每瓶都肯写：那 11 瓶里有九瓶，只告诉你馄饨有多少，馅是多少，一个字没提。[1]
 
-**这篇依据什么** (as printed at the end of the article; 查对日期 2026-12-22)
+Prose 492 字; box 140 字 on top.
 
-1. **NIH 膳食补充剂标签库（DSLD），11 瓶名为 Fish Oil 1000 mg 的标签记录：239474、206583、210614、211710、212324、239401、239467、239916、240777、294083、318762** — 记录全文已读 · 是搜索结果里靠前的 11 瓶，不是抽样。用在：一粒 300 毫克 Omega-3；两瓶列出 EPA 加 DHA；两瓶自称浓缩。
-2. **NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新** — 全文已读。用在：研究做得最多的是 EPA 和 DHA。
-3. **NIH 标签库 321716 号：Nordic Naturals Ultimate Omega 1280 mg Lemon，60 粒，2024-11-22 录入** — 记录全文已读 · 还没和瓶身核对。用在：这一瓶的每一个数，随餐，瓶身的提醒。
-4. **Gencer 等，七项试验的汇总分析，Circulation 2021** — 只读了摘要。用在：房颤略多，每天超过 1 克更明显。
-5. **Albert 等，VITAL Rhythm 试验，JAMA 2021** — 只读了摘要。用在：每天 840 毫克，五年多，3.7% 对 3.4%。
+**这篇依据什么** (查对日期 2026-12-23)
 
-没读到的：NIH ODS 的鱼油说明（网站拒绝访问），所以「一般鱼油一粒含 180 毫克 EPA、120 毫克 DHA」这句常见的话，这里没有用。
+1. 美国 NIH 膳食补充剂标签库（DSLD），11 瓶名叫 Fish Oil 1000 mg 的标签记录 — 记录全文已读 · 是搜索结果里靠前的 11 瓶，不是抽样，多是商店自有品牌，其中一瓶已经下架。用在：一粒 300 毫克 Omega-3；两瓶列出 EPA 加 DHA，九瓶没列；两瓶自称浓缩。编号 239474、206583、210614、211710、212324、239401、239467、239916、240777、294083、318762
+2. NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新 — 全文已读。用在：研究得最多的是 EPA 和 DHA。
+3. 标签库 321716 号，Nordic Naturals Ultimate Omega 1280 mg Lemon，2024-11-22 录入 — 记录全文已读 · 还没和你这瓶对过。瓶子正面印着鱼明胶软胶囊，这条记录写的是明胶，可能不是同一版标签。记录把一粒叫作「1000 mg」，每两粒总脂肪 2 克，是约数。用在：每粒和两粒的数、一天两粒随餐、鱼的来源、问医生的提醒（对鱼过敏那条是我们加的，标签的过敏提醒只写了碘）。
+4. Gencer 等，七项试验的汇总分析，Circulation 2021 — 全文已读（作者稿）。用在：房颤稍多。每天 1 克以内的几项里多一成左右，每天 1.8 到 4 克的几项里更明显，其中两项用的是处方药；没有试验正好试过这瓶的量。
 
-### A7. Illustration: 三层数字，画成一粒
+没读到的：NIH ODS 的鱼油说明（网站拒绝访问）。
 
-What words make hard: three numbers that are nested, not parallel, plus a per-softgel / per-serving switch.
+### A7. Illustration: 一粒油里的三个数
 
-Built in the preview (inline SVG, tokens only, sheep paths copied from `Sheep.tsx`): two softgels drawn as bars to the same scale. Top: an ordinary "1000 毫克" softgel, 300 omega-3 and 700 other fat. Bottom: this bottle, split EPA 325 / DHA 225 / other omega-3 90 / other fat 360, with three brackets underneath (EPA 加 DHA 550 ⊂ Omega-3 640 ⊂ 整粒油 1000). The sheep stands on the bar holding a vertical line at the EPA+DHA boundary: it does the separating, it does not speak or react. A two-way toggle 按一粒 / 按两粒（标签上的一份） doubles every number, slides a second softgel out from behind, and changes the caption to point out that the front-of-bottle 1280 is the middle bracket for two softgels.
+Each softgel is a full-length bar (1000 mg = the same width in both states). The sheep stands on the bar and holds a sign planted where Omega-3 ends. 一粒: the sign reads 640 and the second softgel is a dashed outline. 两粒: the second bar fills in and the sign reads 1280, the number on the front of the bottle. Three brackets underneath name the layers 馅 / 馄饨 / 整碗. The sheet has a static one-bar version.
 
-Limits, stated: in the top bar the split of the 300 into butter and sage follows the two labels that give EPA+DHA (250, 260); the other nine do not say. The sheet carries a static one-bar version of the same picture.
-
-### A8. Analogy test (毛重 / 净重)
+### A8. Analogy test (馄饨连汤称)
 
 | Maps | Does not map | False benefit it could imply |
 |---|---|---|
-| One printed number is the whole thing, a smaller one is the part you were looking for; you find the smaller one on the back | Tare is packaging you throw away; the rest of a softgel is fat you swallow. There are three layers, not two | "Higher net weight = better product" |
-
-Handled in the text: the article has a paragraph saying where the comparison stops, and both sheet and article say 浓不等于更好.
+| One weight is everything in the bowl; the part you count is smaller; the filling is inside that. All of it is swallowed | Real wontons have wrappers; the 90 mg of other Omega-3 is only loosely "wrapper" | "More filling is better value." Answered once in the article |
 
 ### A9. Claims and sources
 
 | Claim in the new copy | Source | Read status |
 |---|---|---|
-| 11 "Fish Oil 1000 mg" labels list 300 mg omega-3 per softgel; two list EPA+DHA 250/260; two say "concentrate" | DSLD label records (ids above), https://api.ods.od.nih.gov/dsld/v9/label/{id} | FULL |
-| EPA and DHA are the most studied omega-3s; fish oil contains both | NCCIH, "Omega-3 Supplements: What You Need To Know", updated Nov 2024, https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know | FULL |
-| This bottle: 1000 mg oil per softgel; per 2: omega-3 1280, EPA 650, DHA 450; two daily with food; optional two twice daily; warning for iodine allergy, blood thinners, surgery | DSLD 321716, https://api.ods.od.nih.gov/dsld/v9/label/321716 | FULL; unverified against the bottle |
-| Pooled trials: more atrial fibrillation with omega-3, more so above 1 g/day (7 trials, 81,210 people; HR 1.25; ≤1 g 1.12, >1 g 1.49) | Gencer et al., Circulation 2021, https://pubmed.ncbi.nlm.nih.gov/34612056/ | ABSTRACT |
-| 840 mg/day, 25,119 adults ≥50 without cardiovascular disease, median 5.3 y: 3.7% vs 3.4%, HR 1.09 (0.96–1.24), not significant | Albert et al. (VITAL Rhythm), JAMA 2021, https://pubmed.ncbi.nlm.nih.gov/33724323/ | ABSTRACT |
-| (background, not printed) EU regulator lists AF as a common, dose-dependent side effect of prescription omega-3 at up to 4 g | EMA PRAC, Sept 2023 | FULL (news page) |
-| (background, not printed) no upper limit has been set for EPA/DHA | EFSA UL summary table, v11, Aug 2025 | FULL |
+| 11 "Fish Oil 1000 mg" labels: 300 mg omega-3 per softgel; two list EPA+DHA, nine do not; two say "concentrate" | DSLD records (ids in A3) | FULL; first hits of a name search |
+| EPA and DHA are the most studied omega-3s | NCCIH omega-3 page, Nov 2024 | FULL |
+| Per softgel about 1000 mg oil, omega-3 640, EPA+DHA 550; per two 1280 and 1100; two daily with food; anchovy and sardine; iodine, blood thinners, surgery | DSLD 321716 | FULL; not matched to the bottle |
+| 1280 per 2 soft gels; fish gelatin | Photo of the bottle front | Read |
+| Seven trials: slightly more atrial fibrillation, clearer at higher amounts (HR 1.25; ≤1 g 1.12; >1 g 1.49, trials of 1.8–4 g) | Gencer 2021, PMC9109217 | FULL, by the accuracy reviewer |
+| (not printed) VITAL Rhythm, 840 mg a day: 3.7% vs 3.4%, not significant | Albert 2021 | ABSTRACT |
+| (not printed) optional two softgels twice daily | DSLD 321716 | FULL; left for the pharmacist |
 
-Kinds of uncertainty, kept apart: the AF signal is **evidence read only as abstracts**, and the article says so in those words. The 840 mg trial is **a result compatible with no difference**, not proof of safety, hence "分不清是不是碰巧". Nothing in the piece is presented as "no evidence" when the truth is "we could not read it".
-
-**Removed or not used, because unsupported by anything read:**
-
-- 「搭建脑细胞」 as the headline function, and 「自己造不出来」 (audit O1/O2; the app has since softened both).
-- "A typical 1000 mg softgel has 180 mg EPA and 120 mg DHA": the usual source (ODS fact sheet) is INACCESSIBLE (403). Replaced by the label count.
-- "Fish oil is naturally about 30% omega-3" and any account of how concentrates are made: no source read. Stated only as what labels show.
-- "Take with food because it absorbs better": the one review found (Schuchardt & Hahn 2013) was ABSTRACT only and non-specific. The copy says only what the label says.
-- "NIH says high-dose fish oil with warfarin raises bleeding risk": not on the NCCIH page read; ODS unread. The warning is now attributed to the bottle's own label.
-- Any comparison with "5 g a day": not an upper limit (research note F1).
-- The triglyceride, stroke and depression findings stay true and sourced (NCCIH) but are not in this piece. One angle per piece; they belong to a different article ("鱼油对谁有用").
+Still not used, because nothing read supports it: 搭建脑细胞 as the headline; 180/120 mg as typical; "naturally 30%"; "absorbs better with food"; "NIH says warfarin".
 
 ### A10. What the reader should remember
 
-> 看鱼油先找 EPA 和 DHA 那两行，再看那是几粒的量。
+> 1000 毫克是整碗连汤的分量；翻到背面，先看按几粒算，再找 EPA 和 DHA。
 
 ---
 
@@ -242,151 +279,129 @@ Premise check: **held.**
 - Share of magnesium by weight, from PubChem molecular weights (FULL records; the division is ours): magnesium oxide 24.305 / 40.305 = **60%**; magnesium glycinate C4H8MgN2O4 24.305 / 172.42 = **14%**; magnesium citrate (anhydrous, Mg3 dicitrate) 72.9 / 451.12 = **16%**. So 250 mg of magnesium is about 415 mg of oxide, 1,547 mg of citrate, **1,773 mg of glycinate**.
 - Independent check: the trial product in Schuster 2025 (FULL) is 893 mg magnesium bisglycinate per capsule = 125 mg magnesium (14%).
 - Label ambiguity is real: DSLD 218289 "Magnesium Glycinate 400 mg" = 400 mg magnesium per 4 capsules; DSLD 315678, same name = 400 mg magnesium glycinate per capsule = 60 mg magnesium. FULL records.
-- **This bottle is not in DSLD** (all 510 Nordic Naturals entries checked) and the maker's page is INACCESSIBLE (403). The only source is the front-label photo, "250 mg Magnesium per 3 Capsules". So "1.8 克" and "每粒约 0.6 克" are conditional on the capsules being all glycinate, which the back label would settle. The sheet's source line and the figure both say so. This is where 未核对 matters, and where it appears.
+- **This bottle is not in DSLD** (all 510 Nordic Naturals entries checked) and the maker's page is INACCESSIBLE (403). The only source is the front-label photo, "250 mg Magnesium per 3 Capsules". So "1.8 克" and "每粒约 0.6 克" are conditional on the capsules being all glycinate, which the back label would settle. The sheet's source line and the article both say so. This is where 未核对 matters, and where it appears.
 
 ### B4. Today line (3 seconds)
 
-> **甘氨酸是镁的搭档，胶囊里大半是它**
+> **甘氨酸是镁的搭档，比镁重得多**　（下面的链接：为什么是三粒）
 
-15 汉字. It explains the name she reads every day and why there are three capsules.
+13 字, a number counted as one.
 
-### B5. Sheet (30 seconds), as it would appear
+### B5. Sheet (30 seconds)
 
-> 甘氨酸镁　关上
+> **为什么三粒才 250 毫克镁？**
 >
-> **为什么三粒才 250 毫克？**
+> 因为镁的搭档比镁重得多。镁总要和别的东西结在一起，这瓶结的是甘氨酸。250 毫克镁，连搭档算上，粉将近 1800 毫克，三粒多半是这么来的。
 >
-> 因为胶囊里大半是镁的搭档。镁不单独待着，总和另一样东西结在一起；这一瓶结的是甘氨酸，一种氨基酸。算下来，粉里的镁只占一成四，250 毫克镁要带将近 1.8 克粉，就分成了三粒。
+> ▪ **先问一声** 肾不太好，先问医生。在吃抗生素，或者治骨质疏松的药，问药师要不要和镁错开时间。胃药、泻药里也可能有镁，一起带去问。
 >
-> ▪ **带去问药师** 肾功能明显下降的人，镁吃多了更容易出问题，先问医生。在吃环丙沙星这类抗生素，或治骨质疏松的药：问药师要不要和镁错开时间。还在用含镁的胃药或泻药，也说一声，镁是加在一起算的。
+> 〔小图：镁 / 甘氨酸〕
 >
-> 换个搭档，账就不一样：氧化镁的搭档轻，同样 250 毫克镁只要 0.4 克粉。搭档轻重只决定一粒装得下多少镁，说明不了哪种更好。
+> 商品页面写：一天一次，随餐。〔未核对〕
 >
-> 〔小图：一条粉，镁 250 毫克占一成四，其余约 1523 毫克是甘氨酸〕
+> **读下去：搭档管什么，不管什么**
 >
-> 商品页面写：一天一次，随餐。瓶子背面还没读到。
->
-> **读下去：氧化镁、柠檬酸镁、甘氨酸镁差在哪，搭档管什么、不管什么**
->
-> 依据：瓶身正面照片；PubChem 的分子量（读过）· 〔背面成分表没读到〕，1.8 克是按全是甘氨酸镁算的
+> 250 印在瓶子正面。背面的成分表还没读到，1800 是按里面全是甘氨酸镁算的。
 >
 > 这一次　今天不吃　不确定吃没吃
 
-Explanation 137 字 + pharmacist box 77 字.
+178 字, counting title, box, figure labels, link and source line (not the app's own buttons).
 
 ### B6. Article (2 minutes)
 
-**氧化镁、柠檬酸镁、甘氨酸镁，差在哪？** (596 字 of prose)
+**甘氨酸镁，前半截是搭档**　（三粒胶囊里，镁占多大一块 · 读完约两分钟）
 
-▪ **带去问药师**
-> - 肾功能明显下降：MedlinePlus 写，镁吃多了的不适并不常见，这类人除外。先问医生。[6]
-> - 在吃环丙沙星这类抗生素，或阿仑膦酸钠这类治骨质疏松的药：两种药的说明都要求和别的药、含镁的胃药隔开时间。补的镁要不要隔开、隔多久，问药师。[7]
-> - 加起来的数：这瓶 250 毫克，复合维生素里还有 8.4 毫克，一共 258。补充剂里的镁，美国给的成人上限是 350 毫克，欧洲是 250；两个都不算饭菜里的镁，欧洲那张表也没写甘氨酸镁算不算在内。[8] 258 对你合不合适，带着两个瓶子去问。〔未核对〕
+> 你这瓶的正面有一行小字：三粒，250 毫克镁。三粒胶囊加起来才四分之一克的镁，别的地方装了什么？
+>
+> 多半是镁的搭档。补充剂里的镁不单独待着，总和另一样东西结成一体：和氧结在一起叫氧化镁，和柠檬酸叫柠檬酸镁，你这瓶结的是甘氨酸。[1] 名字的前半截是搭档，最后那个「镁」字才是要补的。
 
-> 你这瓶的正面有一行小字：三粒，250 毫克镁。三粒胶囊加起来才四分之一克的镁，其余的地方装的是什么？
->
-> 装的是镁的搭档。补充剂里的镁从不单独出现，总和另一样东西结成一体：和氧结在一起叫氧化镁，和柠檬酸叫柠檬酸镁，你这瓶结的是甘氨酸，一种氨基酸。[1] 名字的前半截是搭档，最后那个「镁」字才是要补的。
->
-> 搭档有轻有重。氧的个头小，氧化镁的粉里六成是镁。甘氨酸大得多，一个镁还要带两个，粉里的镁只占一成四。[1] 同样 250 毫克镁，氧化镁大约 0.4 克粉就够，甘氨酸镁要将近 1.8 克，所以分成三粒。有一项试验用的也是甘氨酸镁，每粒 893 毫克粉，含镁 125 毫克，比例对得上。[2]
->
-> 〔图：车上的镁一样多。见 B7〕
->
-> 看标签最容易岔的也在这里：毫克数数的是镁，还是连搭档一起？标签库里有两瓶都叫「甘氨酸镁 400 毫克」。一瓶是四粒共 400 毫克镁；另一瓶是一粒 400 毫克甘氨酸镁，里面的镁是 60 毫克。[3] 你这瓶正面的 250 写明了是镁。
->
-> 搭档的轻重，只决定一粒装得下多少镁。它还管别的吗？能说准的不多。
->
-> 氧化镁和柠檬酸镁本身就当泻药用，柠檬酸镁的办法是把水留在肠道里。[4] 常听说甘氨酸镁对肠胃温和，可我们读到的资料里，没有把它和别的镁放在一起比过的，这句话目前没有依据。
->
-> 瓶身印着「高吸收」。比过几种镁的研究不多，结果不一：有的看到柠檬酸镁和氨基酸搭档的镁比氧化镁多吸收一些，有的没看到差别，各家的量法也不统一。一篇把它们放在一起看的综述说，搭档是哪种，没有通常以为的那么要紧，一次吃进多少影响更大。[5]
->
-> 至于助眠，专门用甘氨酸镁做的试验我们只读到一项：155 人，四周，失眠评分比安慰剂多降 1.6 分，作者自己说效果小。[2] 一项试验，还下不了结论。
->
-> 下回在货架前看到一排名字不同的镁，先找成分表里「镁」那一行，再看它是几粒的量。
+▪ **先问一声**
 
-**这篇依据什么** (查对日期 2026-12-22)
+> - 肾不太好的话，先问医生。镁吃多了出毛病的不多见，肾功能明显下降的人是例外。[6]
+> - 在吃环丙沙星这类抗生素，或阿仑膦酸钠这类治骨质疏松的药：问药师要不要和镁错开时间。[7]
+> - 这瓶加上复合维生素，一天一共约 258 毫克镁，胃药、泻药里的还没算。合不合适，带着瓶子问药师。[8] 〔未核对〕
 
-1. **PubChem（美国国家医学图书馆）：氧化镁 40.305、甘氨酸镁 C4H8MgN2O4 172.42、柠檬酸镁（无水）451.12 的分子量；甘氨酸的条目** — 数据库记录已读 · 占比和克数是我们自己算的。用在：镁占六成、一成四；0.4 克和 1.8 克。
-2. **Schuster 等，甘氨酸镁与睡眠的随机对照试验，Nature and Science of Sleep 2025** — 全文已读 · 一位作者经营的研究公司接受保健品企业经费。用在：每粒 893 毫克含镁 125 毫克；155 人、四周、多降 1.6 分、效果小。
-3. **NIH 标签库 218289 号（The Vitamin Shoppe）和 315678 号（Double Wood），都叫 Magnesium Glycinate 400 mg** — 记录全文已读。用在：同一个「400 毫克」，一个数镁，一个数整份粉。
-4. **MedlinePlus 药物信息：氧化镁（2024-06-20 修订）、柠檬酸镁（2019-04-15 修订）** — 全文已读。用在：当泻药用；把水留在大便里。
-5. **Schuchardt 与 Hahn，《镁的肠道吸收和影响因素》综述，Current Nutrition &amp; Food Science 2017** — 全文已读 · 里面提到的各项原始研究没有逐篇读。用在：几种镁吸收的比较结果不一；量法不统一；搭档没那么要紧。
-6. **MedlinePlus 医学百科《饮食中的镁》，2025-01-21 审阅** — 全文已读。用在：肾功能明显下降的人除外。
-7. **MedlinePlus 药物信息：环丙沙星（2026-08-15 修订）、阿仑膦酸钠（2026-05-15 修订）** — 相关段落已读 · 两页都没有点名「镁补充剂」。用在：隔开时间的要求。
-8. **美国国家科学院 DRI 上限表；欧洲 EFSA 上限汇总表第 11 版（2025-08）；NIH 标签库 295321 号（复合维生素）** — 三份都全文已读 · 这瓶和复合维生素的量还没和瓶身核对。用在：350、250、8.4。
+> 搭档有轻有重。氧很轻，氧化镁的粉里六成是镁。甘氨酸重得多，一个镁还要带两个，粉里的镁只占一成四。[1] 同样 250 毫克镁，氧化镁四百多毫克粉就够，甘氨酸镁要将近 1800，分到三粒里，每粒约 600，三粒多半是这么来的。不过背面的成分表还没读到，要是里面掺了别的镁，这笔账得重算。
+>
+> 〔图〕
+>
+> 粉多粉少不分高下，只看一粒装得下多少镁。搭档还管不管别的，能说准的不多。
+>
+> 氧化镁和柠檬酸镁本身就当泻药用，柠檬酸镁的办法是把水留在肠道里。[4] 常听说甘氨酸镁对肠胃温和，可读到的资料里，没有把它和别的镁放在一起比过的；有没有这样的研究，我们还没读到。补充剂里的镁吃多了，本来就可能拉肚子。[9]
+>
+> 瓶子正面印着「高吸收」。比过几种镁的研究不多，结果也不一样：有的看到柠檬酸镁比氧化镁多吸收一些，有的没看到差别，各家的量法还不统一。有一篇综述把它们放在一起看，说搭档是哪种，没大家想的那么要紧，一次吃进多少影响更大。[5]
+>
+> 至于睡觉，专门用甘氨酸镁做的试验，目前只读到一项：155 个睡不好的人分成两组，吃了四周，失眠评分（满分 28）比吃假胶囊的那组多降 1.6 分，作者自己也说效果小。[2] 就这一项，还下不了结论。
+>
+> 同一个「400 毫克」也可能在数两样东西。美国公开的标签库里有两瓶都叫「甘氨酸镁 400 毫克」：一瓶数的是镁，四粒一共 400；另一瓶把搭档也数了进去，一粒 400，里面的镁是 60。[3] 你这瓶倒省心，正面写明了 250 是镁。
+>
+> 所以手心里那三粒，看着不少，大半是搭档的分量，镁只有黄色那么一小块。
 
-没读到的：NIH ODS 的镁说明、厂家的产品页（都拒绝访问）；NIH 标签库里没有这一瓶的记录，所以背面成分表没读到。
+Prose 638 字; box 112 字 on top.
 
-Shape notes: it opens on the one real question of the piece and answers it at once; the second question ("它还管别的吗？") is the hinge to the evidence half. The last line is the skill, not a moral. No 未核对 tag in the prose because the article's numbers are arithmetic and the label's own front; the tag sits on the 258 mg line in the pharmacist box, where it changes what she would do.
+**这篇依据什么** (查对日期 2026-12-23)
+
+1. PubChem（美国国家医学图书馆）的分子量记录：氧化镁 40.305、甘氨酸镁 172.42、柠檬酸镁（无水）451.12；甘氨酸的条目 — 记录已读 · 占比和毫克数是我们自己算的，按胶囊里全是甘氨酸镁算。用在：镁占六成、一成四；四百多毫克和将近 1800 毫克。
+2. Schuster 等，甘氨酸镁与睡眠的随机对照试验，Nature and Science of Sleep 2025 — 全文已读 · 一位作者经营的研究公司接受保健品企业经费；肾功能不全的人没有参加。用在：155 人、四周、多降 1.6 分、效果小；别的几项量表没有看到差别。试验胶囊每粒 893 毫克含镁 125 毫克，和我们算的比例对得上。
+3. 标签库 218289 号（The Vitamin Shoppe）和 315678 号（Double Wood），都叫 Magnesium Glycinate 400 mg — 记录全文已读。用在：同一个「400 毫克」，一个数镁，一个数整份粉。
+4. MedlinePlus 药物信息：氧化镁（2024-06-20 修订）、柠檬酸镁（2019-04-15 修订） — 全文已读。用在：当泻药用；把水留在大便里。
+5. Schuchardt 与 Hahn，镁的肠道吸收综述，Current Nutrition &amp; Food Science 2017 — 全文已读 · 里面的各项原始研究没有逐篇读；没有点名甘氨酸镁。用在：吸收的比较结果不一，量法不统一，一次的量影响更大。
+6. MedlinePlus 医学百科《饮食中的镁》，2025-01-21 审阅 — 全文已读。用在：肾功能明显下降的人是例外。
+7. MedlinePlus 药物信息：环丙沙星（2026-08-15 修订）、阿仑膦酸钠（2026-05-15 修订） — 相关段落已读 · 两页说的是含镁的胃药和别的药，没有点名镁补充剂。用在：错开时间要问药师。
+8. 瓶子正面的照片（250 毫克）；标签库 295321 号，复合维生素（8.4 毫克） — 已读 · 两瓶的背面都还没对过。用在：加起来约 258 毫克。
+9. NIH NCCIH《睡眠问题须知》 — 相关段落已读。用在：补充剂和药里的镁吃多了可能拉肚子。
+
+没读到的：这瓶背面的成分表和它自己的提醒（标签库里没有这一瓶）；厂家的商品页面和 NIH ODS 的镁说明（都拒绝访问），所以「一天一次，随餐」标着未核对。
 
 ### B7. Illustration: 车上的镁一样多
 
-What words make hard: that "250 毫克" stays fixed while the amount of powder changes sixfold.
-
-Built in the preview: the sheep pulls a flat cart. On it a butter-coloured block, 镁, always the same size (250 mg), and beside it a white block for the partner, drawn to scale by weight. Three buttons, 氧化镁 / 柠檬酸镁 / 甘氨酸镁, change the partner block (165 / 1,297 / 1,523 mg), the cart length, and the line underneath ("这一车甘氨酸镁：约 1773 毫克粉，镁占 14%"). The caption under every state says the cart's length is only the partner's weight and does not show which is better. The sheep carries the analogy (signaling, contiguity); no speech, no expression change.
+The yellow block is always 250 mg; the partner is drawn to scale by weight (165 / 1,297 / 1,523 mg), and the cart bed and wheels follow it. The sheep pushes the load, so the picture shows that the magnesium never travels alone. The width change is animated only when the reader has not asked for reduced motion.
 
 ### B8. Analogy test (搭档 and the cart)
 
 | Maps | Does not map | False benefit it could imply |
 |---|---|---|
-| Magnesium never travels alone; the partner has its own weight; the label number counts only the magnesium; a heavier partner means more powder for the same magnesium | In the gut the pair may separate and the partner has effects of its own (citrate holds water in the stool); "搭档" sounds like an equal, helpful companion | "A bigger or fancier partner delivers magnesium better", or "glycine is a second active ingredient that helps sleep" |
-
-Handled in the text: 搭档的轻重，只决定一粒装得下多少镁; the absorption and sleep paragraphs say what was and was not found; the figure's caption repeats it.
+| Magnesium never comes alone; the partner has its own weight; the front number counts only the magnesium | 搭档 sounds like an equal, helpful companion | "Glycine is a second active ingredient", or "short cart = efficient". Answered by 粉多粉少不分高下, and by the sleep and absorption paragraphs |
 
 ### B9. Claims and sources
 
 | Claim in the new copy | Source | Read status |
 |---|---|---|
-| Molecular weights and formulas; glycinate is one magnesium with two glycines; glycine is an amino acid | PubChem (magnesium oxide; magnesium glycinate CID 84645; magnesium citrate; glycine CID 750), https://pubchem.ncbi.nlm.nih.gov | FULL records; percentages and grams computed here |
-| Trial capsule 893 mg bisglycinate = 125 mg magnesium; 155 adults, 4 weeks, ISI −3.9 vs −2.3, p = 0.049, d = 0.2, other outcomes no difference | Schuster et al., Nat Sci Sleep 2025, PMC12412596 | FULL; one author's CRO is funded by supplement companies |
-| Two "Magnesium Glycinate 400 mg" labels meaning 100 mg vs 60 mg magnesium per capsule | DSLD 218289, 315678 | FULL |
-| Magnesium oxide is used as a laxative; magnesium citrate is a saline laxative that keeps water in the stool | MedlinePlus drug information a601074 (rev. 2024-06-20), a619019 (rev. 2019-04-15) | FULL |
-| Absorption comparisons between forms disagree; "the type of Mg salt appears less relevant than is often thought"; dose matters more | Schuchardt & Hahn, Curr Nutr Food Sci 2017, PMC5652077 | FULL review; its primary studies not read individually; glycinate is not named in it |
-| Side effects of high intake uncommon except with significantly reduced kidney function; excess mostly from supplements or magnesium laxatives | MedlinePlus, "Magnesium in diet", reviewed 2025-01-21, https://medlineplus.gov/ency/article/002423.htm | FULL |
-| Ciprofloxacin: magnesium-containing antacids 6 h before or 2 h after; alendronate: no other medicines, vitamins or antacids for 30 min | MedlinePlus a688016 (rev. 2026-08-15), a601011 (rev. 2026-05-15) | Relevant sections read; neither page names magnesium supplements, so the copy asks, it does not instruct |
-| Adult upper level for supplemental magnesium: US 350 mg (pharmacological agents only), EU 250 mg (readily dissociable salts and compounds like MgO in supplements, water, fortified food; glycinate not listed) | NASEM DRI UL table; EFSA UL summary v11 (Aug 2025) | FULL (both PDFs) |
-| Multivitamin contains 8.4 mg magnesium | DSLD 295321 | FULL; unverified against the bottle |
-| Front label: 250 mg magnesium per 3 capsules, "highly bioavailable" | Photo of the bottle front | Read; back label never seen |
+| Magnesium is 60% of oxide and 14% of glycinate; 415 and 1,773 mg of powder for 250 mg | PubChem molecular weights | FULL records; our arithmetic; assumes pure glycinate |
+| 155 adults, 4 weeks, ISI (0–28) −3.9 vs −2.3; authors call it small | Schuster 2025, PMC12412596 | FULL; one author's CRO is funded by supplement companies |
+| Two "400 mg" labels: 400 mg magnesium in four capsules; 60 mg in one | DSLD 218289, 315678 | FULL |
+| Oxide and citrate used as laxatives; citrate keeps water in the bowel | MedlinePlus a601074, a619019 | FULL |
+| Absorption results differ; the salt matters less than thought, the amount at one time more | Schuchardt & Hahn 2017, PMC5652077 | FULL review; does not name glycinate |
+| Trouble from high intake is uncommon except with significantly reduced kidney function | MedlinePlus 002423 | FULL |
+| Ask about spacing from ciprofloxacin-type antibiotics and alendronate | MedlinePlus a688016, a601011 | Sections read; neither names magnesium supplements |
+| High intakes from supplements and medicines can cause diarrhea | NCCIH, sleep disorders page | Section read 2026-12-23 |
+| 250 + 8.4 = about 258 mg | Bottle front; DSLD 295321 | Read; back labels unmatched |
+| Once a day with food | Product page | INACCESSIBLE; tagged 未核对 |
 
-Kinds of uncertainty, kept apart in the copy: form versus absorption is **conflicting evidence** (结果不一). Glycinate being gentler on the gut is **no comparison found in what we read** (目前没有依据, not "disproved"). Glycinate and sleep is **too little evidence**: one small, industry-linked trial with a small effect. The back label and the ODS sheet are **sources we could not read**, listed as such.
-
-**Removed or not used, because unsupported by anything read:**
-
-- 「帮肌肉和神经正常工作」/「300 多种化学反应」 as the lead: true (MedlinePlus) but not the angle; dropped from all three depths of this piece.
-- "Glycinate is better absorbed": not established; the bottle's "高吸收" is quoted as the bottle's word and set against the review.
-- "Glycinate is gentle on the stomach": no comparison read.
-- "Glycine itself helps sleep": not checked; not said. (PubChem lists glycine as a neurotransmitter; that is not evidence about sleep and is not used.)
-- "镁助眠" beyond the one trial and the NCCIH summary.
-- A leg-cramp line the audit suggested: no source read.
-- Spacing from thyroid medicine: not verified today; left as an open question for the pharmacist, not printed.
-- "跟哪一餐并不要紧": no source; the sheet now says only what the product page says and that the back label is unread.
+Still not used: better absorbed; gentle on the stomach; glycine helps sleep; leg cramps; spacing from thyroid medicine (not verified).
 
 ### B10. What the reader should remember
 
-> 名字前半截是搭档。看镁，找成分表里「镁」那一行，再看那是几粒的量。
+> 名字的前半截是搭档，三粒里大半是它；最后那个「镁」字才是要补的。
 
 ---
 
-## C. Checks run on the new copy
+## C. Checks run on revision 2
 
-- 01 §4.9 blacklist: no 首先/其次/最后, 总的来说, 值得注意的是, 小贴士, 了解更多; "资料上写的" is not used; no closing moral. 咩 is not used.
-- Questions: fish oil has one (the sheet title; the article title is the same question at length). Magnesium has one in the sheet title and two in the article (the opening and the hinge). 01 §4.4 allows one; the hinge question is the open point for the owner: it can become a statement (「它还管不管别的，能说准的不多。」) at no cost.
-- Never a dose: the only amounts are what the label says and totals of what the label says. The optional four-a-day on the fish oil label is reported as a question for the doctor. No "safe together", no make-up dose.
-- 未核对 appears once per depth where it changes the reading: on the bottle's own numbers (fish oil) and on the 258 mg sum (magnesium).
-- Lengths: Today 12 and 15 字; sheets 107 and 137 字 plus the question boxes; articles 516 and 596 字.
-- Preview rendered with headless Chrome from a temporary local `http.server` (stopped afterwards) in three states (default, `#fo2-mg-ox`, `#mg-ci`) and the screenshots were looked at. Not checked: real phones, dark mode, screen readers beyond the SVG titles and descriptions.
+- Counted by script, 汉字 plus each number or Latin word as one: Today 15 and 13; sheets 176 and 178; article prose 492 and 638.
+- Blacklist from 01 §4.9 searched by script: no hits. 咩 is not used in either piece.
+- No dose is set, nothing is called safe, no make-up dose.
+- Rendered in headless Chrome and looked at: both fish oil states, all three magnesium states, both sheets, both Today rows, both article openings. The buttons are native `<button>` elements with a visible focus outline. Not checked: a real phone, dark mode, a screen reader, a live keyboard run.
 
 ## D. Open questions for a pharmacist
 
-1. Fish oil: is "带上每天 EPA 加 DHA 1100 毫克这个数" the right thing to tell someone with a heart-rhythm history, given the AF evidence was read only as abstracts?
-2. Fish oil: the label's optional two softgels twice daily (about 2,200 mg EPA+DHA). Should the app mention it at all?
-3. Fish oil: blood thinners, surgery, iodine allergy are the label's own words. Is anything missing for this reader?
-4. Magnesium: 250 + 8.4 = 258 mg against EFSA's 250 and the US 350. Does glycinate fall under EFSA's "readily dissociable" wording?
-5. Magnesium: do the spacing rules written for magnesium antacids (ciprofloxacin, alendronate) apply to a glycinate supplement, and what about thyroid medicine?
-6. Magnesium: is "肾功能明显下降" the right threshold phrase for a lay reader?
+1. Fish oil with anticoagulant or antiplatelet medicine, before surgery, or with a heart-rhythm history, at 1100 mg EPA+DHA a day. Is the one-line prompt enough?
+2. The label's optional four softgels a day: now left out. Should the app mention it?
+3. Fish allergy with this product (fish oil and fish gelatin), and what the "iodine" warning means in practice.
+4. 258 mg of supplemental magnesium a day against the US 350 and the EU 250; whether glycinate falls under the EU wording; kidney function.
+5. Whether the ciprofloxacin and alendronate spacing rules apply to this supplement; thyroid medicine.
+6. The magnesium bottle's back label and its own warnings: nobody has read them. Read them before this copy is called accurate.
 
-## E. Inaccessible on 2026-12-22
+## E. Inaccessible
 
-- NIH ODS fact sheets for omega-3 and magnesium: HTTP 403.
-- nordic.com magnesium glycinate page: HTTP 403.
-- Codex standard for fish oils (CXS 329-2017): login redirect.
-- Full texts of Gencer 2021 and VITAL Rhythm 2021: abstracts only.
+NIH ODS fact sheets (omega-3, magnesium) and the maker's magnesium page: HTTP 403. The Codex fish oil standard: login redirect.

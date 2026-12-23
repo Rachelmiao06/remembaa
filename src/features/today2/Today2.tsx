@@ -56,7 +56,6 @@ export function Today2() {
     [state, today, snoozeFor],
   );
   const total = day.rows.length;
-  const kinds = new Set(day.rows.map((r) => r.id)).size;
   const allDone = mode === "today" && total > 0 && day.recorded === total;
 
   /* Which group is on top: the one with something due now, else the one just ticked in, else the first with anything open. */
@@ -136,7 +135,7 @@ export function Today2() {
   const summary = !now || total === 0 ? "" : mode === "past" ? C.past : mode === "future" ? C.future
     : allDone ? `${C.progress(total, total)} · ${C.doneNext(first)}`
     : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(upcoming.slot.time)}` : ""}`
-    : C.planned(kinds, day.periods.length);
+    : C.planned(total, day.periods.length);
   const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone ? T.endDone(first) : T.endToday;
 
   const snooze = (r: { momentId: MomentId | null }, c: Parameters<typeof snoozeReminder>[1]) => { if (r.momentId) snoozeReminder(r.momentId, c, { date: today, time: hhmm }); };
@@ -153,7 +152,7 @@ export function Today2() {
         greeting={now ? greeting2(part, callName) : ""}
         summary={summary}
         pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
-        morning={!!now && mode === "today" && hour < 11}
+        word={now && mode === "today" && hour < 11 ? C.sheepMorning : ""}
         onShift={shift}
         onToday={() => shift(-offset)}
       />

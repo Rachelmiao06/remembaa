@@ -6,7 +6,7 @@ import type { Tri } from "./schedule.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { closeReminder, deliverDue, moveSupplement, snoozeMoment } from "./day.ts";
+import { adoptExtras, closeReminder, deliverDue, moveSupplement, placeCustom, renameIn, snoozeMoment } from "./day.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -21,6 +21,15 @@ export type ItemState = {
   amount: number;
   food: Food;
   since: string;
+  /**
+   * True for a supplement the person typed in themselves. Nothing about it was looked up:
+   * `amount` stays 0 and `food` stays "any" as "not known", never as a direction.
+   */
+  custom?: boolean;
+  /** Typed supplement only: the moment the person chose. null: not placed yet, and the app does not place it. */
+  moment?: MomentId | null;
+  /** Typed supplement only: the amount in the person's own words. Empty: "as the bottle says". */
+  amountText?: string;
 };
 
 export type DoseMark = "taken" | "skipped";
@@ -41,7 +50,9 @@ export type State = {
   momentId: MomentId | null;
   remindIndex: number;
   photo: "none" | "sample" | "own";
+  /** The five samples by their id, and every typed supplement under a stable id of its own ("extra-1", …). */
   items: Record<string, ItemState>;
+  /** Names of the typed supplements in the list, in order. Appending a name here is enough: `adoptExtras` gives it an item. */
   extras: string[];
   who: "self" | "other" | null;
   callName: string;
@@ -115,7 +126,8 @@ export function hydrate(saved: Partial<State>, today: string): State {
   const day = next.reminderDay;
   if (!day || typeof day.date !== "string" || !day.ledger?.moments) next.reminderDay = null;
   else next.reminderDay = { date: day.date, ledger: { moments: day.ledger.moments, familyNotified: day.ledger.familyNotified ?? [] }, open: day.open ?? {} };
-  return next;
+  /* Typed supplements saved as bare names (and their time under overrides["extra:名字"]) become items. */
+  return adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] });
 }
 
 const SERVER = initial();
@@ -158,7 +170,7 @@ export function useStore(): State {
 
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
   load();
-  state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) };
+  state = adoptExtras({ ...state, ...(typeof patch === "function" ? patch(state) : patch) });
   /* However the first-time flow ends, the routine's first day is kept, once. */
   if (state.onboarded && !state.routineSince) state = { ...state, routineSince: dateKey(new Date()) };
   emit();
@@ -201,6 +213,32 @@ export function finishOnboarding(today: string) {
 /** Move a flexible supplement to another allowed moment. Organizing only: nothing else changes. */
 export function moveItem(id: string, to: MomentId, today: string) {
   update((s) => moveSupplement(s, id, to, today));
+}
+
+/**
+ * Add a supplement by name. It becomes an item like any other, with nothing known about it and no time
+ * until the person picks one. Returns its id, or null when the name is empty.
+ */
+export function addCustom(name: string): string | null {
+  const clean = name.trim();
+  if (!clean) return null;
+  update((s) => (s.extras.includes(clean) ? {} : { extras: [...s.extras, clean] }));
+  return Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].name === clean) ?? null;
+}
+
+/** Rename any item. Its id, records, time and plan stay as they are. */
+export function renameItem(id: string, name: string) {
+  update((s) => renameIn(s, id, name));
+}
+
+/** Put a typed supplement in a moment, or take it out again (null). Today's record moves with it. */
+export function placeItem(id: string, to: MomentId | null, today: string) {
+  update((s) => (to ? moveSupplement(s, id, to, today) : placeCustom(s, id, null)));
+}
+
+/** Take a typed supplement off the list. Records already made stay in the log, with its name. */
+export function removeCustom(id: string) {
+  update((s) => (s.items[id]?.custom ? { extras: s.extras.filter((n) => n !== s.items[id].name) } : {}));
 }
 
 /** Simulated delivery: note every reminder that is due at `now` as shown. Safe to call again and again. */

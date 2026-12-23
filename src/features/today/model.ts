@@ -1,10 +1,10 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
-import { dayOf, reminderDayOf, scheduledOn, slotsOf, answers } from "@/lib/day";
+import { dayOf, isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOf, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
 import { applicableQuestions } from "@/lib/schedule";
-import { byId, directionStatus, FOOD_LABEL } from "@/lib/supplements";
+import { byId, directionStatus, FOOD_LABEL, type MomentId } from "@/lib/supplements";
 import type { AmountStatus } from "@/components/ui/StatusMark";
 
 export type RowVM = {
@@ -22,7 +22,15 @@ export type RowVM = {
   /** HH:MM the reminder for this item waits until, after "过会儿" or "还没吃饭". null: not waiting. */
   snoozedUntil: string | null;
   questions: number;
+  /** False for a supplement the person typed in: `amount`, `unit`, `how` and `questions` mean nothing then. */
+  known: boolean;
+  /** Only when `known` is false: the amount in the person's words, or "照瓶身". Shown instead of a number. */
+  amountText: string | null;
 };
+
+/** A typed supplement with no time yet, and the moments it can be put in. */
+export type UnplacedVM = { id: string; name: string };
+export type MomentChoice = { id: MomentId; label: string; time: string };
 
 export type PeriodVM = { id: string; time: string; label: string; rows: RowVM[]; recorded: number };
 
@@ -35,6 +43,10 @@ export type DayVM = {
   firstTime: string | null;
   /** False for a day before the routine began. */
   scheduled: boolean;
+  /** Typed supplements waiting for a time. Never dropped: they are listed under "还没排". */
+  unplaced: UnplacedVM[];
+  /** The moments an unplaced one can go to, with their times under the person's meals. */
+  moments: MomentChoice[];
 };
 
 export function buildDay(s: State, date: string, today: string, hhmm: string): DayVM {
@@ -52,6 +64,17 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           const slot: Slot = { momentId: m.id, id: e.id, time: m.time };
           const key = slotKey(m.id, e.id);
           const item = s.items[e.id];
+          const status = itemStatus(s.intake, date, slot, today, hhmm);
+          const record = s.intake[date]?.[key];
+          const snoozedUntil = record ? null : waits?.laterUntil ?? (item.food === "with" ? waits?.mealUntil : undefined) ?? null;
+          /* Typed in by the person: nothing is known, so nothing is filled in. */
+          if (!isKnown(e.id)) {
+            return {
+              key, slot, id: e.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
+              glance: UNKNOWN.purpose, status, record, snoozedUntil, questions: 0,
+              known: false, amountText: item.amountText?.trim() || UNKNOWN.amount,
+            };
+          }
           const profile = byId(e.id);
           return {
             key, slot, id: e.id,
@@ -61,10 +84,9 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             how: FOOD_LABEL[item.food],
             amountStatus: item.verified ? "confirmed" : directionStatus(profile),
             glance: glanceFor(e.id)?.text ?? profile.claim,
-            status: itemStatus(s.intake, date, slot, today, hhmm),
-            record: s.intake[date]?.[key],
-            snoozedUntil: s.intake[date]?.[key] ? null : waits?.laterUntil ?? (item.food === "with" ? waits?.mealUntil : undefined) ?? null,
+            status, record, snoozedUntil,
             questions: applicableQuestions([profile], a).questions.length,
+            known: true, amountText: null,
           };
         });
       return { id: m.id, time: m.time, label: m.label, rows, recorded: rows.filter((r) => r.record).length };
@@ -79,6 +101,8 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
     recorded: rows.filter((r) => r.record).length,
     firstTime: periods[0]?.time ?? null,
     scheduled,
+    unplaced: scheduled ? unplacedOf(s).map((x) => ({ id: x.id, name: x.name })) : [],
+    moments: (["morning", "afternoon", "evening"] as MomentId[]).map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: m.time }; }),
   };
 }
 

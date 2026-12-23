@@ -30,7 +30,9 @@ function DemoTag({ open, toggle }: { open: boolean; toggle: () => void }) {
 
 /**
  * One screen: back chevron, the demo tag and "n / 3" on top; the body; one primary action that stays in reach.
- * When the body runs on under the footer, a soft fade and a small arrow say so.
+ * Nothing is drawn over the body: no fade, no overlay. The footer is opaque and ends in a hairline while
+ * more lies below, and the page's scroll padding is the footer's real height, so anything brought into
+ * view (by focus, the keyboard, or scrollIntoView) stops clear of it.
  */
 export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | "last"; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
   const [demo, setDemo] = useState(false);
@@ -38,15 +40,18 @@ export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | 
   const end = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLElement>(null);
   useEffect(() => {
+    const root = document.documentElement;
     const check = () => {
       if (!end.current || !foot.current) return;
       setMore(end.current.getBoundingClientRect().top > foot.current.getBoundingClientRect().top + 4);
+      root.style.scrollPaddingBottom = `${foot.current.offsetHeight + 12}px`;
     };
     check();
     const watch = new ResizeObserver(check);
     watch.observe(document.body);
+    watch.observe(foot.current!);
     window.addEventListener("scroll", check, { passive: true });
-    return () => { watch.disconnect(); window.removeEventListener("scroll", check); };
+    return () => { watch.disconnect(); window.removeEventListener("scroll", check); root.style.scrollPaddingBottom = ""; };
   }, []);
   return (
     <div className="flex min-h-dvh flex-col">
@@ -70,10 +75,7 @@ export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | 
         {children}
         <div ref={end} aria-hidden="true" />
       </div>
-      <footer ref={foot} className="sticky bottom-0 bg-surface px-5 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] [@media(max-height:620px)]:pb-[max(env(safe-area-inset-bottom),10px)]">
-        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-full flex h-8 items-end justify-center bg-linear-to-t from-surface to-surface/0 text-ink-soft transition-opacity ${more ? "opacity-100" : "opacity-0"}`}>
-          <Icon name="down" className="size-5" />
-        </div>
+      <footer ref={foot} data-more={more || undefined} className={`sticky bottom-0 border-t-(length:--hairline) bg-surface px-5 pt-2 pb-[max(env(safe-area-inset-bottom),16px)] [@media(max-height:620px)]:pb-[max(env(safe-area-inset-bottom),10px)] ${more ? "border-line-soft" : "border-transparent"}`}>
         {footer}
       </footer>
     </div>
