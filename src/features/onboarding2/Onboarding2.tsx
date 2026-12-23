@@ -37,7 +37,9 @@ function Flow() {
 
   /** False until this visit has been sent to the right place. */
   const arrived = useRef(false);
-  useEffect(() => () => { arrived.current = false; }, []);
+  /** The screen this tab saved last. Another tab may be elsewhere in setup: only moving here is saved, or the two would answer each other forever. */
+  const kept = useRef<StepId | null>(null);
+  useEffect(() => () => { arrived.current = false; kept.current = null; }, []);
   useEffect(() => {
     if (adding || !isReady(s)) return;
     if (!arrived.current) {
@@ -50,6 +52,8 @@ function Flow() {
     /* On the way to the demo: nothing of it belongs to this flow. */
     if (s.demo) return;
     if (s.onboarded) return router.replace("/");
+    if (kept.current === step) return;
+    kept.current = step;
     if (s.setupStep !== step && (s.setupStep || step !== "add")) update({ setupStep: step });
   }, [s, raw, step, adding, router]);
 
