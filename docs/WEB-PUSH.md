@@ -43,6 +43,9 @@ Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/`
 - `node web-app/keys.mjs` once, then `TEST_PUSH_ORIGIN=http://127.0.0.1:3239 node web-app/local.mjs 3231`, then `scripts/browser-checks/run-web.sh http://127.0.0.1:3231`, and after it `BASE=http://127.0.0.1:3231 node scripts/browser-checks/guard.mjs`.
 - `npm test` includes the server, with the published example of RFC 8291.
 
+## Online since 2026-12-23
+Pages project `jidemie`, Worker `jidemie-push`, one CNAME `mie` at Porkbun. The domain's other records and nameservers are as before. The project was created with `--force`: the newer kind needs the domain's nameservers at Cloudflare. Later deploys go without it.
+
 ## Put it online (needs the owner's yes each time)
 In `web-app/`, signed in to Cloudflare by the owner:
 1. Set `VAPID_SUBJECT` to the final address.

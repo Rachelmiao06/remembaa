@@ -1,6 +1,6 @@
 # Status: 记得咩？
 
-Updated 2026-12-23. Nothing is pushed or deployed. There is no GitHub repository.
+Updated 2026-12-23. The web app is online as a testing release: https://mie.rachelmiao.com (Cloudflare, free plan). It is not promoted and not medically validated. There is no GitHub repository.
 
 One version to continue: branch `claude/v2`. It holds the installable web app (the chosen way, see `docs/WEB-PUSH.md`) and the iPhone app (kept for later). V1 stays on `claude/v1-release-usability-testing-87c674`. Points to go back to: tags `checkpoint-v1-2026-12-23` and `checkpoint-v2-2026-12-23`.
 
@@ -29,7 +29,7 @@ Checked by unit tests, by browser walk-throughs at phone size and, where marked,
 - Ordinary notifications: Silent Mode and Focus can hide them. At most 30 days are planned ahead; opening the app plans further.
 
 ## Not verified
-- A push on an iPhone, through Apple. The simulator cannot do it.
+- A push on an iPhone, through Apple. The simulator cannot do it. From the live address a planned push reached Chrome on the Mac with the app closed, 6.5 seconds after its time.
 - The site opened from mainland China.
 - Anything on a real iPhone: sound, screen, Silent Mode, a press while locked with a passcode, restart, camera, storage, VoiceOver.
 - A real midnight from press to history in one run; a change of time zone on this build.
@@ -38,4 +38,4 @@ Checked by unit tests, by browser walk-throughs at phone size and, where marked,
 - The real-iPhone test passes.
 - A pharmacist reviews `docs/PHARMACIST-REVIEW.md`: 277 statements, seven priorities. None has been reviewed by a professional. Automated checks are not a review.
 - Signing that does not end after 7 days. The free kind stops opening then.
-- For a public release also: rights to the product pictures, and hosting.
+- For a public release also: real product pictures with usage rights. The testing release shows drawn bottles.
