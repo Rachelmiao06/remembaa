@@ -3,9 +3,9 @@ import "./globals.css";
 import { PenFilterDefs } from "@/components/ui/PenFilterDefs";
 
 export const metadata: Metadata = {
-  title: "保健品小管家（原型）",
+  title: "记得咩？",
   description: "把在吃的拍给我看，我帮你排进一天里。",
-  appleWebApp: { capable: true, title: "小管家", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "记得咩？", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

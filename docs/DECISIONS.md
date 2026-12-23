@@ -96,3 +96,10 @@
   - Not: Bouncing icons, heavy confetti, repeating loops
   - Scope: Today, notifications
   - Source: conversation
+
+- 2026-12-22 · Name the product 「记得咩？」
+  - Decision: The product is called 「记得咩？」, with the tagline "记得吃，也记得有人惦记你。" The voice is warm, understated and slightly mischievous: affectionate without sentimentality, playful without being childish, never guilt-inducing or patronizing, in natural conversational Chinese. Sheep wordplay is used sparingly.
+  - Why: The name combines an everyday reminder with the sound of a sheep, and carries the meaning of someone remembering and caring about you.
+  - Not: "pill-reminder" and "保健品小管家" (working names); forcing "咩" into every sentence
+  - Scope: Brand, all user-facing text
+  - Source: conversation

@@ -1,4 +1,4 @@
-# pill-reminder (working name)
+# 记得咩？ (folder name: pill-reminder)
 
 A minimal personal supplement companion. Two destinations: Today and Journal. Everything else is a contextual flow.
 Read docs/SPEC.md and docs/DECISIONS.md before changing behavior.
@@ -8,7 +8,8 @@ Next.js 16 (App Router, TypeScript), Tailwind 4, no backend. This Next.js has br
 Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm run lint`.
 
 ## Rules
-- User-facing text is Simplified Chinese. Warm, never scolding, no guilt, no streaks.
+- The product is 「记得咩？」. Tagline: 记得吃，也记得有人惦记你。
+- User-facing text is Simplified Chinese: warm, understated, slightly mischievous, natural spoken Chinese. Never scolding or patronizing, no guilt, no streaks. Use "咩" rarely.
 - Every amount carries a status: sample, unverified or confirmed. An unverified amount is never shown as a medical instruction.
 - The app organizes what the label says and flags questions for a pharmacist. It never sets a dose, never says "safe together", never suggests a make-up dose.
 - Data stays on the device. No health information or photos go to any external service. No paid APIs, no deployment without the owner's approval.
