@@ -179,3 +179,19 @@
   - Scope: Whole product, local preview only
   - Source: conversation
   - Replaces: "in a separate preview" of "Calm the visual hierarchy of Today and Journal, in a separate preview", and the preview-only status of the revised onboarding
+
+- 2026-12-23 · Put revision 3.2 of the fish oil and magnesium explanations into the local prototype
+  - Decision: Revision 3.2 replaces the earlier fish oil and magnesium text in the local prototype. Health claims that are not verified stay out of the normal experience. The app gives no personalized medical recommendation. A professional review stays a requirement before any release.
+  - Why: reason not given
+  - Not: Waiting for a pharmacist before the local prototype changes
+  - Scope: Fish oil and magnesium explanations, local prototype only
+  - Source: conversation
+  - Replaces: "Do not replace the existing content until I have reviewed these two examples"
+
+- 2026-12-23 · Use the sheep micro-interactions in the product where they improve the experience
+  - Decision: The existing sheep micro-interactions go into the product where they help. Each is short, optional and never blocks an action.
+  - Why: reason not given
+  - Not: Keeping motion only in the prototype page
+  - Scope: Onboarding, Today, Journal
+  - Source: conversation
+  - Replaces: "Do not integrate into production until I have reviewed the motion prototype"
