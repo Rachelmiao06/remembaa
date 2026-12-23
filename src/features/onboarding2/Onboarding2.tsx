@@ -66,7 +66,7 @@ function Flow() {
 
   switch (step) {
     case "add": return <Add next={() => go("products")} failed={() => go("photo")} demo={demo} restore={() => { pushed += 1; router.push("/onboarding?restore=1"); }} />;
-    case "photo": return <Photo back={() => back("add")} next={() => go("products")} demo={demo} />;
+    case "photo": return <Photo s={s} back={() => back("add")} next={() => go("products")} demo={demo} />;
     case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} failed={() => go("photo")} />;
     case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
     case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); }} />;

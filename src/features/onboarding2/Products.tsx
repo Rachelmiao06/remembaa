@@ -33,7 +33,7 @@ function Product({ s, x, onNo }: { s: State; x: Supplement; onNo: () => void }) 
         <Tick on={it.included} label={it.name || x.nameZh} onLabel={c.inList} offLabel={c.notInList} onPress={() => updateItem(x.id, { included: !it.included })} />
       </div>
       {open ? (
-        <div className={`-mx-5 mb-2 flex flex-wrap items-center justify-between gap-x-4 bg-butter px-5 ${TYPE.secondary} text-ink!`}>
+        <div className={`mb-2 flex flex-wrap items-center justify-between gap-x-4 rounded-card bg-butter/40 px-4 ${TYPE.secondary} text-ink!`}>
           <span className="py-2">{c.uncertain}</span>
           <span className="flex gap-3">
             <Quiet underline className="justify-center font-medium text-ink!" onPress={() => updateItem(x.id, { sure: true })}>{c.yes}</Quiet>

@@ -9,8 +9,7 @@ import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, ty
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
 import { COPY, TYPE } from "./content";
-import { EmptySlot } from "./AddPanel";
-import { extraMoment, momentMeta, MOMENTS, placeExtra, removeExtra } from "./model";
+import { extraMoment, momentMeta, MOMENTS, placeExtra, removeExtra, typedId } from "./model";
 import { Frame, Icon, Primary, Quiet, Segments, Stepper, Tick } from "./parts";
 
 const c = COPY.routine;
@@ -188,7 +187,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
                   picture={<ProductSlot id={e.id} className="h-[56px]! w-[40px]!" />}
                   name={it.name} mark={it.sure ? null : <StatusMark status="unverified" className="ml-2">{c.unsure}</StatusMark>}
                   soft={!it.verified}
-                  amount={<>{e.amount} {x.unit} · {c.food[it.food]}<StatusMark status={it.verified ? "confirmed" : "unverified"} className="ml-2" /></>}
+                  amount={it.verified ? <>{e.amount} {x.unit} · {c.food[it.food]}<StatusMark status="confirmed" className="ml-2" /></> : <>{c.food[it.food]} · {c.pending}</>}
                   tag={allowed.length > 1 ? c.flex : null} reason={e.reason}>
                   {it.sure || m.id !== day.find((d) => d.entries.some((k) => k.id === e.id))?.id ? null : (
                     <div className={`-mx-5 mt-2 flex flex-wrap items-center justify-between gap-x-4 bg-butter px-5 ${TYPE.secondary} text-ink!`}>
@@ -222,7 +221,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
               const key = `${m.id}:extra:${name}`;
               return (
                 <Row key={key} open={openId === key} toggle={() => toggle(key)}
-                  picture={<EmptySlot className="h-[56px]! w-[40px]!" />}
+                  picture={<ProductSlot id={typedId(s, name) ?? ""} className="h-[56px]! w-[40px]!" />}
                   name={name} soft amount={<>{c.typedAmount}<StatusMark status="unverified" className="ml-2" /></>}
                   tag={c.flex} reason={c.typedReason}>
                   {openId === key ? (

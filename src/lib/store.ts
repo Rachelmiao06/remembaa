@@ -10,6 +10,7 @@ import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRou
 import { withVersion } from "./plan-schedule.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
+import { clearPhotos } from "./photos.ts";
 import { isSetupStep, type SetupStep } from "./resume.ts";
 import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type PanelRead, type Picked, type SavedLabel } from "./label.ts";
 
@@ -47,6 +48,8 @@ export type ItemState = {
   identified?: Identified;
   label?: SavedLabel;
   bottle?: ConfirmedBottle;
+  /** Typed supplement only: the person's own picture of it, a key in lib/photos.ts. The photo itself stays in this browser's IndexedDB. */
+  photoId?: string;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
   /** Sample only: amounts the person copied from the facts panel. Read with `panelOf`; a new bottle clears it. */
@@ -374,6 +377,10 @@ function keptBefore(): { at: string; state: State } | null {
 /** When a backup was last brought in, if that can still be taken back. */
 export const broughtInAt = (): string | null => keptBefore()?.at ?? null;
 
+/** Pictures the list points at, and those of the copy kept from before the last restore, so taking it back loses none. */
+export const picturesInUse = (): Set<string> =>
+  new Set([state, keptBefore()?.state].flatMap((s) => Object.values(s?.items ?? {}).flatMap((x) => x.photoId ?? [])));
+
 /** Takes the last restore back. The state left now is kept in turn, so this can be undone as well. */
 export function takeBack(): boolean {
   const kept = keptBefore();
@@ -421,6 +428,7 @@ export function go(view: View, extra: Partial<State> = {}) {
 
 export function reset() {
   ownPhotoUrl = null;
+  if (!state.demo) void clearPhotos().catch(() => { /* blocked: nothing was kept */ });
   state = { ...initial(), demo: state.demo };
   emit();
 }
@@ -479,6 +487,22 @@ export function addCustom(name: string, picked?: Picked): AddResult {
 /** Rename any item. Its id, records, time and plan stay as they are. */
 export function renameItem(id: string, name: string) {
   update((s) => renameIn(s, id, name));
+}
+
+/**
+ * Another label for a supplement the person added: the first pick was wrong, or this is a new bottle. Name, time, plan, notes and every
+ * record stay. What was checked against the old label is open again: a search result never says how much to take. The amount in the
+ * person's own words stays too, as their words. A picture of the old bottle is not a picture of a new one.
+ */
+export function relabelItem(id: string, picked: Picked, why: "wrong" | "new-bottle") {
+  update((s) => {
+    const old = s.items[id];
+    if (!old?.custom) return {};
+    const next: ItemState = { ...old, ...frozen({ identified: picked.identified, label: picked.label }), verified: false, backPhoto: false };
+    if (picked.bottle) next.bottle = frozen(picked.bottle); else delete next.bottle;
+    if (why === "new-bottle") delete next.photoId;
+    return { items: { ...s.items, [id]: next } };
+  });
 }
 
 /** Put a typed supplement in a moment, or take it out again (null). Today's record moves with it. */

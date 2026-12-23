@@ -1,15 +1,18 @@
 "use client";
 // The page of a supplement the person typed in. In every place where the app would explain something it says
 // that nothing was looked up, unless its kind is certain (鱼油): then the general facts of that kind are shown, marked as such. Tracking is never held back.
+import { ProductSlot } from "@/components/ProductSlot";
 import { KindGuide, guideOf } from "@/features/explain/KindGuide";
 import { PlanBlock } from "@/features/planning/PlanBlock";
+import { PICTURE, RELABEL } from "@/features/recognize/content";
+import { OwnPicture } from "@/features/recognize/OwnPicture";
+import { Relabel } from "@/features/recognize/Relabel";
 import { Group, InfoRow, Notice, Page, TextButton, TYPE, Unverified } from "@/features/secondary/controls";
 import { answers, momentMeta, routineItem, routineItems } from "@/lib/day";
 import { addCustom, type State } from "@/lib/store";
 import { ITEM, T } from "./content";
 import { SupplementHistory } from "./History";
 import { Moment, NameAmount, Status } from "./Manage";
-import { NoPicture } from "./parts";
 
 export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State; id: string; today: string | null; onBack: () => void; openCalendar: () => void }) {
   const item = routineItem(s, id);
@@ -19,7 +22,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
   const guide = guideOf(s, id);
   const at = item.moment ? momentMeta(answers(s), item.moment) : null;
   return (
-    <Page title={item.name} back={T.title} onBack={onBack} lead={ITEM.typed} aside={<NoPicture />}>
+    <Page title={item.name} back={T.title} onBack={onBack} lead={ITEM.typed} aside={<ProductSlot id={id} />}>
       {gone ? (
         <Notice className="mt-5 pb-1!">
           <p>{T.removed}</p>
@@ -39,6 +42,8 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
           </>
         )}
       </Group>
+      {gone ? null : <Group title={RELABEL.title}><Relabel s={s} id={id} /></Group>}
+      {gone ? null : <Group title={PICTURE.title}><OwnPicture s={s} id={id} /></Group>}
       {guide ? null : <Group title={ITEM.ask}><p className="mt-2">{ITEM.typedAsk}</p></Group>}
       <Group title={ITEM.overlap}><p className={`mt-2 ${TYPE.secondary}`}>{ITEM.typedOverlap}</p></Group>
       {gone ? null : (

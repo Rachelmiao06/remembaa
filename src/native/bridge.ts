@@ -28,6 +28,9 @@ export const phone = {
   test: (seconds: number) => call<void>("test", { seconds }),
 };
 
+/** Also outside a component. True only inside the iPhone app. */
+export const onPhone = () => shell() !== null;
+
 const never = () => () => {};
 /** True inside the iPhone app. False on the first frame everywhere, so both builds draw the same one. */
-export const useOnPhone = () => useSyncExternalStore(never, () => shell() !== null, () => false);
+export const useOnPhone = () => useSyncExternalStore(never, onPhone, () => false);

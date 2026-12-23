@@ -206,3 +206,22 @@ test("damaged label text never stops the app", async () => {
   assert.equal(labelOf(s.items[id]), null);
   assert.ok(dayOf(s).length > 0 && s.recovery === null);
 });
+
+test("another label for the same supplement keeps its name, time, plan, words and records, and opens the amount again", async () => {
+  const o = await start();
+  const { id } = o.store.addCustom("我的那瓶", pick(one)) as { id: string };
+  o.store.placeItem(id, "morning", T);
+  o.store.updateItem(id, { amountText: "每次 1 粒", verified: true, photoId: "p-1" });
+  o.store.mark(T, `morning:${id}`, "taken", T);
+  o.store.updateProfile({ startedOn: { [id]: "2026-01" } });
+  const before = o.saved();
+  o.store.relabelItem(id, pick(twin), "wrong");
+  const after = o.saved(), it = after.items[id];
+  assert.deepEqual([it.name, it.moment, it.amountText, it.verified, it.photoId], ["我的那瓶", "morning", "每次 1 粒", false, "p-1"]);
+  assert.equal(it.label!.labelId, twin.dsldId);
+  assert.deepEqual([after.intake, after.profile, after.extras], [before.intake, before.profile, before.extras]);
+  o.store.relabelItem(id, pick(one), "new-bottle");
+  assert.equal(o.saved().items[id].photoId, undefined, "a picture of the old bottle is not shown for the new one");
+  o.store.relabelItem("omega", pick(one), "wrong");
+  assert.equal(o.saved().items.omega.label, undefined, "the app's own bottles have their own facts");
+});

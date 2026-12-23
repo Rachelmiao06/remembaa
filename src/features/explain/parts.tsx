@@ -12,16 +12,14 @@ export function SafetyBox({ title, children }: { title: string; children: ReactN
   );
 }
 
-/** One paragraph with its source numbers. */
+/** One paragraph. Its source numbers (`s`) stay in the data; the reader finds every source, and what it is for, in 参考资料. */
 export function Words({ line }: { line: TextLine }) {
   return (
     <>
       {line.lead ? <strong className="font-medium">{line.lead}</strong> : null}
       {line.parts.map((p, i) => (
         <span key={i}>
-          {p.s ? p.t.slice(0, -2) : p.t}
-          {/* The number stays with the last word: it never starts a line alone. */}
-          {p.s ? <span className="whitespace-nowrap">{p.t.slice(-2)}<sup className="ml-px text-[0.75rem] leading-none text-ink-soft"><span className="sr-only">来源</span>{p.s.join(" ")}</sup></span> : null}
+          {p.t}
           {p.unverified ? <> <Unverified /> </> : null}
         </span>
       ))}

@@ -6,26 +6,21 @@ import { T } from "@/features/today/content";
 import type { SheetRecord } from "@/features/today/ItemSheet";
 import type { RowVM } from "@/features/today/model";
 import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
+import { References } from "@/features/secondary/controls";
 import { answers, isKnown } from "@/lib/day";
 import { ExplainSheet } from "@/features/explain/ExplainSheet";
 import { KindGuide, guideOf } from "@/features/explain/KindGuide";
 import { EXPLAIN, explanationOf } from "@/lib/explain";
-import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
+import { sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
-import { FOOD_LABEL, SOURCE_NOT_READ, byId, type Food } from "@/lib/supplements";
+import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
 import { useOnPhone } from "@/native/bridge";
 import { PHONE } from "@/native/content";
 import { C } from "./content";
 import { ThisTime } from "./ThisTime";
 import { CalmSheet, Icon, Quiet, QuietLink, TYPE } from "./calm";
-
-function SourceName({ name, url }: { name: string; url: string }) {
-  return url.startsWith("https://")
-    ? <a href={url} target="_blank" rel="noreferrer" className="underline decoration-1 underline-offset-4">{name}</a>
-    : <span>{name}</span>;
-}
 
 const PART = "border-t-(length:--hairline) border-line-soft py-3";
 
@@ -87,7 +82,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
             {unread ? EXPLAIN.directionsUnread : (
               <>
                 {confirmed ? null : <span className="block">{C.labelUnverified}：</span>}
-                {C.amount(row.amount, row.unit, row.how)}
+                {confirmed ? C.amount(row.amount, row.unit, row.how) : row.how}
               </>
             )}
             {row.sure ? null : <StatusMark status="unverified" className="ml-3">{C.unsure}</StatusMark>}
@@ -104,10 +99,6 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
             {check.questions.map((q) => (
               <li key={q.id} className="mt-3">
                 <p>{q.text}</p>
-                <p className={`mt-1 ${TYPE.meta}`}>
-                  {T.source}：<SourceName name={q.source} url={q.url} />
-                  {!q.sourceRead ? <>　{SOURCE_NOT_READ}</> : q.status !== "confirmed" ? <>　{T.uncheckedSource}</> : null}
-                </p>
               </li>
             ))}
           </ul>
@@ -120,14 +111,13 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           <div key={item.id} className="mt-3">
             <h4 className={TYPE.name}>{item.question}</h4>
             <p className="mt-1">{item.text}</p>
-            <p className={`mt-1 flex flex-wrap items-baseline gap-x-3 ${TYPE.meta}`}>
-              <span>{KIND_LABEL[item.kind]}</span>
-              <span>{T.source}：<SourceName name={item.source.name} url={item.source.url} /></span>
-              <StatusMark status={item.status === "source-read" ? "confirmed" : "unverified"}>{LITERACY_STATUS_LABEL[item.status]}</StatusMark>
-            </p>
           </div>
         ))}
       </section> : null}
+      {known ? <References list={[
+        ...(check?.questions ?? []).map((q) => ({ name: q.source, url: q.url, about: T.pharmacistHead, unverified: !q.sourceRead })),
+        ...(sheet?.items ?? []).map((i) => ({ ...i.source, about: i.question, unverified: i.status !== "source-read" })),
+      ]} /> : null}
       {id && !explained ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known || guide ? T.readAll : T.unknownManage}</QuietLink> : null}
     </CalmSheet>
   );

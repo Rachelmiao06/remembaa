@@ -73,8 +73,8 @@ export function Frame({ stage, onBack, footer, children }: { /** Left out: a scr
   );
 }
 
-/** One flat black bar. Keyboard focus is the token ring, set off by a white gap. */
-export const PRIMARY = `flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-flat border-0 bg-ink px-5 text-surface ${TYPE.button}`;
+/** One black pill, as on the other pages. Keyboard focus is the token ring, set off by a white gap. */
+export const PRIMARY = `flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-pill border-0 bg-ink px-5 text-surface ${TYPE.button}`;
 
 /** `dim` keeps the button reachable (it explains itself on tap) but shows there is nothing to confirm yet. */
 export function Primary({ children, onPress, dim }: { children: ReactNode; onPress: () => void; dim?: boolean }) {
@@ -108,6 +108,11 @@ export function QuietFile({ children, onPick, capture, className = "" }: { child
   );
 }
 
+/** A choice: a light fill, and an ink outline when it is chosen. Never a colour. */
+export const CHIP = "rounded-pill border-(length:--rule) text-ink";
+export const CHIP_ON = "border-ink bg-surface font-medium";
+export const CHIP_OFF = "border-transparent bg-paper";
+
 /** Two or three equal buttons. Nothing is chosen until the person chooses; `onClear` lets a second tap undo. */
 export function Segments<T extends string>({ label, value, options, onPick, onClear }: {
   label: string; value: T | null; options: readonly { value: T; label: string }[]; onPick: (v: T) => void; onClear?: () => void;
@@ -118,7 +123,7 @@ export function Segments<T extends string>({ label, value, options, onPick, onCl
         const on = value === o.value;
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => (on && onClear ? onClear() : onPick(o.value))}
-            className={`min-h-[3rem] flex-1 rounded-flat border-(length:--hairline) px-1 whitespace-nowrap ${TYPE.body} ${on ? "border-ink bg-ink font-medium text-surface outline-offset-[-5px] outline-surface" : "border-line-soft bg-surface"}`}>
+            className={`min-h-[3rem] flex-1 px-1 whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>
             {o.label}
           </button>
         );
@@ -158,7 +163,7 @@ export function TimeField({ label, value, disabled, onChange }: { label: string;
 
 /** Minus, the number, plus: the amount the person actually takes each time. */
 export function Stepper({ label, value, unit, onChange }: { label: string; value: number; unit: string; onChange: (n: number) => void }) {
-  const btn = `size-(--tap) rounded-flat border-(length:--hairline) border-ink bg-surface leading-none ${TYPE.question}`;
+  const btn = `size-(--tap) rounded-pill border-0 bg-paper leading-none ${TYPE.question}`;
   return (
     <div role="group" aria-label={label} className="flex items-center gap-4">
       <button type="button" aria-label={COPY.routine.less} onClick={() => onChange(Math.max(1, value - 1))} className={btn}>−</button>

@@ -159,3 +159,32 @@ test("shape words never decide, unknown Chinese is reported", () => {
   assert.equal(readQuery("瑞年蛋白粉").unread, "瑞年");
   assert.equal(searchLabels(index, "").is, "nothing");
 });
+
+test("slips in short words, in several words, and missing spaces are offered as a question", () => {
+  const asks = (q: string) => { const f = searchLabels(index, q); return f.is === "suggest" ? f.query : f.is; };
+  assert.equal(asks("fsh oil"), "fish oil");
+  assert.equal(asks("zink"), "zinc");
+  assert.equal(asks("vitmin c"), "vitamin c");
+  assert.equal(asks("noridc naturals ultmate omgea"), "nordic naturals ultimate omega");
+  assert.equal(asks("naturemade fish oil"), "nature made fish oil");
+  assert.equal(asks("渔油"), "鱼油");
+  assert.equal(asks("甘胺酸镁"), "甘氨酸镁");
+});
+
+test("a number or a code is never changed, only left out when she says so", () => {
+  for (const q of ["vitamin b4", "辅酶q01", "theanine 20000", "fsh oil 1001"]) {
+    const f = searchLabels(index, q);
+    const said = f.is === "suggest" ? f.query : null;
+    for (const n of q.match(/[a-z]?\d+/g)!) assert.ok(said === null || said.includes(n), `${q} -> ${said}`);
+    assert.ok(f.is !== "found" || f.candidates.length > 0);
+  }
+  const f = searchLabels(index, "biosil 90");
+  assert.ok(f.is === "no-product" && f.without?.word === "90");
+});
+
+test("only other sizes in the data: they are shown together with the size that is missing", () => {
+  const f = searchLabels(index, "biosil 90粒");
+  assert.ok(f.is === "found" && f.missingCount === 90 && f.candidates.every((c) => c.packs.every((p) => p.count !== 90)));
+  const there = searchLabels(index, "theanine 200 60粒");
+  assert.ok(there.is === "found" && there.missingCount === null);
+});

@@ -10,7 +10,7 @@ const c = COPY.add;
 
 /**
  * Stage 1. One centred column: the sheep on the wordmark with its tagline, then what will happen.
- * A photo of the person's own goes to a screen that says it was not recognised; the demo is one choice among the others, and is kept apart from the person's own list.
+ * A photo of the person's own goes to a screen where they touch each bottle and compare what was read; the demo is one choice among the others, and is kept apart from the person's own list.
  */
 export function Add({ next, failed, demo, restore }: { next: () => void; failed: () => void; demo: () => void; restore: () => void }) {
   const own = (file: File) => { setOwnPhoto(URL.createObjectURL(file)); update(openManual); failed(); };

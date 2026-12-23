@@ -5,6 +5,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Button, css, Group, InfoRow, Notice, Page, Segments, SwitchRow, TextButton, TYPE } from "@/features/secondary/controls";
 import { longDate } from "@/features/secondary/labels";
 import { canLock, changesFrom, contentsOf, fileName, makeBackup, MAX_BYTES, mergeStates, readBackup, type Backup, type ReadError } from "@/lib/backup";
+import { keepPictures, picturesOf } from "@/lib/backup-photos";
 import { canShareFile, saveFile, shareFile } from "@/lib/hand-out";
 import { dateKey } from "@/lib/intake";
 import { bringIn, broughtInAt, takeBack, update, type State } from "@/lib/store";
@@ -43,6 +44,7 @@ function Make({ s }: { s: State }) {
   const [password, setPassword] = useState("");
   const [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false);
+  const [lost, setLost] = useState(0);
   /** Made and waiting: a share sheet opens only straight from a tap, and locking takes longer than that allows. */
   const [ready, setReady] = useState<File | null>(null);
   const change = () => { setReady(null); setSaid(""); };
@@ -57,9 +59,11 @@ function Make({ s }: { s: State }) {
     setBusy(true); setSaid(B.working);
     try {
       const now = new Date();
-      const text = await makeBackup(s, now.toISOString(), lock ? { password } : {});
+      const { photos, missing } = await picturesOf(s);
+      const text = await makeBackup(s, now.toISOString(), { photos, ...(lock ? { password } : {}) });
       const file = new File([text], fileName(dateKey(now)), { type: "application/json" });
       setSaid("");
+      setLost(missing);
       if (lock && canShareFile(file)) setReady(file);
       else await hand(file);
     } catch { setSaid(B.failed); }
@@ -72,6 +76,7 @@ function Make({ s }: { s: State }) {
       {lock ? <Password label={`${B.password}（${B.passwordHint}）`} value={password} onChange={(v) => { setPassword(v); change(); }} /> : null}
       <Button className="mt-4 w-full" disabled={busy || (lock && password.length < 6)} onPress={make}>{ready ? B.shareFile : B.save}</Button>
       <p role="status" className={`mt-2 min-h-[1.4em] ${TYPE.secondary}`}>{said}</p>
+      {lost > 0 ? <p className={`mt-1 ${TYPE.secondary}`}>{B.picturesMissing(lost)}</p> : null}
     </Group>
   );
 }
@@ -103,11 +108,13 @@ function Restore({ s, bare }: { s: State; bare?: boolean }) {
   const empty = !s.onboarded && here.records === 0 && s.extras.length === 0;
   const change = file?.backup ? changesFrom(s, file.backup.state) : null;
   const inside = file?.backup ? contentsOf(file.backup.state) : null;
-  const apply = () => {
+  const apply = async () => {
     const b = file?.backup;
     if (!b) return;
+    /* The pictures first: a record never points at one that is not there yet. */
+    const failed = await keepPictures(b.state, b.photos, dateKey(new Date()));
     const ok = bringIn(empty || way === "replace" ? { ...b.state, backedUpOn: s.backedUpOn ?? dateKey(new Date(b.exportedAt)) } : (now) => mergeStates(now, b.state));
-    setSaid(ok ? B.done : B.notDone);
+    setSaid(!ok ? B.notDone : failed > 0 ? `${B.done}${B.picturesFailed(failed)}` : B.done);
     if (ok) setFile(null);
   };
   const lines = !change ? [] : way === "merge"
@@ -134,6 +141,7 @@ function Restore({ s, bare }: { s: State; bare?: boolean }) {
             <InfoRow label={B.items}>{inside.names.join("、") || B.noItems}</InfoRow>
             <InfoRow label={B.records}>{B.recordsOf(inside.records, inside.days)}</InfoRow>
             {inside.first && inside.last ? <InfoRow label={B.period}>{longDate(inside.first)}{inside.last === inside.first ? "" : ` 至 ${longDate(inside.last)}`}</InfoRow> : null}
+            {Object.keys(file.backup.photos).length ? <InfoRow label={B.pictures}>{B.picturesOf(Object.keys(file.backup.photos).length)}</InfoRow> : null}
             <InfoRow label={B.health}>{inside.health ? B.yes : B.no}</InfoRow>
           </dl>
           {empty ? null : (
@@ -147,7 +155,7 @@ function Restore({ s, bare }: { s: State; bare?: boolean }) {
               </Notice>
             </>
           )}
-          <Button className="mt-4 w-full" onPress={apply}>{empty ? B.confirmFresh : way === "merge" ? B.confirmMerge : B.confirmReplace}</Button>
+          <Button className="mt-4 w-full" onPress={() => void apply()}>{empty ? B.confirmFresh : way === "merge" ? B.confirmMerge : B.confirmReplace}</Button>
         </Group>
       ) : null}
       {undoAt && !bare ? (

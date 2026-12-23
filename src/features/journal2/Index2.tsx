@@ -5,14 +5,12 @@ import type { ReactNode } from "react";
 import { DayMark, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { ABOUT, MOMENT_LABEL, partsOf, zhDate } from "@/features/journal/content";
-import { NoPicture } from "@/features/journal/parts";
 import { COMBO } from "@/features/planning/content";
 import { MARK_KIND, REST, TURN, md } from "@/features/planning/words";
 import { Chevron, css as ui, HEADING, Icon, NavRow, PLAIN, SwitchRow, TITLE, TYPE, Unverified } from "@/features/secondary/controls";
 import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { comboView } from "@/lib/combo";
 import { dayOf, isSample, needsSchedule, planDayOf, routineItems, slotsOn, UNKNOWN, type RoutineItem } from "@/lib/day";
-import { explanationOf } from "@/lib/explain";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import { CONTEXT_KEYS } from "@/lib/plan";
 import { aheadOf } from "@/lib/plan-notices";
@@ -76,12 +74,12 @@ function Week({ s, today, open }: Props) {
   );
 }
 
-/** When and how much. An amount nobody compared with the bottle is dotted; one nobody could read has no number at all. */
+/** When and how much. An amount nobody compared with the bottle shows no number: that stands only where it is checked. */
 function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
   const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${at[0].time}`;
   const amount = !x.known ? (s.items[x.id].amountText?.trim() || UNKNOWN.amount)
-    : !x.verified && explanationOf(x.id)?.directionsUnread ? J.pending : !x.verified ? J.unchecked(s.items[x.id].amount, byId(x.id).unit) : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
+    : !x.verified ? J.pending : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
   return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.known && x.verified ? amount : <Unverified>{amount}{x.known ? null : <span className="sr-only">，未核对</span>}</Unverified>}</span>;
 }
 
@@ -104,7 +102,7 @@ function List({ s, today, open }: Props) {
     return (
       <li key={x.id}>
         <button type="button" onClick={() => open({ name: "article", id: x.id })} className={`${PLAIN} flex min-h-[4.5rem] w-full items-center gap-3`}>
-          {x.known ? <ProductSlot id={x.id} className="h-[3.5rem]! w-[2.75rem]!" /> : <NoPicture className="h-[3.5rem]! w-[2.75rem]!" />}
+          <ProductSlot id={x.id} className="h-[3.5rem]! w-[2.75rem]!" />
           <span className="min-w-0 flex-1"><span className={`block break-words ${TYPE.name}`}>{x.name}</span>{x.lifecycle === "archived" ? null : <Line s={s} x={x} day={day} />}</span>
           {state ? <span className={`max-w-[6rem] shrink-0 text-right ${TYPE.meta}`}>{state}</span> : null}
           <Chevron />

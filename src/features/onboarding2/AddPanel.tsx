@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { NoPicture } from "@/features/journal/parts";
-import { addCustom, update, updateItem, updateProfile, type State } from "@/lib/store";
+import { useAdder } from "@/features/recognize/Adder";
+import { update, updateItem, updateProfile, type State } from "@/lib/store";
 import { KINDS, search, type Hit } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
-import { Icon, Quiet, QuietFile } from "./parts";
+import { CHIP, CHIP_OFF, CHIP_ON, Icon, Quiet, QuietFile } from "./parts";
+import { Fold } from "@/features/secondary/controls";
 import { BarcodeFinder, LabelResults, LabelTextFinder, type PickedLabel } from "@/features/recognize/Finder";
 
 const c = COPY.manual;
@@ -40,7 +42,7 @@ function Result({ s, hit, open, toggle, add, addKind }: {
         {listed ? <span className={TYPE.meta}>{c.already}</span> : <Icon name={open ? "down" : "plus"} className={`size-6 ${open ? "rotate-180" : ""}`} />}
       </button>
       {open && !listed ? (
-        <div className="-mx-5 bg-butter px-5 pt-3 pb-1">
+        <div className="mb-3 rounded-card bg-butter/40 px-4 pt-3 pb-1">
           <p className={TYPE.body}>{hit.from === "sample" ? c.confirmSample : c.confirmLabel}</p>
           <div className="flex flex-wrap gap-x-5">
             <Quiet underline className="font-medium text-ink!" onPress={add}>{c.yes}</Quiet>
@@ -72,14 +74,13 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
   const query = composing ? "" : text.trim();
   const { kinds, products } = search(query);
   const clear = () => { setText(""); setOpenKey(null); };
-  const addName = (name: string, picked?: PickedLabel["picked"]) => {
-    const r = addCustom(name, picked);
-    if (r.status === "empty") return;
-    if (r.status === "exists") { say(c.saidListed); return; }
-    say(c.saidAdded(name.trim()));
-    onAdded?.(r.id);
-    clear();
-  };
+  /* Something in the list may be the same bottle: then it asks before anything is added. */
+  const { add: addName, question } = useAdder({
+    s, say, onDone: (a) => {
+      if (a.fresh) { say(c.saidAdded(a.name)); onAdded?.(a.id); }
+      clear();
+    },
+  });
   const addHit = (hit: Hit) => {
     if (hit.from === "label") { addName(hit.title); return; }
     /* The person said it is this bottle. That settles which one it is, not how much is in it. */
@@ -91,7 +92,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
     clear();
   };
   /* The person said which label is theirs. That names the product and keeps its record; it confirms no amount. */
-  const pick = { onPick: (l: PickedLabel) => addName(l.itemName, l.picked), isListed: (n: string) => isListed(s, n) };
+  const pick = { onPick: (l: PickedLabel) => addName(l.itemName, l.picked), isListed: (n: string) => isListed(s, n), onNone: (n: string) => addName(n) };
   const toggleKind = (name: string) => {
     if (onAdded || !s.extras.includes(name)) { addName(name); return; }
     update((st) => removeExtra(st, name));
@@ -110,7 +111,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
   return (
     <div>
       <form role="search" onSubmit={(e) => { e.preventDefault(); field.current?.blur(); }}
-        className="flex min-h-[3.25rem] items-center gap-2 border-(length:--rule) border-ink pl-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
+        className="flex min-h-[3.25rem] items-center gap-2 rounded-pill bg-paper pr-1 pl-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
         <Icon name="search" className="size-5" />
         <input ref={field} value={text} onChange={(e) => { setText(e.target.value); setOpenKey(null); }}
           onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
@@ -119,6 +120,7 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
         {text ? <button type="button" aria-label={c.clear} onClick={() => { clear(); field.current?.focus(); }} className="flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent"><Icon name="close" className="size-5" /></button> : null}
       </form>
 
+      {question}
       {query ? (
         <>
           <ul className="mt-2">
@@ -142,6 +144,12 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
         </>
       ) : (
         <>
+          {onPhoto ? (
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <QuietFile capture onPick={onPhoto} className="min-h-[3rem]! justify-center rounded-pill! bg-paper! px-3! text-ink!"><Icon name="camera" className="size-5" />{c.help}</QuietFile>
+              <QuietFile onPick={onPhoto} className="min-h-[3rem]! justify-center rounded-pill! bg-paper! px-3! text-ink!"><Icon name="image" className="size-5" />{COPY.add.album}</QuietFile>
+            </div>
+          ) : null}
           <h2 className={`mt-5 [@media(max-height:620px)]:mt-3 ${TYPE.secondary}`}>{c.kinds}</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {KINDS.filter((k) => k.first).map((k) => {
@@ -149,16 +157,15 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
               return (
                 <li key={k.name}>
                   <button type="button" aria-pressed={on} onClick={() => toggleKind(k.name)}
-                    className={`min-h-(--tap) rounded-flat border-(length:--hairline) px-3.5 ${TYPE.body} ${on ? "border-ink bg-ink text-surface" : "border-line-soft bg-surface text-ink"}`}>{k.name}</button>
+                    className={`min-h-(--tap) px-4 ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>{k.name}</button>
                 </li>
               );
             })}
           </ul>
-          <BarcodeFinder {...pick} />
-          <LabelTextFinder text={copied} onText={setCopied} {...pick} />
-          {onPhoto ? (
-            <QuietFile capture onPick={onPhoto} className="mt-3 text-ink!"><Icon name="camera" className="size-5" /><span className="underline decoration-1 underline-offset-4">{c.help}</span></QuietFile>
-          ) : null}
+          <div className="mt-4 border-t-(length:--hairline) border-line-soft">
+            <Fold title={c.byCode} summary={c.byCodeNote}><BarcodeFinder {...pick} /></Fold>
+            <Fold title={c.byText} summary={c.byTextNote} open={copied.trim() !== ""}><LabelTextFinder text={copied} onText={setCopied} {...pick} /></Fold>
+          </div>
         </>
       )}
     </div>
