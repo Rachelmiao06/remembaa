@@ -209,3 +209,10 @@
   - Not: Paid services, uploading personal data, a native app
   - Scope: Adding supplements
   - Source: conversation
+
+- 2026-12-23 · Freeze the V1 scope and deliver a working version first
+  - Decision: The V1 scope is frozen at the seven journeys listed in STATUS.md. A working, integrated version on the iPhone comes before finishing every workstream. At most three implementation helpers run at once; no new research or review helper starts unless a concrete open problem needs one. STATUS.md and HANDOFF.md are kept current with the tested commit.
+  - Why: "Your primary objective is to get a usable, integrated version into my hands as quickly as possible."
+  - Not: New features; more disconnected prototypes; repeated reviews of the same material
+  - Scope: Whole project until V1 is complete or blocked
+  - Source: conversation

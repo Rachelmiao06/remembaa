@@ -1,0 +1,41 @@
+# Status: 记得咩？ V1
+
+Updated 2026-12-23. Tested commit: `0e9e262` on `iteration-1` (type check, lint and 225 unit tests pass). Nothing is pushed or deployed.
+
+## Test it
+- On this Mac: http://localhost:3210/
+- On an iPhone on the same home Wi-Fi: http://192.168.1.26:3210/ (the Mac must be on; the number changes if the router gives the Mac a new address)
+- Reminder test on the iPhone: follow `docs/design/iphone-reminder-test.md`
+
+## V1 scope (frozen 2026-12-23)
+1. Set up: add supplements by exact product, by kind, or by typing a name.
+2. Today: see what to take and when, record taken / skipped / unsure, undo.
+3. Journal: each supplement's page, history and corrections, pause, archive, delete, profile.
+4. Explanations for fish oil and magnesium (revision 3.3).
+5. Routine review, long-term plan, health context, family sharing preview.
+6. A real reminder on the iPhone through a calendar file.
+7. Product search and barcode reading in the add screen.
+
+## Works
+- Journeys 1 to 5 in the browser at phone size, including typed supplements.
+- Records follow a supplement when its time changes; past days keep their own list.
+- Unreadable saved data is kept aside and announced.
+- Sheep micro-interactions, with an off switch.
+
+## Simulated
+- Photo recognition: nothing is recognised; the sample path fills in five bottles.
+- In-app reminders: a band on Today while the app is open. The phone does not ring.
+- Family sharing: nothing is sent.
+
+## Not finished
+- Journey 6: built, never run on an iPhone.
+- Journey 7: search over 117,575 label records and barcode reading are built, not yet in the add screen.
+- Evidence layer steps 1 to 4: in progress, changes no screen.
+
+## Blockers
+- An iPhone is needed for: the reminder test, Safari behaviour, barcode reading with the camera.
+- A pharmacist has not reviewed any safety text. Required before release, not before local testing.
+- Chinese-market products are not in the label database.
+
+## Not verified
+- Safari on a real iPhone, crossing midnight with the app open, time zone change, sharing switched on.
