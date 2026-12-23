@@ -1,10 +1,10 @@
 // What the iPhone app is given: every moment of the coming days with what is planned in it. Pure; the date is passed in.
 // Which days count comes from the schedule rules alone (reminderStateOf in src/lib/day.ts): a pause, another weekday,
 // "when needed" and a schedule nobody confirmed are not in it. When it rings and what a press does is decided in ios-app.
-import { isKnown, reminderStateOf, scheduledOn, slotsOn } from "../lib/day.ts";
+import { isKnown, reminderStateOf, routineItems, scheduledOn, slotsOn } from "../lib/day.ts";
 import { shiftDate, slotKey } from "../lib/intake.ts";
 import { noticesOn } from "../lib/plan-notices.ts";
-import { FOLLOWUP_AFTER_MINUTES, MAX_LATER_SNOOZES, MAX_NUDGES_PER_MOMENT } from "../lib/reminders.ts";
+import { FOLLOWUP_AFTER_MINUTES, MAX_LATER_SNOOZES, MAX_NUDGES_PER_MOMENT, STRINGS } from "../lib/reminders.ts";
 import type { State } from "../lib/store.ts";
 import { byId, type MomentId } from "../lib/supplements.ts";
 
@@ -19,8 +19,20 @@ export type PhonePlanData = { on: boolean; lock: Lock; quietAfter: string; group
 /** Longer than iOS can keep waiting: an answer from the lock screen plans further ahead without the app being opened. */
 export const DAYS = 30;
 
-/** What a locked screen may say. Checked amounts unless the person turned them off; hiding the names hides everything. */
-export const lockOf = (p: State["profile"]): Lock => (p.reminderPrivacy ? "nothing" : p.reminderAmounts === false ? "names" : "amounts");
+/** What a locked screen may say, in the order the choices are shown. */
+export const LOCKS: readonly Lock[] = ["amounts", "names", "nothing"];
+/** What the person chose, or null while nobody was asked. Hiding the names, also when set in a browser, always wins. */
+export const lockOf = (p: State["profile"]): Lock | null => (LOCKS.includes(p.reminderLock as Lock) ? (p.reminderPrivacy ? "nothing" : p.reminderLock!) : null);
+export const withLock = (lock: Lock): Partial<State["profile"]> => ({ reminderLock: lock, reminderPrivacy: lock === "nothing" });
+/** On this phone reminders are on only with that choice made, whatever a backup from a browser says. */
+export const phoneRemindersOn = (p: State["profile"]) => p.remindersOn && lockOf(p) !== null;
+
+/** The words of a notification, as Rules.swift writes them. An amount nobody checked is never in it. */
+export function notificationText(lock: Lock, g: Pick<PhoneGroup, "title" | "items">): { title: string; body: string } {
+  if (lock === "nothing") return { title: STRINGS.appName, body: STRINGS.privacyBody };
+  const left = g.items.filter((x) => !x.recorded);
+  return { title: g.title, body: left.map((x) => (lock === "amounts" && x.confirmed ? `${x.name} ${x.amount}` : x.name)).join(STRINGS.joiner) };
+}
 
 /** "妈妈，早饭吃好了吗？" No form of address when the person set it up for themselves. */
 export function titleFor(s: State, moment: MomentId): string {
@@ -74,18 +86,26 @@ function groupsOn(s: State, day: string, today: string): PhoneGroup[] {
 
 /** From yesterday on: until 04:00 a notification of the evening before may still be answered. */
 export function planForPhone(s: State, today: string): PhonePlanData {
-  const on = s.onboarded && !s.demo && s.profile.remindersOn;
+  const on = s.onboarded && !s.demo && phoneRemindersOn(s.profile);
   const days = on ? Array.from({ length: DAYS + 1 }, (_, i) => shiftDate(today, i - 1)) : [];
   const groups = days.flatMap((d) => groupsOn(s, d, today));
   const notices = days.slice(1).flatMap((d) => {
     const time = groups.find((g) => g.day === d)?.time ?? "09:00";
     return noticesOn(s, d).filter((n) => !(s.profile.seenNotices ?? []).includes(n.id)).map((n) => ({ id: n.id, day: d, time }));
   });
-  return { on, lock: lockOf(s.profile), quietAfter: s.profile.quietAfter, groups, notices };
+  return { on, lock: lockOf(s.profile) ?? "nothing", quietAfter: s.profile.quietAfter, groups, notices };
+}
+
+const asIfOn = (s: State): State => ({ ...s, profile: { ...s.profile, remindersOn: true, reminderLock: "nothing" } });
+
+/** What the previews show: the next group to be reminded of, or the person's own list while no days are confirmed. */
+export function previewGroup(s: State, today: string, time: string): Pick<PhoneGroup, "title" | "items"> {
+  return planForPhone(asIfOn(s), today).groups.find((g) => (g.day > today || (g.day === today && g.time > time)) && g.items.some((x) => !x.recorded))
+    ?? { title: titleFor(s, "morning"), items: routineItems(s).filter((x) => x.lifecycle === "active").slice(0, 3).map((x) => itemFor(s, x.id, false)) };
 }
 
 /** Whether to offer reminders on Today: they are off, nobody declined, and at least one item would be reminded of. */
 export function offersReminders(s: State, today: string): boolean {
-  if (!s.onboarded || s.demo || s.profile.remindersOn || s.phoneOfferOff) return false;
-  return planForPhone({ ...s, profile: { ...s.profile, remindersOn: true } }, today).groups.some((g) => g.day >= today && g.items.some((x) => !x.recorded));
+  if (!s.onboarded || s.demo || phoneRemindersOn(s.profile) || s.phoneOfferOff) return false;
+  return planForPhone(asIfOn(s), today).groups.some((g) => g.day >= today && g.items.some((x) => !x.recorded));
 }

@@ -13,13 +13,13 @@ Use made-up supplements and times. The phone needs a passcode, with Silent Mode 
 6. If the phone says the developer is not trusted: Settings → General → VPN & Device Management → your account → Trust. Then Run again.
 
 ## Get ready
-Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. On 今天 press 打开提醒 and allow notifications. Check its amount with 核对用量. Then open 我的手记 → 鱼油 and set 服用时间 to three minutes from now.
+Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. Then it asks what the locked phone may show: choose one, press 打开提醒 and allow notifications. Check its amount with 核对用量. Then open 我的手记 → 鱼油 and set 服用时间 to three minutes from now.
 
 ## Test
 | # | Do | Should happen | Result |
 |---|---|---|---|
 | 1 | Swipe the app away in the app switcher. Lock the phone and wait. | At that time: **sound**, and the **screen lights up** | |
-| 2 | Without unlocking, find the buttons. No hints: note what you try first and how long it takes. | ✓ 都吃好啦, 15 分钟后提醒, 只吃了一部分 | |
+| 2 | Without unlocking, find the buttons. No hints: note what you try first and how long it takes. | ✓ 都吃好啦, 15 分钟后提醒, 查看并记录 | |
 | 3 | Press 15 分钟后提醒. Leave the phone locked. | It goes away and **comes back after 15 minutes** | |
 | 4 | Still locked, press ✓ 都吃好啦. | No passcode is asked for, and the reminder disappears | |
 | 5 | Unlock and open the app. | 鱼油 is ticked **once**, at the time of the press | |

@@ -367,13 +367,13 @@
   - Source: conversation
 
 - 2026-12-23 · Complete a group from the lock screen only when everything in it is checked
-  - Decision: ✓ 都吃好啦 is there only when every supplement left is identified and its amount checked; otherwise 查看并记录. Tapping the notification never records. Checked amounts show on the lock screen until turned off (显示已核对的用量); 隐藏补剂名称 hides everything. An unchecked amount never shows.
+  - Decision: ✓ 都吃好啦 is there only when every supplement left is identified and its amount checked; otherwise 查看并记录. Tapping the notification never records. Before reminders are first turned on the person chooses what the lock screen shows: names and checked amounts, names only, or no supplement content, each with a preview. Nothing is chosen in advance. An unchecked amount never shows.
   - Why: "[Supplement names and verified amounts]" as the reminder's text. "Allow verified amounts in notifications with explicit user-controlled privacy settings." "Never assume an unverified dose. Never automatically mark an uncertain item as taken. Provide a privacy option for lock-screen content."
   - Scope: iPhone app, reminders
-  - Source: conversation. That amounts start switched on was chosen by the delivery owner from the brief; reversible.
+  - Source: conversation. The three choices: "let users explicitly choose what appears on the lock screen", as passed on by the release session.
 
-- 2026-12-23 · Offer reminders once on Today in the iPhone app
-  - Decision: One quiet line, 到时间提醒你？, once something has confirmed days. iOS asks for permission only after 打开提醒. 暂不需要, or turning reminders off later, ends the offer on that phone. If the phone refuses notifications while reminders are on, the line says so until it is solved.
+- 2026-12-23 · Offer reminders after setup, then with one quiet line on Today
+  - Decision: In the iPhone app the question opens once when setup ends, if something has confirmed days. Otherwise, and if it was only closed, Today keeps one quiet line, 到时间提醒你？. iOS asks for permission only after 打开提醒. 暂不需要, or turning reminders off later, ends the offer on that phone. If the phone refuses notifications while reminders are on, the line says so until it is solved.
   - Why: Reminders are off until chosen, and nobody would look for them in the settings.
   - Scope: iPhone app, Today
   - Source: delivery owner; reversible

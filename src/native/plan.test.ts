@@ -6,13 +6,13 @@ import { routineItems } from "../lib/day.ts";
 import { confirmPatch } from "../lib/planning-view.ts";
 import { hydrate, type State } from "../lib/store.ts";
 import { withAnswers, type Answer } from "./merge.ts";
-import { lockOf, offersReminders, planForPhone, titleFor } from "./plan.ts";
+import { LOCKS, lockOf, notificationText, offersReminders, planForPhone, previewGroup, titleFor, withLock } from "./plan.ts";
 
 const T = "2026-12-23";
 /** As after setup, before anyone said which days. */
 function unconfirmed(): State {
   const s = hydrate({ onboarded: true, routineSince: "2026-12-01" }, T);
-  return { ...s, profile: { ...s.profile, remindersOn: true } };
+  return { ...s, profile: { ...s.profile, remindersOn: true, reminderLock: "names" } };
 }
 const base = (): State => { const s = unconfirmed(); return { ...s, profile: { ...s.profile, ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", T) } }; };
 const withRule = (s: State, id: string, rule: ScheduleRule): State => ({ ...s, profile: { ...s.profile, plans: { ...s.profile.plans, [id]: { schedule: [{ from: T, rule, source: "me" }] } } } });
@@ -92,10 +92,29 @@ test("reminders are offered only while off, not declined, and with something to 
   for (const s of [base(), off(unconfirmed()), { ...off(base()), phoneOfferOff: true }, { ...off(base()), demo: true }, { ...off(base()), onboarded: false }]) assert.equal(offersReminders(s, T), false);
 });
 
-test("the lock screen shows checked amounts until they are turned off, and hiding the names hides everything", () => {
-  const p = base().profile;
-  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: undefined }), "amounts");
-  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: true }), "amounts");
-  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: false }), "names");
-  assert.equal(lockOf({ ...p, reminderPrivacy: true, reminderAmounts: true }), "nothing");
+test("nothing is sent before the person chose what the locked phone may show", () => {
+  const never = (s: State): State => ({ ...s, profile: { ...s.profile, reminderLock: undefined } });
+  assert.equal(lockOf(never(base()).profile), null);
+  assert.deepEqual([planForPhone(never(base()), T).on, planForPhone(never(base()), T).groups.length], [false, 0]);
+  assert.equal(offersReminders(never(base()), T), true, "on in a browser, never asked here");
+  for (const lock of LOCKS) assert.equal(lockOf({ ...never(base()).profile, ...withLock(lock) }), lock);
+  assert.equal(lockOf({ ...base().profile, reminderLock: "amounts", reminderPrivacy: true }), "nothing", "hidden in a browser stays hidden");
+});
+
+test("the three texts, and an unchecked amount in none of them", () => {
+  const s = checked(base(), "multivitamin");
+  const g = previewGroup(s, T, "00:00");
+  assert.ok(g.items.some((x) => x.confirmed) && g.items.some((x) => !x.confirmed));
+  const names = g.items.map((x) => x.name).join("、");
+  assert.deepEqual(notificationText("names", g), { title: g.title, body: names });
+  assert.deepEqual(notificationText("nothing", g), { title: "记得咩？", body: "该看看今天的安排啦" });
+  const full = notificationText("amounts", g).body;
+  assert.equal(full, names.replace("复合维生素", "复合维生素 1 片"));
+  assert.equal((full.match(/\d/g) ?? []).length, 1);
+});
+
+test("without confirmed days the previews still use the person's own names, and nothing is planned", () => {
+  assert.deepEqual(planForPhone(unconfirmed(), T).groups, []);
+  assert.equal(offersReminders({ ...unconfirmed(), profile: { ...unconfirmed().profile, reminderLock: undefined } }, T), false);
+  assert.ok(previewGroup(unconfirmed(), T, "00:00").items.length > 0);
 });

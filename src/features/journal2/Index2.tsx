@@ -18,6 +18,7 @@ import type { Moment } from "@/lib/schedule";
 import { updateProfile, type State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
 import { useOnPhone } from "@/native/bridge";
+import { phoneRemindersOn } from "@/native/plan";
 import { J } from "./content";
 import type { View2 } from "./view";
 import css from "./index2.module.css";
@@ -164,7 +165,7 @@ export function Index2({ s, today, open }: Props) {
         <NavRow label={J.health} value={healthSummary(s)} onPress={() => open({ name: "health" })} />
       </Section>
       <Section title={J.settings}>
-        <NavRow label={J.reminders} value={p.remindersOn ? (onPhone ? ABOUT.on : J.inApp) : J.off} onPress={() => open({ name: "reminders" })} />
+        <NavRow label={J.reminders} value={onPhone ? (phoneRemindersOn(p) ? ABOUT.on : J.off) : p.remindersOn ? J.inApp : J.off} onPress={() => open({ name: "reminders" })} />
         {onPhone ? null : <NavRow label={J.phoneReminder} value={J.phoneReminderHow} href="/alarm-poc" />}
         <NavRow label={J.family} value={J.familyHow} onPress={() => open({ name: "family" })} />
         {note ? <figure className="mb-2 border-l-(length:--bar) border-blue pl-3"><figcaption className={TYPE.meta}>{J.familyNote}</figcaption><blockquote className={TYPE.body}>{note}</blockquote></figure> : null}

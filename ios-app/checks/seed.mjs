@@ -6,6 +6,7 @@ import { routineItems } from "../../src/lib/day.ts";
 import { dateKey } from "../../src/lib/intake.ts";
 import { confirmPatch } from "../../src/lib/planning-view.ts";
 import { hydrate } from "../../src/lib/store.ts";
+import { withLock } from "../../src/native/plan.ts";
 
 const [device, minutes, ...flags] = process.argv.slice(2);
 const now = new Date();
@@ -17,7 +18,7 @@ const set = (id, patch) => { s = { ...s, items: { ...s.items, [id]: { ...s.items
 for (const id of ["omega", "multivitamin", "magnesium", "theanine"]) set(id, { sure: true, verified: true });
 if (flags.includes("unchecked")) set("omega", { verified: false });
 set("biosil", { included: false });
-s = { ...s, profile: { ...s.profile, remindersOn: !flags.includes("off"), reminderAmounts: flags.includes("names") ? false : undefined, reminderPrivacy: flags.includes("nothing"), ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", today) } };
+s = { ...s, profile: { ...s.profile, remindersOn: !flags.includes("off"), ...(flags.includes("off") ? {} : withLock(flags.find((f) => f === "names" || f === "nothing") ?? "amounts")), ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", today) } };
 
 const sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
 try { sim("terminate", device, "dev.jidemie.app"); } catch { /* not running */ }

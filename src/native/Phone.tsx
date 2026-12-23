@@ -6,7 +6,7 @@ import { isReady, leaveDemo, update, useStore } from "@/lib/store";
 import { onWake } from "@/lib/wake";
 import { NEWS, phone, useOnPhone } from "./bridge";
 import { withAnswers } from "./merge";
-import { planForPhone } from "./plan";
+import { phoneRemindersOn, planForPhone } from "./plan";
 
 let sent = "";
 
@@ -55,7 +55,7 @@ export function Phone() {
     phone.sync(plan).catch(() => { sent = ""; });
   }, [on, ready, today, s]);
 
-  const wanted = on && ready && !s.demo && s.onboarded && s.profile.remindersOn;
+  const wanted = on && ready && !s.demo && s.onboarded && phoneRemindersOn(s.profile);
   useEffect(() => { if (wanted) phone.ask().catch(() => {}); }, [wanted]);
   return null;
 }

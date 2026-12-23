@@ -19,7 +19,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func start() {
         let taken = UNNotificationAction(identifier: "TAKEN", title: "✓ 都吃好啦", options: [])
         let snooze = UNNotificationAction(identifier: "SNOOZE", title: "\(Rules.snoozeMinutes) 分钟后提醒", options: [])
-        let partly = UNNotificationAction(identifier: "PARTLY", title: "只吃了一部分", options: [.foreground])
+        let partly = UNNotificationAction(identifier: "PARTLY", title: "查看并记录", options: [.foreground])
         let review = UNNotificationAction(identifier: "REVIEW", title: "查看并记录", options: [.foreground])
         func category(_ id: String, _ actions: [UNNotificationAction]) -> UNNotificationCategory {
             /* The placeholder stands in for the text when the phone itself hides previews while locked. */
