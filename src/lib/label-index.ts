@@ -2,7 +2,7 @@
 // A package is one thing on a shelf: brand, name, count, form and barcode. Packages that differ in any of these are never folded into one.
 import TERMS from "./product-terms.json" with { type: "json" };
 
-export type IndexMeta = { source: string; licence: string; /** The day NIH made the file, as its own readme says. */ dataDate: string; /** The day the data was downloaded. */ retrievedOn: string; labels: number; products: number; brands: number; barcodes: number; note: string };
+export type IndexMeta = { source: string; licence: string; /** The day NIH made the file, as its own readme says. */ dataDate: string; /** The day the data was downloaded. */ retrievedOn: string; labels: number; products: number; brands: number; barcodes: number; /** Fingerprint of the downloaded file. */ zipSha256?: string; note: string };
 export type Form = "片" | "粒" | "软胶囊" | "胶囊" | "软糖" | "含片" | "包" | "液体" | "粉末";
 /** `own`: ingredients the NAME mentions. `inside`: others its facts panel lists. No amounts anywhere. */
 export type Pack = {

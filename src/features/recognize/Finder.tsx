@@ -3,6 +3,8 @@ import { useState, type ReactNode } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { TextAction } from "@/components/ui";
 import { readTyped } from "@/lib/barcode";
+import { dateKey } from "@/lib/intake";
+import { lookAlikes, pickedFrom, type Identified, type Picked } from "@/lib/label";
 import { isLabelText, readLabelText, type Section } from "@/lib/label-text";
 import { factsOf, findByBarcode, itemNameOf, searchLabels, titleOf, type Candidate, type LabelIndex, type Pack } from "@/lib/product-search";
 import { COPY as c, LEVEL } from "./content";
@@ -10,8 +12,10 @@ import { readBarcode } from "./decode";
 import { useLabelIndex } from "./load";
 import { pictureOf } from "./picture";
 
-/** What the add screen gets when the person says it is their bottle. A name and where it came from: no amount, nothing confirmed about one. */
-export type PickedLabel = { itemName: string; labelName: string; dsldId: number; year: number; offMarket: boolean };
+/** What the add screen gets when the person says it is their bottle: a name for the list and the label record to keep. No amount, nothing confirmed about one. */
+export type PickedLabel = { itemName: string; picked: Picked };
+/** The index a result came from and how it was found: both are kept with a pick. */
+type From = { index: LabelIndex; by: Identified["by"]; barcode?: string };
 type Pick = {
   /** She compared it with the bottle and said yes: match level "confirmed-by-her". */
   onPick: (label: PickedLabel) => void;
@@ -35,17 +39,22 @@ const Keep = ({ name, onKeep }: { name: string; onKeep?: (name: string) => void 
 );
 
 /** Two bottles on one screen never share a list name: "Kirkland 鱼油" twice becomes the two label names. */
-function pickedOf(p: Pack, own: Candidate, all: Candidate[]): PickedLabel {
+function listName(p: Pack, own: Candidate, all: Candidate[]): string {
   const short = itemNameOf(p);
   const shared = all.some((o) => o !== own && itemNameOf(o.packs[0]) === short) || new Set(own.packs.map((o) => o.hay)).size > 1;
-  return { itemName: shared ? titleOf(p) : short, labelName: titleOf(p), dsldId: p.dsldId, year: p.year, offMarket: p.offMarket };
+  return shared ? titleOf(p) : short;
 }
+
+const pickedOf = (p: Pack, own: Candidate, all: Candidate[], { index, by, barcode }: From): PickedLabel => ({
+  itemName: listName(p, own, all),
+  picked: pickedFrom(p, index.meta, { by, barcode, alsoFits: lookAlikes(index.packs, p) }, dateKey(new Date())),
+});
 
 const facts = (p: Pack, among: Pack[]) => [...factsOf(p, among), c.year(p.year), p.offMarket ? c.offMarket : ""].filter(Boolean).join(" · ");
 const amountOf = (p: Pack) => factsOf(p)[0] ?? "";
 
 /** Which package is hers, and only then whether it is hers. Nothing is chosen in advance, also when there is only one. */
-function Ask({ own, all, onPick, close }: { own: Candidate; all: Candidate[]; onPick: Pick["onPick"]; close: () => void }) {
+function Ask({ own, all, from, onPick, close }: { own: Candidate; all: Candidate[]; from: From; onPick: Pick["onPick"]; close: () => void }) {
   const [amount, setAmount] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Pack | null>(own.packs.length === 1 ? own.packs[0] : null);
   const amounts = [...new Set(own.packs.map(amountOf).filter(Boolean))].sort((a, b) => parseFloat(a) - parseFloat(b));
@@ -63,7 +72,7 @@ function Ask({ own, all, onPick, close }: { own: Candidate; all: Candidate[]; on
       </div>
       <p className={`mt-2 ${BODY}`}>{c.confirm}</p>
       <div className="flex flex-wrap gap-x-5">
-        <TextAction className="font-medium" onPress={() => { close(); onPick(pickedOf(chosen, own, all)); }}>{c.yes}</TextAction>
+        <TextAction className="font-medium" onPress={() => { close(); onPick(pickedOf(chosen, own, all, from)); }}>{c.yes}</TextAction>
         <TextAction onPress={() => (own.packs.length === 1 ? close() : setChosen(null))}>{c.no}</TextAction>
       </div>
     </>
@@ -95,7 +104,7 @@ function Ask({ own, all, onPick, close }: { own: Candidate; all: Candidate[]; on
 }
 
 /** Products, each marked as a candidate until she has compared it with her bottle. A picture only for the exact label it shows. */
-function Labels({ candidates, onPick, isListed }: Pick & { candidates: Candidate[] }) {
+function Labels({ candidates, from, onPick, isListed }: Pick & { candidates: Candidate[]; from: From }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <ul>
@@ -103,7 +112,7 @@ function Labels({ candidates, onPick, isListed }: Pick & { candidates: Candidate
         const first = own.packs[0];
         const one = own.packs.length === 1;
         const title = itemNameOf(first);
-        const listed = one && (isListed?.(pickedOf(first, own, candidates).itemName) ?? false);
+        const listed = one && (isListed?.(listName(first, own, candidates)) ?? false);
         const on = open === first.dsldId && !listed;
         return (
           <li key={first.dsldId} className={LINE}>
@@ -119,7 +128,7 @@ function Labels({ candidates, onPick, isListed }: Pick & { candidates: Candidate
                 <span className="flex shrink-0 items-center gap-2"><span className={META}>{LEVEL.candidate}</span><span aria-hidden="true" className="font-body text-[1.5rem] leading-none">{on ? "−" : "+"}</span></span>
               )}
             </button>
-            {on ? <div className="-mx-5 bg-butter px-5 pt-3 pb-1"><Ask own={own} all={candidates} onPick={onPick} close={() => setOpen(null)} /></div> : null}
+            {on ? <div className="-mx-5 bg-butter px-5 pt-3 pb-1"><Ask own={own} all={candidates} from={from} onPick={onPick} close={() => setOpen(null)} /></div> : null}
           </li>
         );
       })}
@@ -137,17 +146,17 @@ function CodeResult({ digits, index, ...pick }: Pick & { digits: string; index: 
     <>
       <p className={`mt-3 ${META}`}>{c.code(digits)}</p>
       <p role="status" className={BODY}>{candidates.length === 0 ? c.codeMissing : candidates.length > 1 ? c.codeSeveral : c.codeFound}</p>
-      {candidates.length > 0 ? <><Labels key={digits} candidates={candidates} {...pick} /><Source /></> : null}
+      {candidates.length > 0 ? <><Labels key={digits} candidates={candidates} from={{ index, by: "barcode", barcode: digits }} {...pick} /><Source /></> : null}
     </>
   );
 }
 
 /** One brand seen in copied text, with what the data has for it or an honest line that it has nothing. */
-function Bottle({ s, ...pick }: Pick & { s: Section }) {
+function Bottle({ s, index, ...pick }: Pick & { s: Section; index: LabelIndex }) {
   if (s.is === "no-brand") return <Note>{c.noBrand(s.brand)}</Note>;
   if (s.is === "no-product") return <Note>{c.noProduct(s.brand)}</Note>;
   if (s.is === "other-edition") return <Note>{c.otherEdition(s.brand, s.edition)}</Note>;
-  return <>{s.missingCount !== null ? <Note>{c.missingCount(s.missingCount)}</Note> : null}<Labels candidates={s.candidates} {...pick} /></>;
+  return <>{s.missingCount !== null ? <Note>{c.missingCount(s.missingCount)}</Note> : null}<Labels candidates={s.candidates} from={{ index, by: "text" }} {...pick} /></>;
 }
 
 function TextResult({ text, index, ...pick }: Pick & { text: string; index: LabelIndex }) {
@@ -156,7 +165,7 @@ function TextResult({ text, index, ...pick }: Pick & { text: string; index: Labe
   return (
     <section>
       <Note>{c.pasteSeen}</Note>
-      {seen.map((s, i) => <Bottle key={`${i} ${s.brand}`} s={s} {...pick} />)}
+      {seen.map((s, i) => <Bottle key={`${i} ${s.brand}`} s={s} index={index} {...pick} />)}
       <p className={`mt-3 ${BODY}`}>{c.pasteCount}</p>
       {seen.some((s) => s.is === "found") ? <Source /> : null}
     </section>
@@ -182,7 +191,7 @@ export function LabelResults({ query, shown = 5, ...pick }: Pick & { query: stri
   if (found.is === "suggest") return <><Note>{c.suggest(found.query)}</Note><div className="flex flex-wrap gap-x-5"><TextAction className="font-medium" onPress={() => search(found.query)}>{c.suggestYes}</TextAction>{keep}</div></>;
   if (found.is === "found") return (
     <section>
-      <Labels key={text} candidates={found.candidates} {...pick} />
+      <Labels key={text} candidates={found.candidates} from={{ index: state.index, by: "name" }} {...pick} />
       {found.orElse ? <TextAction onPress={() => search(found.orElse!)}>{c.orElse(found.orElse)}</TextAction> : null}
       {found.total > found.candidates.length ? <p className={`mt-2 ${META}`}>{c.more(found.total - found.candidates.length)}</p> : null}
       <Source />

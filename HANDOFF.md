@@ -23,7 +23,7 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - A change against an entry in `docs/DECISIONS.md` needs the owner's yes first.
 
 ## Open work, in order
-1. Mount search and barcode reading in the add screen (`onboarding2/AddPanel.tsx`), keeping candidates apart from confirmed matches.
+1. Done: search and barcode reading are in the add screen, and a pick keeps its label record (`src/lib/label.ts`).
 2. iPhone session with the owner: reminder test, Safari, camera barcode.
 3. Evidence layer steps 5 to 12, after the owner's yes.
 
@@ -35,10 +35,14 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - Git: all work is on `iteration-1`. `main` is behind; nothing is merged or pushed. No GitHub repository exists.
 
 ## Product search and barcode
-- In the add screen (`src/features/onboarding2/AddPanel.tsx`): `LabelResults` under the search field, `BarcodeFinder` and `LabelTextFinder` when the field is empty. A pick only calls `addCustom(itemName)`; the label's id, year, match level and barcode are not stored by this commit.
+- In the add screen (`src/features/onboarding2/AddPanel.tsx`): `LabelResults` under the search field, `BarcodeFinder` and `LabelTextFinder` when the field is empty. A pick calls `addCustom(itemName, picked)` and keeps the label record: identified, label, bottle (`src/lib/label.ts`). Adding the typed name is always offered beside the results.
 - Data: `public/data/dsld-index.tsv.gz` (line 1 is metadata, with `retrievedOn` 2026-12-23). Rebuild with `scripts/dsld/build_index.py`; the shape is frozen.
 - Benchmark as measured (`docs/research/12-recognition-gap-and-benchmark.md`, `scripts/recognition-benchmark/`): right package offered for 50 of 64 products that are in the data (front text 23/29, group photo text 7/12, barcode 6/9, typed 14/14); unseen holdout 19/35 on its first run. Of 33 products not in the data: 25 say "not found", 8 offer another size and only 1 says so.
 - Wrong products offered beside the right one: GNC Calcimate 1000 with D-3; three Doctor's Best Ubiquinol for CoQ10.
 - Not working or untested: reading a photo inside the app (the person pastes iPhone Live Text), one photo of several bottles (unread bottles are dropped silently), a real iPhone camera, 2 of 5 real barcode photos, Chinese-market products, BioSil 90 and Nordic magnesium glycinate (absent from the data). Five Chinese brand aliases are unverified: 新章, 科克兰, 索尔加, 康宝莱, 优莎娜.
-- `src/features/recognize/picture.test.ts` passes but is outside the `npm test` glob.
 - Checked in a browser: typing a query in the add screen lists label results. Everything else above is from unit tests and the benchmark scripts.
+- Typos in words of three letters or fewer ("fsh oil") are not corrected; the search without that word is offered.
+
+## 我的补剂搭配
+- `src/lib/combo.ts` sorts what `routineView` found into findings, bottles to check, and limits. `src/features/planning/ComboPage.tsx` shows them; wording is in `COMBO` in `content.ts`.
+- What is not confirmed is worded as possible. A next step opens the bottle its text names. Ingredient amounts cannot be entered yet: the check form only says what to look up.

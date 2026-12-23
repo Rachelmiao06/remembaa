@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/*.test.ts src/evidence/*.test.ts",
+    "test": "node --test src/lib/*.test.ts src/evidence/*.test.ts src/features/recognize/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

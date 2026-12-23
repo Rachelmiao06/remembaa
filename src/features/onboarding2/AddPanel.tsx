@@ -72,8 +72,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
   const query = composing ? "" : text.trim();
   const { kinds, products } = search(query);
   const clear = () => { setText(""); setOpenKey(null); };
-  const addName = (name: string) => {
-    const r = addCustom(name);
+  const addName = (name: string, picked?: PickedLabel["picked"]) => {
+    const r = addCustom(name, picked);
     if (r.status === "empty") return;
     if (r.status === "exists") { say(c.saidListed); return; }
     say(c.saidAdded(name.trim()));
@@ -90,8 +90,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
     onAdded?.(hit.sample.id);
     clear();
   };
-  /* The person said which label is theirs. That names the product; it confirms no amount. */
-  const pick = { onPick: (l: PickedLabel) => addName(l.itemName), onKeep: addName, isListed: (n: string) => isListed(s, n) };
+  /* The person said which label is theirs. That names the product and keeps its record; it confirms no amount. */
+  const pick = { onPick: (l: PickedLabel) => addName(l.itemName, l.picked), isListed: (n: string) => isListed(s, n) };
   const toggleKind = (name: string) => {
     if (onAdded || !s.extras.includes(name)) { addName(name); return; }
     update((st) => removeExtra(st, name));
@@ -137,6 +137,8 @@ export function AddPanel({ s, say, onPhoto, input, onAdded }: {
           </ul>
           {group(c.samples, shown.filter((h) => h.from === "sample"))}
           <LabelResults query={query} {...pick} />
+          {/* Always there for a name, whatever was found or while the label data is still opening: no result has to be hers. */}
+          {/^[\d\s-]{7,}$/.test(query) ? null : <Quiet underline className="mt-1 max-w-full text-left break-all text-ink!" onPress={() => addName(query)}>{c.byName(query)}</Quiet>}
         </>
       ) : (
         <>

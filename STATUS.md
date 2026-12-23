@@ -32,7 +32,7 @@ Updated 2026-12-23. Tested commit: `0e9e262` on `iteration-1` (type check, lint 
 
 ## Not finished
 - Journey 6: built, never run on an iPhone.
-- Journey 7: search over 117,575 label records and barcode reading are built, not yet in the add screen.
+- Journey 7: search over 152,648 products and barcode reading are in the add screen. A pick keeps its label record (database, label id, version, dates, facts); it confirms no formula and no amount. Not tried with a real iPhone camera.
 - Evidence layer steps 1 to 4: in progress, changes no screen.
 
 ## Blockers

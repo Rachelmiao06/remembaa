@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { dayOf, included, routineItems, slotsOf, slotsOn } from "./day.ts";
 import { dateKey, shiftDate } from "./intake.ts";
-import { labelOf, pickedFrom, type KeptFacts, type SavedLabel } from "./label.ts";
-import { findByBarcode, parseIndex, searchLabels, type LabelProduct } from "./product-search.ts";
+import { labelOf, lookAlikes, pickedFrom, type KeptFacts, type SavedLabel } from "./label.ts";
+import { findByBarcode, parseIndex, searchLabels, type Pack } from "./product-search.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 import type { State } from "./store.ts";
 
@@ -29,9 +29,11 @@ async function open(disk = new Disk()) {
 const start = async () => { const o = await open(); o.store.update({ onboarded: true, routineSince: shiftDate(T, -5) }); return o; };
 
 const index = parseIndex(gunzipSync(readFileSync(new URL("../../public/data/dsld-index.tsv.gz", import.meta.url))).toString());
-const one = index.products.find((p) => p.sizes.length === 1 && p.sizes[0].count !== null && p.own.length > 0)!;
-const several = index.products.find((p) => p.sizes.length > 2 && new Set(p.sizes.map((s) => s.count)).size > 2)!;
-const pick = (p: LabelProduct, how: Parameters<typeof pickedFrom>[2] = { by: "name" }) => pickedFrom(p, index.meta, how, T);
+/* The first of each kind, looked for among the first labels only: every pack against every pack would take minutes. */
+const some = index.packs.slice(0, 3000);
+const one = some.find((p) => p.count !== null && p.own.length > 0 && lookAlikes(index.packs, p).length === 0)!;
+const twin = some.find((p) => p.count !== null && lookAlikes(index.packs, p).length > 0)!;
+const pick = (p: Pack, how: Partial<Parameters<typeof pickedFrom>[2]> = {}) => pickedFrom(p, index.meta, { by: "name", alsoFits: lookAlikes(index.packs, p), ...how }, T);
 
 test("persistence: source, label id, version, dates and facts are saved, and are there after reopening", async () => {
   const a = await start();
@@ -42,11 +44,12 @@ test("persistence: source, label id, version, dates and facts are saved, and are
   const item = b.saved().items[id];
   assert.deepEqual([item.identified, item.label, item.bottle], [picked.identified, picked.label, picked.bottle]);
   assert.match(item.label!.database, /DSLD/);
-  assert.equal(item.label!.labelId, one.sizes[0].dsldId);
+  assert.equal(item.label!.labelId, one.dsldId);
   assert.equal(item.label!.version.dataDate, index.meta.dataDate);
-  assert.equal(item.label!.version.entered, one.sizes[0].year);
+  assert.equal(item.label!.version.entered, one.year);
+  assert.equal(item.label!.retrievedOn, "2026-12-23");
   assert.match(String(item.label!.version.dataHash), /^[0-9a-f]{64}$/);
-  assert.deepEqual(item.label!.facts, { brand: one.brand, name: one.name, count: one.sizes[0].count, unit: one.sizes[0].unit, own: one.own, inside: one.inside });
+  assert.deepEqual(item.label!.facts, { brand: one.brand, name: one.name, count: one.count, form: one.form, size: one.size, own: one.own, inside: one.inside });
 });
 
 test("persistence: the record survives a new name, a time, a pause and an own note", async () => {
@@ -62,11 +65,11 @@ test("persistence: the record survives a new name, a time, a pause and an own no
 });
 
 test("choosing a result or reading a barcode confirms no formula and no amount", async () => {
-  const coded = index.products.find((p) => p.sizes.some((s) => s.codes))!;
-  const code = parseInt(coded.sizes.find((s) => s.codes)!.codes.split(",")[0], 36).toString().padStart(12, "0");
+  const coded = index.packs.find((p) => p.codes)!;
+  const code = parseInt(coded.codes.split(",")[0], 36).toString().padStart(12, "0");
   const hits = findByBarcode(index, code);
   assert.ok(hits.length > 0);
-  for (const picked of [pick(one), pick(hits[0], { by: "barcode", barcode: code })]) {
+  for (const picked of [pick(one), pick(hits[0].packs[0], { by: "barcode", barcode: code })]) {
     const o = await start();
     const { id } = o.store.addCustom("一瓶", picked) as { id: string };
     const it = o.saved().items[id];
@@ -87,16 +90,26 @@ test("the four statements are independent: checking the amount changes no label,
   assert.deepEqual([o.saved().items[id].label, o.saved().items[id].bottle], [picked.label, undefined]);
 });
 
-test("ambiguous: several sizes, or several products under one barcode, are kept as still open", () => {
-  const p = pick(several);
-  assert.deepEqual(new Set([p.label.labelId, ...p.label.others]), new Set(several.sizes.map((s) => s.dsldId)));
-  assert.ok(!p.bottle!.same.includes("count"), "several counts were shown, so none was confirmed");
+test("ambiguous: labels that look the same on the bottle, or carry the same barcode, are kept as still open", () => {
+  const p = pick(twin);
+  assert.ok(p.label.others.length > 0 && !p.label.others.includes(twin.dsldId));
+  for (const id of p.label.others) {
+    const o = index.packs.find((x) => x.dsldId === id)!;
+    assert.ok((o.brand === twin.brand && o.name === twin.name && o.count === twin.count) || o.codes.split(",").some((c) => twin.codes.split(",").includes(c)));
+  }
   assert.deepEqual(pick(one).label.others, []);
-  assert.deepEqual(pick(one, { by: "barcode", barcode: "1", alsoFits: [1, 2, one.sizes[0].dsldId] }).label.others, [1, 2]);
+  assert.deepEqual(pick(one, { by: "barcode", barcode: "1", alsoFits: [1, 2, one.dsldId] }).label.others, [1, 2]);
+});
+
+test("a bottle whose count the label does not give: the count is not among what was confirmed", () => {
+  const poured = some.find((p) => p.count === null && p.size !== null)!;
+  const p = pick(poured);
+  assert.deepEqual(p.bottle!.same, ["brand", "name"]);
+  assert.equal(p.label.facts.size, poured.size);
 });
 
 test("no confident match: adding by hand keeps no label, stays unverified, and never borrows one", async () => {
-  assert.deepEqual(searchLabels(index, "汤臣倍健 钙片").hits, []);
+  assert.equal(searchLabels(index, "汤臣倍健 钙片").is, "no-brand");
   const o = await start();
   const { id } = o.store.addCustom("汤臣倍健 钙片") as { id: string };
   const it = o.saved().items[id];
@@ -108,8 +121,7 @@ test("changed label: newer data, or a changed index in memory, leaves the saved 
   const o = await start();
   const { id } = o.store.addCustom("一瓶", pick(mine)) as { id: string };
   const before = JSON.stringify(o.saved().items[id]);
-  mine.name = "New Formula"; mine.own.push("zz"); mine.sizes[0].count = 999;
-  mine.sizes.push({ ...mine.sizes[0], dsldId: 999999, year: 2030 });
+  mine.name = "New Formula"; mine.own.push("zz"); mine.count = 999;
   const again = await open(o.disk);
   again.store.updateProfile({ tipsOn: false });
   assert.equal(JSON.stringify(again.saved().items[id]), before);
@@ -142,8 +154,8 @@ test("changed label: added again from a new version it is a new item, and old da
 test("a name already in the list keeps its record, whatever is chosen after it", async () => {
   const o = await start();
   const { id } = o.store.addCustom("一瓶", pick(one)) as { id: string };
-  assert.deepEqual(o.store.addCustom("一瓶", pick(several)), { status: "exists", id });
-  assert.equal(o.saved().items[id].label!.labelId, one.sizes[0].dsldId);
+  assert.deepEqual(o.store.addCustom("一瓶", pick(twin)), { status: "exists", id });
+  assert.equal(o.saved().items[id].label!.labelId, one.dsldId);
 });
 
 test("built-in bottles: a routine keeps the label facts it started with when the app's data changes", async () => {

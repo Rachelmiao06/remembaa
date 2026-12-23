@@ -45,9 +45,6 @@ const PRODUCTS: Hit[] = [
   ...labels.products.map((p): Hit => ({ from: "label", key: `dsld-${p.id}`, kind: p.kind, title: p.itemName, sub: `${p.brand} ${p.name}`, label: p })),
 ];
 
-/** The label record behind a typed item, as long as it keeps the name it was added with. */
-export const labelFor = (name: string): LabelProduct | undefined => labels.products.find((p) => p.itemName === name);
-
 const flat = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const tight = (t: string) => flat(t).replace(/ /g, "");
 const latin = (t: string) => /^[a-z0-9]+$/.test(t);

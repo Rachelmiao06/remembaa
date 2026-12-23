@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
+import { labelOf } from "@/lib/label";
+import { titleOf } from "@/lib/product-search";
 import { customIds, isKnown } from "@/lib/day";
 import { byId } from "@/lib/supplements";
 import { renameItem, update, updateItem, type State } from "@/lib/store";
 import { EmptySlot } from "./AddPanel";
-import { isKind, labelFor } from "./catalog";
+import { isKind } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
 import { Icon } from "./parts";
@@ -14,10 +16,11 @@ const c = COPY.manual;
 const BTN = "flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent";
 
 /** What is known about an item. Never an amount. */
-function about(id: string, name: string): string[] {
+function about(s: State, id: string, name: string): string[] {
   if (isKnown(id)) return [byId(id).nameEn];
-  const label = labelFor(name);
-  if (label) return [`${label.brand} ${label.name}`, c.labelRow];
+  /* Only the label that was chosen. A name that happens to fit one is still just a name. */
+  const label = labelOf(s.items[id]);
+  if (label) return [titleOf(label.facts), c.labelRow];
   return [isKind(name) ? c.kindRow : c.typedRow];
 }
 
@@ -49,7 +52,7 @@ export function AddedRow({ s, id, say }: { s: State; id: string; say: (line: str
               className={`min-h-(--tap) w-full min-w-0 rounded-flat border-0 border-b-(length:--rule) border-ink bg-transparent p-0 text-ink focus:outline-0! ${TYPE.name}`} />
           </form>
         )}
-        {about(id, name).map((line) => <p key={line} className={`break-words ${TYPE.meta}`}>{line}</p>)}
+        {about(s, id, name).map((line) => <p key={line} className={`break-words ${TYPE.meta}`}>{line}</p>)}
       </div>
       <div className="-mr-2.5 flex">
         <button type="button" aria-label={c.rename(name)} onClick={() => setDraft(name)} className={BTN}><Icon name="pen" className="size-5" /></button>

@@ -4,6 +4,7 @@
 //   label       the one database record shown for it, with its facts copied, never looked up again
 //   bottle      what the person said is the same on the bottle in their hand
 //   ItemState.verified   the amount was checked against the bottle. Nothing in this file ever sets it.
+import type { IndexMeta, Pack } from "./label-index.ts";
 import type { Supplement } from "./supplements.ts";
 
 export type Identified = {
@@ -22,7 +23,9 @@ export type LabelFacts = {
   brand: string;
   name: string;
   count: number | null;
-  unit: string | null;
+  form: string | null;
+  /** For what is poured: "8 fl oz". */
+  size: string | null;
   /** Codes of the ingredients the name mentions, and of the others in the facts panel (product-terms.json). */
   own: string[];
   inside: string[];
@@ -81,28 +84,35 @@ export function withKept(x: Supplement, kept: KeptFacts | undefined): Supplement
   return { ...x, ...Object.fromEntries(ROUTINE_FACTS.filter((k) => kept[k] !== undefined).map((k) => [k, kept[k]])) };
 }
 
-type Meta = { source: string; dataDate: string; zipSha256?: string; retrievedOn?: string };
-type Size = { dsldId: number; count: number | null; unit: string | null; year: number; offMarket: boolean };
-type Product = { brand: string; name: string; own: string[]; inside: string[]; sizes: Size[] };
+type Meta = Pick<IndexMeta, "source" | "dataDate" | "retrievedOn" | "zipSha256">;
+
+const codesOf = (p: Pack) => p.codes.split(",").filter(Boolean);
 
 /**
- * What is kept when the person says a search result is their bottle. The newest label of the product stands for it;
- * the other sizes, and other products under the same barcode (`alsoFits`), are kept as still possible. The question
- * asked is "brand, name, count: all the same?", so that is all a yes confirms, and the count only when one was shown.
+ * Labels that would look the same with the bottle in hand: the same brand, name and count, or the same barcode.
+ * They can be an older version with another formula, so they are kept as still possible.
  */
-export function pickedFrom(product: Product, meta: Meta, how: { by: Identified["by"]; barcode?: string; alsoFits?: number[] }, on: string): Picked {
-  const shown = product.sizes.reduce((a, b) => (b.year > a.year ? b : a));
-  const { brand, name } = product;
+export const lookAlikes = (packs: Pack[], p: Pack): number[] => {
+  const codes = codesOf(p);
+  return packs.filter((o) => o.dsldId !== p.dsldId && ((o.brand === p.brand && o.name === p.name && o.count === p.count) || codesOf(o).some((c) => codes.includes(c)))).map((o) => o.dsldId);
+};
+
+/**
+ * What is kept when the person says a package is their bottle. The question asked is "brand, name, count: all the same?",
+ * so that is all a yes confirms, and the count only when one was shown. `alsoFits`: see lookAlikes.
+ */
+export function pickedFrom(p: Pack, meta: Meta, how: { by: Identified["by"]; barcode?: string; alsoFits?: number[] }, on: string): Picked {
+  const { brand, name } = p;
   return frozen<Picked>({
     identified: { brand, name, by: how.by, ...(how.barcode ? { barcode: how.barcode } : {}), on },
     label: {
       database: meta.source,
-      labelId: shown.dsldId,
-      version: { entered: shown.year, offMarket: shown.offMarket, dataDate: meta.dataDate, dataHash: meta.zipSha256 ?? null },
+      labelId: p.dsldId,
+      version: { entered: p.year, offMarket: p.offMarket, dataDate: meta.dataDate, dataHash: meta.zipSha256 ?? null },
       retrievedOn: meta.retrievedOn ?? null,
-      facts: { brand, name, count: shown.count, unit: shown.unit, own: product.own, inside: product.inside },
-      others: [...new Set([...product.sizes.map((s) => s.dsldId), ...(how.alsoFits ?? [])])].filter((id) => id !== shown.dsldId),
+      facts: { brand, name, count: p.count, form: p.form, size: p.size, own: p.own, inside: p.inside },
+      others: [...new Set(how.alsoFits ?? [])].filter((id) => id !== p.dsldId),
     },
-    bottle: { on, same: product.sizes.length === 1 && shown.count !== null ? ["brand", "name", "count"] : ["brand", "name"] },
+    bottle: { on, same: p.count !== null ? ["brand", "name", "count"] : ["brand", "name"] },
   });
 }
