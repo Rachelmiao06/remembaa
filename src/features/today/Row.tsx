@@ -7,6 +7,8 @@ import { TextAction } from "@/components/ui/TextAction";
 import { ProductSlot } from "@/components/ProductSlot";
 import { KICKER, KICKER_SNOOZED, MARK_WORD, T } from "./content";
 import { clock, type RowVM } from "./model";
+import { NOT_RESEARCHED_SHORT } from "@/lib/schedule";
+import { byId } from "@/lib/supplements";
 
 export type RowActions = {
   onCheck: (r: RowVM) => void;
@@ -43,8 +45,9 @@ function Photo({ r, size, onPhoto }: { r: RowVM; size: "row" | "feature"; onPhot
 }
 
 function Pharmacist({ r, onExplain }: { r: RowVM; onExplain: (r: RowVM) => void }) {
-  if (r.questions === 0) return null;
-  return <TextAction onPress={() => onExplain(r)} className="mr-[18px]">{T.askPharmacist(r.questions)}</TextAction>;
+  const bare = byId(r.id).questions.length === 0;
+  if (r.questions === 0 && !bare) return null;
+  return <TextAction onPress={() => onExplain(r)} className="mr-[18px]">{r.questions === 0 ? NOT_RESEARCHED_SHORT : T.askPharmacist(r.questions)}</TextAction>;
 }
 
 /** The item in the butter band. The shared band has two quiet actions; the third and the pharmacist line sit in a strip below it. */

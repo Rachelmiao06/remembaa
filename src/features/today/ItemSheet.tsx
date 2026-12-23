@@ -9,7 +9,7 @@ import { answers } from "@/lib/day";
 import { historyOf } from "@/lib/intake";
 import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { applicableQuestions } from "@/lib/schedule";
-import { byId } from "@/lib/supplements";
+import { byId, SOURCE_NOT_READ } from "@/lib/supplements";
 import { MARK_WORD, T } from "./content";
 import { clock, type RowVM } from "./model";
 
@@ -30,7 +30,6 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
   const id = row?.id ?? null;
   const sheet = id ? sheetFor(id) : null;
   const check = id ? applicableQuestions([byId(id)], answers(state)) : null;
-  const hasQuestions = id ? byId(id).questions.length > 0 : false;
   return (
     <Sheet open={id !== null} onClose={onClose} title={id ? state.items[id].name : ""}>
       {record && (record.onSkip || record.onUnsure || record.onLater) ? (
@@ -41,7 +40,7 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
           {record.onLater ? <TextAction onPress={record.onLater}>{T.later}</TextAction> : null}
         </section>
       ) : null}
-      {check && hasQuestions ? (
+      {check ? (
         <section className="border-t-(length:--rule) border-ink pt-3 pb-4">
           <h3 className="font-display text-lede font-black">{T.pharmacistHead}</h3>
           <p className="mt-1 text-ink-soft">{check.note}</p>
@@ -51,7 +50,7 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
                 <p>{q.text}</p>
                 <p className="mt-1 text-meta text-ink-soft">
                   {T.source}：<SourceName name={q.source} url={q.url} />
-                  {q.status !== "confirmed" ? <>　{T.uncheckedSource}</> : null}
+                  {!q.sourceRead ? <>　{SOURCE_NOT_READ}</> : q.status !== "confirmed" ? <>　{T.uncheckedSource}</> : null}
                 </p>
               </li>
             ))}

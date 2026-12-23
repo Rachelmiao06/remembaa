@@ -1,12 +1,15 @@
 // Whole-routine review: explicit lists, each row with where it came from. There is no score and no verdict.
 // - What is missing comes first, stated plainly.
-// - Cumulative intake counts ONLY amounts the person confirmed against the bottle. Everything else is
+// - Cumulative intake counts ONLY ingredient amounts confirmed against the bottle. Everything else is
 //   listed as "not counted yet", so an unverified number never passes as a checked one.
+// - The rule is asymmetric: an unverified or partial number that is already above a published value still
+//   raises the question (worded as unverified). It never produces a "below" statement.
+// - A tick on the capsule count confirms the count. It does not confirm the milligrams on the label.
 // - "Nothing found" and an incomplete check are never shown as fine: see REVIEW_CLOSING.
 // - Personal context only produces questions for a clinician. It never changes a schedule or an amount.
-import { directionStatus, type AmountUnit, type FactStatus, type Supplement } from "./supplements.ts";
+import type { AmountUnit, FactStatus, Supplement } from "./supplements.ts";
 import {
-  applicableQuestions, buildDay, ingredientTotals, pillsPerDay,
+  POPULATION_NOTE, applicableQuestions, buildDay, describeValue, ingredientTotals, pillsPerDay,
   type Answers, type AppliedQuestion, type Item, type UpperLimit,
 } from "./schedule.ts";
 import { unchecked } from "./profile.ts";
@@ -43,7 +46,6 @@ export const REVIEW_BASIS_LABEL: Record<ReviewBasis, string> = {
 export const REVIEW_CLOSING = "这份回顾只对照了上面列出来的内容，其中还有没核对、没回答的部分。没查完的，和没查到的，都不能当作没问题的证明。拿不准的时候，带着瓶子问医生或药师。";
 
 const UNIT_ZH: Record<AmountUnit, string> = { mg: "毫克", mcg: "微克" };
-const MCG_PER: Record<AmountUnit, number> = { mg: 1000, mcg: 1 };
 const show = (n: number) => String(Math.round(n * 10) / 10);
 
 // ---------------------------------------------------------------------------
@@ -101,7 +103,7 @@ export function followUps(context: PersonalContext, supplements: Supplement[]): 
     }
     for (const s of supplements.filter((x) => hasKey(x, "theanine"))) {
       used.add(s.id);
-      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够。${names([s])}合不合适，请问医生或药师。` });
+      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够，稳妥起见先不用。${names([s])}要不要用，请先问医生或药师。` });
     }
     const rest = supplements.filter((s) => !used.has(s.id));
     if (rest.length > 0) {
@@ -173,8 +175,11 @@ export type IntakeRow = {
   notCounted: NotCounted[];
   /** complete: every product that contains it was counted. */
   complete: boolean;
-  /** A comparison of numbers. "not-compared" whenever the sum is incomplete, has no limit, or the limit was not verified. */
-  compare: "above-limit" | "not-above-limit" | "not-compared";
+  /**
+   * A comparison of numbers. "above-limit" / "at-limit": the amounts that were read, checked or not, exceed or equal a
+   * published value. "not-above-limit": complete, confirmed, and every value counts supplements only. "not-compared": everything else.
+   */
+  compare: "above-limit" | "at-limit" | "not-above-limit" | "not-compared";
   text: string;
   basis: ReviewBasis;
 };
@@ -221,21 +226,18 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   const profiles = input.profiles.filter((p) => items.some((i) => i.id === p.id));
   const plans = input.plans.filter((p) => items.some((i) => i.id === p.supplementId));
   const profileOf = (id: string) => profiles.find((p) => p.id === id);
-  const itemOf = (id: string) => items.find((i) => i.id === id);
   const nameOf = (id: string) => profileOf(id)?.nameZh ?? id;
   const quote = (ids: string[]) => ids.map((id) => `「${nameOf(id)}」`).join("、");
-  const totals = ingredientTotals(items, profiles);
+  // Rows that only say "this label was not read" are covered by `missing` below.
+  const totals = ingredientTotals(items, profiles).filter((t) => t.compare !== "not-read");
 
-  // A daily amount counts only when the person confirmed it: the card was checked against the bottle,
-  // or both the label amount and the directions carry the "confirmed" status.
-  const isConfirmed = (id: string, partStatus: FactStatus) => {
-    const profile = profileOf(id);
-    return itemOf(id)?.confirmed === true || (partStatus === "confirmed" && profile !== undefined && directionStatus(profile) === "confirmed");
-  };
+  // A daily amount counts only when the ingredient amount itself (and the serving size) was confirmed
+  // against the bottle. The tick on the card is about the number of capsules, so it does not count here.
+  const isConfirmed = (partStatus: FactStatus) => partStatus === "confirmed";
 
   const intake: IntakeRow[] = totals.map((t) => {
     const u = UNIT_ZH[t.unit];
-    const counted = t.parts.filter((p) => p.daily !== null && isConfirmed(p.id, p.status));
+    const counted = t.parts.filter((p) => p.daily !== null && isConfirmed(p.status));
     const notCounted: NotCounted[] = t.parts.filter((p) => !counted.includes(p)).map((p) =>
       p.daily === null
         ? { supplementId: p.id, daily: null, why: "amount-not-read", text: `「${nameOf(p.id)}」里的${t.nameZh}含量还没读到，没有算进去。` }
@@ -243,21 +245,22 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
     );
     const confirmedTotal = counted.length > 0 ? counted.reduce((sum, p) => sum + (p.daily ?? 0), 0) : null;
     const complete = notCounted.length === 0;
-    const cap = t.limit && t.limit.limit !== null && t.limit.verified ? (t.limit.limit * MCG_PER[t.limit.unit]) / MCG_PER[t.unit] : null;
     let compare: IntakeRow["compare"] = "not-compared";
     let text: string;
-    if (confirmedTotal === null) {
-      text = `${t.nameZh}：还没有核对过的数量，所以这里不加总，也没有对照上限。`;
-    } else if (cap !== null && confirmedTotal > cap) {
-      compare = "above-limit";
-      text = `核对过的${t.nameZh}加起来是每天 ${show(confirmedTotal)} ${u}，高过公开的成人上限 ${show(cap)} ${u}（${t.limit?.appliesTo ?? ""}）。带着瓶子问问药师。`;
+    if (t.compare === "above-limit" || t.compare === "at-limit" || t.compare === "above-assessed-range") {
+      // Raised from every amount that was read. The sentence itself says what is unverified.
+      compare = t.compare === "at-limit" ? "at-limit" : "above-limit";
+      text = t.text;
+    } else if (confirmedTotal === null) {
+      text = `${t.nameZh}：还没有核对过的数量，所以这里不加总，也没有对照。`;
     } else if (!complete) {
-      text = `核对过的${t.nameZh}是每天 ${show(confirmedTotal)} ${u}，还有 ${notCounted.length} 样没算进去，所以总数不完整，没有对照上限。`;
-    } else if (cap !== null) {
+      text = `核对过的${t.nameZh}是每天 ${show(confirmedTotal)} ${u}，还有 ${notCounted.length} 样没算进去，所以总数不完整，没有对照。`;
+    } else if (t.compare === "not-above-limit") {
       compare = "not-above-limit";
-      text = `核对过的${t.nameZh}加起来是每天 ${show(confirmedTotal)} ${u}，没有高过公开的成人上限 ${show(cap)} ${u}（${t.limit?.appliesTo ?? ""}）。这只是对照数字，不代表适合你。`;
+      text = t.text;
     } else {
-      text = `核对过的${t.nameZh}加起来是每天 ${show(confirmedTotal)} ${u}。没有可以对照的上限，所以没有对照过。`;
+      // cannot-conclude, no value on file, or nothing established: the row's own sentence says which.
+      text = t.text;
     }
     return { key: t.key, nameZh: t.nameZh, unit: t.unit, confirmedTotal, countedFrom: counted.map((p) => p.id), notCounted, complete, compare, text, basis: "computed" };
   });
@@ -265,9 +268,9 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   const limits: LimitRow[] = totals.map((t) => {
     const l = t.limit;
     let text: string;
-    if (!l) text = `我们的表里没有${t.nameZh}的上限，所以没有对照过。没查到不等于没问题。`;
-    else if (l.limit === null) text = `公开资料没有给${t.nameZh}定上限。这不等于吃多少都可以。`;
-    else text = `${t.nameZh}：成人每天 ${show(l.limit)} ${UNIT_ZH[l.unit]}（${l.appliesTo}）。${l.verified ? `${l.checkedOn ?? ""} 读过原文。` : "这个数字的原文还没读到，先不拿来对照。"}这是给一般成年人的数字，不是给你定的量。`;
+    if (!l) text = `我们的表里没有${t.nameZh}的参考数字，所以没有对照过。没查到不等于没问题。`;
+    else if (l.values.length === 0) text = `公开资料没有给${t.nameZh}定上限。这不等于吃多少都可以。`;
+    else text = `${t.nameZh}：${l.values.map((v) => describeValue(v, l.unit)).join("；")}。${l.verified ? `${l.checkedOn ?? ""} 读过原文。` : "这些数字的原文还没读全，先不拿来对照。"}${POPULATION_NOTE}不是给你定的量。`;
     return { key: t.key, nameZh: t.nameZh, limit: l, verified: l?.verified ?? false, source: l ? { name: l.source, url: l.readUrl ?? l.url } : null, text, basis: "published-reference" };
   });
 
@@ -304,15 +307,16 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
       continue;
     }
     if (p.uncertain && !item.confirmed) add([p.id], `还不确定这一瓶是不是「${p.nameZh}」。`);
-    if (!item.confirmed) add([p.id], `「${p.nameZh}」的数量和吃法还没对着瓶子核对，所以它的含量没有算进总数。`);
+    if (!item.confirmed) add([p.id], `「${p.nameZh}」的数量和吃法还没对着瓶子核对。`);
+    if (p.ingredients.some((i) => i.perServing.value !== null && i.perServing.status !== "confirmed")) add([p.id], `「${p.nameZh}」读到的成分含量还没对着瓶子核对，所以没有算进核对过的总数。`);
     if (!p.backLabelRead) add([p.id], `「${p.nameZh}」的背面标签还没读，完整的成分和瓶身上的提醒都不知道。`);
     if (p.questions.length === 0) add([p.id], `「${p.nameZh}」没有写下任何和药物有关的提醒。原因是还没有人查过，而不是查过了没发现。`);
     if (!plans.some((x) => x.supplementId === p.id)) add([p.id], `「${p.nameZh}」还没有写计划。`);
   }
   for (const t of totals) {
     if (t.unknownFrom.length > 0) add(t.unknownFrom, `${quote(t.unknownFrom)}里的${t.nameZh}含量还没读到。`);
-    if (!t.limit) add(t.parts.map((p) => p.id), `${t.nameZh}没有可以对照的上限，所以没有对照过。`);
-    else if (!t.limit.verified) add(t.parts.map((p) => p.id), `${t.nameZh}上限的原文还没读到，先没有拿来对照。`);
+    if (!t.limit) add(t.parts.map((p) => p.id), `${t.nameZh}没有可以对照的上限数字，所以没有对照过。`);
+    else if (!t.limit.verified) add(t.parts.map((p) => p.id), `${t.nameZh}参考数字的原文还没读全，先没有拿来对照。`);
   }
   for (const text of unchecked(answers)) add([], `${text}。`);
   for (const q of check.questions.filter((x) => x.status !== "confirmed")) {
@@ -322,7 +326,8 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   if (!input.context || CONTEXT_KEYS.every((k) => !input.context?.[k])) {
     add([], "近况（比如怀孕、手术、新开的药）没有填，所以没有对照这些情况。填不填都由你。");
   }
-  add([], "食物和药里的营养素没有算进去，这里只看补充剂。");
+  add([], "食物、水和药里的营养素没有算进去，这里只看补充剂。所以对照只能发现“已经高过”，不能说明“没超过”。");
+  add([], "参考数字是给一般成年人的；怀孕、哺乳、不满 19 岁、肾功能不好的情况没有对照。");
 
   return {
     today,

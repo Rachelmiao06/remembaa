@@ -3,7 +3,8 @@
 //
 // Rules this file keeps (tested in literacy.test.ts):
 // - Every paragraph has a kind, a source and a status. "source-read" means the page was opened and
-//   read on 2026-12-22. "unverified" means a store listing, an unread label, or a page that could not be opened.
+//   read on 2026-12-22. "unverified" means a store listing, an unread label, a page that could not be
+//   opened, or a study of which only the abstract was read.
 // - It never says this person needs, should continue, should stop or will benefit. It never sets a dose
 //   and never says a combination is safe. "Should I continue" appears only as a question for a doctor.
 // - Interactions and overlaps are referenced by id (questions in supplements.ts, totals in schedule.ts),
@@ -134,6 +135,10 @@ const S = {
   // Could not be opened on 2026-12-22. Anything resting on these is "unverified".
   siliconReport: { name: "美国国家科学院 2001 年报告，硅的部分（没能打开）", url: "https://nap.nationalacademies.org/catalog/10026" },
   siliconClaims: { name: "EFSA 关于硅的健康声称意见（没能打开）", url: "https://www.efsa.europa.eu/en/efsajournal/pub/2259" },
+  // Abstracts only. Anything resting on these is "unverified".
+  siliconTrials: { name: "两项小型试验（Barel 2005、Wickett 2007，只读了摘要）", url: "https://pubmed.ncbi.nlm.nih.gov/16205932/" },
+  afTrials: { name: "鱼油与房颤的试验汇总（只读了摘要）", url: "https://pubmed.ncbi.nlm.nih.gov/34612056/" },
+  efsaUl: { name: "欧洲 EFSA：上限汇总表（2025 年版）", url: "https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf" },
 } as const satisfies Record<string, LiteracySource>;
 
 function read(kind: LiteracyKind, source: LiteracySource, text: string): LiteracyItem {
@@ -163,7 +168,7 @@ const CONTENT: Record<string, Entry> = {
       },
       "why-schedule": {
         question: "为什么放在早上？",
-        ...unverified("schedule", S.listing, "商品页面写随不随餐都可以，所以什么时候吃都行。放在早上只是为了和别的一起，少记一次，可以调。"),
+        ...unverified("schedule", S.listing, "商品页面写随不随餐都可以，这还没对过瓶身。放在早上只是为了和别的一起，少记一次，可以调。"),
       },
       "timing-matters": {
         question: TIMING,
@@ -180,7 +185,7 @@ const CONTENT: Record<string, Entry> = {
         { aspect: "does", ...read("body", S.mpVitamins, "每种维生素在身体里都有自己的工作。长期缺某一种，会带来相应的健康问题。") },
         { aspect: "if-enough", ...read("evidence", S.nccihVitamins, "多数研究发现，复合维生素对各种健康问题的风险影响很小，或者没有影响。它也代替不了吃各种各样的食物。") },
         { aspect: "supported", ...read("evidence", S.nccihVitamins, "资料提到，光靠食物吃不够的人，比如吃得很少、或者不吃某几类食物的人，可以考虑用它补足。有些身体状况下，医生也会建议补充。") },
-        { aspect: "uncertain", ...read("uncertain", S.uspstf, "它能不能预防心脏病或癌症？美国预防服务工作组看完现有研究后说：证据不足，判断不了好处和坏处哪个大。") },
+        { aspect: "uncertain", ...read("uncertain", S.uspstf, "它能不能预防心脏病或癌症？对没有怀孕、也没有查出缺乏的成年人，美国预防服务工作组看完现有研究后说：证据不足，判断不了好处和坏处哪个大。") },
         { aspect: "feel", ...read("uncertain", S.nccihVitamins, "资料没有提到吃了会有什么能感觉到的变化，所以没感觉并不奇怪。") },
       ],
       how: [
@@ -190,7 +195,7 @@ const CONTENT: Record<string, Entry> = {
       ],
       watch: [
         { questionIds: ["multivitamin-thinner"], ...read("evidence", S.mpVitaminK, "维生素 K 会影响华法林这类抗凝药的效果，而复合维生素里常有维生素 K。具体的提醒在「带去问药师」里，这里不重复。") },
-        { overlapKeys: ["magnesium"], ...unverified("uncertain", S.listing, "它可能也含一点镁，背面标签还没读到。和甘氨酸镁加起来的数字，在「重叠成分」里对照。") },
+        { overlapKeys: ["magnesium"], ...unverified("uncertain", S.listing, "它可能也含一点镁，背面标签还没读到。和甘氨酸镁加起来的数字，在「成分对照」里对照。") },
         read("evidence", S.nccihVitamins, "资料提醒：同时吃强化食品和几样补充剂的时候，每种营养素要加起来看，再和公开的上限对照。"),
         read("uncertain", S.nccihVitamins, "要不要一直吃下去，这里回答不了。体检的时候、或者饮食有了大变化的时候，值得提出来。可以这样问医生：按我平时吃的东西，这一瓶里有哪些是我吃不够的？"),
       ],
@@ -202,11 +207,11 @@ const CONTENT: Record<string, Entry> = {
   },
 
   omega: {
-    glance: read("body", S.mpOmega3, "搭建脑细胞要用到的一种脂肪"),
+    glance: read("body", S.mpOmega3, "细胞膜里的一类脂肪，多数人从鱼里得到"),
     sheet: {
       "why-body": {
         question: WHY_BODY,
-        ...read("body", S.mpOmega3, "Omega-3 是一类脂肪。身体用它搭建脑细胞，还有别的重要用途，可是自己造不出来，只能从吃的东西里得到，比如鱼。"),
+        ...read("body", S.mpOmega3, "Omega-3 是一类脂肪。身体用它搭建脑细胞，还有别的重要用途，可是自己只能造一点点，主要靠吃进来，比如鱼。"),
       },
       "why-schedule": {
         question: "为什么跟着早饭？",
@@ -214,7 +219,7 @@ const CONTENT: Record<string, Entry> = {
       },
       "timing-matters": {
         question: TIMING,
-        ...unverified("uncertain", S.listing, "跟哪一餐并不要紧，那是图方便。至于为什么要随餐，我们读到的资料没有解释；这是商品页面的写法，还没对着瓶子核对。"),
+        ...unverified("uncertain", S.listing, "跟哪一餐，我们没读到说它要紧的资料，选早饭是图方便。至于为什么要随餐，读到的资料也没有解释；这是商品页面的写法，还没对着瓶子核对。"),
       },
     },
     article: {
@@ -223,9 +228,9 @@ const CONTENT: Record<string, Entry> = {
         unverified("label", S.frontLabel, "瓶身正面写：每 2 粒含 1280 毫克 Omega-3，支持心脏、大脑和免疫健康。这是厂家的说法，这里只是照抄。"),
       ],
       expect: [
-        { aspect: "does", ...read("body", S.mpOmega3, "身体用 Omega-3 搭建脑细胞，也用在别的重要地方。身体自己造不出来，要从食物里得到。") },
+        { aspect: "does", ...read("body", S.mpOmega3, "身体用 Omega-3 搭建脑细胞，也用在别的重要地方。身体只能自己造一点点，主要靠吃进来。") },
         { aspect: "if-enough", ...read("evidence", S.nccihOmega3, "对一些健康问题，吃海鲜带来好处的证据，比吃 Omega-3 补充剂的证据更强。海鲜里别的营养也可能在起作用。") },
-        { aspect: "supported", ...read("evidence", S.nccihOmega3, "研究里比较确定的一点：EPA 和 DHA 能让血液里的甘油三酯降低大约 15%。对已经有心脏病或甘油三酯偏高的人，有一些证据显示补充剂可能有帮助；这属于和医生商量的事。") },
+        { aspect: "supported", ...read("evidence", S.nccihOmega3, "研究里比较确定的一点：EPA 和 DHA 能让血液里的甘油三酯降低大约 15%。试验里用的量多半比一般保健品高；这一瓶的量能降多少，说不准。对已经有心脏病或甘油三酯偏高的人，有一些证据显示补充剂可能有帮助；这属于和医生商量的事。") },
         { aspect: "uncertain", ...read("uncertain", S.nccihOmega3, "预防中风：一项汇总 31 个试验的分析发现，多吃 Omega-3 补充剂几乎没有作用。抑郁：就算有效果，也可能小到没有实际意义。对大脑和记忆，研究结果并不一致。") },
         { aspect: "feel", ...read("evidence", S.nccihOmega3, "资料没有提到吃了会有什么能感觉到的好处。提到的是一些轻微的不适：嘴里有腥味、口气、烧心、恶心或拉肚子。") },
       ],
@@ -236,7 +241,8 @@ const CONTENT: Record<string, Entry> = {
       ],
       watch: [
         { questionIds: ["omega-thinner"], ...unverified("evidence", S.routine, "和抗凝药有关的提醒，写在「带去问药师」里，这里不重复。") },
-        { overlapKeys: ["omega3"], ...unverified("schedule", S.routine, "这一瓶每天的量和公开数字的对照，在「重叠成分」里。那只是数字的对照。") },
+        { overlapKeys: ["epa", "dha"], ...unverified("schedule", S.routine, "EPA 加 DHA 没有公开的限量，这不等于吃多少都可以。这一瓶每天吃进多少，列在「成分对照」里。") },
+        unverified("evidence", S.afTrials, "几项大型试验合起来看，吃鱼油的人里房颤（一种心律不齐）略多一些；每天 2 到 4 克、本来就有心脏病或风险高的人里最明显。每天 1 克左右、没有心脏病的人里，一项大型试验没有看到明显差别。这些试验我们只读了摘要。有心脏或心律方面的问题，带着瓶子问医生。"),
         read("uncertain", S.nccihOmega3, "要不要一直吃下去，这里回答不了。开始吃新药的时候、或者查过血脂之后，值得提出来。可以这样问医生：按我的血脂情况，鱼油对我有没有用处？"),
       ],
       food: [
@@ -271,8 +277,8 @@ const CONTENT: Record<string, Entry> = {
       expect: [
         { aspect: "does", ...unverified("uncertain", S.siliconReport, "这类产品一般以硅为主要成分。硅在人体里到底做什么，我们没能打开讲这件事的权威原文，所以这里不下结论。") },
         { aspect: "if-enough", ...read("evidence", S.driUl, "美国国家科学院的参考表没有给硅定上限，并写道：没有发现硅对人有不良影响，但也没有理由把它加进补充剂。") },
-        { aspect: "supported", ...unverified("uncertain", S.siliconClaims, "瓶身写「临床证明」。我们没能打开那些研究的原文，说不出它们的规模和质量，所以这一条标为还没核对。") },
-        { aspect: "uncertain", ...unverified("uncertain", S.siliconClaims, "它对头发、皮肤、指甲能帮多少，我们手里没有读得到的可靠证据。这不是说它一定没用，只是现在还说不出来。") },
+        { aspect: "supported", ...unverified("uncertain", S.siliconTrials, "瓶身写「临床证明」。我们读到两项小型试验的摘要（各约 50 名女性，5 到 9 个月），看到皮肤和头发的一些指标有改善。规模小，原文没读到；这一瓶是不是同样的成分和量，也还没核对。") },
+        { aspect: "uncertain", ...unverified("uncertain", S.siliconTrials, "它对头发、皮肤、指甲能帮多少，手里只有那两项小型试验的摘要，没看到别人重复做出来的结果。这不是说它一定没用，只是现在还说不出来。") },
         { aspect: "feel", ...unverified("uncertain", S.siliconClaims, "会不会有感觉，我们没有读到可靠的说法。头发和指甲本来就长得慢，短时间里看不出变化并不奇怪。") },
       ],
       how: [
@@ -302,7 +308,7 @@ const CONTENT: Record<string, Entry> = {
       },
       "timing-matters": {
         question: TIMING,
-        ...read("evidence", S.nccihSleep, "跟哪一餐并不要紧。如果是冲着助眠才想放在晚上：NIH 的资料说，镁对失眠的研究很少，质量不高，结论也不一致。所以放在晚上只是方便。"),
+        ...read("evidence", S.nccihSleep, "跟哪一餐，资料没有说。如果是冲着助眠才想放在晚上：NIH 的资料说，镁对失眠的研究很少，质量不高，结论也不一致。所以放在晚上只是方便。"),
       },
     },
     article: {
@@ -323,8 +329,8 @@ const CONTENT: Record<string, Entry> = {
         unverified("schedule", S.routine, "跟着晚饭，是这份安排图方便选的，可以换到早饭。"),
       ],
       watch: [
-        { overlapKeys: ["magnesium"], ...read("evidence", S.driUl, "补充剂和药里的镁有公开的成人上限，食物和水里的不算。这一瓶和复合维生素加起来的对照，在「重叠成分」里。") },
-        { questionIds: ["magnesium-meds"], ...unverified("evidence", S.routine, "镁和一些药的吸收有关系。具体的提醒在「带去问药师」里，这里不重复。") },
+        { overlapKeys: ["magnesium"], ...read("evidence", S.efsaUl, "补充剂里的镁，公开的数字不止一个：美国 350 毫克，只算补充剂和药；欧洲 250 毫克，算法不一样。哪个都不是给你定的量；这一瓶和复合维生素加起来的对照，在「成分对照」里。") },
+        { questionIds: ["magnesium-meds", "magnesium-otc"], ...unverified("evidence", S.routine, "镁和一些药之间有要问药师的事，比如要不要错开时间，还有含镁的胃药和泻药。具体的提醒在「带去问药师」里，这里不重复。") },
         read("evidence", S.mpMagnesium, "MedlinePlus 提到，身体一般会把多余的镁排掉，镁吃多了带来的不适并不常见，肾功能明显下降的人除外。有这种情况，值得主动跟医生提一句。"),
         read("uncertain", S.mpMagnesium, "要不要一直吃下去，这里回答不了。开始吃新药的时候、或者肠胃一直不舒服的时候，值得提出来。可以这样问医生：我有没有缺镁的迹象，值不值得查一下？"),
       ],
@@ -359,7 +365,7 @@ const CONTENT: Record<string, Entry> = {
         { aspect: "does", ...read("body", S.mpTheanine, "它长得像谷氨酸，一种帮大脑传递信号的氨基酸。资料说，它有时像谷氨酸那样起作用，有时又像在挡住谷氨酸，还可能影响大脑里别的几种化学物质。「可能」是资料的原话。") },
         { aspect: "if-enough", ...read("evidence", S.mpTheanine, "它不是从「够不够」来谈的营养素：资料没有提到每天要多少，也没有提到缺了会怎样。喝茶的时候本来就会喝进一些。") },
         { aspect: "supported", ...read("evidence", S.mpTheanine, "评级最高的一条是「可能有效」：健康的人吃了，可能更容易保持专注。") },
-        { aspect: "uncertain", ...read("uncertain", S.mpTheanine, "放松、减压、缓解焦虑，正是瓶身主打的用途。MedlinePlus 的说法是：没有好的科学证据支持这些用途。这不代表一定没用，只是现在的研究还撑不起这个说法。") },
+        { aspect: "uncertain", ...read("uncertain", S.mpTheanine, "放松、减压、缓解焦虑，正是瓶身主打的用途。MedlinePlus 的说法是：没有好的科学证据支持这些用途。有一些小型、短期的试验看到改善，还不够下结论。") },
         { aspect: "feel", ...read("evidence", S.mpTheanine, "资料把头痛和犯困列为可能出现的轻微不适。至于会不会有「放松」的感觉，研究还说不清。") },
       ],
       how: [
@@ -442,7 +448,7 @@ export const TIPS: Tip[] = [
     id: "theanine-relax",
     supplementId: "theanine",
     question: "茶氨酸真的能让人放松吗？",
-    answer: "证据还不够。MedlinePlus 说，用它来减压、缓解焦虑，没有好的科学证据支持。",
+    answer: "证据还不够：有一些小型、短期的试验看到改善，还下不了结论。MedlinePlus 说，用它来减压、缓解焦虑，没有好的科学证据支持。",
     kind: "uncertain",
     source: S.mpTheanine,
     status: "source-read",
@@ -452,7 +458,7 @@ export const TIPS: Tip[] = [
     id: "multivitamin-prevent",
     supplementId: "multivitamin",
     question: "复合维生素能预防大病吗？",
-    answer: "现在还说不出来。美国预防服务工作组的结论是：证据不足，判断不了好处和坏处哪个大。",
+    answer: "现在还说不出来。对没有怀孕、也没有查出缺乏的成年人，美国预防服务工作组的结论是：证据不足，判断不了好处和坏处哪个大。",
     kind: "uncertain",
     source: S.uspstf,
     status: "source-read",
@@ -462,10 +468,10 @@ export const TIPS: Tip[] = [
     id: "biosil-evidence",
     supplementId: "biosil",
     question: "名字里有「胶原」，证据怎么样？",
-    answer: "我们没能打开它的研究原文，所以说不出来。美国国家科学院的参考表写的是：没有理由往补充剂里加硅。",
+    answer: "只读到两项小型试验的摘要（各约 50 名女性，5 到 9 个月），皮肤和头发的一些指标有改善，规模小，这一瓶是不是同样的成分和量还没核对。美国国家科学院的参考表写的是：没有理由往补充剂里加硅。",
     kind: "uncertain",
-    source: S.driUl,
-    status: "source-read",
+    source: S.siliconTrials,
+    status: "unverified",
     link: "article",
   },
   {
@@ -482,7 +488,7 @@ export const TIPS: Tip[] = [
     id: "omega-triglycerides",
     supplementId: "omega",
     question: "鱼油的研究里，最确定的是什么？",
-    answer: "是降甘油三酯：EPA 和 DHA 能让它降低大约 15%。别的方面，比如预防中风，证据弱得多。",
+    answer: "是降甘油三酯：试验里 EPA 和 DHA 能让它降低大约 15%，用的量多半比一般保健品高。别的方面，比如预防中风，证据弱得多。",
     kind: "evidence",
     source: S.nccihOmega3,
     status: "source-read",
@@ -492,7 +498,7 @@ export const TIPS: Tip[] = [
     id: "magnesium-limit-scope",
     supplementId: "magnesium",
     question: "镁的上限，为什么不算食物里的？",
-    answer: "公开的成人上限只算补充剂和药里的镁，食物和水里的不算。具体的数字和对照在「重叠成分」里。",
+    answer: "美国的 350 毫克只算补充剂和药里的镁，欧洲的 250 毫克算补充剂、水和加进食物里的，食物本身的都不算。两个数字和对照在「成分对照」里。",
     kind: "evidence",
     source: S.driUl,
     status: "source-read",

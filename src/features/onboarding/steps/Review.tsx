@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Amount, PenCheckbox, Sheet, TextAction, TimelineEnd, TimelinePeriod } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { answers, dayOf, included, itemOf, placementOf } from "@/lib/day";
-import { applicableQuestions, constraintsFor, ingredientTotals } from "@/lib/schedule";
+import { applicableQuestions, constraintsFor, ingredientTotals, worthShowing } from "@/lib/schedule";
 import { dateKey } from "@/lib/intake";
 import { byId, FOOD_LABEL, type MomentId } from "@/lib/supplements";
 import { moveItem, updateItem, type State } from "@/lib/store";
@@ -19,7 +19,7 @@ export function Review({ s, progress, back, start }: { s: State; progress: numbe
   const list = included(s);
   const day = dayOf(s);
   const items = list.map((x) => itemOf(s, x));
-  const overlaps = ingredientTotals(items, list).filter((t) => t.shared);
+  const overlaps = ingredientTotals(items, list).filter(worthShowing);
   const check = applicableQuestions(list, a);
   const edit = editId ? byId(editId) : null;
   const placement = edit ? placementOf(s, edit.id) : null;

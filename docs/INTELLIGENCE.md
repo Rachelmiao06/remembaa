@@ -6,7 +6,10 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 ## Safety boundaries
 - The app organizes what the label says and flags questions for a pharmacist.
 - It never sets or personalizes a dose. Amounts are copied from the label, never calculated for a person.
-- It never says a combination is safe. "Not above the published limit" is a comparison of numbers.
+- It never says a combination is safe. A comparison with a published value is a comparison of numbers.
+- The comparison is asymmetric. An unverified or partial sum that already reaches a published value raises a
+  question (worded as unverified). A "below" statement needs complete, confirmed amounts and values that count
+  supplements only; with values that count food or water it is never made. No sentence says 没有高过 otherwise.
 - It never suggests making up a missed dose, and never recommends starting or stopping anything.
 - It never rates whether a person needs a product.
 - Every fact has a source and a status: `sample`, `unverified` or `confirmed`.
@@ -46,17 +49,24 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 | Daily amount per ingredient, sums, limit comparison | Chinese wording of explanations | |
 | Which pharmacist questions apply | Marking a fact `confirmed` (the user) | |
 
-- **Hard**: the label requires it (twice a day, empty stomach, with food). Never traded away.
+- **Hard**: a direction checked against the bottle (`Item.directionConfirmed`). Nothing sets that flag yet:
+  the store has one tick, and it confirms the capsule count only.
+- **Listed**: a direction read on a store listing (twice a day, empty stomach, with food). It shapes the
+  schedule and still decides which moments are offered, but every sentence says 商品页面写, never 说明要求.
 - **Soft**: our convenience (which meal, grouping). The person can move it; their choice is then fixed.
-- **Unresolved**: product not identified, directions not checked, back label not read, overlap above the
-  limit or not computable, medicine question skipped, each pharmacist question that applies.
+- **Unresolved**: product not identified, directions not checked, back label not read, a total at or above a
+  published value (also for one product alone) or not computable, medicine question skipped, each pharmacist
+  question that applies, and a product nobody wrote questions for (`questions-not-researched`).
 
 ## Known limits
 - All five sample products are `unverified`. No back label was read; the multivitamin amounts are unknown.
 - Directions for four products come from store listings, not from the label.
-- The upper-limit table has 9 nutrients, adult values only. No pregnancy, child or kidney-disease values.
+- The reference table has 8 nutrients, adult values only. No pregnancy, lactation, under-19 or kidney-disease
+  values: every comparison carries `POPULATION_NOTE`. Vitamin A, E, niacin, selenium and iodine are not in it yet.
+- Units are milligrams and micrograms only. IU, DFE, RAE, NE and elemental-versus-compound amounts are not modelled.
 - Totals count supplements only. Food and medicines (for example magnesium antacids) are not counted.
-- Label "Omega-3" is a total; the EFSA figure is for EPA plus DHA, so that comparison is approximate.
+- Label "Omega-3" is a total and is never compared. EPA and DHA (650 and 450 mg per 2 soft gels) were read on the
+  NIH DSLD transcription of label 321716 (the 60-count bottle), not on the bottle: `unverified`.
 - Interactions cover only the questions written by hand. A missing question means nobody looked.
 - Three fixed moments a day. No spacing rules between products (for example magnesium and antibiotics).
 - Rules do not know a person's age, conditions or medicines beyond three yes / no / unsure answers.
@@ -67,26 +77,36 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 - Literacy content has no source for why fish oil or magnesium glycinate is taken with food, or why theanine
   is taken on an empty stomach: those rules come from store listings only, and the text says so.
 
-## Upper limits: what was verified (2026-12-22)
-Each entry in `UPPER_LIMITS` has `verified`, `readUrl` (the page actually read) and `checkedOn`.
-`url` stays the page a person can open; `readUrl` is never ods.od.nih.gov, which could not be read.
+## Reference values: what was read (2026-12-22)
+`UPPER_LIMITS` holds, per nutrient, a list of `values`: one per authority, each with `authority`, `place`, `year`,
+`edition`, `term` (upper-limit or reference-level), `scope` (`supplemental`, `added` or `total`), `counts`,
+`population`, `verified`, `provisional`, `readUrl`. Where authorities differ, every one is named in the sentence.
+The lowest value only triggers the question; no value is called "the limit". `worthShowing(row)` is the filter
+for screens: shared between products, or needing attention, or a label that was not read.
 
-| Nutrient | Value | Verified | Read on |
-|---|---|---|---|
-| Magnesium | 350 mg, pharmacological agents only, not food or water | yes | National Academies UL table, Elements |
-| Vitamin D | 100 mcg | yes | National Academies UL table, Vitamins (also MedlinePlus 002405) |
-| Calcium | 2000 mg at 51+, 2500 mg at 19 to 50 | yes | National Academies UL table, Elements |
-| Zinc | 40 mg | yes | National Academies UL table, Elements |
-| Iron | 45 mg | yes | National Academies UL table, Elements |
-| Vitamin B6 | 100 mg | yes | National Academies UL table, Vitamins |
-| Folate | 1000 mcg, synthetic forms from supplements and fortified food | yes | National Academies UL table, Vitamins (also MedlinePlus 002408) |
-| Vitamin K | no upper limit established | yes | National Academies UL table, Vitamins |
-| Omega-3 (EPA + DHA) | 5000 mg, not a formal limit | yes, re-sourced | EFSA news item of 2012-07-27 |
+| Nutrient | US National Academies (2019 tables, prepublication copy) | EFSA (summary table 2025 unless noted) |
+|---|---|---|
+| Magnesium | 350 mg, supplements and medicines only | 250 mg, supplements, water and fortified food; glycinate not listed |
+| Vitamin D | 100 mcg, all sources | 100 mcg, all sources |
+| Calcium | 2000 mg at 51+ (2500 mg at 19 to 50), all sources | not entered |
+| Zinc | 40 mg, all sources | 25 mg, all sources |
+| Iron | 45 mg, all sources | 40 mg "safe level of intake", not an upper limit |
+| Vitamin B6 | 100 mg, all sources | 12 mg (2023), all sources |
+| Folate | 1000 mcg, synthetic forms | 1000 mcg, synthetic forms |
+| Vitamin K | none established | none established |
 
-- The National Academies file is marked "prepublication copy: uncorrected proofs" (2019 summary tables).
-- Omega-3 was attributed to the US FDA through the ODS fact sheet. That page was not read, so the entry now
-  cites EFSA, which states the same 5 g a day for supplemental EPA plus DHA and set no upper limit.
-  The FDA attribution itself remains unverified.
+- EPA plus DHA is not in this table. `ASSESSED_INTAKES` holds the 5 g a day that EFSA (2012) assessed for
+  bleeding, with `limit: null`. It is never called 上限 and is mentioned only when the sum is beyond it.
+  Above 2 g a day the row asks about heart rhythm (atrial fibrillation; trials read as abstracts only).
+- A product whose back label was not read gets a `not-read` row; a product with no ingredients on file gets
+  its own row saying nothing was compared.
+
+## Pharmacist questions
+- `sourceRead` is true only for pages in `READ_QUESTION_URLS`. An unread source is shown as 来源原文还没读到,
+  and the question text quotes nothing from it.
+- "No prescription medicines" silences only questions about prescribed medicines. Questions marked `otc`
+  (sleep aids, magnesium antacids and laxatives) stay, and the note names what was not asked.
+- A product with zero questions returns `checked: false` and "nobody has checked it yet", whatever the answers.
 
 ## Literacy content (`src/lib/literacy.ts`)
 Three depths per supplement: `glanceFor` (one line, at most 22 characters), `sheetFor` (three questions),

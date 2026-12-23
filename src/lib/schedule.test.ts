@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HISTORY_LABEL, SOURCE_LABEL, STATUS_LABEL, SUPPLEMENTS, directionStatus, weakestStatus, withEvent,
+  HISTORY_LABEL, READ_QUESTION_URLS, SOURCE_LABEL, STATUS_LABEL, SUPPLEMENTS, directionStatus, weakestStatus, withEvent,
   type Fact, type Provenance, type Supplement,
 } from "./supplements.ts";
 import {
-  UPPER_LIMITS, addMinutes, allowedMoments, applicableQuestions, buildDay, constraintsFor, dailyAmount, daysLeft,
-  ingredientTotals, pillsPerDay, planDay, relevantFlags, type Answers, type Item,
+  ASSESSED_INTAKES, POPULATION_NOTE, UPPER_LIMITS, addMinutes, allowedMoments, applicableQuestions, buildDay, constraintsFor, dailyAmount, daysLeft,
+  ingredientTotals, pillsPerDay, planDay, relevantFlags, worthShowing, type Answers, type Item, type UpperLimit,
 } from "./schedule.ts";
 
 const base: Answers = { meds: "no", thinner: null, bp: null, breakfast: "08:00", dinner: "18:30", skipsBreakfast: false };
@@ -35,6 +35,8 @@ test("an override moves a flexible item, and an invalid one is ignored", () => {
   assert.ok(ids(moved, "evening").includes("omega"));
   const ignored = buildDay(SUPPLEMENTS, base, { theanine: "morning" });
   assert.deepEqual(ids(ignored, "afternoon"), ["theanine"]);
+  // The fixed slot is explained as a listing direction, not as a rule of the label.
+  assert.match(ignored.find((m) => m.id === "afternoon")!.entries[0].reason, /^商品页面写空腹吃/);
 });
 
 test("an empty moment disappears", () => {
@@ -51,6 +53,8 @@ test("allowed moments follow the food rule", () => {
 test("flags depend on the medicine answers", () => {
   const omega = SUPPLEMENTS.find((s) => s.id === "omega")!;
   assert.deepEqual(relevantFlags(omega.flags, base), { checked: true, flags: [] });
+  // "No prescription medicines" leaves the flags that can concern self-bought medicines.
+  assert.deepEqual(relevantFlags(get("theanine").flags, base).flags.map((f) => f.text), ["在吃安眠或镇静类的药（自己买的助眠药也算），先问医生或药师。"]);
   assert.equal(relevantFlags(omega.flags, { ...base, meds: "yes", thinner: "yes" }).flags.length, 1);
   assert.equal(relevantFlags(omega.flags, { ...base, meds: "yes", thinner: "no" }).flags.length, 0);
   assert.equal(relevantFlags(omega.flags, { ...base, meds: "yes", thinner: null }).flags.length, 1);
@@ -113,11 +117,12 @@ test("per-serving trap: the label amount is for the serving, not for each capsul
   const o3 = totals.find((t) => t.key === "omega3")!;
   assert.equal(mg.known, 250);
   assert.equal(o3.known, 1280);
-  assert.equal(mg.compare, "not-above-limit");
+  // 250 mg is exactly the European value and below the US one: a question, never "not above".
+  assert.equal(mg.compare, "at-limit");
   assert.equal(mg.status, "unverified");
 
   // One capsule instead of three is a third of the serving.
-  const one = ingredientTotals([asItem(get("magnesium"), { amount: 1 })], SUPPLEMENTS)[0];
+  const one = ingredientTotals([asItem(get("magnesium"), { amount: 1 })], SUPPLEMENTS).find((t) => t.key === "magnesium")!;
   assert.ok(Math.abs(one.known - 250 / 3) < 1e-9);
 });
 
@@ -128,12 +133,13 @@ test("an overlap is computed across two products and compared with the published
   };
   const profiles = [multi, get("magnesium")];
   const items = profiles.map((p) => asItem(p));
-  const mg = ingredientTotals(items, profiles)[0];
+  const mg = ingredientTotals(items, profiles).find((t) => t.key === "magnesium")!;
   assert.equal(mg.shared, true);
   assert.equal(mg.known, 370);
   assert.deepEqual(mg.parts.map((p) => [p.id, p.daily]), [["multivitamin", 120], ["magnesium", 250]]);
-  assert.equal(mg.limit?.limit, 350);
+  assert.deepEqual(mg.limit?.values.map((v) => [v.place, v.value]), [["美国", 350], ["欧洲", 250]]);
   assert.equal(mg.compare, "above-limit");
+  assert.equal(mg.exceeded.length, 2);
   assert.equal(mg.status, "unverified");
   assert.ok(mg.limit!.url.startsWith("https://ods.od.nih.gov/"));
 
@@ -142,7 +148,7 @@ test("an overlap is computed across two products and compared with the published
 
   // Units are converted before adding: 0.12 g written as 120000 mcg is the same 120 mg.
   const inMcg: Supplement = { ...multi, ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mcg", perServing: known(120000) }] };
-  assert.equal(ingredientTotals([asItem(get("magnesium")), asItem(inMcg)], [inMcg, get("magnesium")])[0].known, 370);
+  assert.equal(ingredientTotals([asItem(get("magnesium")), asItem(inMcg)], [inMcg, get("magnesium")]).find((t) => t.key === "magnesium")!.known, 370);
 });
 
 test("an unread amount means the overlap cannot be compared, never that it is fine", () => {
@@ -152,7 +158,12 @@ test("an unread amount means the overlap cannot be compared, never that it is fi
   assert.equal(mg.shared, true);
   assert.equal(mg.known, 250);
   assert.deepEqual(mg.unknownFrom, ["multivitamin"]);
-  assert.equal(mg.compare, "cannot-compare");
+  // The part that was read already reaches one published value; the unread part can only add to it.
+  assert.equal(mg.compare, "at-limit");
+  assert.match(mg.text, /「复合维生素」里的含量还没读到，实际只会更多/);
+  const third = ingredientTotals(items.map((i) => (i.id === "magnesium" ? { ...i, amount: 1 } : i)), SUPPLEMENTS).find((t) => t.key === "magnesium")!;
+  assert.equal(third.compare, "cannot-compare");
+  assert.match(third.text, /加不出总数/);
   assert.equal(totals.find((t) => t.key === "theanine")!.compare, "no-limit-on-file");
   assert.equal(totals.find((t) => t.key === "vitamin-k")!.compare, "no-limit-established");
   // "Nothing found" must never read as "safe".
@@ -163,11 +174,21 @@ test("every upper limit has a number or an explicit null, a scope and a source",
   assert.ok(UPPER_LIMITS.length <= 12);
   assert.equal(new Set(UPPER_LIMITS.map((l) => l.key)).size, UPPER_LIMITS.length);
   for (const l of UPPER_LIMITS) {
-    assert.ok(l.limit === null || l.limit > 0);
     assert.ok(l.appliesTo.length > 0 && l.source.length > 0);
     assert.ok(l.url.startsWith("https://"));
+    // F6: every value names its authority, year, scope and population.
+    for (const v of l.values) {
+      assert.ok(v.value > 0 && v.authority.length > 0 && v.place.length > 0 && v.counts.length > 0 && v.population.length > 0, l.key);
+      assert.ok(v.year >= 2000 && v.year <= 2026, l.key);
+      assert.ok(["supplemental", "added", "total"].includes(v.scope), l.key);
+    }
   }
-  assert.equal(UPPER_LIMITS.find((l) => l.key === "magnesium")!.limit, 350);
+  assert.deepEqual(UPPER_LIMITS.find((l) => l.key === "magnesium")!.values.map((v) => v.value), [350, 250]);
+  assert.deepEqual(UPPER_LIMITS.find((l) => l.key === "vitamin-b6")!.values.map((v) => v.value), [100, 12]);
+  // EFSA set no upper limit for iron; its 40 mg is a different kind of number and is never worded as 上限.
+  assert.equal(UPPER_LIMITS.find((l) => l.key === "iron")!.values[1].term, "reference-level");
+  // F15: the US table that was read is a prepublication copy, and says so.
+  for (const l of UPPER_LIMITS) for (const v of l.values.filter((x) => x.place === "美国")) assert.ok(v.provisional && v.edition.includes("预印稿"), l.key);
 });
 
 test("every upper limit says whether its number was read on a page, which page, and when", () => {
@@ -188,25 +209,40 @@ test("every upper limit says whether its number was read on a page, which page, 
 
 test("hard constraints, soft preferences and unresolved issues are told apart", () => {
   const rules = (id: string, a: Answers = base) => constraintsFor(asItem(get(id)), a, get(id)).map((c) => `${c.level}:${c.rule}`);
-  assert.deepEqual(rules("theanine"), ["hard:empty-stomach"]);
-  assert.deepEqual(rules("biosil"), ["hard:twice-daily"]);
+  // F10: a direction read on a store listing is "listed", never "hard".
+  assert.deepEqual(rules("theanine"), ["listed:empty-stomach"]);
+  assert.deepEqual(rules("biosil"), ["listed:twice-daily"]);
   assert.deepEqual(rules("multivitamin"), ["soft:any-time"]);
-  assert.deepEqual(rules("omega"), ["hard:with-food", "soft:meal-choice"]);
-  assert.deepEqual(rules("omega", { ...base, skipsBreakfast: true }), ["hard:with-food", "hard:no-breakfast"]);
+  assert.deepEqual(rules("omega"), ["listed:with-food", "soft:meal-choice"]);
+  assert.deepEqual(rules("omega", { ...base, skipsBreakfast: true }), ["listed:with-food", "listed:no-breakfast"]);
 
-  // A hard constraint carries the status and source of the label fact behind it.
+  // A listed constraint carries the status and source of the fact behind it, and says where it was read.
   const food = constraintsFor(asItem(get("theanine")), base, get("theanine"))[0];
   assert.equal(food.status, "unverified");
   assert.equal(food.source?.kind, "store-listing");
-  const checked = constraintsFor(asItem(get("theanine"), { confirmed: true }), base, get("theanine"))[0];
-  assert.equal(checked.status, "confirmed");
+  assert.match(food.text, /^商品页面写/);
+  // The tick on the capsule count confirms the count. The food rule stays unverified and listed.
+  const ticked = constraintsFor(asItem(get("theanine"), { confirmed: true }), base, get("theanine"))[0];
+  assert.equal(ticked.status, "unverified");
+  assert.equal(ticked.level, "listed");
+  assert.equal(get("theanine").facts.food.status, "unverified");
+  // Only a direction checked against the bottle is hard.
+  assert.equal(constraintsFor(asItem(get("theanine"), { directionConfirmed: true }), base, get("theanine"))[0].level, "hard");
+  for (const sup of SUPPLEMENTS) for (const a of [base, { ...base, skipsBreakfast: true }]) for (const confirmed of [false, true]) {
+    for (const k of constraintsFor(asItem(sup, { confirmed }), a, sup)) {
+      if (k.source?.kind === "store-listing") assert.notEqual(k.level, "hard", `${sup.id}/${k.rule}`);
+    }
+  }
+  // No reason in the day calls a listing direction a requirement of the label.
+  for (const m of buildDay(SUPPLEMENTS, base)) for (const e of m.entries) assert.ok(!/说明写|说明要求/.test(e.reason), e.reason);
 
   const plan = planDay(SUPPLEMENTS.map((s) => asItem(s)), base, { profiles: SUPPLEMENTS });
   const kinds = (id: string) => plan.unresolved.filter((i) => i.supplementIds.includes(id)).map((i) => i.kind);
   assert.ok(kinds("biosil").includes("identity-uncertain"));
   assert.ok(kinds("omega").includes("direction-unverified"));
   assert.ok(kinds("omega").includes("back-label-not-read"));
-  assert.ok(kinds("magnesium").includes("overlap-cannot-compare"));
+  assert.ok(kinds("magnesium").includes("overlap-above-limit"));
+  assert.ok(kinds("biosil").includes("questions-not-researched"));
   assert.equal(plan.reminderCount, 3);
   assert.deepEqual(plan.moments, buildDay(SUPPLEMENTS, base));
 
@@ -255,22 +291,32 @@ test("skipping the medicine question means nothing was checked", () => {
 });
 
 test("pharmacist questions follow the answers, and none found is not called safe", () => {
-  const none = applicableQuestions(SUPPLEMENTS, base);
+  const researched = SUPPLEMENTS.filter((s) => s.questions.length > 0);
+  // F8: "no prescription medicines" keeps the questions that can concern self-bought medicines, and says what was not asked.
+  const none = applicableQuestions(researched, base);
   assert.equal(none.checked, true);
-  assert.equal(none.questions.length, 0);
-  assert.match(none.note, /不等于/);
-  assert.ok(!/安全/.test(none.note));
+  assert.deepEqual(none.questions.map((q) => `${q.id}:${q.why}`), ["magnesium-otc:not-answered", "theanine-meds:not-answered"]);
+  assert.match(none.note, /自己买的药/);
+  assert.match(none.note, /没有问到/);
+  assert.ok(!/安全|没有要特别带去问/.test(none.note));
+  // A product whose questions are all about prescribed medicines: nothing matched, which is said as such.
+  const omegaNo = applicableQuestions([get("omega")], base);
+  assert.equal(omegaNo.questions.length, 0);
+  assert.match(omegaNo.note, /不等于一起吃没问题/);
+  assert.match(omegaNo.note, /自己买的药/);
 
   const ask = (a: Partial<Answers>) => applicableQuestions(SUPPLEMENTS, { ...base, ...a }).questions.map((q) => `${q.id}:${q.why}`);
   assert.deepEqual(ask({ meds: "yes", thinner: "yes", bp: "no" }), [
-    "multivitamin-thinner:answered-yes", "omega-thinner:answered-yes", "magnesium-meds:answered-yes", "theanine-meds:answered-yes",
+    "multivitamin-thinner:answered-yes", "omega-thinner:answered-yes", "magnesium-meds:answered-yes", "magnesium-otc:answered-yes", "theanine-meds:answered-yes",
   ]);
-  assert.deepEqual(ask({ meds: "unsure", thinner: "no", bp: "no" }), ["magnesium-meds:unsure", "theanine-meds:unsure"]);
+  assert.deepEqual(ask({ meds: "unsure", thinner: "no", bp: "no" }), ["magnesium-meds:unsure", "magnesium-otc:unsure", "theanine-meds:unsure"]);
   assert.deepEqual(ask({ meds: "yes", thinner: "no", bp: null }), [
-    "magnesium-meds:answered-yes", "theanine-bp:not-answered", "theanine-meds:answered-yes",
+    "magnesium-meds:answered-yes", "magnesium-otc:answered-yes", "theanine-bp:not-answered", "theanine-meds:answered-yes",
   ]);
   // A contradictory "no medicines, but a blood thinner" still raises the blood-thinner questions.
-  assert.deepEqual(ask({ meds: "no", thinner: "yes" }), ["multivitamin-thinner:answered-yes", "omega-thinner:answered-yes"]);
+  assert.deepEqual(ask({ meds: "no", thinner: "yes" }), [
+    "multivitamin-thinner:answered-yes", "omega-thinner:answered-yes", "magnesium-otc:not-answered", "theanine-meds:not-answered",
+  ]);
   // Each question keeps its source link and the supplement it belongs to.
   const q = applicableQuestions(SUPPLEMENTS, { ...base, meds: "yes", bp: "yes" }).questions.find((x) => x.id === "theanine-bp")!;
   assert.equal(q.supplementId, "theanine");
@@ -283,4 +329,191 @@ test("history events are kept in date order without changing the original", () =
   assert.deepEqual(next.map((e) => e.type), ["confirmed", "started"]);
   assert.equal(start.length, 1);
   assert.ok(next.every((e) => e.type in HISTORY_LABEL));
+});
+
+// --- Regression tests for docs/research/06 (F1 to F15) as corrected by 09 -----
+
+const REASSURING = /没有高过|没有超过上限|没有重叠|没有要特别带去问|没有要问的|暂时没有|可以放心/;
+const withIngredient = (id: string, key: string, nameZh: string, value: number, confirmed = false, unit: "mg" | "mcg" = "mg"): Supplement => ({
+  ...get(id),
+  backLabelRead: confirmed,
+  facts: confirmed ? { ...get(id).facts, servingUnits: known(get(id).facts.servingUnits.value ?? 1) } : get(id).facts,
+  ingredients: [{ key, nameZh, unit, perServing: confirmed ? known(value) : { value, status: "unverified", source: { kind: "front-label" } } }],
+});
+
+test("F1: the 5 g EPA plus DHA figure is an assessed intake, never a limit, and total omega-3 is never compared", () => {
+  assert.ok(!UPPER_LIMITS.some((l) => /omega|epa|dha/i.test(l.key)), "no omega entry among the upper limits");
+  for (const x of ASSESSED_INTAKES) {
+    assert.equal(x.limit, null);
+    assert.deepEqual(x.keys, ["epa", "dha"]);
+  }
+  // Only total omega-3 on the label: nothing to compare with.
+  const totalOnly: Supplement = { ...get("omega"), ingredients: get("omega").ingredients.filter((i) => i.key === "omega3") };
+  for (const amount of [2, 8, 20]) {
+    const rows = ingredientTotals([asItem(totalOnly, { amount })], [totalOnly]).filter((t) => t.compare !== "not-read");
+    assert.deepEqual(rows.map((t) => [t.key, t.compare]), [["omega3", "cannot-compare"]]);
+  }
+  // With EPA and DHA read: one combined row, compared with nothing below the assessed range.
+  const texts: string[] = [];
+  for (const amount of [1, 2, 4, 8, 10, 12, 40]) {
+    const rows = ingredientTotals([asItem(get("omega"), { amount })], SUPPLEMENTS).filter((t) => /omega|epa|dha/.test(t.key));
+    assert.deepEqual(rows.map((t) => t.key), ["omega3", "epa-dha"]);
+    const both = rows[1];
+    assert.equal(both.known, (1100 * amount) / 2);
+    assert.equal(both.limit, null);
+    assert.equal(both.status, "unverified");
+    assert.equal(both.compare, both.known > 5000 ? "above-assessed-range" : "no-limit-established");
+    assert.equal(both.attention, both.known > 2000);
+    // 5 g is only mentioned once the sum is beyond it: below it, the figure would read as headroom.
+    assert.equal(/5 克/.test(both.text), both.known > 5000, both.text);
+    texts.push(...rows.map((t) => t.text));
+  }
+  for (const text of texts) {
+    // 上限 may only appear in the sentence that says the figure is not one.
+    for (const sentence of text.split(/[。；]/)) if (sentence.includes("上限")) assert.match(sentence, /不是上限/, text);
+    assert.ok(!REASSURING.test(text), text);
+  }
+});
+
+test("F2: a total above a published value is returned and shown even when one product causes it, and even unverified", () => {
+  const mg = get("magnesium");
+  const rows = ingredientTotals([asItem(mg, { amount: 6 })], [mg]).filter(worthShowing);
+  const row = rows.find((t) => t.key === "magnesium")!;
+  assert.ok(row, "the row is in the list both screens render");
+  assert.equal(row.shared, false);
+  assert.equal(row.compare, "above-limit");
+  assert.equal(row.known, 500);
+  assert.equal(row.status, "unverified");
+  assert.match(row.text, /还没对过瓶身/);
+  assert.match(row.text, /已经高过这几个数字/);
+  assert.match(row.text, /问问药师/);
+  // The same row reaches the plan's unresolved list.
+  assert.ok(planDay([asItem(mg, { amount: 6 })], base, { profiles: [mg] }).unresolved.some((i) => i.kind === "overlap-above-limit"));
+  // Fish oil at 8 soft gels: shown, as a question for a doctor.
+  const omega = ingredientTotals([asItem(get("omega"), { amount: 8 })], SUPPLEMENTS).filter(worthShowing).find((t) => t.key === "epa-dha")!;
+  assert.match(omega.text, /房颤/);
+  assert.match(omega.text, /问医生/);
+});
+
+test("F3: an unread label gets its own row, and an empty ingredient list never reads as nothing there", () => {
+  const items = SUPPLEMENTS.map((s) => asItem(s));
+  const rows = ingredientTotals(items, SUPPLEMENTS);
+  const unread = rows.find((t) => t.key === "label:not-read")!;
+  assert.equal(unread.compare, "not-read");
+  assert.deepEqual(unread.parts.map((p) => p.id), ["multivitamin", "omega", "magnesium", "theanine"]);
+  assert.match(unread.text, /「复合维生素」.*背面成分表都还没读，下面的对照不包括没读到的成分/);
+  const empty = rows.find((t) => t.key === "label:empty:biosil")!;
+  assert.match(empty.text, /「BioSil 胶原」还没读到任何成分，所以什么都没对照/);
+  // Both are in what the screens list, for the whole routine and for each product alone.
+  assert.ok(worthShowing(unread) && worthShowing(empty));
+  for (const s of SUPPLEMENTS) {
+    assert.ok(!s.backLabelRead);
+    const own = ingredientTotals([asItem(s)], [s]).filter(worthShowing).filter((t) => t.compare === "not-read");
+    assert.equal(own.length, 1, s.id);
+    assert.ok(own[0].parts.some((p) => p.id === s.id));
+  }
+  for (const t of rows) assert.ok(!REASSURING.test(t.text), t.text);
+  // A label that was read leaves no such row.
+  const read: Supplement = { ...get("theanine"), backLabelRead: true };
+  assert.ok(!ingredientTotals([asItem(read)], [read]).some((t) => t.compare === "not-read"));
+});
+
+test("F4: unverified, partial or food-inclusive numbers never produce a below statement", () => {
+  // Every limit whose values count food: no row can be "not-above-limit", confirmed or not.
+  for (const l of UPPER_LIMITS.filter((x) => x.values.some((v) => v.scope !== "supplemental"))) {
+    for (const confirmed of [false, true]) {
+      const p = withIngredient("theanine", l.key, l.nameZh, 1, confirmed, l.unit);
+      const row = ingredientTotals([asItem(p)], [p]).find((t) => t.key === l.key)!;
+      assert.notEqual(row.compare, "not-above-limit", l.key);
+      assert.equal(row.compare, "cannot-conclude", l.key);
+      assert.match(row.text, /不能当作没超过/, l.key);
+      assert.ok(!REASSURING.test(row.text), row.text);
+    }
+  }
+  // B6 50 mg, confirmed: above the European value, below the US one, and food is not counted.
+  const b6 = withIngredient("theanine", "vitamin-b6", "维生素 B6", 50, true);
+  const row = ingredientTotals([asItem(b6)], [b6]).find((t) => t.key === "vitamin-b6")!;
+  assert.equal(row.compare, "above-limit");
+  assert.match(row.text, /高过欧洲的 12 毫克，没到美国的 100 毫克/);
+  assert.match(row.text, /食物里的还没算/);
+  // A table whose only value counts supplements: a below statement needs complete AND confirmed amounts.
+  const only: UpperLimit[] = [{ ...UPPER_LIMITS[0], values: [UPPER_LIMITS[0].values[0]] }];
+  const mgRead = get("magnesium");
+  const mgChecked = withIngredient("magnesium", "magnesium", "镁", 250, true);
+  assert.equal(ingredientTotals([asItem(mgRead)], [mgRead], only).find((t) => t.key === "magnesium")!.compare, "cannot-conclude");
+  const below = ingredientTotals([asItem(mgChecked)], [mgChecked], only).find((t) => t.key === "magnesium")!;
+  assert.equal(below.compare, "not-above-limit");
+  assert.match(below.text, /这只是对照数字，不代表适合你/);
+  // Any part unverified, any amount: the text never contains the reassuring sentence.
+  for (const amount of [1, 2, 3, 4, 6, 9]) {
+    for (const t of ingredientTotals(SUPPLEMENTS.map((s) => asItem(s, s.id === "magnesium" ? { amount } : {})), SUPPLEMENTS)) {
+      assert.ok(!REASSURING.test(t.text), t.text);
+    }
+  }
+});
+
+test("F6 and F7: where authorities differ each one is named with its scope, and the population is stated", () => {
+  const b6 = withIngredient("theanine", "vitamin-b6", "维生素 B6", 20, true);
+  const row = ingredientTotals([asItem(b6)], [b6]).find((t) => t.key === "vitamin-b6")!;
+  assert.notEqual(row.compare, "not-above-limit");
+  assert.equal(row.compare, "above-limit");
+  assert.deepEqual(row.exceeded.map((v) => v.place), ["欧洲"]);
+  assert.match(row.text, /美国国家科学院（2019 年表，预印稿）100 毫克/);
+  assert.match(row.text, /欧洲 EFSA（2023）12 毫克/);
+  assert.ok(!/的上限是|成人上限/.test(row.text), "no single value is called the limit");
+  // Magnesium at the labelled serving: exactly the European value. Both are named, with what each counts.
+  const mg = ingredientTotals([asItem(get("magnesium"))], SUPPLEMENTS).find((t) => t.key === "magnesium")!;
+  assert.equal(mg.compare, "at-limit");
+  assert.match(mg.text, /350 毫克，只算补充剂和药里的镁/);
+  assert.match(mg.text, /250 毫克，算补充剂、水和加进食物里的镁；甘氨酸镁算不算，那份表没写明/);
+  assert.match(mg.text, /正好到了欧洲的 250 毫克，没到美国的 350 毫克/);
+  // Every sentence that compares with a published value carries the population caveat.
+  const all = [row, mg, ...ingredientTotals([asItem(get("magnesium"), { amount: 6 })], SUPPLEMENTS), ...ingredientTotals([asItem(get("magnesium"), { amount: 1 })], [get("magnesium")])];
+  for (const t of all.filter((x) => ["above-limit", "at-limit", "cannot-conclude", "not-above-limit"].includes(x.compare))) {
+    assert.ok(t.text.includes(POPULATION_NOTE), t.text);
+  }
+  assert.match(POPULATION_NOTE, /怀孕、哺乳、不满 19 岁或肾功能不好/);
+});
+
+test("F14: a sum equal to a published value is said as equal", () => {
+  const p = withIngredient("magnesium", "magnesium", "镁", 350, true);
+  const row = ingredientTotals([asItem(p)], [p]).find((t) => t.key === "magnesium")!;
+  assert.equal(row.compare, "above-limit");
+  assert.match(row.text, /高过欧洲的 250 毫克，正好到了美国的 350 毫克/);
+  assert.ok(!REASSURING.test(row.text));
+});
+
+test("F5: a product with no questions on file says nobody checked it, whatever the answers", () => {
+  const biosil = get("biosil");
+  assert.equal(biosil.questions.length, 0);
+  const tri = [null, "no", "yes", "unsure"] as const;
+  for (const meds of tri) for (const thinner of tri) for (const bp of tri) {
+    const check = applicableQuestions([biosil], { ...base, meds, thinner, bp });
+    assert.equal(check.checked, false);
+    assert.deepEqual(check.notResearched, ["biosil"]);
+    assert.match(check.note, /没有人查过/);
+    assert.ok(!REASSURING.test(check.note) && !/都可能和你有关/.test(check.note), check.note);
+    // In the whole routine it is named too.
+    const whole = applicableQuestions(SUPPLEMENTS, { ...base, meds, thinner, bp });
+    assert.equal(whole.checked, false);
+    assert.match(whole.note, /「BioSil 胶原」和药物的关系还没有人查过/);
+    assert.ok(!REASSURING.test(whole.note), whole.note);
+  }
+});
+
+test("F13: a question whose source page was not read says so and quotes nothing from it", () => {
+  for (const s of SUPPLEMENTS) for (const q of s.questions) {
+    assert.equal(q.sourceRead, READ_QUESTION_URLS.includes(q.url), q.id);
+    if (!q.sourceRead) assert.ok(!/提到|写的是/.test(q.text), `${q.id} quotes an unread page`);
+  }
+  assert.ok(SUPPLEMENTS.flatMap((s) => s.questions).filter((q) => q.url.includes("ods.od.nih.gov")).every((q) => !q.sourceRead));
+});
+
+test("everything read on the NIH DSLD transcription stays unverified", () => {
+  const dsld = SUPPLEMENTS.flatMap((s) => s.ingredients).filter((i) => i.perServing.source.url?.includes("dsld"));
+  assert.deepEqual(dsld.map((i) => i.key), ["epa", "dha"]);
+  for (const i of dsld) {
+    assert.equal(i.perServing.status, "unverified");
+    assert.match(i.perServing.source.url ?? "", /label\/321716$/);
+  }
 });

@@ -78,7 +78,7 @@ export function Routine({ s }: { s: State }) {
               </li>
             ))}
           </ul>
-        ) : s.meds !== null ? <Note>按你填的情况，暂时没有要问药师的事。</Note> : null}
+        ) : s.meds !== null ? <Note>按你填的情况，没对上已经写下的提醒。自己买的药、还没人查过的那几样，不在其中。</Note> : null}
         {unverified.length > 0 ? <div className="mt-2"><Note tone="blush">{unverified.length} 样的用量还没对过瓶身。核对之前，它们不算正式的服用说明。</Note></div> : null}
         <p className="mt-3 text-[14px] text-muted">没有查到冲突，不等于一定安全。拿不准就问医生或药师。</p>
       </section>
@@ -166,7 +166,7 @@ export function Card({ s }: { s: State }) {
       ) : null}
 
       <div className="mt-4">
-        <Fold title="为什么排在这个时候" open hint={entry ? <Tag tone={entry.kind === "must" ? "lilac" : "outline"}>{entry.kind === "must" ? "说明要求" : "可以调"}</Tag> : null}>
+        <Fold title="为什么排在这个时候" open hint={entry ? <Tag tone={entry.kind === "must" ? "lilac" : "outline"}>{entry.kind === "must" ? "商品页面写的" : "可以调"}</Tag> : null}>
           <p>{entry?.reason}</p>
           {x.perDay === 1 && allowed.length > 1 ? (
             <div className="mt-3">
@@ -186,7 +186,7 @@ export function Card({ s }: { s: State }) {
           {!checked ? <p className="mb-2 text-blush-ink">你跳过了吃药的问题，所以这里列的是通用提醒。</p> : null}
           {flags.length > 0 ? (
             <ul className="space-y-3">{flags.map((f, i) => <li key={i}>{f.text} <a href={f.url} target="_blank" rel="noreferrer" className="text-lilac underline">{f.source}</a></li>)}</ul>
-          ) : <p>按你填的情况，暂时没有。</p>}
+          ) : <p>按你填的情况，没对上已经写下的提醒。这一样要是还没人查过，就带着瓶子问药师。</p>}
           <p className="mt-2 text-[15px] text-muted">没有查到，不等于一定安全。</p>
         </Fold>
         <Fold title="这一瓶能吃多久">
@@ -194,7 +194,7 @@ export function Card({ s }: { s: State }) {
         </Fold>
         <Fold title="吃了多久了？" hint={<span className="text-[15px]">{it.since || "还没填"}</span>}>
           <div className="flex flex-wrap gap-2">{SINCE.map((v) => <Chip key={v} selected={it.since === v} onClick={() => updateItem(x.id, { since: v })}>{v}</Chip>)}</div>
-          {it.since === "半年以上" ? <p className="mt-3 text-[15px] text-muted">吃了挺久了。下次看医生时，可以顺便问问还要不要继续。</p> : null}
+          {it.since === "半年以上" ? <p className="mt-3 text-[15px] text-muted">吃了有一阵子了。下次看医生或去药房时，可以顺口问一句：按我现在的情况，这个还合适吗？（“半年”是这个应用自己选的提醒时机，不是医学建议。）</p> : null}
         </Fold>
       </div>
     </Screen>

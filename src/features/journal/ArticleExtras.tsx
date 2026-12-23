@@ -3,7 +3,7 @@
 import { StatusMark } from "@/components/ui";
 import { answers, dayOf, included, itemOf } from "@/lib/day";
 import { isActive, unchecked } from "@/lib/profile";
-import { applicableQuestions, ingredientTotals, type QuestionWhy } from "@/lib/schedule";
+import { applicableQuestions, ingredientTotals, worthShowing, type QuestionWhy } from "@/lib/schedule";
 import { byId } from "@/lib/supplements";
 import type { State } from "@/lib/store";
 import { CONTINUE } from "./content";
@@ -27,7 +27,7 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
             </p>
             <p className="mt-1 leading-[1.75]">{e.reason}</p>
             <p className="mt-1 text-ink-soft">
-              {e.kind === "must" ? "这一条跟着说明走，不是随手排的。" : "这一条只是图方便，可以挪。"}
+              {e.kind === "must" ? "这一条跟着商品页面写的吃法，不是瓶身上核对过的要求。" : "这一条只是图方便，可以挪。"}
               {s.items[id].verified ? null : <> <StatusMark status="unverified">说明还没对过瓶身</StatusMark></>}
             </p>
           </div>
@@ -40,16 +40,16 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
 
 export function Overlaps({ s, id }: { s: State; id: string }) {
   const current = included(s).filter((x) => (s.profile.lifecycle[x.id] ?? "active") !== "archived" || x.id === id);
-  const totals = ingredientTotals(current.map((x) => itemOf(s, x)), current).filter((t) => t.shared && t.parts.some((p) => p.id === id));
+  const totals = ingredientTotals(current.map((x) => itemOf(s, x)), current).filter((t) => worthShowing(t) && t.parts.some((p) => p.id === id));
   return (
-    <Block title="重叠的成分">
+    <Block title="成分对照">
       {totals.length === 0 ? (
-        <p className="mt-[14px] leading-[1.75] text-ink-soft">读到的成分里，它和别的几样没有重叠。背面标签没读全的时候，没读到不等于没有。</p>
+        <p className="mt-[14px] leading-[1.75] text-ink-soft">读到的成分里，没有和别的几样重复的，也没有要对照的数字。没读到的成分不在其中，没读到不等于没有。</p>
       ) : null}
       {totals.map((t) => (
         <div key={t.key} className="mt-[18px]">
           <h3 className="font-display text-lede font-black">{t.nameZh}</h3>
-          <p className="text-ink-soft">也在：{t.parts.filter((p) => p.id !== id).map((p) => s.items[p.id]?.name ?? p.id).join("、")}</p>
+          {t.shared ? <p className="text-ink-soft">也在：{t.parts.filter((p) => p.id !== id).map((p) => s.items[p.id]?.name ?? p.id).join("、")}</p> : null}
           <p className="mt-1 leading-[1.75]">{t.text} <StatusMark status={t.status} /></p>
           {t.limit ? <Source source={{ name: t.limit.source, url: t.limit.url }} unverified={!t.limit.verified} /> : null}
         </div>
@@ -78,7 +78,7 @@ export function Questions({ s, id }: { s: State; id: string }) {
           <p className="type-kicker text-ink-soft">如果{q.condition}</p>
           <p className="mt-1 font-display text-lede leading-[1.6] font-black">{q.text}</p>
           <p className="mt-1 text-ink-soft">{WHY[q.why]}。{q.status === "confirmed" ? null : <StatusMark status={q.status}>成分还没对过瓶身</StatusMark>}</p>
-          <Source source={{ name: q.source, url: q.url }} />
+          <Source source={{ name: q.source, url: q.url }} unverified={!q.sourceRead} />
         </div>
       ))}
       {gaps.length ? (

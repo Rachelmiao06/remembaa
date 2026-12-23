@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { REVIEW_CLOSING, followUps, needsReview, reviewRoutine, reviewText, type ReviewInput } from "./review.ts";
 import { SAMPLE_PLANS, contextEntry, type PersonalContext } from "./plan.ts";
-import { SUPPLEMENTS, type Supplement } from "./supplements.ts";
+import { SUPPLEMENTS, type Fact, type Supplement } from "./supplements.ts";
 import { buildDay, type Answers, type Item } from "./schedule.ts";
 
 const TODAY = "2026-12-22";
@@ -56,34 +56,64 @@ test("no score anywhere: no such field, and no number that sums up the routine",
   }
 });
 
-test("cumulative intake counts confirmed amounts only; unverified ones are listed as not counted", () => {
+const known = <T,>(value: T): Fact<T> => ({ value, status: "confirmed", source: { kind: "back-label" } });
+/** Magnesium with its label amount and serving size checked against the bottle. */
+const checkedMagnesium: Supplement = {
+  ...only("magnesium")[0],
+  facts: { ...only("magnesium")[0].facts, servingUnits: known(3) },
+  ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", perServing: known(250) }],
+};
+const REASSURING = /没有高过|没有超过上限|没有重叠|没有要特别带去问|没有要问的|可以放心/;
+
+test("cumulative intake counts confirmed amounts only; an unverified number can raise a question but never a below statement", () => {
   const none = reviewRoutine(input());
   const mg = none.intake.find((i) => i.key === "magnesium")!;
   assert.equal(mg.confirmedTotal, null);
-  assert.equal(mg.compare, "not-compared");
   assert.deepEqual(mg.notCounted.map((n) => [n.supplementId, n.why, n.daily]), [["multivitamin", "amount-not-read", null], ["magnesium", "not-confirmed", 250]]);
-  assert.match(mg.text, /不加总/);
+  // 250 mg read, not checked: it already equals one published value, so the question is raised, worded as unverified.
+  assert.equal(mg.compare, "at-limit");
+  assert.match(mg.text, /还没对过瓶身/);
+  assert.match(mg.text, /问问药师/);
   for (const row of none.intake) assert.equal(row.confirmedTotal, null, row.key);
+  assert.ok(!none.intake.some((r) => r.key.startsWith("label:")), "not-read rows belong to `missing`");
 
-  const some = reviewRoutine(input({ items: SUPPLEMENTS.map((s) => item(s, s.id === "magnesium")) }));
-  const mg2 = some.intake.find((i) => i.key === "magnesium")!;
-  assert.equal(mg2.confirmedTotal, 250);
-  assert.deepEqual(mg2.countedFrom, ["magnesium"]);
-  assert.equal(mg2.complete, false);
-  assert.equal(mg2.compare, "not-compared", "an incomplete sum is never compared as if it were whole");
-  assert.match(mg2.text, /不完整/);
-  assert.equal(some.intake.find((i) => i.key === "omega3")!.confirmedTotal, null);
+  // Review 09: the tick on the card is about the capsule count. It does not confirm the milligrams.
+  const ticked = reviewRoutine(input({ items: SUPPLEMENTS.map((s) => item(s, true)) }));
+  for (const row of ticked.intake) assert.equal(row.confirmedTotal, null, row.key);
 
-  const alone = reviewRoutine(input({ items: [item(only("magnesium")[0], true)] }));
-  const mg3 = alone.intake.find((i) => i.key === "magnesium")!;
-  assert.equal(mg3.compare, "not-above-limit");
-  assert.match(mg3.text, /这只是对照数字，不代表适合你/);
-
-  const tripled: Item = { ...item(only("magnesium")[0], true), amount: 6 };
-  const high = reviewRoutine(input({ items: [tripled] })).intake[0];
-  assert.equal(high.confirmedTotal, 500);
+  // Review 09: an unverified total above the published values is NOT hidden.
+  const six: Item = { ...item(only("magnesium")[0]), amount: 6 };
+  const high = reviewRoutine(input({ items: [six] })).intake.find((i) => i.key === "magnesium")!;
+  assert.equal(high.confirmedTotal, null);
   assert.equal(high.compare, "above-limit");
+  assert.match(high.text, /每天 500 毫克（还没对过瓶身）/);
   assert.match(high.text, /问问药师/);
+
+  // One capsule, unverified: below both values, so nothing is concluded.
+  const low = reviewRoutine(input({ items: [{ ...item(only("magnesium")[0]), amount: 1 }] })).intake.find((i) => i.key === "magnesium")!;
+  assert.equal(low.compare, "not-compared");
+  assert.match(low.text, /不加总/);
+
+  // Confirmed amount with the multivitamin's amount unread: incomplete, never compared as if whole.
+  const profiles = SUPPLEMENTS.map((s) => (s.id === "magnesium" ? { ...checkedMagnesium, ingredients: [{ ...checkedMagnesium.ingredients[0], perServing: known(249) }] } : s));
+  const some = reviewRoutine(input({ profiles })).intake.find((i) => i.key === "magnesium")!;
+  assert.equal(some.confirmedTotal, 249);
+  assert.deepEqual(some.countedFrom, ["magnesium"]);
+  assert.equal(some.complete, false);
+  assert.equal(some.compare, "not-compared", "an incomplete sum is never compared as if it were whole");
+  assert.match(some.text, /不完整/);
+
+  // Confirmed and complete, but the European value counts water and fortified food: still no below statement.
+  const alone = reviewRoutine(input({ items: [{ ...item(checkedMagnesium), amount: 1 }], profiles: [checkedMagnesium] })).intake.find((i) => i.key === "magnesium")!;
+  assert.ok(Math.abs((alone.confirmedTotal ?? 0) - 250 / 3) < 1e-9);
+  assert.equal(alone.compare, "not-compared");
+  assert.match(alone.text, /不能当作没超过/);
+  assert.match(alone.text, /这只是对照数字，不代表适合你/);
+
+  // No review this module can produce contains a reassuring sentence about limits.
+  for (const r of [none, ticked, reviewRoutine(input({ items: [six] })), reviewRoutine(input({ items: [item(checkedMagnesium)], profiles: [checkedMagnesium] }))]) {
+    for (const text of reviewText(r)) assert.ok(!REASSURING.test(text), text);
+  }
 });
 
 test("upper limits carry their verified flag and source; a missing limit reads as not compared", () => {
@@ -115,18 +145,24 @@ test("missing: unverified, unanswered and unknown are all named; an empty check 
   const r = reviewRoutine(input());
   const all = r.missing.map((m) => m.text).join("\n");
   assert.match(all, /「鱼油」的数量和吃法还没对着瓶子核对/);
+  assert.match(all, /「鱼油」读到的成分含量还没对着瓶子核对/);
+  assert.match(all, /不能说明“没超过”/);
+  assert.match(all, /怀孕、哺乳、不满 19 岁、肾功能不好的情况没有对照/);
   assert.match(all, /「复合维生素」的背面标签还没读/);
   assert.match(all, /「BioSil 胶原」没有写下任何和药物有关的提醒。原因是还没有人查过/);
   assert.match(all, /和药物能不能一起吃，还没有检查/);
   assert.match(all, /「复合维生素」里的镁含量还没读到/);
-  assert.match(all, /茶氨酸没有可以对照的上限/);
+  assert.match(all, /茶氨酸没有可以对照的上限数字/);
   assert.match(all, /近况.*没有填/);
   assert.equal(r.interactions.checked, false);
-  assert.equal(r.interactions.questions.length, 5);
+  assert.equal(r.interactions.questions.length, 6);
 
+  // "No prescription medicines" does not empty the list: self-bought medicines were not asked about, and BioSil was never researched.
   const noMeds = reviewRoutine(input({ answers: { ...ANSWERS, meds: "no" } }));
-  assert.equal(noMeds.interactions.questions.length, 0);
-  assert.match(noMeds.interactions.note, /不等于一起吃没问题/);
+  assert.deepEqual(noMeds.interactions.questions.map((q) => q.id), ["magnesium-otc", "theanine-meds"]);
+  assert.equal(noMeds.interactions.checked, false);
+  assert.match(noMeds.interactions.note, /自己买的药/);
+  assert.match(noMeds.interactions.note, /没有人查过/);
   assert.ok(noMeds.missing.length > 0);
 });
 
@@ -164,6 +200,8 @@ test("follow-ups: only for supplements present, each ending with a doctor or pha
 
   const meds = followUps({ newMedication: contextEntry({ text: "左甲状腺素" }, TODAY) }, only("theanine", "biosil"));
   assert.deepEqual(meds[0].questionIds, ["theanine-bp", "theanine-meds"]);
+  // F11: the theanine line reports MedlinePlus's own caution.
+  assert.match(followUps(pregnant, only("theanine"))[0].text, /稳妥起见先不用.*请先问医生或药师/);
 
   const all = followUps(FULL_CONTEXT, SUPPLEMENTS);
   const present = new Set(SUPPLEMENTS.map((s) => s.id));

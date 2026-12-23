@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  MAX_PRECAUTIONS, SAFETY_CHECKED_ON, SAFETY_IDS, SAFETY_NOT_WRITTEN, SAFETY_QUESTION, SAFETY_QUESTION_IDS, allSafetyText,
+  SAFETY_CHECKED_ON, SAFETY_IDS, SAFETY_NOT_WRITTEN, SAFETY_QUESTION, SAFETY_QUESTION_IDS, allSafetyText,
   immediatePrecautions, safetyFor, type MedicineAnswers,
 } from "./safety.ts";
 import { contextEntry, type PersonalContext } from "./plan.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
-import { UPPER_LIMITS } from "./schedule.ts";
+import { ASSESSED_INTAKES, UPPER_LIMITS } from "./schedule.ts";
 import { allLiteracyText } from "./literacy.ts";
 
 const TODAY = "2026-12-22";
@@ -45,11 +45,11 @@ test("every answer has a kind, a real source, a status, the check date, and one 
       const sentences = a.text.split("。").filter((s) => s.trim().length > 0).length;
       assert.ok(sentences >= 1 && sentences <= 3, `${where}: ${sentences} sentences`);
       // A page that would not open, or a label nobody read, can never count as read.
-      const notRead = a.source.url.startsWith("docs/") || a.source.name.includes("没能打开") || a.source.name.includes("还没读") || a.source.url.includes("ods.od.nih.gov");
+      const notRead = a.source.url.startsWith("docs/") || a.source.name.includes("没能打开") || a.source.name.includes("还没读") || a.source.name.includes("只读了摘要") || a.source.url.includes("ods.od.nih.gov");
       if (notRead) {
         assert.equal(a.status, "unverified", where);
         assert.equal(a.kind, "uncertain", where);
-        assert.match(a.text, /不知道|没有读到|没能打开|没读|没有人查过|不完整|没有具体|没有专门/, `${where}: must say what is not known`);
+        assert.match(a.text, /不知道|没有读到|没能打开|没读|没有人查过|不完整|没有具体|没有专门|只读了摘要/, `${where}: must say what is not known`);
       } else {
         assert.equal(a.status, "source-read", where);
       }
@@ -68,7 +68,7 @@ test("interactions point to pharmacist questions and totals by id, and do not re
       for (const qid of a.questionIds ?? []) assert.ok(ids.includes(qid), `${s.id}: ${qid}`);
       for (const key of a.overlapKeys ?? []) {
         assert.ok(s.ingredients.some((i) => i.key === key), `${s.id}: ${key}`);
-        assert.ok(UPPER_LIMITS.some((l) => l.key === key), `${s.id}: ${key} has a limit entry`);
+        assert.ok(UPPER_LIMITS.some((l) => l.key === key) || ASSESSED_INTAKES.some((x) => x.keys.includes(key)), `${s.id}: ${key} has an entry`);
       }
       for (const q of s.questions) assert.ok(!a.text.includes(q.text), `${s.id}/${a.id} restates ${q.id}`);
       assert.ok(!literacy.has(a.text), `${s.id}/${a.id} copies literacy.ts`);
@@ -94,8 +94,13 @@ test("reproductive answers always send pregnancy and breastfeeding to a clinicia
   }
 });
 
-test("immediate precautions: none without a reason, at most two, each with a source", () => {
-  for (const id of IDS) assert.deepEqual(immediatePrecautions(id, {}, NO_MEDS, TODAY), [], id);
+test("immediate precautions: none without a reason, never truncated, each with a source", () => {
+  // "No prescription medicines" leaves only the questions that can concern self-bought medicines.
+  for (const id of IDS) {
+    const otc = SUPPLEMENTS.find((s) => s.id === id)!.questions.filter((q) => q.otc).map((q) => q.id);
+    assert.deepEqual(immediatePrecautions(id, {}, NO_MEDS, TODAY).map((p) => p.questionId), otc, id);
+  }
+  assert.deepEqual(immediatePrecautions("omega", {}, NO_MEDS, TODAY), []);
   assert.deepEqual(immediatePrecautions("not-a-supplement", { pregnancy: contextEntry({}, TODAY) }, NO_MEDS, TODAY), []);
 
   const surgery: PersonalContext = { upcomingSurgery: contextEntry({ date: "2027-01-15" }, TODAY) };
@@ -114,7 +119,8 @@ test("immediate precautions: none without a reason, at most two, each with a sou
   const yes: MedicineAnswers = { meds: "yes", thinner: "yes", bp: "yes" };
   for (const id of IDS) {
     const lines = immediatePrecautions(id, everything, yes, TODAY);
-    assert.ok(lines.length >= 1 && lines.length <= MAX_PRECAUTIONS, id);
+    // surgery + pregnancy + new medication + every pharmacist question of the product: nothing is cut.
+    assert.equal(lines.length, 3 + SUPPLEMENTS.find((s) => s.id === id)!.questions.length, id);
     for (const p of lines) {
       assert.equal(p.supplementId, id);
       assert.ok(p.source.name.length > 0 && p.source.url.length > 0);
@@ -126,12 +132,45 @@ test("immediate precautions: none without a reason, at most two, each with a sou
   const thinner = immediatePrecautions("omega", {}, { meds: "yes", thinner: "yes", bp: "no" }, TODAY);
   assert.equal(thinner[0].questionId, "omega-thinner");
   assert.equal(thinner[0].status, "unverified");
-  assert.deepEqual(immediatePrecautions("omega", {}, { meds: "yes", thinner: "unsure", bp: "no" }, TODAY), []);
+  // F7: "unsure" and a blank follow-up are shown too; a clear "no" is not.
+  assert.deepEqual(immediatePrecautions("omega", {}, { meds: "yes", thinner: "unsure", bp: "no" }, TODAY).map((p) => p.questionId), ["omega-thinner"]);
+  assert.deepEqual(immediatePrecautions("omega", {}, { meds: "yes", thinner: null, bp: "no" }, TODAY).map((p) => p.questionId), ["omega-thinner"]);
+  assert.deepEqual(immediatePrecautions("omega", {}, { meds: null, thinner: null, bp: null }, TODAY).map((p) => p.questionId), ["omega-thinner"]);
+  assert.deepEqual(immediatePrecautions("omega", {}, { meds: "yes", thinner: "no", bp: "no" }, TODAY), []);
+  // F7: surgery and pregnancy together no longer hide a "yes" on anticoagulants.
+  const three = immediatePrecautions("omega", { upcomingSurgery: contextEntry({}, TODAY), pregnancy: contextEntry({}, TODAY) }, yes, TODAY);
+  assert.deepEqual(three.map((p) => p.because), ["surgery", "pregnancy", "medicine-answer"]);
+  assert.equal(three[2].questionId, "omega-thinner");
+});
+
+test("F11: theanine in pregnancy and breastfeeding reports what MedlinePlus says, and sends the decision to a doctor", () => {
+  const sheet = safetyFor("theanine")!;
+  assert.match(sheet.answers.find((a) => a.id === "reproductive")!.text, /稳妥起见先不用/);
+  for (const ctx of [{ pregnancy: contextEntry({}, TODAY) }, { planningPregnancy: contextEntry({}, TODAY) }, { breastfeeding: contextEntry({}, TODAY) }] as PersonalContext[]) {
+    const line = immediatePrecautions("theanine", ctx, { meds: "yes", thinner: "no", bp: "no" }, TODAY)[0];
+    assert.match(line.text, /^MedlinePlus 写的是/);
+    assert.match(line.text, /先不用/);
+    assert.match(line.text, /请先问医生/);
+  }
+});
+
+test("F9: the fish-oil sheet and article carry the atrial-fibrillation note with its dose and population, as a question for a doctor", () => {
+  const af = safetyFor("omega")!.answers.find((a) => a.text.includes("房颤"))!;
+  assert.equal(af.status, "unverified", "only abstracts were read");
+  for (const text of [af.text, allLiteracyText().find((t) => t.includes("房颤"))!]) {
+    assert.match(text, /每天 2 到 4 克/);
+    assert.match(text, /本来就有心脏病或风险高/);
+    assert.match(text, /每天 1 克左右、没有心脏病的人里，一项大型试验没有看到明显差别/);
+    assert.match(text, /只读了摘要/);
+    assert.match(text, /问医生。$/);
+  }
+  // No omega sentence calls anything a limit.
+  for (const a of safetyFor("omega")!.answers) assert.ok(!a.text.includes("上限"), a.text);
 });
 
 test("menstrual status alone never produces a precaution", () => {
   const ctx: PersonalContext = { menstruation: contextEntry({ note: "来了", significantChange: true }, TODAY) };
-  for (const id of IDS) assert.deepEqual(immediatePrecautions(id, ctx, NO_MEDS, TODAY), []);
+  for (const id of IDS) assert.deepEqual(immediatePrecautions(id, ctx, NO_MEDS, TODAY).filter((p) => p.because !== "medicine-answer"), []);
 });
 
 test("safety wording: no forbidden phrase, and nothing reads as safe", () => {

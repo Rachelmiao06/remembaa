@@ -4,7 +4,7 @@
 // - Eight fixed questions per supplement, each answered in one to three short sentences.
 // - Every answer has a kind, a source, a status and the day it was checked.
 //   "source-read": the page was opened and read on 2026-12-22. "unverified": the page would not open,
-//   or the fact depends on a label nobody read. An unverified answer says what is not known.
+//   only an abstract was read, or the fact depends on a label nobody read. An unverified answer says what is not known.
 // - Interactions point to pharmacist questions (supplements.ts) and totals (schedule.ts) by id.
 // - It describes what sources say about people in general. It never says what this person should do
 //   with their supplement, never says anything is safe, and never turns "not found" into "fine".
@@ -85,6 +85,8 @@ export const SAFETY_SOURCES = {
   odsMagnesium: { name: "NIH 镁说明（没能打开）", url: REF.magnesium },
   odsOmega3: { name: "NIH Omega-3 说明（没能打开）", url: REF.omega3 },
   silicon: { name: "关于硅的权威原文（没能打开）", url: "https://nap.nationalacademies.org/catalog/10026" },
+  // Abstract only (Gencer et al., Circulation 2021; VITAL Rhythm, JAMA 2021). Full text was not readable.
+  afTrials: { name: "鱼油与房颤的试验汇总（只读了摘要）", url: "https://pubmed.ncbi.nlm.nih.gov/34612056/" },
 } as const satisfies Record<string, LiteracySource>;
 
 const S = SAFETY_SOURCES;
@@ -108,15 +110,15 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "side-effects": unverified(S.backLabel, "按标签吃时会有哪些不舒服，读过的来源没有具体列出来。这一瓶的背面标签还没读，瓶身自己的提醒也还不知道。"),
     "long-term": read("evidence", S.mpVitamins, "MedlinePlus 写的是：维生素 A、D、E、K 是脂溶性的，会存在身体里，长期大量吃可能积累起来带来不良影响。这一瓶里这几样各有多少，背面标签还没读。"),
     who: read("evidence", S.nccihVitamins, "NCCIH 提到：吸烟或吸过烟的人，要留意维生素 A 含量高的产品；含铁的补充剂要放在孩子拿不到的地方。这一瓶有没有这些成分，读了背面标签才能确认。"),
-    interactions: read("evidence", S.nccihVitamins, "NCCIH 写的是：营养素不超过每日参考值的复合维生素，一般不和药物互相影响，含维生素 K 的是例外。那一条在「带去问药师」里；和甘氨酸镁重叠的镁，在「重叠成分」里对照。", { questionIds: ["multivitamin-thinner"], overlapKeys: ["magnesium"] }),
+    interactions: unverified(S.backLabel, "这一瓶各样成分有多少，背面标签还没读，所以它和药物会不会互相影响，现在不知道。和维生素 K 有关的那一条在「带去问药师」里；和甘氨酸镁重叠的镁，在「成分对照」里。", { questionIds: ["multivitamin-thinner"], overlapKeys: ["magnesium"] }),
     reproductive: read("evidence", S.nccihVitamins, "NCCIH 写的是：怀孕期间摄入过量的视黄醇形式的维生素 A，会增加出生缺陷的风险。这一瓶有没有维生素 A、有多少，背面标签还没读，现在不知道。备孕、怀孕或哺乳时，带着瓶子问医生；月经方面，读过的来源没有具体说法。"),
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}开始吃新药、有手术安排、备孕或怀孕、或者有新的不舒服时，把这一瓶带去问医生或药师。`),
   },
   omega: {
-    harm: read("evidence", S.nccihOmega3, "NCCIH 写的是：Omega-3 补充剂的副作用通常比较轻。这是对一般人的说法；和药物、手术有关的情况，看下面几条。"),
-    "too-much": read("uncertain", S.nccihOmega3, "吃得很多会怎样，读过的 NCCIH 页面没有写。和公开数字的对照在「重叠成分」里，那只是数字的对照。", { overlapKeys: ["omega3"] }),
+    harm: read("evidence", S.nccihOmega3, "NCCIH 写的是：Omega-3 补充剂的副作用通常比较轻。这是对一般人的说法；心律方面有一个要留意的信号，在「长期吃」那一条，和药物、手术有关的看下面几条。"),
+    "too-much": read("uncertain", S.nccihOmega3, "吃得很多会怎样，读过的 NCCIH 页面没有写。EPA 加 DHA 没有公开的限量；每天吃进多少，列在「成分对照」里。", { overlapKeys: ["epa", "dha"] }),
     "side-effects": read("evidence", S.nccihOmega3, "NCCIH 列出的有：嘴里有味道、口气、汗味变重、头痛，还有烧心、恶心、腹泻这类肠胃不适。"),
-    "long-term": read("uncertain", S.nccihOmega3, "NCCIH 提到，有研究正在跟踪 Omega-3 补充剂可能的延后和长期影响，结果还没出来。也就是说，长期吃会怎样，现在知道得不完整。"),
+    "long-term": unverified(S.afTrials, "几项做了好几年的大型试验合起来看（只读了摘要），吃鱼油的人里房颤（一种心律不齐）略多一些；每天 2 到 4 克、本来就有心脏病或风险高的人里最明显。每天 1 克左右、没有心脏病的人里，一项大型试验没有看到明显差别。有心脏或心律方面的问题，带着瓶子问医生。"),
     who: read("evidence", S.mpOmega3, "MedlinePlus 写的是：有心脏病或甘油三酯高的人，可以问问医生鱼油补充剂合不合适。在吃抗凝药的人要留意的那一条，在「带去问药师」里。", { questionIds: ["omega-thinner"] }),
     interactions: unverified(S.odsOmega3, "和抗凝药有关的提醒在「带去问药师」里；它依据的 NIH 原文没能打开，所以还没核对。和别的补充剂之间，读过的来源没有具体说法，没写到不等于没有。", { questionIds: ["omega-thinner"] }),
     reproductive: read("evidence", S.nccihOmega3, "NCCIH 介绍了孕期和哺乳期补充 Omega-3 的研究：对孩子认知发育的好处证据有限，页面没有讲孕期该怎么吃。月经方面，读过的来源没有具体说法。怀孕、备孕或哺乳时，值得带着瓶子问医生。"),
@@ -134,11 +136,11 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
   },
   magnesium: {
     harm: read("evidence", S.mpMagnesium, "MedlinePlus 写的是：身体一般会把多余的镁排掉，镁摄入多带来的副作用并不常见，肾功能明显下降的人除外。"),
-    "too-much": read("evidence", S.mpMagnesium, "MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。补充剂里的镁有公开的成人上限，这一瓶加上别的来源的对照，在「重叠成分」里。", { overlapKeys: ["magnesium"] }),
+    "too-much": read("evidence", S.mpMagnesium, "MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。补充剂里的镁，美国和欧洲各有一个公开的数字，算法不一样；这一瓶加上别的来源的对照，在「成分对照」里。", { overlapKeys: ["magnesium"] }),
     "side-effects": unverified(S.odsMagnesium, "具体会有哪些不舒服，读过的 MedlinePlus 页面没有列；讲得更细的 NIH 镁说明没能打开。所以这里不完整。"),
     "long-term": unverified(S.odsMagnesium, "长期吃镁补充剂会怎样，读过的来源没有专门讲。现在不知道。"),
     who: read("evidence", S.mpMagnesium, "MedlinePlus 点名的是肾功能明显下降的人。有这种情况，或者不清楚自己的肾功能，值得跟医生提一句。"),
-    interactions: unverified(S.odsMagnesium, "和药物吸收有关的提醒在「带去问药师」里；它依据的 NIH 原文没能打开，所以还没核对。和复合维生素重叠的镁，在「重叠成分」里对照。", { questionIds: ["magnesium-meds"], overlapKeys: ["magnesium"] }),
+    interactions: unverified(S.odsMagnesium, "和药物吸收有关的提醒在「带去问药师」里；它依据的 NIH 原文没能打开，所以还没核对。和复合维生素重叠的镁，在「成分对照」里对照。", { questionIds: ["magnesium-meds", "magnesium-otc"], overlapKeys: ["magnesium"] }),
     reproductive: read("evidence", S.mpMagnesium, "MedlinePlus 列了孕期和哺乳期镁的参考摄入量，那是饮食的参考，不是这一瓶的吃法。孕期吃镁补充剂要留意什么、和月经有没有关系，读过的来源没有具体说法。怀孕、备孕或哺乳时，值得带着瓶子问医生。"),
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}开始吃新药、肠胃一直不舒服、或者有手术安排时，把这一瓶带去问医生或药师。`),
   },
@@ -147,9 +149,9 @@ const CONTENT: Record<string, Record<SafetyQuestionId, Draft>> = {
     "too-much": read("uncertain", S.mpTheanine, "吃多了会怎样，MedlinePlus 的页面没有写。它提到的每天最多 900 毫克、8 周，是研究做过的范围，不是给谁的用量。"),
     "side-effects": read("evidence", S.mpTheanine, "MedlinePlus 列出的是轻微的不适，比如头痛、犯困。"),
     "long-term": read("uncertain", S.mpTheanine, "MedlinePlus 写的是：研究最长做了 8 周，更长时间吃会怎样，还不清楚。这是“不知道”，不是“没问题”，也不是一个期限。"),
-    who: read("evidence", S.mpTheanine, "MedlinePlus 提到：怀孕和哺乳期的可靠资料不够，孩子身上只有短期研究。在吃降压药或镇静类药的人要留意的，在「带去问药师」里。", { questionIds: ["theanine-bp", "theanine-meds"] }),
+    who: read("evidence", S.mpTheanine, "MedlinePlus 提到：怀孕和哺乳期的可靠资料不够，稳妥起见先不用；孩子身上只有短期研究。在吃降压药或镇静类药的人要留意的，在「带去问药师」里。", { questionIds: ["theanine-bp", "theanine-meds"] }),
     interactions: read("evidence", S.mpTheanine, "和降压药、镇静类药有关的两条在「带去问药师」里。MedlinePlus 还提到：和别的可能降血压的补充剂一起，血压可能降得更多；和食物没有已知的互相影响。", { questionIds: ["theanine-bp", "theanine-meds"] }),
-    reproductive: read("evidence", S.mpTheanine, "MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够。和月经的关系，页面没有提。怀孕、备孕或哺乳时，值得先问医生。"),
+    reproductive: read("evidence", S.mpTheanine, "MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够，稳妥起见先不用。和月经的关系，页面没有提。怀孕、备孕或哺乳时，要不要用，请先问医生。"),
     "when-to-ask": read("evidence", S.nccihWisely, `${ASK_NCCIH}开始吃降压药或助眠的药、白天总犯困、或者有手术安排时，把这一瓶带去问医生或药师。`),
   },
 };
@@ -186,10 +188,8 @@ export type Precaution = {
 
 export type MedicineAnswers = { meds: Tri | null; thinner: Tri | null; bp: Tri | null };
 
-export const MAX_PRECAUTIONS = 2;
-
 /**
- * At most two short lines that matter today for one supplement, most pressing first. Usually none.
+ * The short lines that matter today for one supplement, most pressing first. Usually none. Never truncated.
  * It only reminds the person to tell or ask a clinician. It never changes the day.
  * `today` lets a surgery date that has gone by drop out.
  */
@@ -208,25 +208,34 @@ export function immediatePrecautions(id: string, context: PersonalContext, answe
     if (id === "multivitamin" || has("vitamin-a")) {
       out.push({ supplementId: id, because: "pregnancy", source: S.nccihVitamins, status: "source-read", text: `怀孕或备孕时，先弄清这一瓶里有没有维生素 A、有多少。带着瓶子问医生。` });
     } else if (has("theanine")) {
-      out.push({ supplementId: id, because: "pregnancy", source: S.mpTheanine, status: "source-read", text: `孕期用${name}的可靠资料不够，记得问问医生。` });
+      out.push({ supplementId: id, because: "pregnancy", source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：孕期用${name}的可靠资料不够，稳妥起见先不用。要不要用，请先问医生。` });
     } else {
       out.push({ supplementId: id, because: "pregnancy", source: S.nccihWisely, status: "source-read", text: `怀孕或备孕时，记得把${name}也告诉医生。` });
     }
   } else if (context.breastfeeding) {
-    const src = has("theanine") ? S.mpTheanine : S.nccihWisely;
-    out.push({ supplementId: id, because: "breastfeeding", source: src, status: "source-read", text: `哺乳期用${name}的资料不多，记得问问医生。` });
+    if (has("theanine")) {
+      out.push({ supplementId: id, because: "breastfeeding", source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：哺乳期用${name}的可靠资料不够，稳妥起见先不用。要不要用，请先问医生。` });
+    } else {
+      out.push({ supplementId: id, because: "breastfeeding", source: S.nccihWisely, status: "source-read", text: `哺乳期用${name}的资料不多，记得问问医生。` });
+    }
   }
-  if (answers.meds !== "no") {
+  // The same rule as applicableQuestions: "yes", "unsure" and a blank follow-up are all shown. A blank
+  // medicine question means nothing was checked, so every question shows. "No" answers prescribed
+  // medicines only, so a question that can concern a self-bought medicine stays.
+  {
     const answer: Record<Ask, Tri | null> = { meds: answers.meds, thinner: answers.thinner, bp: answers.bp };
     for (const q of profile.questions) {
-      if (answer[q.ask] !== "yes") continue;
-      out.push({ supplementId: id, because: "medicine-answer", questionId: q.id, source: { name: q.source, url: q.url }, status: q.status === "confirmed" ? "source-read" : "unverified", text: q.text });
+      const own = answer[q.ask];
+      const shown = own === "yes" || own === "unsure" || (own === null && answers.meds !== "no") || (answers.meds === "no" && q.ask === "meds" && q.otc === true);
+      if (!shown) continue;
+      out.push({ supplementId: id, because: "medicine-answer", questionId: q.id, source: { name: q.source, url: q.url }, status: q.status === "confirmed" && q.sourceRead ? "source-read" : "unverified", text: q.text });
     }
   }
   if (context.newMedication) {
     out.push({ supplementId: id, because: "new-medication", source: S.nccihWisely, status: "source-read", text: `开始吃新的药了，记得把${name}告诉开药的医生或药师。` });
   }
-  return out.slice(0, MAX_PRECAUTIONS);
+  // Never cut short: a line dropped here could be the one about a medicine the person takes.
+  return out;
 }
 
 /** Every user-facing string in this file that does not depend on input. For wording checks. */

@@ -39,7 +39,12 @@ iron, vitamin A, vitamin K and folate are only ever "not known until the label i
 - No cycling schedule, no assumed stop after a duration; a review date is never a stop date. No wording that tells the person
   to start, continue, stop, pause or change an amount: a forbidden-phrase test runs over every string.
 - No score, rating or number that sums up safety (`facts` holds plain counts). "Nothing found" and an incomplete check never read as fine; `REVIEW_CLOSING` is always shown.
-- Cumulative intake counts confirmed amounts only; the rest is "not counted yet", and an incomplete sum is not compared.
+- Cumulative intake counts confirmed ingredient amounts only (the tick on a card confirms the capsule count, not the
+  milligrams); the rest is "not counted yet". An unverified sum that already reaches a published value is still raised as a
+  question (`above-limit` / `at-limit`); nothing unverified, partial or food-inclusive is ever reported as below.
+- Immediate precautions are never truncated. "Unsure" and unanswered follow-ups show the question; "no prescription
+  medicines" keeps the questions about self-bought medicines.
+- The fish-oil sheet carries the atrial-fibrillation note with dose and population, `unverified` (abstracts only).
 - Menstrual status never changes a schedule. Context only produces questions for a clinician, never a dose.
 - Context is private by default. `shareable()` returns nothing unless the person opened an entry, and then only its heading and date.
 
@@ -48,7 +53,7 @@ iron, vitamin A, vitamin K and folate are only ever "not known until the label i
 - **Per-supplement plan block**: `planStatusLine`, `durationSoFar().label`, why, kind, `reviewLine`, `endLine`, `recurrenceNote`,
   change list (`PLAN_CHANGE_LABEL`). Every field shows 你写的 or 示例. Empty fields invite, never nag; all are skippable.
 - **安全须知 (in the article)**: `safetyFor(id)`: eight questions in fixed order, each with kind label, source link, status, date.
-  `questionIds` and `overlapKeys` link to 带去问药师 and 重叠成分. When null, show `SAFETY_NOT_WRITTEN`.
+  `questionIds` and `overlapKeys` link to 带去问药师 and 成分对照. When null, show `SAFETY_NOT_WRITTEN`.
 - **Whole-routine review page**: `reviewRoutine`. Order: `missing` first, facts ("how many"), duplicates, confirmed intake with
   "not counted yet" rows, limits with verified flag and source, interactions, circumstances, reviews, then `closing`. No summary badge.
 - **近况有变化 (entry)**: user-initiated form for `PersonalContext`. After saving, show `followUps` and add `needsReview` ids to

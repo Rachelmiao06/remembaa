@@ -274,7 +274,7 @@ export function reviewPrompt(plan: SupplementPlan, today: string, name?: string)
   if (months === null || months < REVIEW_PROMPT_AFTER_MONTHS) return null;
   return {
     supplementId: plan.supplementId,
-    text: `「${nameOf(plan.supplementId, name)}」吃了有一阵子了。下次看医生或去药房时，可以顺口问一句：“这个我吃了一段时间，按我现在的情况，还合适吗？”`,
+    text: `「${nameOf(plan.supplementId, name)}」吃了有一阵子了（多久算“一阵子”，是这个应用自己选的，不是医学建议）。下次看医生或去药房时，可以顺口问一句：“这个我吃了一段时间，按我现在的情况，还合适吗？”`,
     basis: "product-choice",
     basisNote: REVIEW_PROMPT_BASIS,
     source: REVIEW_PROMPT_SOURCE,

@@ -5,7 +5,7 @@ import {
   type LiteracyItem, type LiteracyKind,
 } from "./literacy.ts";
 import { SUPPLEMENTS, byId } from "./supplements.ts";
-import { UPPER_LIMITS } from "./schedule.ts";
+import { ASSESSED_INTAKES, UPPER_LIMITS } from "./schedule.ts";
 
 const KINDS: LiteracyKind[] = ["body", "evidence", "label", "schedule", "uncertain"];
 const IDS = SUPPLEMENTS.map((s) => s.id);
@@ -91,7 +91,7 @@ test("能期待什么 keeps the four things apart and says whether a person woul
 });
 
 test("要留意的 points to the existing questions and overlaps instead of repeating them", () => {
-  const limitKeys = new Set(UPPER_LIMITS.map((l) => l.key));
+  const limitKeys = new Set([...UPPER_LIMITS.map((l) => l.key), ...ASSESSED_INTAKES.flatMap((x) => x.keys)]);
   for (const s of SUPPLEMENTS) {
     const watch = articleFor(s.id)!.sections.find((x) => x.id === "watch")!;
     const referenced = watch.items.flatMap((i) => i.questionIds ?? []);
@@ -158,4 +158,30 @@ test("no wording tells the person to continue, stop, make up a dose, or that any
   for (const text of texts) {
     for (const phrase of forbidden) assert.ok(!text.includes(phrase), `"${phrase}" in: ${text}`);
   }
+});
+
+test("claims the audit found overstated carry their qualifier (docs/research/06, issue 6)", () => {
+  const texts = allLiteracyText();
+  const omega = [glanceFor("omega")!.text, ...sheetFor("omega")!.items.map((i) => i.text), ...articleFor("omega")!.sections.flatMap((s) => s.items.map((i) => i.text)), ...TIPS.filter((t) => t.supplementId === "omega").map((t) => t.answer)];
+  // F9 / O6, O11: every triglyceride sentence says the trial doses were higher.
+  for (const t of omega.filter((x) => x.includes("15%"))) assert.match(t, /量多半比一般保健品高/, t);
+  // F1: no omega sentence calls a figure a limit; O2: "cannot make it" is qualified.
+  for (const t of omega) {
+    assert.ok(!t.includes("上限"), t);
+    assert.ok(!t.includes("造不出来"), t);
+  }
+  assert.ok(omega.some((t) => t.includes("房颤")));
+  // O3, G3, multivitamin sheet: no unsourced "it does not matter" about meals or time.
+  for (const t of texts) assert.ok(!/跟哪一餐并不要紧|所以什么时候吃都行/.test(t), t);
+  // M9, M14: the USPSTF statement names its population.
+  for (const t of texts.filter((x) => x.includes("美国预防服务工作组") && x.includes("证据不足"))) assert.match(t, /没有怀孕、也没有查出缺乏的成年人/, t);
+  // T7, T11: "no good evidence" for relaxation is not the whole picture.
+  for (const t of texts.filter((x) => x.includes("没有好的科学证据"))) assert.match(t, /小型、短期的试验/, t);
+  // F12 / B4, B5, B7: the two small trials are named for what they are.
+  assert.ok(!texts.some((t) => t.includes("说不出它们的规模和质量")));
+  assert.match(TIPS.find((t) => t.id === "biosil-evidence")!.answer, /两项小型试验的摘要/);
+  assert.equal(TIPS.find((t) => t.id === "biosil-evidence")!.status, "unverified");
+  // G9: magnesium names both published values instead of "the adult limit".
+  for (const t of texts.filter((x) => x.includes("镁") && x.includes("350 毫克"))) assert.match(t, /250 毫克/, t);
+  assert.ok(!texts.some((t) => t.includes("公开的成人上限")));
 });

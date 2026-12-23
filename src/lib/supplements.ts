@@ -2,13 +2,22 @@
 // Front-label facts were read from that photo. Directions and food rules come from
 // store listings. No back label was read and nobody checked anything against the
 // bottle, so every fact starts as "unverified" and unread amounts stay null.
+// One exception in where a number comes from: the fish oil's EPA and DHA were read on the
+// NIH DSLD transcription of the maker's label. They are still "unverified".
 // The app organizes what the label says. It never sets a dose and never says "safe".
 
 export type Food = "with" | "empty" | "any";
 export type MomentId = "morning" | "afternoon" | "evening";
 export type Ask = "thinner" | "bp" | "meds";
 
-export type Flag = { ask: Ask; text: string; source: string; url: string };
+export type Flag = {
+  ask: Ask;
+  text: string;
+  source: string;
+  url: string;
+  /** True when the question can concern a medicine bought without a prescription. "No prescription medicines" does not answer it. */
+  otc?: boolean;
+};
 
 /** sample: demo placeholder. unverified: read somewhere, not checked against the bottle. confirmed: the person checked it. */
 export type FactStatus = "sample" | "unverified" | "confirmed";
@@ -48,7 +57,12 @@ export type PharmacistQuestion = Flag & {
   condition: string;
   /** Status of the product fact the question rests on (for example "contains vitamin K"). */
   status: FactStatus;
+  /** True only when the page behind `url` was opened and read in full. False: the caution is conventional, its source is unread. */
+  sourceRead: boolean;
 };
+
+/** Shown next to a question whose source page nobody managed to read. */
+export const SOURCE_NOT_READ = "来源原文还没读到";
 
 export type HistoryEventType = "started" | "confirmed" | "replaced-bottle" | "changed-time" | "changed-amount" | "paused";
 
@@ -136,11 +150,19 @@ export const REF = {
   omega3: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
   vitaminK: "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
   theanine: "https://medlineplus.gov/druginfo/natural/1053.html",
+  magnesiumDiet: "https://medlineplus.gov/ency/article/002423.htm",
 } as const;
+
+/** Pages behind pharmacist questions that were opened and read in full (2026-12-22). ods.od.nih.gov refused every request. */
+export const READ_QUESTION_URLS: string[] = [REF.theanine, REF.magnesiumDiet];
 
 const FRONT: Provenance = { kind: "front-label", note: "docs/reference/mom-supplements.webp" };
 const LISTING: Provenance = { kind: "store-listing" };
 const NOT_READ: Provenance = { kind: "not-read", note: "背面标签还没拍" };
+// The maker's label as transcribed by NIH: DSLD label 321716 (Ultimate Omega 1280 mg Lemon, 60 soft gels, 2024),
+// see docs/research/08-dsld-validation.md. Not 288752, which is the 120-softgel label. Label versions differ, so
+// everything DSLD-derived stays "unverified" until someone matches it to the bottle in hand.
+const DSLD_OMEGA: Provenance = { kind: "public-reference", note: "NIH DSLD 标签 321716，还没对过瓶身", url: "https://api.ods.od.nih.gov/dsld/v9/label/321716" };
 
 function read<T>(value: T, source: Provenance): Fact<T> & { value: T } {
   return { value, status: "unverified", source };
@@ -192,7 +214,7 @@ export const SUPPLEMENTS: Supplement[] = [
       count: read(96, FRONT),
       claim: read("瓶身写的是：一天一片的女性复合维生素，支持免疫、能量和健康老去。", FRONT),
     },
-    overlap: "它也含少量镁（具体多少要看背面）。和甘氨酸镁加起来，要对照补充剂镁的每日上限 350 毫克。",
+    overlap: "它可能也含少量镁（具体多少要看背面）。和甘氨酸镁加起来的数，值得带着两个瓶子问药师。",
     ingredients: [
       { key: "magnesium", nameZh: "镁", unit: "mg", perServing: unknown() },
       { key: "vitamin-k", nameZh: "维生素 K", unit: "mcg", perServing: unknown() },
@@ -208,6 +230,7 @@ export const SUPPLEMENTS: Supplement[] = [
         source: "NIH 维生素 K 说明",
         url: REF.vitaminK,
         status: "unverified",
+        sourceRead: false,
       },
     ],
   }),
@@ -228,16 +251,21 @@ export const SUPPLEMENTS: Supplement[] = [
       count: read(60, FRONT),
       claim: read("瓶身写的是：支持心脏、大脑和免疫健康。", FRONT),
     },
-    ingredients: [{ key: "omega3", nameZh: "Omega-3", unit: "mg", perServing: read(1280, FRONT) }],
+    ingredients: [
+      { key: "omega3", nameZh: "Omega-3", unit: "mg", perServing: read(1280, FRONT) },
+      { key: "epa", nameZh: "EPA", unit: "mg", perServing: read(650, DSLD_OMEGA) },
+      { key: "dha", nameZh: "DHA", unit: "mg", perServing: read(450, DSLD_OMEGA) },
+    ],
     questions: [
       {
         id: "omega-thinner",
         ask: "thinner",
         condition: "在吃抗凝药（比如华法林）",
-        text: "在吃抗凝药的话先问医生。NIH 提到，大剂量鱼油和华法林一起可能增加出血风险。",
+        text: "在吃抗凝药（比如华法林）的话，先问医生或药师。",
         source: "NIH Omega-3 说明",
         url: REF.omega3,
         status: "unverified",
+        sourceRead: false,
       },
     ],
   }),
@@ -280,17 +308,29 @@ export const SUPPLEMENTS: Supplement[] = [
       count: read(90, FRONT),
       claim: read("瓶身写的是：支持肌肉功能和放松、心血管健康。", FRONT),
     },
-    overlap: "复合维生素里也含少量镁。两样加起来，要对照补充剂镁的每日上限 350 毫克。",
+    overlap: "复合维生素里可能也含少量镁，背面还没读。两样加起来的数，值得带着两个瓶子问药师。",
     ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", perServing: read(250, FRONT) }],
     questions: [
       {
         id: "magnesium-meds",
         ask: "meds",
         condition: "在吃别的药（比如某些抗生素、治骨质疏松的药）",
-        text: "镁会影响一些药的吸收，比如某些抗生素和治骨质疏松的药。问药师要不要错开时间。",
+        text: "在吃抗生素或治骨质疏松的药的话，问药师要不要和镁错开时间。",
         source: "NIH 镁说明",
         url: REF.magnesium,
         status: "unverified",
+        sourceRead: false,
+      },
+      {
+        id: "magnesium-otc",
+        ask: "meds",
+        otc: true,
+        condition: "在用含镁的胃药或泻药",
+        text: "MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。在用含镁的胃药或泻药的话，带着瓶子问药师。",
+        source: "MedlinePlus 医学百科：饮食中的镁",
+        url: REF.magnesiumDiet,
+        status: "unverified",
+        sourceRead: true,
       },
     ],
   }),
@@ -321,15 +361,18 @@ export const SUPPLEMENTS: Supplement[] = [
         source: "MedlinePlus 茶氨酸",
         url: REF.theanine,
         status: "unverified",
+        sourceRead: true,
       },
       {
         id: "theanine-meds",
         ask: "meds",
+        otc: true,
         condition: "在吃安眠或镇静类的药",
-        text: "在吃安眠或镇静类的药，也先问一下。",
+        text: "在吃安眠或镇静类的药（自己买的助眠药也算），先问医生或药师。",
         source: "MedlinePlus 茶氨酸",
         url: REF.theanine,
         status: "unverified",
+        sourceRead: true,
       },
     ],
   }),
