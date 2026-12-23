@@ -103,3 +103,10 @@
   - Not: "pill-reminder" and "保健品小管家" (working names); forcing "咩" into every sentence
   - Scope: Brand, all user-facing text
   - Source: conversation
+
+- 2026-12-22 · Accept a label revision of the same product as its image
+  - Decision: The magnesium bottle keeps the retailer image, which is the same product, strength and count with a differently worded benefit line. The registry marks it as a label revision.
+  - Why: reason not given
+  - Not: A cutout from your own photo
+  - Scope: Product imagery
+  - Source: conversation
