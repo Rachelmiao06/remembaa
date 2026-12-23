@@ -111,3 +111,20 @@ export function Note({ children, tone = "soft" }: { children: ReactNode; tone?: 
   const cls = { soft: "bg-soft text-muted", blush: "bg-blush-wash text-blush-ink", lilac: "bg-lilac-wash text-lilac-ink" }[tone];
   return <div className={`rounded-[18px] px-4 py-3 text-[15px] leading-relaxed ${cls}`}>{children}</div>;
 }
+
+/* ---- Pen-line editorial system (docs/design/system.html). Everything above is the iteration-1 draft. ---- */
+export { PenFilterDefs, PEN_FILTER, penFilter } from "./PenFilterDefs";
+export { Sheep, SheepWalk, SheepWool, SheepHead, type SheepPose, type SheepProps } from "./Sheep";
+export { PenCheckbox, PenCheckMark, CHECK_STATE_LABELS, type CheckState, type PenCheckboxProps } from "./PenCheckbox";
+export { StatusMark, STATUS_LABELS, type AmountStatus, type StatusMarkProps } from "./StatusMark";
+export { Amount, type AmountProps } from "./Amount";
+export { TimelinePeriod, TimelineEnd, type TimelinePeriodProps, type TimelineEndProps } from "./TimelinePeriod";
+export { SupplementRow, type SupplementRowProps } from "./SupplementRow";
+export { NowBand, type NowBandProps } from "./NowBand";
+export { TabBar, TAB_LABELS, type TabId, type TabBarProps } from "./TabBar";
+export { DayMark, DAY_MARK_LABELS, type DayMarkKind, type DayMarkProps } from "./DayMark";
+export { SevenDayStrip, type StripDay, type SevenDayStripProps } from "./SevenDayStrip";
+export { IndexNumeral, type IndexNumeralProps } from "./IndexNumeral";
+export { SectionHead, type SectionHeadProps } from "./SectionHead";
+export { TextAction, type TextActionProps } from "./TextAction";
+export { Sheet, type SheetProps } from "./Sheet";

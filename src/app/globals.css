@@ -1,8 +1,129 @@
 @import "tailwindcss";
 
-/* Design tokens. Colors come from the English Space palette: lilac and blush on near-white. */
+/*
+ * Pen-line editorial: the design system approved in docs/design/system.html.
+ * White paper, black pen, one coloured detail. Flat surfaces, no radius, no shadows.
+ * Accents are fills behind ink text or a drawn detail. No accent is ever a text colour.
+ */
+@theme static {
+  /* Palette */
+  --color-paper: #f6f4ef; /* page behind the screens */
+  --color-surface: #ffffff; /* every screen */
+  --color-ink: #141414; /* all text, all lines */
+  --color-ink-soft: #55534e; /* meta text, 7.7:1 on white */
+  --color-line-soft: #d8d5cd; /* inner hairlines only, never text */
+  --color-pink: #f7a8ce; /* bubblegum: articles */
+  --color-blue: #7c9ceb; /* cornflower: Journal */
+  --color-butter: #f6dc6a; /* butter: Today, what is due now */
+  --color-sage: #a9bf9b; /* sage: occasional, rest and done */
+
+  /* Type stacks */
+  --font-display: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-ui: -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+
+  /* Type sizes used by the shared components */
+  --text-meta: 14px;
+  --text-small: 15px;
+  --text-latin: 16px;
+  --text-body: 17px;
+  --text-body--line-height: 1.5;
+  --text-lede: 20px;
+  --text-tab: 21px;
+  --text-name: 25px;
+  --text-name--line-height: 1.2;
+  --text-head: 30px;
+  --text-head--line-height: 1.2;
+  --text-day: 31px;
+  --text-day--line-height: 1.15;
+  --text-name-now: 32px;
+  --text-name-now--line-height: 1.2;
+  --text-amount: 36px;
+  --text-amount--line-height: 1;
+  --text-time: 46px;
+  --text-time--line-height: 1;
+  --text-amount-now: 54px;
+  --text-amount-now--line-height: 1;
+  --text-section-no: 62px;
+  --text-section-no--line-height: 0.85;
+  --text-index: 104px;
+  --text-index--line-height: 0.86;
+
+  --tracking-kicker: 0.2em;
+  --tracking-label: 0.12em;
+  --tracking-status: 0.08em;
+  --tracking-time: -0.01em;
+  --tracking-index: -0.04em;
+
+  /* Lines */
+  --rule: 1.5px; /* structure */
+  --hairline: 1px; /* inner dividers */
+  --pen: 1.6px; /* drawings */
+  --pen-mark: 2.2px; /* dash and question mark inside a checkbox */
+  --pen-tick: 2.6px; /* the tick */
+  --pen-halo: 7px; /* white gap where a drawn line crosses type */
+  --bar: 5px; /* tab indicator, today marker */
+
+  /* Shape and touch */
+  --radius-flat: 0px;
+  --radius-dot: 50%; /* timeline node only */
+  --tap: 44px;
+
+  --animate-sheet-rise: sheet-rise 0.24s ease-out;
+  @keyframes sheet-rise {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, label[role="button"] { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+@layer components {
+  /* Meta type. Chinese is never slanted: .type-latin is for Latin and numerals. */
+  .type-kicker { font: 500 var(--text-meta) var(--font-ui); letter-spacing: var(--tracking-kicker); }
+  .type-latin { font: italic 400 var(--text-latin) var(--font-display); }
+  .type-status { font: 500 var(--text-meta) var(--font-ui); letter-spacing: var(--tracking-status); white-space: nowrap; }
+
+  /* Drawing language, for SVG parts. PenFilterDefs must be on the page for the wobble and the grain. */
+  .pen-d { fill: none; stroke: var(--color-ink); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .pen-w { fill: var(--color-surface); }
+  .pen-k { fill: var(--color-ink); stroke: none; }
+  .pen-solid { fill: var(--color-ink); }
+  .pen-halo { fill: none; stroke: var(--color-surface); stroke-width: var(--pen-halo); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .pen-bar { fill: none; stroke: var(--color-ink); stroke-width: var(--bar); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .pen-mark { stroke-width: var(--pen-mark); }
+  .pen-tick { stroke-width: var(--pen-tick); }
+  .pen-dots { stroke-dasharray: 0.1 4.2; }
+  .pen-butter { fill: var(--color-butter); }
+  .pen-blue { fill: var(--color-blue); }
+  .pen-pink { fill: var(--color-pink); }
+  .pen-sage { fill: var(--color-sage); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ==========================================================================
+ * LEGACY, REMOVE WITH THE DRAFT
+ * Tokens and classes of the iteration-1 draft in src/features/{setup,routine,
+ * reminder,journey} and the old exports of src/components/ui/index.tsx
+ * (lilac and blush on near-white). Nothing new may use these.
+ * --color-ink is shared and now holds the new ink.
+ * ========================================================================== */
 @theme {
-  --color-ink: #2a2926;
   --color-muted: #6b6761;
   --color-faint: #a39f97;
   --color-line: #ece9e3;
@@ -20,22 +141,8 @@
   --radius-pill: 999px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
-
-body {
-  background: var(--color-soft);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 17px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button, label[role="button"] { cursor: pointer; touch-action: manipulation; }
-button:active { transform: scale(0.98); }
-:focus-visible { outline: 2px solid var(--color-lilac); outline-offset: 2px; }
-
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.screen { animation: rise 0.28s ease-out; }
-@media (prefers-reduced-motion: reduce) { .screen { animation: none; } button:active { transform: none; } }
+.screen { animation: rise 0.28s ease-out; font-family: var(--font-sans); }
+.screen button:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } .screen button:active { transform: none; } }
+/* ============================ end of legacy ============================== */
