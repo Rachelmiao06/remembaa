@@ -15,6 +15,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: "#ffffff",
+  /* The design is black ink on white paper. Without this, Safari may recolour it in dark mode. */
+  colorScheme: "light",
 };
 
 /* The two faces of the first screen: all body text, and the date. The other two come when they are used. */
@@ -24,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   FIRST.forEach((href) => preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" }));
   return (
     <html lang="zh-CN" className="h-full">
-      <body className="min-h-full"><PenFilterDefs />
+      <body className="min-h-full max-[430px]:bg-surface!"><PenFilterDefs />
         {children}</body>
     </html>
   );
