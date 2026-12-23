@@ -1,0 +1,12 @@
+/* The earlier screens keep the type they were drawn with. */
+.old-screens {
+  --font-ui: -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+  --font-display: var(--font-brand);
+  --font-numeral: var(--font-brand);
+  --font-name: var(--font-brand);
+  --font-voice: var(--font-brand);
+  --font-body: var(--font-ui);
+  --latin-style: italic;
+  --numeral-strong: 900;
+  font-family: var(--font-ui);
+}

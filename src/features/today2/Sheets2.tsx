@@ -5,14 +5,14 @@ import { T } from "@/features/today/content";
 import type { SheetRecord } from "@/features/today/ItemSheet";
 import type { RowVM } from "@/features/today/model";
 import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
-import { answers } from "@/lib/day";
+import { answers, isKnown } from "@/lib/day";
 import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
-import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
+import { FOOD_LABEL, SOURCE_NOT_READ, byId, type Food } from "@/lib/supplements";
 import { C } from "./content";
-import { CalmSheet, Icon, Quiet, TYPE } from "./calm";
+import { CalmSheet, Icon, Quiet, QuietLink, TYPE } from "./calm";
 
 function SourceName({ name, url }: { name: string; url: string }) {
   return url.startsWith("https://")
@@ -31,12 +31,12 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
   row: RowVM | null; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onClose: () => void;
 }) {
   const id = row?.id ?? null;
-  const sheet = id ? sheetFor(id) : null;
-  const check = id ? applicableQuestions([byId(id)], answers(state)) : null;
-  const hasQuestions = id ? byId(id).questions.length > 0 : false;
+  const known = id !== null && isKnown(id);
+  const sheet = known ? sheetFor(id) : null;
+  const check = known ? applicableQuestions([byId(id)], answers(state)) : null;
   const confirmed = row?.amountStatus === "confirmed";
   return (
-    <CalmSheet open={id !== null} onClose={onClose} title={id ? state.items[id].name : ""}>
+    <CalmSheet open={id !== null} onClose={onClose} title={id ? state.items[id]?.name ?? "" : ""}>
       {row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
       {record && (record.onSkip || record.onUnsure || record.onLater) ? (
         <section className={`mt-3 ${PART} pb-1`}>
@@ -46,18 +46,32 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
           {record.onLater ? <TextAction onPress={record.onLater}>{T.later}</TextAction> : null}
         </section>
       ) : null}
-      {row ? (
+      {row && !known ? (
+        <>
+          <section className={PART}>
+            <h3 className={TYPE.secondary}>{T.unknownAmount}</h3>
+            <p className="break-words text-ink-soft">{row.amountText} <StatusMark status="unverified" className="ml-1" /></p>
+          </section>
+          <section className={PART}>
+            <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
+            <p className="mt-1">{T.unknownAsk}。</p>
+            <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+          </section>
+        </>
+      ) : null}
+      {row && known ? (
         <section className={`${PART} ${confirmed ? "" : "pb-1"}`}>
           <h3 className={TYPE.secondary}>{C.labelHead}</h3>
           <p className={`lining-nums ${confirmed ? "" : "text-ink-soft"}`}>
             {confirmed ? null : <span className="block">{C.labelUnverified}：</span>}
             {C.amount(row.amount, row.unit, row.how)}
+            {row.sure ? null : <StatusMark status="unverified" className="ml-3">{C.unsure}</StatusMark>}
             <StatusMark status={confirmed ? "confirmed" : "unverified"} className="ml-3">{confirmed ? C.labelConfirmed : undefined}</StatusMark>
           </p>
           {confirmed ? null : <TextAction onPress={() => onVerify(row)}>{C.verifyBottle}</TextAction>}
         </section>
       ) : null}
-      {check && hasQuestions ? (
+      {check ? (
         <section className={PART}>
           <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
           <p className={`mt-1 ${TYPE.secondary}`}>{check.note}</p>
@@ -67,14 +81,14 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
                 <p>{q.text}</p>
                 <p className={`mt-1 ${TYPE.meta}`}>
                   {T.source}：<SourceName name={q.source} url={q.url} />
-                  {q.status !== "confirmed" ? <>　{T.uncheckedSource}</> : null}
+                  {!q.sourceRead ? <>　{SOURCE_NOT_READ}</> : q.status !== "confirmed" ? <>　{T.uncheckedSource}</> : null}
                 </p>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-      <section className={PART}>
+      {known ? <section className={PART}>
         <h3 className={TYPE.secondary}>{T.sheetLead}</h3>
         {sheet?.items.map((item) => (
           <div key={item.id} className="mt-3">
@@ -87,8 +101,8 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
             </p>
           </div>
         ))}
-      </section>
-      {id ? <TextAction href={`/journal-2?s=${encodeURIComponent(id)}`}>{T.readAll}</TextAction> : null}
+      </section> : null}
+      {id ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known ? T.readAll : T.unknownManage}</QuietLink> : null}
     </CalmSheet>
   );
 }
@@ -116,7 +130,24 @@ function VerifyForm({ id, state, onDone }: { id: string; state: State; onDone: (
         <TextAction onPress={() => { if (!ok) return; updateItem(id, { amount: n, food, verified: true }); onDone(); }}>{C.verifyConfirm}</TextAction>
       </p>
       <p aria-live="polite" className={TYPE.secondary}>{ok ? "" : C.verifyBad}</p>
-      <TextAction href={`/journal-2?s=${encodeURIComponent(id)}`} className="text-ink-soft">{C.manage}</TextAction>
+      <QuietLink href={`/journal?s=${encodeURIComponent(id)}`} className="text-ink-soft!">{C.manage}</QuietLink>
+    </>
+  );
+}
+
+/**
+ * "Is it this bottle?", left open when the supplement was added. The answer is the person's. Taking it
+ * off the list keeps every record. Used by the 核对 sheet here and by the supplement's page in the Journal.
+ */
+export function IdentityAsk({ id, onGone }: { id: string; onGone: () => void }) {
+  return (
+    <>
+      <p>{C.unsureAsk}</p>
+      <p>
+        <Quiet onPress={() => updateItem(id, { sure: true })} className="mr-5 font-medium!">{C.unsureYes}</Quiet>
+        <Quiet onPress={() => { updateItem(id, { included: false, verified: false }); onGone(); }}>{C.unsureNo}</Quiet>
+      </p>
+      <p className={TYPE.secondary}>{C.unsureNote}</p>
     </>
   );
 }
@@ -127,8 +158,9 @@ function VerifyForm({ id, state, onDone }: { id: string; state: State; onDone: (
  */
 export function VerifySheet({ id, state, onClose }: { id: string | null; state: State; onClose: () => void }) {
   return (
-    <CalmSheet open={id !== null} onClose={onClose} title={id ? `${C.verifyBottle} · ${state.items[id].name}` : ""} closeLabel={C.verifyClose}>
-      {id ? <VerifyForm key={id} id={id} state={state} onDone={onClose} /> : null}
+    <CalmSheet open={id !== null} onClose={onClose} title={id ? `${state.items[id].sure ? C.verifyBottle : C.unsureHead} · ${state.items[id].name}` : ""} closeLabel={C.verifyClose}>
+      {id && !state.items[id].sure ? <IdentityAsk id={id} onGone={onClose} /> : null}
+      {id && state.items[id].sure ? <VerifyForm key={id} id={id} state={state} onDone={onClose} /> : null}
     </CalmSheet>
   );
 }

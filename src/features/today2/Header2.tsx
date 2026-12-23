@@ -1,16 +1,17 @@
 "use client";
-import Link from "next/link";
 import { Sheep, StatusMark, type SheepPose } from "@/components/ui";
 import { T, WEEKDAYS_ZH } from "@/features/today/content";
 import { C, WEEKDAY_SHORT } from "./content";
-import { Icon, Quiet, TYPE } from "./calm";
+import { Icon, Quiet, QuietLink, TYPE } from "./calm";
 import { DateSheep } from "./DateSheep";
 
 export type Header2Props = {
   /** YYYY-MM-DD, or "" before the clock is read. */
   date: string;
   isToday: boolean;
-  onboarded: boolean;
+  /** Where setting up starts, or picks up again. null once it is done. */
+  setup: { href: string; label: string } | null;
+  /** True while what is on screen is the demo set. */
   sample: boolean;
   greeting: string;
   summary: string;
@@ -36,7 +37,7 @@ const WAIT_SEAT = `${SEAT} bottom-[2.05rem] h-[3.84rem] w-[4rem] -translate-x-[2
 const ARROW = "flex size-(--tap) items-center justify-center rounded-flat border-0 bg-transparent text-ink";
 
 /** The sheep on the date, small; beside it the month and weekday, the day arrows, the greeting and the day's progress. */
-export function Header2({ date, isToday, onboarded, sample, greeting, summary, pose, word, onShift, onToday }: Header2Props) {
+export function Header2({ date, isToday, setup, sample, greeting, summary, pose, word, onShift, onToday }: Header2Props) {
   const [y, m, d] = date ? date.split("-").map(Number) : [0, 0, 0];
   const weekday = date ? new Date(y, m - 1, d).getDay() : 0;
   const seat = POSE_SEAT[pose];
@@ -50,12 +51,10 @@ export function Header2({ date, isToday, onboarded, sample, greeting, summary, p
           {!seat && word ? <span aria-hidden="true" className={`absolute bottom-[5.3rem] -left-1 -rotate-6 ${TYPE.voice}`}>{word}</span> : null}
         </time>
         <div className="min-w-0">
-          <div className="flex min-h-(--tap) items-center gap-2">
-            <span aria-hidden="true" className={`${TYPE.secondary} lining-nums`}>{date ? `${m}月 · ${WEEKDAY_SHORT[weekday]}` : ""}</span>
+          <div className="flex min-h-(--tap) flex-wrap items-center gap-x-2">
+            <span aria-hidden="true" className={`whitespace-nowrap ${TYPE.secondary} lining-nums`}>{date ? `${m}月 · ${WEEKDAY_SHORT[weekday]}` : ""}</span>
             {sample && (isToday || !date) ? (
-              onboarded
-                ? <StatusMark status="sample">{C.sample}</StatusMark>
-                : <Link href="/onboarding-2" aria-label={T.setup} className="-my-3 flex min-h-(--tap) items-center"><StatusMark status="sample">{C.sample}</StatusMark></Link>
+              <StatusMark status="sample" className="[@media(max-width:359px)]:hidden">{C.sample}</StatusMark>
             ) : null}
             <nav aria-label={T.dayNav} className="-mr-3 ml-auto flex items-center">
               {date && !isToday ? <Quiet onPress={onToday} className="mr-1">{T.backToday}</Quiet> : null}
@@ -63,10 +62,15 @@ export function Header2({ date, isToday, onboarded, sample, greeting, summary, p
               <button type="button" aria-label={T.nextDay} onClick={() => onShift(1)} className={ARROW}><Icon name="right" /></button>
             </nav>
           </div>
-          <h1 className={`min-h-[2.25rem] ${TYPE.title}`}>{greeting}</h1>
-          <p className={`min-h-[1.375rem] ${TYPE.secondary} lining-nums`}>{summary}</p>
+          <h1 className={`min-h-[2.1875rem] ${TYPE.hello}`}>{greeting}</h1>
+          <p className={`min-h-[1.375rem] ${TYPE.secondary} lining-nums`}>
+            {/* On the narrowest phones the first line has no room for the mark. */}
+            {sample && (isToday || !date) ? <StatusMark status="sample" className="mr-1 hidden [@media(max-width:359px)]:inline">{C.sample}</StatusMark> : null}
+            {summary}
+          </p>
         </div>
       </div>
+      {setup ? <QuietLink href={setup.href} plain className="w-full justify-between border-b-(length:--hairline) border-line-soft">{setup.label}<Icon name="right" className="size-[1.125rem]" /></QuietLink> : null}
     </header>
   );
 }

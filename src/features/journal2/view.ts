@@ -1,0 +1,19 @@
+// Which view of the Journal an address opens. Pure, so it can be tested without a page.
+export type View2 =
+  | { name: "index" }
+  | { name: "article"; id: string }
+  | { name: "calendar" | "about" | "family" | "add" };
+
+const NAMED = ["calendar", "about", "family", "add"] as const;
+/** A sample's id, or a typed supplement's ("extra-N"). The page itself says so when the id is not in the list. */
+const ID = /^(multivitamin|omega|biosil|magnesium|theanine|extra-\d+)$/;
+
+export function viewOf(params: Pick<URLSearchParams, "get">): View2 {
+  const id = params.get("s");
+  if (id && ID.test(id)) return { name: "article", id };
+  const v = NAMED.find((x) => x === params.get("v"));
+  return v ? { name: v } : { name: "index" };
+}
+
+export const hrefOf = (v: View2): string =>
+  v.name === "index" ? "/journal" : v.name === "article" ? `/journal?s=${encodeURIComponent(v.id)}` : `/journal?v=${v.name}`;

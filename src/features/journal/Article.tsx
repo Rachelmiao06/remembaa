@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { IndexNumeral, StatusMark, TextAction } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { isKnown, routineItems } from "@/lib/day";
@@ -29,7 +29,7 @@ function Section({ section, no, startOpen }: { section: ArticleSection; no: numb
   const bodyId = `sec-${section.id}`;
   const head = (
     <>
-      <IndexNumeral value={no} size="section" />
+      <IndexNumeral value={no} size="section" className="font-numeral!" />
       <span className="font-display text-head font-black">{section.title}</span>
     </>
   );
@@ -41,7 +41,7 @@ function Section({ section, no, startOpen }: { section: ArticleSection; no: numb
         ) : (
           <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="grid min-h-(--tap) w-full grid-cols-[62px_1fr_auto] items-end rounded-flat border-0 bg-transparent p-0 text-left text-ink">
             {head}
-            <span className="type-latin text-ink-soft" aria-hidden="true">{open ? "close" : "open"}</span>
+            <span className="text-small text-ink-soft" aria-hidden="true">{open ? "收起" : "展开"}</span>
           </button>
         )}
       </h2>
@@ -62,14 +62,17 @@ function Review({ s, id }: { s: State; id: string }) {
   );
 }
 
-type ArticleProps = { s: State; id: string; today: string | null; onBack: () => void; openCalendar: () => void };
+type ArticleProps = { s: State; id: string; today: string | null; onBack: () => void; openCalendar: () => void;
+  /** Shown under the bottle while nobody said it is this very one. The amount cannot be checked before that. */
+  identity?: ReactNode;
+};
 
 /** The page of one supplement. A typed one gets the same page with everything unknown said plainly. */
 export function Article(props: ArticleProps) {
   return isKnown(props.id) ? <KnownArticle {...props} /> : <CustomArticle {...props} />;
 }
 
-function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
+function KnownArticle({ s, id, today, onBack, openCalendar, identity }: ArticleProps) {
   const profile = byId(id);
   const item = s.items[id];
   const article = articleFor(id);
@@ -81,7 +84,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
       <article>
         <header className="px-5 pt-[22px] text-center">
           <p className="type-kicker">{T.list}{pos >= 0 ? ` · 第${zhNum(pos + 1)}篇` : ""}</p>
-          <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] outline-none">
+          <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] outline-none!">
             {item.name}，<br />到底在<br />补什么？
           </h1>
           <p className="mt-[18px] text-ink-soft">
@@ -96,7 +99,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
           <ProductSlot id={id} size="hero" alt={`${item.name}的瓶子`} className="absolute -top-[6px] -right-[34px] h-[370px]! w-[270px]!" />
           <p className="absolute bottom-5 left-5 w-[170px]">
             <span className="flex items-baseline gap-2">
-              <span className={`font-display text-section-no leading-[.95] tracking-[-.03em] lining-nums ${confirmed ? "font-black" : "font-normal"}`}>{item.amount}</span>
+              <span className={`font-numeral text-section-no leading-[.95] tracking-[-.03em] lining-nums ${confirmed ? "font-[weight:var(--numeral-strong)]" : "font-normal"}`}>{item.amount}</span>
               <span>{profile.unit}，每次</span>
             </span>
             一天 {profile.perDay} 次<br />
@@ -106,6 +109,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
           </p>
         </div>
 
+        {identity}
         <Review s={s} id={id} />
         {article?.note ? <p className="px-5 pt-5 text-ink-soft">{article.note}</p> : null}
         <p className="px-5 pt-5 text-small text-ink-soft">每段前面的小字，说的是这段话的来路：身体里的作用、研究怎么说、瓶身写的、这份安排选的，还是还不确定。</p>
@@ -119,7 +123,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar }: ArticleProps) {
         <Questions s={s} id={id} />
         <Continue name={item.name} />
         <SupplementHistory s={s} id={id} openCalendar={openCalendar} />
-        <Manage s={s} id={id} today={today} />
+        <Manage s={s} id={id} today={today} locked={!!identity} />
         <div className="mt-[30px] border-t-(length:--rule) border-ink px-5 pt-2">
           <TextAction onPress={onBack} underline={false}>{T.back}</TextAction>
         </div>

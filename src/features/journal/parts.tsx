@@ -53,7 +53,7 @@ export function ViewTitle({ kicker, children }: { kicker?: string; children: Rea
   return (
     <header className="px-5 pt-[22px] text-center">
       {kicker ? <p className="type-kicker">{kicker}</p> : null}
-      <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] outline-none">{children}</h1>
+      <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] outline-none!">{children}</h1>
     </header>
   );
 }

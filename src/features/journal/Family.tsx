@@ -11,7 +11,7 @@ export function Family({ s, onBack }: { s: State; onBack: () => void }) {
   return (
     <SubView onBack={onBack}>
       <ViewTitle kicker={T.familyKicker}>家人</ViewTitle>
-      <p className="px-[26px] pt-[22px] text-center font-display text-tab leading-[1.6]">{T.tagline}</p>
+      <p className="px-[26px] pt-[22px] text-center font-voice text-tab leading-[1.6]">{T.tagline}</p>
 
       <Block title="要不要分享">
         <p className="mt-[14px] leading-[1.75]">这一页可有可无。分享是你自己的决定：只有你在这里点了“分享”，才算你同意；想停，点一下“不分享”就停。</p>
@@ -38,7 +38,7 @@ export function Family({ s, onBack }: { s: State; onBack: () => void }) {
       ) : null}
 
       <Block title="家人的话">
-        <Field label="家人想留一句什么" hint="会放在手记最下面那块蓝色里。">
+        <Field label="家人想留一句什么" hint="会放在手记最下面，蓝线旁边。">
           <textarea rows={3} value={s.profile.familyNote} maxLength={80} onChange={(e) => updateProfile({ familyNote: e.target.value })} className={`${INPUT} py-2`} />
         </Field>
         <p className="mt-3 text-ink-soft">照片和语音：以后会有。现在只有文字。</p>

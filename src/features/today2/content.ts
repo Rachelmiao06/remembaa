@@ -1,4 +1,4 @@
-// Words of the calm Today that the current Today does not have. Everything else comes from @/features/today/content.
+// Words of Today that src/features/today/content.ts does not have. Everything else comes from there.
 import type { DayPart } from "@/features/today/content";
 
 export const WEEKDAY_SHORT = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -14,12 +14,14 @@ export function greeting2(part: DayPart, callName: string | null): string {
 
 export const C = {
   sample: "示例",
+  /** Setting up was started and left. The words for "not started" are T.setup. */
+  setupMore: "还没设置完，接着来",
   /** What the sheep on the date says, mornings only. Set in the voice typeface. */
   sheepMorning: "早!",
   /* Counts are doses ("次"), the same unit as the Journal's line under the seven days. */
   planned: (n: number, times: number) => `今天 ${n} 次 · ${times} 个时段`,
   progress: (done: number, total: number) => `已记录 ${done} / ${total} 次`,
-  nextAt: (time: string) => `下一次 ${time}`,
+  nextAt: (label: string, time: string) => `${label} ${time}`,
   doneNext: (time: string) => `明天第一次 ${time}`,
   past: "想起什么，还可以补记或改。",
   future: "先看看安排，到那天再记。",
@@ -41,6 +43,14 @@ export const C = {
   labelConfirmed: "你对着瓶身核对过",
   labelUnverified: "资料上写的，还没对过瓶身",
   verifyBottle: "核对瓶身",
+  // A bottle whose label was hidden when it was added. "没认准" is the word of the first-time flow.
+  unsure: "没认准",
+  unsureHead: "先认一认瓶子",
+  unsureAsk: "加进来的时候，标签被挡住了一部分。是这一瓶吗？",
+  unsureYes: "是这一瓶",
+  unsureNo: "不是，从单子里拿掉",
+  unsureNote: "拿掉以后，以前记过的都还在。是别的补剂，到「我的手记」里再加。",
+  unsureFirst: "先认准是不是这一瓶，再核对用量。",
   // Verify sheet. The same words as 核对瓶身 in the Journal (src/features/journal/Manage.tsx).
   verifyLead: "拿着瓶子，照背面“服用方法”上写的填。这里只是抄下瓶身的话，不是给你定量。",
   verifyAmount: (unit: string) => `瓶身写每次几${unit}`,

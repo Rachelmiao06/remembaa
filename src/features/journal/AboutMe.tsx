@@ -152,7 +152,7 @@ export function AboutMe({ s, onBack }: { s: State; onBack: () => void }) {
           <Choice on={s.who === "self"} onPress={() => update({ who: "self" })}>我自己</Choice>
           <Choice on={s.who === "other"} onPress={() => update({ who: "other" })}>帮家人记</Choice>
         </Choices>
-        <Field label="喜欢被怎么叫" hint={s.who === "other" ? "手记开头会用这个称呼。" : "给自己用的时候，手记开头写“我”。"}>
+        <Field label="喜欢被怎么叫" hint={s.who === "other" ? "“今天”打招呼会用这个称呼。" : "给自己用的时候，先用不上。"}>
           <input type="text" value={s.callName} maxLength={12} onChange={(e) => update({ callName: e.target.value })} className={INPUT} />
         </Field>
       </Block>

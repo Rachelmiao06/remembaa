@@ -30,7 +30,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
       <article>
         <header className="px-5 pt-[22px] text-center">
           <p className="type-kicker">{T.list}{pos >= 0 ? ` · 第${zhNum(pos + 1)}篇` : ""}</p>
-          <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] break-words outline-none">{item.name}</h1>
+          <h1 tabIndex={-1} className="mt-4 font-display text-amount-now leading-[1.1] font-black tracking-[.01em] break-words outline-none!">{item.name}</h1>
           <p className="mt-[18px] text-ink-soft">{UNKNOWN.purpose} · 你自己加的</p>
         </header>
         <p className="px-[26px] pt-[22px] text-center font-display text-tab leading-[1.6]">{UNKNOWN.article}</p>
@@ -57,7 +57,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
             <div className="mt-[18px]">
               <p className="type-kicker text-ink-soft">你自己选的</p>
               <p className="mt-1 flex items-baseline gap-3">
-                <time className="font-display text-amount font-black lining-nums">{at.time}</time>
+                <time className="font-numeral text-amount font-[weight:var(--numeral-strong)] lining-nums">{at.time}</time>
                 <span>{at.label}</span>
               </p>
               <p className="mt-1 leading-[1.75]">{UNKNOWN.reason}这一样该什么时候吃，我们还没查过；按瓶身写的来。</p>

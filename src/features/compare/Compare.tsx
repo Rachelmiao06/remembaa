@@ -1,11 +1,12 @@
 "use client";
+// Unlinked since the revised screens became the product: /compare leads to /.
 // A plain review page: the current screen and the calm one, side by side, on the same stored data.
 import { useState } from "react";
 import { DEFAULT_FONT, FONT_SETS } from "@/features/today2/fonts";
 
 const SCREENS = {
-  today: { label: "Today", now: "/", next: "/today-2" },
-  journal: { label: "Journal", now: "/journal", next: "/journal-2" },
+  today: { label: "Today", now: "/old", next: "/" },
+  journal: { label: "Journal", now: "/old/journal", next: "/journal" },
 } as const;
 type ScreenId = keyof typeof SCREENS;
 

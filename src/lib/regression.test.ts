@@ -302,15 +302,15 @@ test("setup: Today's link goes to the revised flow, at the furthest step that ho
   assert.doesNotMatch(header, /href="\/onboarding"/);
   const o = await open();
   o.store.update({});
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding-2");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding");
   o.store.update({ photo: "sample" });
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding-2?step=products");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=products");
   o.store.update({ dinner: "19:30" });
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding-2?step=you");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=you");
   o.store.update({ who: "self", overrides: { theanine: "morning" } });
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding-2?step=routine");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=routine");
   o.store.update((s) => ({ items: only(s, "nothing") }));
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding-2?step=products");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=products");
 });
 
 // 6 ---------------------------------------------------------------------------------------------

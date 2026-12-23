@@ -1,49 +1,28 @@
 "use client";
-// The calm kit shared by /today-2 and /journal-2: type scale, pen icons and the shell with its own tab bar.
-// Sizes are in rem so larger system text scales them. The serif (brand) is for one expressive line a screen.
-import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+// The kit of the product's own screens: type scale, pen icons and the shell with its tab bar.
+// Sizes are in rem so larger system text scales them. The families behind the roles are tokens in src/app/globals.css.
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
-import { fontQuery, fontSetOf, type FontRole } from "./fonts";
-
-/*
- * One class per type role. Each reads its custom property from the root wrapper (Shell2) and, when the
- * chosen set leaves the role out, falls back to the current stack. The date and the times share
- * --font-numeral; they differ only in what they fall back to. Font families themselves live in fonts.ts.
- */
-export const FONT = {
-  brand: "font-[family-name:var(--font-brand,var(--font-display))]",
-  date: "font-[family-name:var(--font-numeral,var(--font-display))]",
-  time: "font-[family-name:var(--font-numeral,var(--font-ui))]",
-  name: "font-[family-name:var(--font-name,var(--font-ui))]",
-  body: "font-[family-name:var(--font-body,var(--font-ui))]",
-  voice: "font-[family-name:var(--font-voice,var(--font-ui))]",
-} as const;
 
 export const TYPE = {
-  /** The one serif line of a screen: the greeting on Today, the title on Journal. */
-  title: `${FONT.brand} text-[1.875rem] leading-[1.2] font-bold`, // 30px
+  /** The greeting: the sheep speaking, in handwriting. */
+  hello: "font-voice text-[1.75rem] leading-[1.25] font-medium", // 28px
+  /** The title of a page. */
+  title: "font-name text-[1.75rem] leading-[1.2] font-medium", // 28px
   /** The day of the month the sheep stands on. */
-  date: `${FONT.date} text-[3.375rem] leading-none font-black tracking-index lining-nums`, // 54px
-  section: `${FONT.body} text-[1.25rem] leading-[1.3] font-medium`, // 20px
-  time: `${FONT.time} text-[1.4375rem] leading-none font-medium lining-nums tabular-nums`, // 23px
+  date: "font-numeral text-[3.375rem] leading-none font-medium tracking-[-0.01em] lining-nums", // 54px
+  section: "font-name text-[1.25rem] leading-[1.3] font-medium", // 20px
+  time: "font-numeral text-[1.4375rem] leading-none font-medium lining-nums tabular-nums", // 23px
   /** A time inside a one-line group. */
-  timeSmall: `${FONT.time} text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums`, // 18px
-  name: `${FONT.name} text-[1.125rem] leading-[1.3] font-medium`, // 18px
-  body: `${FONT.body} text-[1.0625rem] leading-[1.5] font-normal`, // 17px
-  secondary: `${FONT.body} text-[0.9375rem] leading-[1.45] font-normal text-ink-soft`, // 15px
-  meta: `${FONT.body} text-[0.875rem] leading-[1.4] font-normal text-ink-soft`, // 14px
+  timeSmall: "font-numeral text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums", // 18px
+  name: "font-name text-[1.125rem] leading-[1.3] font-medium", // 18px
+  body: "font-body text-[1.0625rem] leading-[1.5] font-normal", // 17px
+  secondary: "font-body text-[0.9375rem] leading-[1.45] font-normal text-ink-soft", // 15px
+  meta: "font-body text-[0.875rem] leading-[1.4] font-normal text-ink-soft", // 14px
   /** What the sheep says. */
-  voice: `${FONT.voice} text-[0.9375rem] leading-none font-medium`, // 15px
+  voice: "font-voice text-[1.0625rem] leading-none font-medium", // 17px
 } as const;
-
-const onUrl = (run: () => void) => { window.addEventListener("popstate", run); return () => window.removeEventListener("popstate", run); };
-/** The page's query string. "" on the server and in the first frame, so both draw the same. */
-export function useSearch(): string {
-  return useSyncExternalStore(onUrl, () => window.location.search, () => "");
-}
-
-const ROLES: FontRole[] = ["brand", "numeral", "name", "body", "voice"];
 
 const PEN = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -78,7 +57,16 @@ export function Quiet({ children, onPress, tight, plain, className = "" }: { chi
   );
 }
 
-/** The shared bottom sheet, with its title set in the calm sans. */
+/** The same quiet look for a link. It stays inside the app, so nothing kept in memory is lost on the way. */
+export function QuietLink({ children, href, onPress, plain, className = "" }: { children: ReactNode; href: string; onPress?: () => void; plain?: boolean; className?: string }) {
+  return (
+    <Link href={href} onClick={onPress} className={`inline-flex min-h-(--tap) items-center gap-0.5 ${plain ? "" : "underline decoration-1 underline-offset-4"} ${TYPE.secondary} text-ink! ${className}`}>
+      {children}
+    </Link>
+  );
+}
+
+/** The shared bottom sheet, with its title in the section size. */
 export function CalmSheet({ title, children, ...rest }: SheetProps) {
   return (
     <Sheet {...rest} title={<span className={`block ${TYPE.section}`}>{title}</span>}>
@@ -88,26 +76,40 @@ export function CalmSheet({ title, children, ...rest }: SheetProps) {
 }
 
 const TABS: { id: TabId; href: string }[] = [
-  { id: "today", href: "/today-2" },
-  { id: "journal", href: "/journal-2" },
+  { id: "today", href: "/" },
+  { id: "journal", href: "/journal" },
 ];
 
-/** Phone-width column with the calm tab bar: 今天 goes to /today-2, 我的手记 to /journal-2. Flows pass tab={null}. */
+/*
+ * The sub-views and sheets borrowed from the earlier screens were drawn with poster-size headings.
+ * Inside this shell the size tokens they read are set to the scale of TYPE.
+ */
+const SCALE = {
+  "--text-amount-now": "1.875rem",
+  "--text-amount-now--line-height": "1.25",
+  "--text-section-no": "3.375rem",
+  "--text-amount": "1.75rem",
+  "--text-head": "1.25rem",
+  "--text-head--line-height": "1.3",
+  "--text-tab": "1.0625rem",
+  "--text-name": "1.125rem",
+  "--text-name--line-height": "1.3",
+  "--text-lede": "1.125rem",
+} as CSSProperties;
+
+/** Phone-width column with the two tabs: 今天 at /, 我的手记 at /journal. Flows pass tab={null}. */
 export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNode }) {
-  const search = useSearch();
-  const set = fontSetOf(new URLSearchParams(search).get("font"));
-  const keep = fontQuery(search);
-  /* The five role properties. Only the roles the set names are written; the rest fall back in FONT. */
-  const roles = Object.fromEntries(ROLES.flatMap((r) => (set.stacks[r] ? [[`--font-${r}`, set.stacks[r]]] : []))) as CSSProperties;
-  /* Screens borrowed from the current Today and Journal read the shared tokens, so inside the wrapper those follow the set too. */
-  const tokens = {
-    ...(set.stacks.body ? { "--font-ui": "var(--font-body)" } : {}),
-    ...(set.stacks.brand ? { "--font-display": "var(--font-brand)" } : {}),
-  } as CSSProperties;
+  const root = useRef<HTMLDivElement>(null);
+  /*
+   * A page that is left stays in the document, hidden. A sheet still open in it would keep the next page
+   * from being tapped at all, so leaving closes it (its own close event then resets the page's state).
+   */
+  useEffect(() => {
+    const page = root.current;
+    return () => page?.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach((d) => d.close());
+  }, []);
   return (
-    <div style={roles} className="contents">
-    {set.faces ? <style>{set.faces}</style> : null}
-    <div style={tokens} className={`mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface ${FONT.body} text-ink`}>
+    <div ref={root} style={SCALE} className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-surface font-body text-ink">
       <main className="flex-1">{children}</main>
       {tab ? (
         <nav aria-label="主导航" className="sticky bottom-0 z-10 grid grid-cols-2 border-t-(length:--hairline) border-line-soft bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -116,10 +118,10 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
             return (
               <Link
                 key={t.id}
-                href={`${t.href}${keep}`}
+                href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={`relative flex min-h-[3.75rem] items-center justify-center focus-visible:-outline-offset-4 ${TYPE.body} ${
-                  on ? "font-medium text-ink after:absolute after:bottom-[0.625rem] after:left-1/2 after:w-8 after:-translate-x-1/2 after:border-t-(length:--rule) after:border-ink after:content-['']" : "text-ink-soft"
+                  on ? "font-medium! text-ink after:absolute after:bottom-[0.625rem] after:left-1/2 after:w-8 after:-translate-x-1/2 after:border-t-(length:--rule) after:border-ink after:content-['']" : "text-ink-soft"
                 }`}
               >
                 {TAB_LABELS[t.id]}
@@ -128,7 +130,6 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
           })}
         </nav>
       ) : null}
-    </div>
     </div>
   );
 }

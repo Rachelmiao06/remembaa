@@ -22,7 +22,7 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
           <div key={m.id} className="mt-[18px]">
             <p className="type-kicker text-ink-soft">这份安排选的</p>
             <p className="mt-1 flex items-baseline gap-3">
-              <time className="font-display text-amount font-black lining-nums">{m.time}</time>
+              <time className="font-numeral text-amount font-[weight:var(--numeral-strong)] lining-nums">{m.time}</time>
               <span>{m.label} · {e.amount} {unit}</span>
             </p>
             <p className="mt-1 leading-[1.75]">{e.reason}</p>
@@ -89,7 +89,7 @@ export function Questions({ s, id }: { s: State; id: string }) {
           {gaps.map((g) => <li key={g}>· {g}</li>)}
         </ul>
       ) : null}
-      {gaps.length ? <p className="mt-1 text-ink-soft">想补上的话，在“改一改关于我”里。不答也没关系。</p> : null}
+      {gaps.length ? <p className="mt-1 text-ink-soft">想补上的话，在手记的“个人资料与作息”里。不答也没关系。</p> : null}
     </Block>
   );
 }

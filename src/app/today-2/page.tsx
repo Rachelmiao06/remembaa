@@ -1,5 +1,5 @@
-import { Today2 } from "@/features/today2/Today2";
+import { Moved, type Search } from "@/features/shell/Moved";
 
-export default function Page() {
-  return <Today2 />;
+export default function Page({ searchParams }: { searchParams: Search }) {
+  return <Moved to="/" search={searchParams} />;
 }

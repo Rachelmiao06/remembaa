@@ -29,7 +29,7 @@ export function AddedRow({ s, id, say }: { s: State; id: string; say: (line: str
     const to = draft?.trim() ?? "";
     setDraft(null);
     if (!to || to === name) return;
-    if (isListed(s, to)) { say(c.saidListed(to)); return; }
+    if (isListed(s, to)) { say(c.saidListed); return; }
     renameItem(id, to);
     say(c.saidRenamed(to));
   };

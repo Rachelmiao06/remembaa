@@ -1,0 +1,9 @@
+/*
+ * Typeface set A. Local files, SIL OFL 1.1; the licence sits beside each font in public/fonts/.
+ * What each subset holds and how to rebuild it: docs/FONTS.md. A character outside a subset falls
+ * back on its own to the next font of the stack. The ranges reach 900 so no browser draws a false bold.
+ */
+@font-face { font-family: "RHR CN"; src: url("/fonts/resource-han-rounded/ResourceHanRoundedCN-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "RHR CN"; src: url("/fonts/resource-han-rounded/ResourceHanRoundedCN-Medium.subset.woff2") format("woff2"); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/fraunces/Fraunces-VF.latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Jide Shouxie"; src: url("/fonts/yozai/JideShouxie-Medium.voice.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }

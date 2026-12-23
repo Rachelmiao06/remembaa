@@ -107,7 +107,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
   });
   const toggle = (key: string) => setOpenId(openId === key ? null : key);
   const expandable = n > 0 || overlaps.length > 0;
-  const headline = <><span className="bg-pink box-decoration-clone px-1.5 py-0.5">{n > 0 ? c.askCount(n) : c.askNone}</span>{overlaps.length > 0 ? <span className="ml-2 font-normal">· {c.overlapCount(overlaps.length)}</span> : null}</>;
+  const headline = <><span className="bg-pink box-decoration-clone px-1.5 py-0.5">{n > 0 ? c.askCount(n) : c.askNone}</span>{overlaps.length > 0 ? <span className="ml-2 font-normal">· {overlaps.every((t) => t.shared) ? c.overlapCount(overlaps.length) : c.compareCount(overlaps.length)}</span> : null}</>;
 
   return (
     <Frame stage="last" onBack={back}

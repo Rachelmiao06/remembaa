@@ -32,7 +32,7 @@ const NODE = "size-[0.75rem] justify-self-center rounded-dot border-(length:--ru
 function AckLine({ label, ack }: { label: string; ack: Ack }) {
   return (
     <div role="status" className="py-3 pr-5 pl-12">
-      <p className={`${TYPE.body} font-medium`}>{T.periodDone(label)}</p>
+      <p className={TYPE.voice}>{T.periodDone(label)}</p>
       {ack.extra?.kind === "family" ? (
         <>
           <p className={`mt-2 ${TYPE.meta}`}>{T.familyNote}</p>

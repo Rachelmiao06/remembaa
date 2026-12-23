@@ -27,6 +27,8 @@ export type RowVM = {
   questions: number;
   /** False for a supplement the person typed in: `amount`, `unit`, `how` and `questions` mean nothing then. */
   known: boolean;
+  /** False while nobody said whether it is this very bottle (the label was hidden when it was added). */
+  sure: boolean;
   /** Only when `known` is false: the amount in the person's words, or "照瓶身". Shown instead of a number. */
   amountText: string | null;
 };
@@ -78,7 +80,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
               glance: UNKNOWN.purpose, status, record, snoozedUntil, silentTonight, questions: 0,
-              known: false, amountText: item.amountText?.trim() || UNKNOWN.amount,
+              known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }
           const profile = byId(slot.id);
@@ -92,7 +94,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             glance: glanceFor(slot.id)?.text ?? profile.claim,
             status, record, snoozedUntil, silentTonight,
             questions: applicableQuestions([profile], a).questions.length,
-            known: true, amountText: null,
+            known: true, sure: item.sure, amountText: null,
           };
         });
       return { id: m.id, time: m.time, label: m.label, rows, recorded: rows.filter((r) => r.record).length };

@@ -92,7 +92,7 @@ export function Calendar({ s, today, onBack }: { s: State; today: string | null;
             const on = date === selected;
             const face = (
               <>
-                <span className={`block font-display text-name lining-nums ${date === today ? "font-black" : "font-normal"} ${future ? "text-ink-soft" : ""}`}>{i + 1}</span>
+                <span className={`block font-numeral text-name lining-nums ${date === today ? "font-[weight:var(--numeral-strong)]" : "font-normal"} ${future ? "text-ink-soft" : ""}`}>{i + 1}</span>
                 {future ? <span className="block size-[22px]" /> : <DayMark kind={status} className="mx-auto mt-0.5 size-[22px]" />}
               </>
             );

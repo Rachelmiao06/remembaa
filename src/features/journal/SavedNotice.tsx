@@ -14,7 +14,7 @@ export function SavedNotice({ s }: { s: State }) {
           <h2 className="font-display text-lede font-black">{NOTICE.title}</h2>
           <p className="mt-1">{s.recovery.key ? NOTICE.body : NOTICE.bodyInPlace}{NOTICE.today}</p>
           <p>
-            <TextAction href="/onboarding-2" onPress={dismissRecovery} className="mr-[18px]">{NOTICE.again}</TextAction>
+            <TextAction href="/onboarding" onPress={dismissRecovery} className="mr-[18px]">{NOTICE.again}</TextAction>
             <TextAction onPress={dismissRecovery}>{NOTICE.keepGoing}</TextAction>
           </p>
         </>

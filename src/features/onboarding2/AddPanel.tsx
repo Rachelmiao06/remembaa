@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
-import { addCustom, update, updateItem, type State } from "@/lib/store";
+import { addCustom, update, updateItem, updateProfile, type State } from "@/lib/store";
 import { KINDS, search, type Hit } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
@@ -54,9 +54,10 @@ function Result({ s, hit, open, toggle, add, addKind }: {
 /**
  * Adding, for any level of knowledge: search the exact product, take a kind, write any name,
  * or (with `onPhoto`) photograph what one cannot name. Only local data; no amount is ever added.
+ * `onAdded` makes it a panel that only adds: nothing already in the list can be taken out by a second tap.
  */
-export function AddPanel({ s, say, onPhoto, input }: {
-  s: State; say: (line: string) => void; onPhoto?: (file: File) => void; input?: RefObject<HTMLInputElement | null>;
+export function AddPanel({ s, say, onPhoto, input, onAdded }: {
+  s: State; say: (line: string) => void; onPhoto?: (file: File) => void; input?: RefObject<HTMLInputElement | null>; onAdded?: (id: string) => void;
 }) {
   const [text, setText] = useState("");
   /* While a Chinese keyboard is composing, the letters are not what the person means yet. */
@@ -68,20 +69,25 @@ export function AddPanel({ s, say, onPhoto, input }: {
   const { kinds, products } = search(query);
   const clear = () => { setText(""); setOpenKey(null); };
   const addName = (name: string) => {
-    if (isListed(s, name)) { say(c.saidListed(name)); return; }
-    addCustom(name);
-    say(c.saidAdded(name));
+    const r = addCustom(name);
+    if (r.status === "empty") return;
+    if (r.status === "exists") { say(c.saidListed); return; }
+    say(c.saidAdded(name.trim()));
+    onAdded?.(r.id);
     clear();
   };
   const addHit = (hit: Hit) => {
     if (hit.from === "label") { addName(hit.title); return; }
     /* The person said it is this bottle. That settles which one it is, not how much is in it. */
     updateItem(hit.sample.id, { included: true, sure: true });
+    /* Put back after it was put away one day: it starts in use. */
+    if (s.profile.lifecycle[hit.sample.id]) updateProfile({ lifecycle: { ...s.profile.lifecycle, [hit.sample.id]: "active" } });
     say(c.saidAdded(s.items[hit.sample.id].name));
+    onAdded?.(hit.sample.id);
     clear();
   };
   const toggleKind = (name: string) => {
-    if (!s.extras.includes(name)) { addName(name); return; }
+    if (onAdded || !s.extras.includes(name)) { addName(name); return; }
     update((st) => removeExtra(st, name));
     say(c.saidRemoved(name));
   };

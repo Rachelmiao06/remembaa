@@ -69,7 +69,7 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
             <p className="mt-1">{T.unknownSheet}</p>
             <p className="mt-2 text-ink-soft">{T.unknownAmount}：{row?.amountText} <StatusMark status="unverified" className="ml-1" /></p>
           </section>
-          <TextAction href={`/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.unknownManage}</TextAction>
+          <TextAction href={`/old/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.unknownManage}</TextAction>
         </>
       ) : null}
       {known ? <span className="type-kicker block border-t-(length:--rule) border-ink pt-3">{T.sheetLead}</span> : null}
@@ -84,7 +84,7 @@ export function ExplainSheet({ row, state, record, onClose }: { row: RowVM | nul
           </p>
         </section>
       ))}
-      {known ? <TextAction href={`/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.readAll}</TextAction> : null}
+      {known ? <TextAction href={`/old/journal?s=${encodeURIComponent(id)}`} className="mt-1">{T.readAll}</TextAction> : null}
     </Sheet>
   );
 }

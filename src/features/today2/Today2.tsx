@@ -1,6 +1,6 @@
 "use client";
-// The calm Today. The data, the rules and the sheets for "not sure", "later" and the photo are the
-// current Today's own (src/features/today); only the layout and the type are different.
+// Today, at /. The data, the rules and the sheets for "not sure", "later" and the photo are shared with
+// the earlier Today (src/features/today); the layout and the type are its own.
 import { useEffect, useMemo, useState } from "react";
 import { greeting2, C } from "./content";
 import { Shell2 } from "./calm";
@@ -8,7 +8,9 @@ import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
 import { Timeline2 } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
-import { T, type DayPart } from "@/features/today/content";
+import { SavedNotice2 } from "./SavedNotice2";
+import { Unplaced2 } from "./Unplaced2";
+import { nextLabel, T, type DayPart } from "@/features/today/content";
 import { PhotoOverlay, UnsureSheet, type SheetRecord } from "@/features/today/ItemSheet";
 import { buildDay, type RowVM } from "@/features/today/model";
 import { SnoozeSheet } from "@/features/today/Reminders";
@@ -17,8 +19,9 @@ import { useNow } from "@/features/today/useNow";
 import { openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
-import { snoozeChoices } from "@/lib/reminders";
-import { deliverReminders, dismissReminder, mark, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
+import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
+import { resumeOnboardingHref, resumeStep } from "@/lib/resume";
+import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
 
 export function Today2() {
@@ -52,9 +55,10 @@ export function Today2() {
   }, [state, live, remindersOn, today, hhmm]);
   const reminders = useMemo(() => (live ? openReminders(state, { date: today, time: hhmm }) : []), [state, live, today, hhmm]);
   const snoozeOptions = useMemo(
-    () => (snoozeFor && today ? snoozeChoices(reminderStateOf(state, today), snoozeFor) : []),
-    [state, today, snoozeFor],
+    () => (snoozeFor && today ? snoozeChoices(reminderStateOf(state, today), snoozeFor, { date: today, time: hhmm }) : []),
+    [state, today, hhmm, snoozeFor],
   );
+  const snoozeLate = snoozeFor !== null && today !== "" && tooLateToSnooze(reminderStateOf(state, today), snoozeFor, { date: today, time: hhmm });
   const total = day.rows.length;
   const allDone = mode === "today" && total > 0 && day.recorded === total;
 
@@ -122,7 +126,8 @@ export function Today2() {
     skipLabel: mode === "past" ? T.skipPast : T.skip,
     onSkip: then((r) => record(r, "skipped")),
     onUnsure: explain.status !== "upcoming" ? then((r) => setUnsure(r)) : undefined,
-    onLater: remindersOn && mode === "today" && !explain.snoozedUntil && (explain.status === "due" || explain.status === "overdue")
+    /* Also with reminders off: the sheet then says so and offers to turn them on. */
+    onLater: mode === "today" && !explain.snoozedUntil && !explain.silentTonight && (explain.status === "due" || explain.status === "overdue")
       ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
   } : null;
 
@@ -134,7 +139,7 @@ export function Today2() {
   const upcoming = day.rows.find((r) => !r.record && r.status === "upcoming");
   const summary = !now || total === 0 ? "" : mode === "past" ? C.past : mode === "future" ? C.future
     : allDone ? `${C.progress(total, total)} · ${C.doneNext(first)}`
-    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(upcoming.slot.time)}` : ""}`
+    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn, state.profile.quietAfter), upcoming.slot.time)}` : ""}`
     : C.planned(total, day.periods.length);
   const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone ? T.endDone(first) : T.endToday;
 
@@ -144,11 +149,12 @@ export function Today2() {
 
   return (
     <Shell2 tab="today">
+      <SavedNotice2 s={state} />
       <Header2
         date={date}
         isToday={mode === "today"}
-        onboarded={state.onboarded}
-        sample={!state.onboarded || state.photo !== "own"}
+        setup={state.onboarded ? null : { href: resumeOnboardingHref(state), label: resumeStep(state) === "add" ? T.setup : C.setupMore }}
+        sample={!state.onboarded || state.photo === "sample"}
         greeting={now ? greeting2(part, callName) : ""}
         summary={summary}
         pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
@@ -157,7 +163,9 @@ export function Today2() {
         onToday={() => shift(-offset)}
       />
       <ReminderNote reminders={others} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
-      <Timeline2
+      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
+      {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
+      {day.periods.length > 0 || day.unplaced.length === 0 ? <Timeline2
         day={day}
         mode={mode}
         topId={topId}
@@ -169,7 +177,7 @@ export function Today2() {
         topNote={<ReminderNote reminders={inTop} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="my-2" />}
         end={end}
         actions={actions}
-      />
+      /> : null}
       <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onClose={() => setExplainKey(null)} />
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet
@@ -177,6 +185,7 @@ export function Today2() {
         label={day.periods.find((p) => p.id === snoozeFor)?.label ?? ""}
         remindersOn={remindersOn}
         choices={snoozeOptions}
+        late={snoozeLate ? state.profile.quietAfter : null}
         onPick={(c) => { if (snoozeFor) snoozeReminder(snoozeFor, c, { date: today, time: hhmm }); setSnoozeFor(null); }}
         onTurnOn={() => { updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
         onClose={() => setSnoozeFor(null)}
@@ -188,7 +197,7 @@ export function Today2() {
         onTaken={() => { if (unsure) record(unsure, "taken"); setUnsure(null); }}
         onClose={() => setUnsure(null)}
       />
-      <PhotoOverlay id={photoId} name={photoId ? state.items[photoId].name : ""} onClose={() => setPhotoId(null)} />
+      <PhotoOverlay id={photoId} name={photoId ? state.items[photoId]?.name ?? "" : ""} onClose={() => setPhotoId(null)} />
     </Shell2>
   );
 }

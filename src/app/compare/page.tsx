@@ -1,5 +1,5 @@
-import { Compare } from "@/features/compare/Compare";
+import { Moved, type Search } from "@/features/shell/Moved";
 
-export default function Page() {
-  return <Compare />;
+export default function Page({ searchParams }: { searchParams: Search }) {
+  return <Moved to="/" search={searchParams} />;
 }

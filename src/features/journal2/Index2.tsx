@@ -2,15 +2,17 @@
 import type { ReactNode } from "react";
 import { DayMark, DAY_MARK_LABELS, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { partsOf, zhDate, type View } from "@/features/journal/content";
+import { partsOf, zhDate } from "@/features/journal/content";
 import { slotsFor } from "@/features/journal/History";
+import { NoPicture } from "@/features/journal/parts";
 import { Icon, TYPE } from "@/features/today2/calm";
-import { included } from "@/lib/day";
+import { C } from "@/features/today2/content";
+import { routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { State } from "@/lib/store";
 import { J } from "./content";
+import type { View2 } from "./view";
 
-export type View2 = View | { name: "add" };
 type Props = { s: State; today: string | null; open: (v: View2) => void };
 
 const ROW = "flex min-h-[3.5rem] w-full items-center gap-3 rounded-flat border-0 bg-transparent p-0 text-left text-ink focus-visible:-outline-offset-2";
@@ -50,7 +52,7 @@ function Week({ s, today, open }: Props) {
           return (
             <li key={date} aria-current={isToday ? "date" : undefined} aria-label={`${zhDate(date)}，${DAY_MARK_LABELS[kind]}`} className="flex flex-col items-center">
               <span aria-hidden="true" className={TYPE.meta}>{p.weekday}</span>
-              <span aria-hidden="true" className={`mt-1 flex size-[2.25rem] items-center justify-center rounded-dot border-(length:--rule) ${TYPE.body} lining-nums ${isToday ? "border-ink" : "border-transparent"} ${kind === "none" ? "text-ink-soft" : ""}`}>
+              <span aria-hidden="true" className={`mt-1 flex size-[2.25rem] items-center justify-center rounded-dot border-(length:--rule) ${TYPE.body} font-numeral! lining-nums ${isToday ? "border-ink" : "border-transparent"} ${kind === "none" ? "text-ink-soft" : ""}`}>
                 {p.d}
               </span>
               <DayMark kind={kind} className="mt-1 size-[0.875rem]" />
@@ -63,28 +65,31 @@ function Week({ s, today, open }: Props) {
   );
 }
 
-function flagsOf(s: State, id: string): string[] {
+function flagsOf(s: State, x: RoutineItem): string[] {
   const flags: string[] = [];
-  if (s.profile.needsReview.includes(id)) flags.push(J.review);
-  if (!s.items[id].verified) flags.push(J.pending);
-  if ((s.profile.lifecycle[id] ?? "active") === "paused") flags.push(J.paused);
+  if (!s.items[x.id].sure) flags.push(C.unsure);
+  if (s.profile.needsReview.includes(x.id)) flags.push(J.review);
+  if (!x.known) flags.push(UNKNOWN.purpose);
+  else if (!x.verified) flags.push(J.pending);
+  if (!x.placed && x.lifecycle === "active") flags.push(UNKNOWN.unplaced);
+  if (x.lifecycle === "paused") flags.push(J.paused);
   return flags;
 }
 
 /** Every supplement is one equal row: bottle, name, what still wants a look, a chevron. */
 function List({ s, open }: Pick<Props, "s" | "open">) {
-  const all = included(s);
-  const life = (id: string) => s.profile.lifecycle[id] ?? "active";
-  const shown = all.filter((x) => life(x.id) !== "archived");
-  const archived = all.filter((x) => life(x.id) === "archived");
-  const row = (id: string) => {
-    const flags = flagsOf(s, id);
+  const all = routineItems(s);
+  const shown = all.filter((x) => x.lifecycle !== "archived");
+  const archived = all.filter((x) => x.lifecycle === "archived");
+  const row = (x: RoutineItem) => {
+    const { id } = x;
+    const flags = flagsOf(s, x);
     return (
       <li key={id} className="border-t-(length:--hairline) border-line-soft first:border-t-0">
         <button type="button" onClick={() => open({ name: "article", id })} className={`${ROW} min-h-[4.5rem]`}>
-          <ProductSlot id={id} className="h-[3.5rem]! w-[3rem]!" />
+          {x.known ? <ProductSlot id={id} className="h-[3.5rem]! w-[3rem]!" /> : <NoPicture className="h-[3.5rem]! w-[3rem]!" />}
           <span className="min-w-0 flex-1">
-            <span className={`block truncate ${TYPE.name}`}>{s.items[id].name}</span>
+            <span className={`block truncate ${TYPE.name}`}>{x.name}</span>
             {flags.length ? <span className={`block truncate ${TYPE.meta}`}>{flags.join(" · ")}</span> : null}
           </span>
           <Chevron />
@@ -99,11 +104,11 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
           <Icon name="plus" className="size-[1.125rem]" />{J.add}
         </button>
       </Head>
-      {shown.length ? <ul>{shown.map((x) => row(x.id))}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
+      {shown.length ? <ul>{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
       {archived.length ? (
         <>
           <h3 className={`border-t-(length:--hairline) border-line-soft pt-3 ${TYPE.meta}`}>{J.archived}</h3>
-          <ul>{archived.map((x) => row(x.id))}</ul>
+          <ul>{archived.map(row)}</ul>
         </>
       ) : null}
     </section>
@@ -137,11 +142,11 @@ export function Index2({ s, today, open }: Props) {
     <div className="px-5 pt-[max(env(safe-area-inset-top),0.5rem)]">
       {/* The sheep leans on the last character of the title: its elbow rests on the top of 记, its feet stand on the title's baseline. */}
       <header className="flex min-h-[5.5rem] items-end justify-between gap-3 pb-2">
-        <h1 tabIndex={-1} className={`relative ${TYPE.title} outline-none`}>
+        <h1 tabIndex={-1} className={`relative ${TYPE.title} outline-none!`}>
           {J.title}
           <Sheep pose="read" className="pointer-events-none absolute -bottom-[0.1rem] left-[calc(100%-0.3rem)] h-[4.75rem] w-[4.35rem]" />
         </h1>
-        {s.onboarded && s.photo === "own" ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
+        {s.onboarded && s.photo !== "sample" ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
       </header>
       <button type="button" onClick={() => open({ name: "about" })} className={`${ROW} border-b-(length:--hairline) border-line-soft`}>
         <Icon name="person" />

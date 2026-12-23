@@ -36,7 +36,7 @@ export function Journal() {
   }, []);
   const home = () => {
     open({ name: "index" });
-    if (window.location.search) router.replace("/journal", { scroll: false });
+    if (window.location.search) router.replace("/old/journal", { scroll: false });
   };
 
   return (

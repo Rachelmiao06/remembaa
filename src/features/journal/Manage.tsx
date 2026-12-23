@@ -124,7 +124,11 @@ function Remove({ name, id, onRemoved }: { name: string; id: string; onRemoved?:
   );
 }
 
-export function Manage({ s, id, today, onRemoved }: { s: State; id: string; today: string | null; onRemoved?: () => void }) {
+export function Manage({ s, id, today, onRemoved, locked }: {
+  s: State; id: string; today: string | null; onRemoved?: () => void;
+  /** True while it is not settled which bottle this is: the amount waits for that. */
+  locked?: boolean;
+}) {
   const [newBottle, setNewBottle] = useState(false);
   const p = s.profile;
   const life = p.lifecycle[id] ?? "active";
@@ -137,7 +141,12 @@ export function Manage({ s, id, today, onRemoved }: { s: State; id: string; toda
       <details open={!known || undefined} className="border-t-(length:--hairline) border-ink">
         <summary className="flex min-h-(--tap) cursor-pointer items-center text-ink-soft underline decoration-1 underline-offset-[5px]">管理这一样</summary>
         <div className="pb-4">
-          {known ? <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} /> : <NameAmount s={s} id={id} />}
+          {locked ? (
+            <>
+              <h3 className={SUB}>核对瓶身</h3>
+              <p className="mt-1 text-ink-soft">先认准是不是这一瓶，再核对用量。</p>
+            </>
+          ) : known ? <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} /> : <NameAmount s={s} id={id} />}
 
           {/* A typed supplement has its time picker in the open, on its page, not folded in here. */}
           {known && life === "active" ? <Moment s={s} id={id} today={today} /> : null}

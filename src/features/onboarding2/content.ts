@@ -1,23 +1,26 @@
-// Text, steps and type classes of the revised first-time flow (/onboarding-2).
+// Text, steps and type classes of the revised first-time flow (/onboarding).
+import { ALREADY_LISTED } from "@/lib/store";
+
 export const STEPS = ["add", "photo", "products", "you", "routine"] as const;
 export type StepId = (typeof STEPS)[number];
 export const isStep = (v: string | null): v is StepId => (STEPS as readonly string[]).includes(v ?? "");
 
 /**
  * Type scale of this flow, in rem so larger system text scales it.
- * Serif (font-display) is used for the wordmark only. The routine has its own compact rows in this type.
+ * Faces by role, as everywhere: the logo keeps its serif, times are numerals, names and headings are Medium,
+ * the tagline is in the sheep's hand. The routine has its own compact rows in this type.
  */
 export const TYPE = {
-  wordmark: "font-display text-[3.375rem] leading-none font-black [@media(max-height:700px)]:text-[2.625rem]", // 54px, 42px on a short screen
-  pitch: "font-ui text-[1.3125rem] leading-[1.4] font-normal", // 21px
-  h1: "font-ui text-[1.6875rem] leading-[1.25] font-semibold", // 27px
-  question: "font-ui text-[1.1875rem] leading-[1.35] font-medium", // 19px
-  body: "font-ui text-[1.0625rem] leading-[1.5] font-normal", // 17px
-  secondary: "font-ui text-[0.9375rem] leading-[1.45] font-normal text-ink-soft", // 15px
-  meta: "font-ui text-[0.875rem] leading-[1.4] font-normal text-ink-soft", // 14px
-  button: "font-ui text-[1.0625rem] leading-none font-medium", // 17px
-  time: "font-ui text-[1.4375rem] leading-none font-semibold lining-nums", // 23px
-  name: "font-ui text-[1.125rem] leading-[1.3] font-medium", // 18px
+  wordmark: "font-brand text-[3.375rem] leading-none font-black [@media(max-height:700px)]:text-[2.625rem]", // 54px, 42px on a short screen
+  pitch: "font-voice text-[1.3125rem] leading-[1.4] font-normal", // 21px
+  h1: "font-name text-[1.6875rem] leading-[1.25] font-medium", // 27px
+  question: "font-name text-[1.1875rem] leading-[1.35] font-medium", // 19px
+  body: "font-body text-[1.0625rem] leading-[1.5] font-normal", // 17px
+  secondary: "font-body text-[0.9375rem] leading-[1.45] font-normal text-ink-soft", // 15px
+  meta: "font-body text-[0.875rem] leading-[1.4] font-normal text-ink-soft", // 14px
+  button: "font-body text-[1.0625rem] leading-none font-medium", // 17px
+  time: "font-numeral text-[1.4375rem] leading-none font-medium lining-nums", // 23px
+  name: "font-name text-[1.125rem] leading-[1.3] font-medium", // 18px
 } as const;
 
 export const COPY = {
@@ -27,7 +30,7 @@ export const COPY = {
   add: {
     brand: "记得咩",
     mark: "？",
-    pitch: ["弄懂每一瓶，", "记得每一次。"],
+    pitch: ["记得吃，", "也记得有人惦记你。"],
     steps: ["拍一张", "认出每一瓶", "生成计划"],
     stepsLabel: "拍一张合照，认出每一瓶，再生成计划",
     // The one place that says the photo flow is simulated
@@ -84,10 +87,18 @@ export const COPY = {
     saidAdded: (name: string) => `加上了：${name}`,
     saidRenamed: (name: string) => `改成了：${name}`,
     saidRemoved: (name: string) => `拿掉了：${name}`,
-    saidListed: (name: string) => `「${name}」已经在单子里了。要是另一瓶，换个名字再加。`,
+    saidListed: `${ALREADY_LISTED}要是另一瓶，换个名字再加。`,
     empty: "还没添加。不知道牌子也行，先选个种类。",
     none: "先添加一样",
     next: (n: number) => `下一步，安排这 ${n} 样`,
+  },
+  /** One more, from the Journal. */
+  more: {
+    title: "再加一样",
+    sub: "知道多少填多少，加上就在单子里。",
+    added: "刚加上的",
+    when: "放在什么时候？不急，以后再选也行。",
+    done: "回到手记",
   },
   products: {
     title: "是这几瓶吗？",
@@ -140,6 +151,8 @@ export const COPY = {
     askCount: (n: number) => `有 ${n} 件事建议问药师`,
     askNone: "目前没有要特别问药师的事",
     overlapCount: (n: number) => `${n} 种成分重叠`,
+    /** When some of them are in one product only, and it is the number that wants a look. */
+    compareCount: (n: number) => `${n} 种成分要对照`,
     related: (who: string) => `和${who}的回答有关`,
     others: "其他",
     overlap: "成分对照",

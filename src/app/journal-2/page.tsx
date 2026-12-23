@@ -1,5 +1,5 @@
-import { Journal2 } from "@/features/journal2/Journal2";
+import { Moved, type Search } from "@/features/shell/Moved";
 
-export default function Page() {
-  return <Journal2 />;
+export default function Page({ searchParams }: { searchParams: Search }) {
+  return <Moved to="/journal" search={searchParams} />;
 }

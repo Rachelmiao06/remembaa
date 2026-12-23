@@ -17,9 +17,22 @@
   --color-butter: #f6dc6a; /* butter: Today, what is due now */
   --color-sage: #a9bf9b; /* sage: occasional, rest and done */
 
-  /* Type stacks */
-  --font-display: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
-  --font-ui: -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+  /*
+   * Type by role: set A of docs/FONTS.md. The @font-face rules are in src/app/fonts.css.
+   * font-brand: the logo. font-numeral: dates, times, large numerals. font-name: names and headings.
+   * font-body: everything read or tapped. font-voice: the sheep's words and other emotional moments.
+   */
+  --font-brand: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-numeral: "Fraunces", "Iowan Old Style", "RHR CN", "PingFang SC", Georgia, serif;
+  --font-numeral--font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 0;
+  --font-body: "RHR CN", -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+  --font-name: var(--font-body); /* set in Medium: the heavier weights of "RHR CN" are its Medium file */
+  --font-voice: "Jide Shouxie", var(--font-body);
+  /* The two names the shared components use. src/app/old/old.css gives them their former stacks back. */
+  --font-display: var(--font-name);
+  --font-ui: var(--font-body);
+  --latin-style: normal;
+  --numeral-strong: 500; /* the weight of a large numeral that is set strong */
 
   /* Type sizes used by the shared components */
   --text-meta: 14px;
@@ -93,7 +106,7 @@ button, label[role="button"] { cursor: pointer; touch-action: manipulation; }
 @layer components {
   /* Meta type. Chinese is never slanted: .type-latin is for Latin and numerals. */
   .type-kicker { font: 500 var(--text-meta) var(--font-ui); letter-spacing: var(--tracking-kicker); }
-  .type-latin { font: italic 400 var(--text-latin) var(--font-display); }
+  .type-latin { font: 400 var(--text-latin) var(--font-numeral); font-style: var(--latin-style); }
   .type-status { font: 500 var(--text-meta) var(--font-ui); letter-spacing: var(--tracking-status); white-space: nowrap; }
 
   /* Drawing language, for SVG parts. PenFilterDefs must be on the page for the wobble and the grain. */

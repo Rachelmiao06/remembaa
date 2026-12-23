@@ -30,7 +30,7 @@ export function Icon({ name, className = "size-6" }: { name: "back" | "camera" |
  * more lies below, and the page's scroll padding is the footer's real height, so anything brought into
  * view (by focus, the keyboard, or scrollIntoView) stops clear of it.
  */
-export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | "last"; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
+export function Frame({ stage, onBack, footer, children }: { /** Left out: a screen of its own, outside the three steps. */ stage?: 1 | 2 | 3 | "last"; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
   const [more, setMore] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLElement>(null);
@@ -57,7 +57,7 @@ export function Frame({ stage, onBack, footer, children }: { stage: 1 | 2 | 3 | 
               <Icon name="back" />
             </button>
           ) : <span />}
-          {stage === "last"
+          {stage === undefined ? null : stage === "last"
             ? <span className={TYPE.secondary}>{COPY.last}</span>
             : <span aria-label={COPY.stage(stage)} className={`${TYPE.secondary} lining-nums`}>{stage} / 3</span>}
         </div>
@@ -146,7 +146,7 @@ export function Tick({ on, label, onLabel, offLabel, onPress, id, disabled, clas
 export function TimeField({ label, value, disabled, onChange }: { label: string; value: string; disabled?: boolean; onChange: (v: string) => void }) {
   return (
     <span className={`relative inline-flex min-h-(--tap) items-center gap-1 rounded-flat has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${TYPE.body} ${disabled ? "text-ink-soft" : ""}`}>
-      <span aria-hidden="true" className="lining-nums">{value}</span>
+      <span aria-hidden="true" className="font-numeral text-[1.1875rem] lining-nums">{value}</span>
       <Icon name="down" className="size-4 text-ink-soft" />
       <input type="time" aria-label={label} value={value} disabled={disabled}
         onChange={(e) => e.target.value && onChange(e.target.value)}

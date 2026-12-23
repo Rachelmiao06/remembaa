@@ -1,4 +1,4 @@
-// Where the revised first-time flow (/onboarding-2) picks up again. Its answers live in the store, so the
+// Where the revised first-time flow (/onboarding) picks up again. Its answers live in the store, so the
 // step is read from them: the furthest one that already holds something the person gave.
 import { SUPPLEMENTS } from "./supplements.ts";
 import type { State } from "./store.ts";
@@ -19,5 +19,5 @@ export function resumeStep(s: State): ResumeStep {
 
 export function resumeOnboardingHref(s: State): string {
   const step = resumeStep(s);
-  return step === "add" ? "/onboarding-2" : `/onboarding-2?step=${step}`;
+  return step === "add" ? "/onboarding" : `/onboarding?step=${step}`;
 }
