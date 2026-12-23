@@ -11,7 +11,7 @@ import { withVersion } from "./plan-schedule.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
 import { isSetupStep, type SetupStep } from "./resume.ts";
-import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type Picked, type SavedLabel } from "./label.ts";
+import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type PanelRead, type Picked, type SavedLabel } from "./label.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -49,6 +49,8 @@ export type ItemState = {
   bottle?: ConfirmedBottle;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
+  /** Sample only: amounts the person copied from the facts panel. Read with `panelOf`; a new bottle clears it. */
+  panel?: PanelRead;
 };
 
 /** What the routine consisted of on the days before `until` (and from the entry before it on). */
