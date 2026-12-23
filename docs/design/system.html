@@ -130,7 +130,7 @@
   .p-name { font: 500 17px var(--font-ui); letter-spacing: .12em; }
   .p-count { margin-left: auto; color: var(--color-ink-soft); }
   .row { position: relative; display: grid; grid-template-columns: 56px 1fr 48px; column-gap: 14px; padding: 14px 12px 22px 16px; align-items: start; }
-  .row .ph { width: 56px; height: 80px; object-fit: cover; }
+  .row .ph { width: 56px; height: 80px; object-fit: contain; object-position: 50% 100%; }
   .r-name { font: 900 25px/1.2 var(--font-display); }
   .r-why { margin-top: 3px; line-height: 1.45; }
   .r-amt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; }
@@ -181,13 +181,13 @@
   .feat .no { font: 900 104px/.86 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.04em; margin: 22px 0 0 -4px; }
   .feat h3 { font: 900 36px/1.15 var(--font-display); margin-top: 12px; }
   .feat p { margin-top: 4px; line-height: 1.45; }
-  .feat img { width: 158px; height: 268px; object-fit: cover; object-position: 50% 62%; }
+  .feat img { width: 158px; height: 268px; object-fit: contain; object-position: 50% 100%; }
   .li { display: grid; grid-template-columns: 72px 1fr 48px; align-items: center; padding: 14px 0 14px 20px; border-top: var(--hairline) solid var(--color-line-soft); min-height: 92px; }
   .li:first-of-type { border-top-color: var(--color-ink); }
   .li .no { font: 400 46px/1 var(--font-display); font-variant-numeric: lining-nums; }
   .li h3 { font: 900 24px/1.2 var(--font-display); }
   .li p { line-height: 1.4; }
-  .li img { width: 48px; height: 64px; object-fit: cover; }
+  .li img { width: 48px; height: 64px; object-fit: contain; object-position: 50% 100%; }
   .j-add { padding: 4px 20px 12px 92px; border-top: var(--hairline) solid var(--color-line-soft); }
   .j-note { position: relative; background: var(--color-blue); padding: 24px 20px 104px; }
   .no-illo .j-note { padding-bottom: 34px; }
@@ -201,7 +201,7 @@
   .a-meta { margin-top: 18px; color: var(--color-ink-soft); }
   .a-stand { font: 400 22px/1.6 var(--font-display); padding: 22px 26px 0; text-align: center; }
   .a-photo { position: relative; height: 330px; background: var(--color-pink); overflow: hidden; margin-top: 30px; }
-  .a-photo img { position: absolute; right: -34px; top: -56px; width: 236px; height: 425px; }
+  .a-photo img { position: absolute; right: -14px; bottom: 6px; width: 243px; height: 320px; object-fit: contain; object-position: 50% 100%; }
   .a-stat { position: absolute; left: 20px; bottom: 20px; width: 170px; }
   .a-stat .n { font: 900 66px/.95 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.03em; display: block; }
   .a-stat .st { color: var(--color-ink); }
@@ -437,7 +437,7 @@
             <div class="p-head"><span class="p-time">08:30</span><span class="p-name">随早餐</span><span class="it p-count">1 / 2</span></div>
 
             <div class="row done">
-              <img class="ph" src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子">
+              <img class="ph" src="../../public/assets/products/omega.webp" alt="鱼油的瓶子">
               <div>
                 <h3 class="r-name">鱼油</h3>
                 <p class="r-why">补 Omega-3，身体自己造不了的好油脂。</p>
@@ -451,7 +451,7 @@
 
             <div class="row now">
               <svg class="illo" viewBox="0 0 90 68" aria-hidden="true"><use href="#pose-peek"/></svg>
-              <img class="ph" src="../../public/assets/supplements/multivitamin.jpg" alt="综合维生素的瓶子">
+              <img class="ph" src="../../public/assets/products/multivitamin.webp" alt="综合维生素的瓶子">
               <div>
                 <span class="sp">现在</span>
                 <h3 class="r-name">综合维生素</h3>
@@ -469,7 +469,7 @@
 
             <div class="p-head" style="margin-top:0;border-top:0"><span class="p-time">15:30</span><span class="p-name">下午</span><span class="it p-count">1</span></div>
             <div class="row">
-              <img class="ph" src="../../public/assets/supplements/theanine.jpg" alt="茶氨酸的瓶子">
+              <img class="ph" src="../../public/assets/products/theanine.webp" alt="茶氨酸的瓶子">
               <div>
                 <h3 class="r-name">茶氨酸</h3>
                 <p class="r-why">茶里的氨基酸，可能影响大脑信号。</p>
@@ -480,7 +480,7 @@
 
             <div class="p-head"><span class="p-time">19:00</span><span class="p-name">晚饭后</span><span class="it p-count">1</span></div>
             <div class="row">
-              <img class="ph" src="../../public/assets/supplements/magnesium.jpg" alt="镁的瓶子">
+              <img class="ph" src="../../public/assets/products/magnesium.webp" alt="镁的瓶子">
               <div>
                 <h3 class="r-name">镁</h3>
                 <p class="r-why">肌肉和神经放松时要用到它。</p>
@@ -539,11 +539,11 @@
                 <p>到底在补什么？为什么要随餐吃？</p>
                 <a class="lnk">读这一篇</a>
               </div>
-              <img src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子">
+              <img src="../../public/assets/products/omega.webp" alt="鱼油的瓶子">
             </div>
-            <div class="li"><span class="no">02</span><div><h3>综合维生素</h3><p>饭菜里可能缺的，补齐一点。</p></div><img src="../../public/assets/supplements/multivitamin.jpg" alt=""></div>
-            <div class="li"><span class="no">03</span><div><h3>茶氨酸</h3><p>茶叶里的成分。<span class="st un">用量未核对</span></p></div><img src="../../public/assets/supplements/theanine.jpg" alt=""></div>
-            <div class="li"><span class="no">04</span><div><h3>镁</h3><p>晚饭后的那一样。<span class="st sm">示例</span></p></div><img src="../../public/assets/supplements/magnesium.jpg" alt=""></div>
+            <div class="li"><span class="no">02</span><div><h3>综合维生素</h3><p>饭菜里可能缺的，补齐一点。</p></div><img src="../../public/assets/products/multivitamin.webp" alt=""></div>
+            <div class="li"><span class="no">03</span><div><h3>茶氨酸</h3><p>茶叶里的成分。<span class="st un">用量未核对</span></p></div><img src="../../public/assets/products/theanine.webp" alt=""></div>
+            <div class="li"><span class="no">04</span><div><h3>镁</h3><p>晚饭后的那一样。<span class="st sm">示例</span></p></div><img src="../../public/assets/products/magnesium.webp" alt=""></div>
             <p class="j-add"><a class="lnk">添加一样</a></p>
           </section>
 
@@ -574,7 +574,7 @@
           <p class="a-stand">它补的是一种身体自己造不了的油脂。有没有用、适不适合你，这篇陪你弄明白，再带着问题去问药师。</p>
 
           <div class="a-photo">
-            <img src="../../public/assets/supplements/omega.jpg" alt="鱼油的瓶子，瓶盖开着">
+            <img src="../../public/assets/products/omega.webp" alt="鱼油的瓶子">
             <p class="a-stat"><span class="n">1280</span>毫克 Omega-3<br>每 2 粒，瓶身上写的<br><span class="st sm">示例</span></p>
           </div>
 

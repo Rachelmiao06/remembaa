@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product cutouts: before and after</title>
+<style>
+  :root { --ink: #141414; --soft: #5b5b57; --line: #d9d6cf; --paper: #f6f4ef; --white: #fff; --yellow: #F6DC6A; --blue: #7C9CEB; --pink: #F7A8CE; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 16px/1.5 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; padding: 40px 24px 80px; }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.01em; }
+  .lede { max-width: 720px; margin-top: 12px; color: var(--soft); }
+  h2 { font-size: 24px; margin: 44px 0 12px; padding-top: 14px; border-top: 1.5px solid var(--ink); }
+  h2 span { font-size: 14px; font-weight: 400; color: var(--soft); margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  figure { display: flex; flex-direction: column; }
+  figure img { display: block; width: 100%; height: 300px; object-fit: contain; object-position: 50% 100%; padding: 16px 16px 0; }
+  figure.w img { background: var(--white); }
+  figure.y img { background: var(--yellow); }
+  figcaption { font-size: 13px; color: var(--soft); padding-top: 6px; }
+  .band { margin-top: 12px; padding: 20px 16px 10px; }
+  .band.y { background: var(--yellow); } .band.b { background: var(--blue); } .band.p { background: var(--pink); } .band.w { background: var(--white); }
+  .line { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; }
+  .line img { display: block; width: 100%; height: auto; }
+  .band p { font-size: 13px; padding-top: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; background: var(--white); }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); border-bottom: 1.5px solid var(--ink); }
+  small { display: block; color: var(--soft); font-weight: 400; font-size: 12px; word-break: break-all; }
+  .lv { display: inline-block; border: 1px solid var(--ink); padding: 1px 8px; font-size: 12px; white-space: nowrap; }
+  .note { margin-top: 14px; font-size: 14px; color: var(--soft); max-width: 820px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } table { display: block; overflow-x: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Product cutouts: before and after</h1>
+  <p class="lede">Each of the five sample supplements, as the old rectangular crop of the owner's photo and as the new isolated cutout, on white and on the butter yellow band. Cutouts were made on this machine by removing the white studio background; nothing was generated or repainted. A picture shows the package. It does not verify a dose.</p>
+
+  <section class="pair">
+    <h2>综合维生素 <span>New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets</span></h2>
+    <div class="grid">
+      <figure class="w"><img src="../../public/assets/supplements/multivitamin.jpg" alt="Old rectangular crop of the New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets bottle"><figcaption>Before · white</figcaption></figure>
+      <figure class="w"><img class="cut" src="../../public/assets/products/multivitamin.webp" alt="New cutout of the New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets bottle"><figcaption>After · white</figcaption></figure>
+      <figure class="y"><img src="../../public/assets/supplements/multivitamin.jpg" alt=""><figcaption>Before · butter yellow</figcaption></figure>
+      <figure class="y"><img class="cut" src="../../public/assets/products/multivitamin.webp" alt=""><figcaption>After · butter yellow</figcaption></figure>
+    </div>
+  </section>
+  <section class="pair">
+    <h2>鱼油 <span>Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels</span></h2>
+    <div class="grid">
+      <figure class="w"><img src="../../public/assets/supplements/omega.jpg" alt="Old rectangular crop of the Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels bottle"><figcaption>Before · white</figcaption></figure>
+      <figure class="w"><img class="cut" src="../../public/assets/products/omega.webp" alt="New cutout of the Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels bottle"><figcaption>After · white</figcaption></figure>
+      <figure class="y"><img src="../../public/assets/supplements/omega.jpg" alt=""><figcaption>Before · butter yellow</figcaption></figure>
+      <figure class="y"><img class="cut" src="../../public/assets/products/omega.webp" alt=""><figcaption>After · butter yellow</figcaption></figure>
+    </div>
+  </section>
+  <section class="pair">
+    <h2>BioSil <span>BioSil Advanced Collagen Generator, 90 original capsules</span></h2>
+    <div class="grid">
+      <figure class="w"><img src="../../public/assets/supplements/biosil.jpg" alt="Old rectangular crop of the BioSil Advanced Collagen Generator, 90 original capsules bottle"><figcaption>Before · white</figcaption></figure>
+      <figure class="w"><img class="cut" src="../../public/assets/products/biosil.webp" alt="New cutout of the BioSil Advanced Collagen Generator, 90 original capsules bottle"><figcaption>After · white</figcaption></figure>
+      <figure class="y"><img src="../../public/assets/supplements/biosil.jpg" alt=""><figcaption>Before · butter yellow</figcaption></figure>
+      <figure class="y"><img class="cut" src="../../public/assets/products/biosil.webp" alt=""><figcaption>After · butter yellow</figcaption></figure>
+    </div>
+  </section>
+  <section class="pair">
+    <h2>镁 <span>Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules</span></h2>
+    <div class="grid">
+      <figure class="w"><img src="../../public/assets/supplements/magnesium.jpg" alt="Old rectangular crop of the Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules bottle"><figcaption>Before · white</figcaption></figure>
+      <figure class="w"><img class="cut" src="../../public/assets/products/magnesium.webp" alt="New cutout of the Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules bottle"><figcaption>After · white</figcaption></figure>
+      <figure class="y"><img src="../../public/assets/supplements/magnesium.jpg" alt=""><figcaption>Before · butter yellow</figcaption></figure>
+      <figure class="y"><img class="cut" src="../../public/assets/products/magnesium.webp" alt=""><figcaption>After · butter yellow</figcaption></figure>
+    </div>
+  </section>
+  <section class="pair">
+    <h2>茶氨酸 <span>Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules</span></h2>
+    <div class="grid">
+      <figure class="w"><img src="../../public/assets/supplements/theanine.jpg" alt="Old rectangular crop of the Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules bottle"><figcaption>Before · white</figcaption></figure>
+      <figure class="w"><img class="cut" src="../../public/assets/products/theanine.webp" alt="New cutout of the Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules bottle"><figcaption>After · white</figcaption></figure>
+      <figure class="y"><img src="../../public/assets/supplements/theanine.jpg" alt=""><figcaption>Before · butter yellow</figcaption></figure>
+      <figure class="y"><img class="cut" src="../../public/assets/products/theanine.webp" alt=""><figcaption>After · butter yellow</figcaption></figure>
+    </div>
+  </section>
+
+  <h2>All five together <span>one canvas, one baseline, relative size kept plausible</span></h2>
+  <div class="band y"><div class="line"><img src="../../public/assets/products/multivitamin.webp" alt="New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets"><img src="../../public/assets/products/omega.webp" alt="Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels"><img src="../../public/assets/products/biosil.webp" alt="BioSil Advanced Collagen Generator, 90 original capsules"><img src="../../public/assets/products/magnesium.webp" alt="Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules"><img src="../../public/assets/products/theanine.webp" alt="Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules"></div><p>Butter yellow #F6DC6A</p></div>
+  <div class="band b"><div class="line"><img src="../../public/assets/products/multivitamin.webp" alt="New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets"><img src="../../public/assets/products/omega.webp" alt="Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels"><img src="../../public/assets/products/biosil.webp" alt="BioSil Advanced Collagen Generator, 90 original capsules"><img src="../../public/assets/products/magnesium.webp" alt="Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules"><img src="../../public/assets/products/theanine.webp" alt="Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules"></div><p>Cornflower #7C9CEB</p></div>
+  <div class="band p"><div class="line"><img src="../../public/assets/products/multivitamin.webp" alt="New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets"><img src="../../public/assets/products/omega.webp" alt="Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels"><img src="../../public/assets/products/biosil.webp" alt="BioSil Advanced Collagen Generator, 90 original capsules"><img src="../../public/assets/products/magnesium.webp" alt="Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules"><img src="../../public/assets/products/theanine.webp" alt="Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules"></div><p>Pink #F7A8CE</p></div>
+  <div class="band w"><div class="line"><img src="../../public/assets/products/multivitamin.webp" alt="New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets"><img src="../../public/assets/products/omega.webp" alt="Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels"><img src="../../public/assets/products/biosil.webp" alt="BioSil Advanced Collagen Generator, 90 original capsules"><img src="../../public/assets/products/magnesium.webp" alt="Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules"><img src="../../public/assets/products/theanine.webp" alt="Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules"></div><p>White</p></div>
+  <p class="note">Relative heights come from estimated real bottle heights (multivitamin 125 mm, magnesium and BioSil 118 mm, omega 112 mm, theanine 92 mm). They are estimates for a believable line-up, not measurements.</p>
+
+  <h2>Provenance <span>retrieved 2026-12-22</span></h2>
+  <table>
+    <thead><tr><th>Product</th><th>Source</th><th>Match</th><th>Differs from the owner's bottle</th><th>Edge on colour</th></tr></thead>
+    <tbody><tr><th>综合维生素<small>New Chapter Every Woman's One Daily 40+ Multivitamin, 96 tablets</small></th><td>Retailer listing<small>wholefoodsmarket.com/grocery/product/…-96-tablets-b00fbpevig</small></td><td><span class="lv">exact</span></td><td>Nothing visible. Same 40+ label, Methylated Folate &amp; B12 band and 96-tablet seal.</td><td>Clean. Two 1 px bumps at the bottom right of the glass base at full size.</td></tr><tr><th>鱼油<small>Nordic Naturals Ultimate Omega, 1280 mg, lemon, 60 soft gels</small></th><td>Retailer listing<small>wholefoodsmarket.com/grocery/product/…C%2060%20ct-b004gewjve</small></td><td><span class="lv">exact</span></td><td>The owner's bottle was photographed with the cap off; the cutout has the cap on.</td><td>Clean. Lowest resolution of the five (bottle about 720 px tall in the source); the cap's top edge is slightly uneven at full size.</td></tr><tr><th>BioSil<small>BioSil Advanced Collagen Generator, 90 original capsules</small></th><td>Retailer listing<small>wholefoodsmarket.com/grocery/product/…ie-90-count-b0dtlmbh29</small></td><td><span class="lv">exact</span></td><td>Only the right two thirds of the owner's bottle are in the photo, so the left of the label was not compared.</td><td>Clean. The left edge was separated from the carton behind it by mirroring the clean right edge.</td></tr><tr><th>镁<small>Nordic Naturals Magnesium Glycinate, 250 mg per 3 capsules, 90 capsules</small></th><td>Retailer listing<small>wholefoodsmarket.com/grocery/product/…30-servings-b0f55xdyry</small></td><td><span class="lv">same-product-label-revision</span></td><td>The benefit line under the name is worded differently (owner: “…and relaxation, cardiovascular health, and a healthy stress response”; image: “…cardiovascular health, muscle relaxation, and mood balance”). Strength, count, layout and colours are the same.</td><td>Clean. The left edge is a straight line where the bottle met the source frame.</td></tr><tr><th>茶氨酸<small>Jarrow Formulas Vegan Theanine 200, 200 mg, 60 veggie capsules</small></th><td>Retailer listing<small>wholefoodsmarket.com/grocery/product/…B001EHBF5W</small></td><td><span class="lv">exact</span></td><td>The retailer image has loose capsules in front of the base; they stay in the cutout.</td><td>Clean. Left and bottom edges are straight where the bottle met the source frame.</td></tr></tbody>
+  </table>
+  <p class="note"><strong>Rights, all five:</strong> retailer listing image of the manufacturer's packaging, used in a private prototype; permission not obtained. The manufacturers' own sites refused automated requests, so no image comes directly from a manufacturer. Full URLs are in <code>src/lib/product-images.ts</code>. A public release needs a rights decision first.</p>
+</main>
+</body>
+</html>
