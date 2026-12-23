@@ -1,4 +1,4 @@
-// Opens the bundled label index (2.2 MB, from this app's own address) once, the first time somebody searches.
+// Opens the bundled label index (2.4 MB, from this app's own address) once, the first time somebody searches.
 // What is typed never leaves the phone: the whole file comes down, the search runs here.
 import { useEffect, useState } from "react";
 import { parseIndex, type LabelIndex } from "@/lib/product-search";
