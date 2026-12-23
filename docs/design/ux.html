@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX structure: Today and Journal (low-fidelity wireframes)</title>
+<style>
+  /* Greyscale only. Nothing here is a styling decision: the Art Director owns the look. */
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px 80px; font: 15px/1.5 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; color: #222; background: #f4f4f4; }
+  main { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 56px 0 6px; padding-top: 16px; border-top: 2px solid #222; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; max-width: 76ch; }
+  .lede { color: #555; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  code { font: 13px ui-monospace, Menlo, monospace; background: #e6e6e6; padding: 0 4px; }
+
+  /* Map */
+  .map { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 16px; }
+  .dest { background: #fff; border: 2px solid #222; padding: 16px; }
+  .dest > .name { font-size: 18px; font-weight: 700; }
+  .dest > .job { color: #555; margin-bottom: 12px; }
+  .flow { border-left: 2px solid #222; margin-left: 10px; padding: 6px 0 6px 14px; position: relative; }
+  .flow::before { content: ""; position: absolute; left: 0; top: 18px; width: 10px; border-top: 2px solid #222; }
+  .flow b { display: block; }
+  .flow span { display: block; color: #555; font-size: 13.5px; }
+  .tabs-note { margin-top: 14px; padding: 10px 14px; background: #fff; border: 1px dashed #777; max-width: none; }
+
+  /* Wireframe layout */
+  .row { display: flex; flex-wrap: wrap; gap: 36px 28px; margin-top: 20px; align-items: flex-start; }
+  figure { margin: 0; width: 280px; }
+  figure.wide { width: 580px; }
+  figcaption { font-weight: 700; margin-bottom: 8px; }
+  figcaption small { display: block; font-weight: 400; color: #555; }
+  .notes { margin-top: 10px; font-size: 13.5px; color: #333; }
+  .notes ol, .notes ul { padding-left: 18px; }
+  .notes .pa { border-left: 4px solid #222; padding-left: 8px; margin-bottom: 8px; }
+  .notes .ch { background: #e9e9e9; padding: 6px 8px; }
+  .pair { display: flex; gap: 20px; }
+
+  /* Phone frame */
+  .phone { width: 280px; min-height: 560px; background: #fff; border: 2px solid #222; border-radius: 22px; padding: 14px 14px 0; display: flex; flex-direction: column; font-size: 14px; position: relative; }
+  .phone .body { flex: 1; }
+  .blk { position: relative; border: 1px solid #999; padding: 8px 8px 8px 10px; margin-bottom: 8px; }
+  .blk.plain { border-style: dashed; }
+  .blk.heavy { border: 2px solid #222; }
+  .n { position: absolute; left: -11px; top: -9px; width: 20px; height: 20px; border-radius: 50%; background: #222; color: #fff; font: 700 12px/20px sans-serif; text-align: center; }
+  .big { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .mid { font-size: 16px; font-weight: 700; }
+  .sub { color: #666; font-size: 12.5px; }
+  .tag { display: inline-block; border: 1px solid #222; font-size: 11px; line-height: 1; padding: 3px 5px; white-space: nowrap; vertical-align: middle; }
+  .tag.un { border-style: dashed; }
+  .tag.ok { background: #222; color: #fff; }
+  .tag.sample { background: #ddd; border-color: #999; }
+  .srow { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid #ddd; min-height: 56px; }
+  .srow:first-child { border-top: 0; }
+  .ph { flex: 0 0 auto; width: 38px; height: 48px; background: repeating-linear-gradient(45deg, #ddd 0 4px, #eee 4px 8px); border: 1px solid #999; }
+  .ph.xl { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px; }
+  .ph.sq { width: 100%; height: 86px; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px; }
+  .srow .t { flex: 1; min-width: 0; }
+  .srow .go { color: #666; }
+  .line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #ddd; }
+  .line:first-child { border-top: 0; }
+  .bar { margin: 0 -14px; padding: 8px 14px 10px; border-top: 1px solid #999; background: #fafafa; }
+  .mark { font: 10px ui-monospace, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; color: #222; margin-bottom: 3px; }
+  .btn { display: block; text-align: center; padding: 13px 8px; font-size: 16px; font-weight: 700; background: #222; color: #fff; border-radius: 6px; min-height: 48px; }
+  .btn.quiet { background: #fff; color: #222; border: 1px solid #222; font-weight: 400; }
+  .lnk { display: block; text-align: center; padding: 10px 4px; color: #444; text-decoration: underline; min-height: 40px; }
+  .two { display: flex; gap: 6px; } .two > * { flex: 1; }
+  .tabbar { margin: 0 -14px; display: flex; border-top: 2px solid #222; border-radius: 0 0 20px 20px; overflow: hidden; }
+  .tabbar div { flex: 1; text-align: center; padding: 10px 0 12px; font-size: 13px; color: #777; }
+  .tabbar .on { color: #222; font-weight: 700; background: #e9e9e9; }
+  .sheet-top { display: flex; justify-content: space-between; color: #555; font-size: 13px; margin-bottom: 10px; }
+  .dotted { border-top: 1px dashed #999; margin: 8px 0; }
+
+  /* Lists at the end */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #999; padding: 6px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #e6e6e6; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>UX structure: Today and Journal</h1>
+<p class="lede">Low-fidelity wireframes. Greyscale boxes and real labels only: no colour, type or shape decisions are made here. Black circles show reading order. The solid black button is the one primary action of each screen.</p>
+
+<!-- ============================== 1. MAP ============================== -->
+<h2>1. Map</h2>
+<p>Two permanent destinations in a two-item tab bar. Every other experience is a flow that opens over one of them, has a close control, and returns to the exact place it was opened from. A flow never shows the tab bar.</p>
+
+<div class="map">
+  <div class="dest">
+    <div class="name">今天 · Today</div>
+    <div class="job">What to take now, how much, how. The app opens here.</div>
+    <div class="flow"><b>First-time setup</b><span>Opens from: the empty Today (“拍一张照片”).</span><span>Returns to: Today, now showing a draft day.</span></div>
+    <div class="flow"><b>Reminder item</b><span>Opens from: a row in the due group, or the notification.</span><span>Returns to: Today, row marked.</span></div>
+    <div class="flow"><b>Not sure if I took it</b><span>Opens from: “不确定吃没吃” on a reminder item.</span><span>Returns to: Today. Never offers a make-up dose.</span></div>
+    <div class="flow"><b>Later</b><span>Opens from: “过会儿” on Today or a reminder item. Options: 10 分钟, 30 分钟, 今天不吃.</span><span>Returns to: Today.</span></div>
+    <div class="flow"><b>Change a time</b><span>Opens from: the time on a group header in Today.</span><span>Returns to: Today. Same flow as in Journal.</span></div>
+  </div>
+  <div class="dest">
+    <div class="name">手记 · Journal</div>
+    <div class="job">What I take and why, about me, how my day was arranged, history.</div>
+    <div class="flow"><b>Verify against the bottle</b><span>Opens from: the “待确认” card, a profile, or an “未核对” tag anywhere (including Today).</span><span>Returns to: where it was opened.</span></div>
+    <div class="flow"><b>Add or replace a supplement</b><span>Opens from: “添加一样” under the list; “换了一瓶” on a profile.</span><span>Returns to: the new or updated profile.</span></div>
+    <div class="flow"><b>Change a time</b><span>Opens from: a moment in “我的一天”, or “什么时候吃” on a profile.</span><span>Returns to: where it was opened.</span></div>
+    <div class="flow"><b>New medicine</b><span>Opens from: “在吃的药” in “关于我”; also offered inside the six-month review.</span><span>Returns to: Journal home, with “待确认” refreshed.</span></div>
+    <div class="flow"><b>Review after six months</b><span>Opens from: a card that appears on Journal home when a supplement has been in the list for six months.</span><span>Returns to: Journal home.</span></div>
+  </div>
+</div>
+<p class="tabs-note">Where the draft's pieces went. Photo capture and confirm products: first-time setup, also reused as add or replace. “Myself or someone I care about”: one line in Journal (“称呼”), not a step. Medicine and meal questions: “关于我” in Journal, asked after the first result. Hand-off screen: cut. Proposed day: Today itself plus “我的一天” in Journal. Supplement card: the Journal profile. Lock-screen alert, done screen and today list: all merged into Today. One item at a time: the reminder item, now optional.</p>
+
+<!-- ============================== 2. FIRST RUN ============================== -->
+<h2>2. First run: from nothing to a first useful day</h2>
+<p>Shortest path: one photo and one confirmation, then a draft day. No questions before value. The draft asked for a photo, a confirm, who it is for, a medicine and meals form and a waiting screen (five screens) before anything useful appeared.</p>
+
+<div class="row">
+  <figure>
+    <figcaption>A. Today, empty<small>Brand-new user, no data</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="blk plain"><span class="n">1</span><div class="big">把在吃的保健品拍给我看</div><div class="sub">我帮你看懂每一瓶，排进你的一天。</div></div>
+        <div class="blk"><span class="n">2</span><div class="ph xl">示意图：几个瓶子排成一排，正面朝前</div></div>
+        <div class="blk plain"><span class="n">3</span><div class="sub">照片只留在这部手机上，不会上传。</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">拍一张照片</div><div class="lnk">先用示例看看</div></div>
+      <div class="tabbar"><div class="on">今天</div><div>手记</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 拍一张照片 (opens camera or photo picker).</p>
+      <ol><li>The promise, in one sentence.</li><li>What a good photo looks like.</li><li>Privacy reassurance.</li></ol>
+      <p>Journal is reachable but empty, with the same single action. “先用示例看看” loads the five sample bottles, each tagged 示例.</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>B. Setup: are these right?<small>Flow, no tab bar. Only setup screen.</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="sheet-top"><span>✕ 关闭</span><span>重拍</span></div>
+        <div class="blk plain"><span class="n">1</span><div class="big">认出了 5 样，对吗？</div><div class="sub">不对的点一下就能改名或移除。</div></div>
+        <div class="blk"><span class="n">2</span>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">复合维生素</div><div class="sub">New Chapter One Daily 40+</div></div><span class="go">改</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">鱼油</div><div class="sub">Nordic Naturals Ultimate Omega</div></div><span class="go">改</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">BioSil 胶原 <span class="tag un">不太确定</span></div><div class="sub">BioSil Collagen Generator</div></div><span class="go">改</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">甘氨酸镁</div><div class="sub">⋯ 还有 1 样</div></div><span class="go">改</span></div>
+        </div>
+        <div class="blk plain"><span class="n">3</span><div class="lnk" style="padding:2px">＋ 少了一样？手动添加</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">都对，排一下</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 都对，排一下 (builds the draft day and returns to Today).</p>
+      <ol><li>The count and the question.</li><li>Each product: photo crop, Chinese name, English name small.</li><li>Add a missing one by name.</li></ol>
+      <p class="ch">Challenge to the draft: confirm no longer blocks on “不太确定” items and no longer asks for back-label photos here. An uncertain item goes into the day tagged, and verification happens later from Journal.</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>C. Today, first result<small>Draft day, straight after setup</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="blk plain"><span class="n">1</span><div class="big">排好了：每天 3 次</div><div class="sub">按早饭 8:00、晚饭 18:30 先排的。</div></div>
+        <div class="blk"><span class="n">2</span>
+          <div class="line"><span><b>早饭后</b> 8:30</span><span>3 样 ›</span></div>
+          <div class="line"><span><b>下午</b> 15:30</span><span>1 样 ›</span></div>
+          <div class="line"><span><b>晚饭后</b> 19:00</span><span>2 样 ›</span></div>
+        </div>
+        <div class="blk heavy"><span class="n">3</span><div class="mid">还差 3 件小事，这份安排才算数</div>
+          <div class="sub">· 5 样的用量还没对过瓶身<br>· 有没有在吃医生开的药<br>· 吃饭时间对不对</div></div>
+        <div class="blk plain"><div class="sub">核对之前，这里显示的用量只是查到的资料，不是服用说明。</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">去手记里定下来</div></div>
+      <div class="tabbar"><div class="on">今天</div><div>手记</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 去手记里定下来 (opens Journal at “待确认”).</p>
+      <ol><li>The result: how many times a day, and what it assumed.</li><li>The day at a glance; each group opens.</li><li>What is still open, as one card.</li></ol>
+      <p>Value first, questions second. Default meal times are stated, not asked. Until the medicine question is answered, every pharmacist flag is shown (the existing <code>relevantFlags</code> rule). When the three items are settled the card disappears and Today becomes frame D.</p>
+      <p>If research is done by hand and takes time, this same screen says “正在整理，好了告诉你” in block 1. It is a state of Today, not a separate hand-off screen.</p>
+    </div>
+  </figure>
+</div>
+
+<!-- ============================== 3. TODAY ============================== -->
+<h2>3. Today</h2>
+<div class="row">
+  <figure>
+    <figcaption>D. Today, something due now<small>Also where the notification lands</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="blk plain"><span class="n">1</span><div class="sub">早饭后 · 8:30</div><div class="big">妈，早饭吃过了吗？<br>这 3 样该吃啦</div></div>
+        <div class="blk heavy"><span class="n">2</span>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">鱼油</div><div>每次 2 粒 · 随餐 <span class="tag ok">已核对</span></div></div><span class="go">›</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">复合维生素</div><div>每次 1 片 <span class="tag ok">已核对</span></div></div><span class="go">›</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><div class="mid">BioSil 胶原</div><div>按瓶身写的量吃 <span class="tag un">未核对</span></div><div class="sub">查到的是每次 1 粒</div></div><span class="go">›</span></div>
+        </div>
+        <div class="blk"><span class="n">3</span><div class="sub">今天接下来</div>
+          <div class="line"><span>下午 15:30</span><span>1 样</span></div>
+          <div class="line"><span>晚饭后 19:00</span><span>2 样</span></div>
+        </div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">都吃好啦</div><div class="lnk">还没吃饭，过会儿再叫我</div></div>
+      <div class="tabbar"><div class="on">今天</div><div>手记</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 都吃好啦 (marks the whole group in one tap).</p>
+      <ol><li>When, and the greeting (“妈” comes from 称呼 in Journal; without it: “早上好”).</li><li>What and how much: bottle photo, Chinese name, dose line with status.</li><li>The rest of today, quiet.</li></ol>
+      <p>A row opens the reminder item (frame F) for anyone who wants to go one by one or took only some. An unverified amount is shown as found information under “按瓶身写的量吃”, never as the instruction.</p>
+      <p class="ch">Challenge to the draft: three items took six screens (alert, three items, done, today). Now it is one screen and one tap. The preview lock-screen alert is not a screen; the real notification opens this.</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>E. Today, everything done<small>Resting state</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="blk plain"><span class="n">1</span><div class="big">今天的都吃完了</div><div class="sub">明天见。下一次：明天 早饭后 8:30</div></div>
+        <div class="blk"><span class="n">2</span><div class="sub">今天</div>
+          <div class="line"><span>早饭后 · 3 样</span><span>吃好啦</span></div>
+          <div class="line"><span>下午 · 1 样</span><span>这次没吃</span></div>
+          <div class="line"><span>晚饭后 · 2 样</span><span>吃好啦</span></div>
+        </div>
+        <div class="blk plain"><span class="n">3</span><div class="ph sq">家人的照片和一句话（可选）</div><div class="sub" style="margin-top:4px">今天有点想你啦</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action (deliberately quiet)</div><div class="btn quiet">翻翻手记</div></div>
+      <div class="tabbar"><div class="on">今天</div><div>手记</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 翻翻手记. Nothing is owed on this screen, so the only action is an invitation and is drawn quiet.</p>
+      <ol><li>Done, and when the next one is.</li><li>Today's record in neutral words. A skipped group reads “这次没吃”: no red, no count, no streak, no “补吃”.</li><li>Optional family note, only when someone set one.</li></ol>
+      <p>Between groups (morning done, afternoon not due) Today uses this same layout with block 1 reading “下一次：下午 15:30”. The draft's separate done screen is merged here.</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>F. One reminder item<small>Flow from a row in D. No tab bar.</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="sheet-top"><span>‹ 今天</span><span>早饭后 · 第 1 样，共 3 样</span></div>
+        <div class="blk"><span class="n">1</span><div class="ph xl">瓶子的照片（大）</div><div class="big" style="margin-top:6px">鱼油</div></div>
+        <div class="blk heavy"><span class="n">2</span><div class="mid">每次 2 粒 <span class="tag ok">已核对</span></div><div>随餐吃，用水送服</div></div>
+        <div class="blk plain"><span class="n">3</span><div class="sub">为什么现在吃：说明写随餐吃，所以放在早饭后。</div><div class="lnk" style="text-align:left;padding:4px 0 0">▶ 听一遍　·　看它的手记 ›</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">吃好啦</div><div class="two"><div class="lnk">过会儿</div><div class="lnk">不确定吃没吃</div></div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 吃好啦 (moves to the next item; after the last, back to Today).</p>
+      <ol><li>Which one: a large photo so the bottle can be matched without reading English.</li><li>How much and how to take it.</li><li>Why now, in one sentence; listen; link to its Journal profile.</li></ol>
+      <p>Secondary actions cut from three to two. “今天不吃” moved into the “过会儿” sheet (10 分钟 / 30 分钟 / 今天不吃). “不确定吃没吃” opens a short sheet: the last record, the sentence “拿不准的话，这次先不补，下一次照常吃就好”, primary “好，这次先不吃”, secondary “我想起来了，吃过了”.</p>
+      <p>If the item is unverified, block 2 reads “按瓶身写的量吃” with “查到的是每次 2 粒 <span class="tag un">未核对</span>” beneath.</p>
+    </div>
+  </figure>
+</div>
+
+<!-- ============================== 4. JOURNAL ============================== -->
+<h2>4. Journal</h2>
+<div class="row">
+  <figure>
+    <figcaption>G. Journal home<small>One scrolling page, editorial order</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="blk plain"><span class="n">1</span><div class="big">妈的手记</div><div class="sub">5 样保健品 · 每天 3 次 · 12 月 22 日开始</div></div>
+        <div class="blk heavy"><span class="n">2</span><div class="mid">待确认 · 3 件</div><div class="sub">3 样用量未核对 · 2 件事要问药师</div></div>
+        <div class="blk"><span class="n">3</span><div class="mid">我的一天，为什么这样排</div>
+          <div class="line"><span>早饭后 8:30 · 3 样</span><span>改 ›</span></div>
+          <div class="sub">鱼油要随餐，其余和它放一起，少记一次。</div>
+          <div class="line"><span>下午 15:30 · 1 样</span><span>改 ›</span></div>
+          <div class="line"><span>晚饭后 19:00 · 2 样</span><span>改 ›</span></div>
+        </div>
+        <div class="blk"><span class="n">4</span><div class="mid">我在吃的</div>
+          <div class="srow"><div class="ph"></div><div class="t"><b>鱼油</b><div class="sub">每次 2 粒 <span class="tag ok">已核对</span></div></div><span class="go">›</span></div>
+          <div class="srow"><div class="ph"></div><div class="t"><b>甘氨酸镁</b><div class="sub">查到的：每次 3 粒 <span class="tag un">未核对</span></div></div><span class="go">›</span></div>
+          <div class="sub">⋯ 还有 3 样　＋ 添加一样</div>
+        </div>
+        <div class="blk"><span class="n">5</span><div class="mid">关于我</div>
+          <div class="line"><span>在吃的药</span><span>降压药 ›</span></div>
+          <div class="line"><span>吃饭时间</span><span>8:00 / 18:30 ›</span></div>
+          <div class="line"><span>称呼</span><span>妈 ›</span></div>
+        </div>
+        <div class="blk plain"><span class="n">6</span><div class="mid">这些天</div><div class="sub">按天的记录，平铺直叙，不打分 ›</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">对着瓶身核对（还有 3 样）</div></div>
+      <div class="tabbar"><div>今天</div><div class="on">手记</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 对着瓶身核对（还有 3 样）. It shows only while something is open; when nothing is, Journal has no button and is for reading.</p>
+      <ol><li>Whose journal, and the routine in one line.</li><li>What is still open, as one card (verify, pharmacist questions, a six-month review when due).</li><li>The day and its reasoning: the scheduling rationale, readable as prose.</li><li>Supplement profiles.</li><li>About me: only facts that change a safety check or a reminder time, plus 称呼.</li><li>History, neutral.</li></ol>
+      <p>All setup questions live in block 5 as three editable lines, each a one-question sheet. “在吃的药” is the new-medicine flow: 没有 / 有 / 不确定, then only the follow-ups the bottles call for (抗凝药, 降压药), and the flags recalculate.</p>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>H. One supplement profile<small>Opened from Journal; back returns to Journal</small></figcaption>
+    <div class="phone">
+      <div class="body">
+        <div class="sheet-top"><span>‹ 手记</span><span>换了一瓶</span></div>
+        <div class="blk"><span class="n">1</span><div class="ph sq">瓶子的照片</div><div class="big" style="margin-top:6px">甘氨酸镁</div><div class="sub">Nordic Naturals Magnesium Glycinate</div></div>
+        <div class="blk heavy"><span class="n">2</span><div class="mid">查到的：每次 3 粒，每天 1 次，随餐 <span class="tag un">未核对</span></div><div class="sub">依据：瓶身正面写每 3 粒含 250 毫克镁。核对前不算服用说明。</div></div>
+        <div class="blk"><span class="n">3</span><div class="mid">它是做什么的</div><div class="sub">瓶身写的是：支持肌肉功能和放松。这是厂家的说法，需不需要吃，问医生。</div></div>
+        <div class="blk"><span class="n">4</span><div class="mid">什么时候吃，为什么</div><div class="line"><span>晚饭后 19:00 <span class="tag">说明要求</span></span><span>改 ›</span></div><div class="sub">说明写随餐吃。放在哪一餐可以调。</div></div>
+        <div class="blk"><span class="n">5</span><div class="mid">要留意的 · 2 件</div><div class="sub">· 镁会影响一些药的吸收，问药师要不要错开。<br>· 复合维生素里也含镁，两样加起来要对照每日上限。</div><div class="sub">没有查到，不等于一定安全。来源 ›</div></div>
+        <div class="blk plain"><span class="n">6</span><div class="sub">吃的记录 · 从 12 月 22 日开始 ›</div></div>
+      </div>
+      <div class="bar"><div class="mark">▼ primary action</div><div class="btn">对着瓶身核对</div><div class="lnk">不吃这一样了</div></div>
+    </div>
+    <div class="notes">
+      <p class="pa">Primary action: 对着瓶身核对. Once confirmed the tag reads 已核对, the button goes, and the page is for reading.</p>
+      <ol><li>Which bottle.</li><li>The amount with its status and where it came from.</li><li>What it is for, in the label's own words.</li><li>When, and why there (说明要求 = fixed by the label, 可以调 = chosen for convenience).</li><li>Things to raise with a pharmacist, overlaps included.</li><li>Its history.</li></ol>
+      <p>Verify flow: the same block 2 becomes editable with “对过瓶身了，是这样” as primary and a stepper for “和瓶身不一样”. It then offers the next unverified one or returns.</p>
+      <p class="ch">Challenge to the draft: the card had six folds, a status legend, an inline editor and a time picker on one screen. Here nothing is folded: five short sections in a fixed order, and overlap is merged into “要留意的”. “这一瓶能吃多久” and the “吃了多久了” picker are removed (the app knows the date it was added).</p>
+    </div>
+  </figure>
+</div>
+
+<!-- ============================== 5. COMPONENTS / CUT ============================== -->
+<h2>5. Shared components and what was cut</h2>
+<div class="cols">
+  <div>
+    <h3>Shared components (one design system, both pages)</h3>
+    <table>
+      <tr><th>Name</th><th>What it is</th><th>Used in</th></tr>
+      <tr><td>StatusTag</td><td>示例 / 未核对 / 已核对, plus 不太确定</td><td>Both</td></tr>
+      <tr><td>DoseLine</td><td>Amount, frequency, food rule and StatusTag. Unverified variant reads “查到的：…” or “按瓶身写的量吃”</td><td>Both</td></tr>
+      <tr><td>SupplementRow</td><td>Bottle photo, Chinese name, DoseLine, chevron</td><td>Both</td></tr>
+      <tr><td>BottlePhoto</td><td>Photo crop in three sizes (row, profile, reminder)</td><td>Both</td></tr>
+      <tr><td>MomentGroup</td><td>Moment label, time, its rows or a count, state (due, later, done, not taken)</td><td>Both</td></tr>
+      <tr><td>ReasonNote</td><td>One sentence of why, with a 说明要求 or 可以调 tag</td><td>Both</td></tr>
+      <tr><td>PendingCard</td><td>The one “still open” card with a count and one target</td><td>Both</td></tr>
+      <tr><td>PrimaryActionBar</td><td>Fixed bottom bar: one primary button, at most two quiet links</td><td>Both, all flows</td></tr>
+      <tr><td>FlowSheet</td><td>Container for every contextual flow: close or back label naming where it returns, no tab bar</td><td>All flows</td></tr>
+      <tr><td>TabBar</td><td>今天 / 手记</td><td>Both</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Cut or deferred</h3>
+    <table>
+      <tr><th>Item</th><th>Decision</th><th>Reason</th></tr>
+      <tr><td>“Myself or someone I care about” step</td><td>Cut as a step</td><td>It only changes the greeting; now one optional line (称呼) in Journal.</td></tr>
+      <tr><td>Medicine and meals form before the result</td><td>Moved after the result</td><td>No questionnaire before value; defaults are stated and editable.</td></tr>
+      <tr><td>“是什么药” free-text box</td><td>Cut</td><td>Nothing reads it; it changes no check and no time.</td></tr>
+      <tr><td>Hand-off screen (照片收到啦)</td><td>Cut</td><td>Waiting is a state of Today, not a screen to tap through.</td></tr>
+      <tr><td>Lock-screen alert preview</td><td>Cut</td><td>It is a picture of a notification; the real one opens Today.</td></tr>
+      <tr><td>Separate done screen</td><td>Merged into Today</td><td>One fewer screen after every group.</td></tr>
+      <tr><td>Forced one-at-a-time sequence</td><td>Made optional</td><td>One tap for a group; item view remains for matching a bottle.</td></tr>
+      <tr><td>Folds, status legend, step counter</td><td>Cut</td><td>Tags explain themselves in place; hidden content was the important content.</td></tr>
+      <tr><td>Bottle run-out estimate, “吃了多久了” picker</td><td>Deferred</td><td>Neither changes a safety check or a time; the six-month review uses the date added.</td></tr>
+      <tr><td>Recorded family voice, custom photo editor</td><td>Deferred</td><td>The slot is kept on Today; making the content is a later flow from “关于我”.</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>Notes for the builders</h2>
+<ul>
+  <li>Minimum touch target 48px high; rows 56px; the primary button spans the full width and sits in the same place on every screen.</li>
+  <li>The primary action bar never holds two solid buttons. Destructive or rare choices (不吃这一样了, 今天不吃) are quiet links or sit one level down.</li>
+  <li>Copy never counts misses, never says 漏了 or 忘了, and never proposes taking extra. A group that was not taken reads “这次没吃”.</li>
+  <li>An amount is always rendered through DoseLine so it cannot appear without its status.</li>
+  <li>Every flow's back label names its return point (‹ 今天, ‹ 手记) so nobody wonders where they will land.</li>
+</ul>
+
+</main>
+</body>
+</html>

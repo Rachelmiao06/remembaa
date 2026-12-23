@@ -44,3 +44,11 @@
   - Why: You are not settled on the visual ideas yet.
   - Scope: Design system
   - Source: conversation
+
+- 2026-12-22 · Use Playful Editorial Minimalism as the visual direction
+  - Decision: A white or neutral canvas, selective high-saturation accents, expressive typography, editorial composition, flat surfaces and an illustration-led identity influenced by the dusty-pink sheep.
+  - Why: It should feel like a beautifully art-directed independent digital publication with the simplicity of a daily utility.
+  - Not: Lilac and blush on near-white, as in the first sketches (you were not settled on it)
+  - Not: Three directions side by side (you chose the direction yourself)
+  - Scope: Design system
+  - Source: conversation
