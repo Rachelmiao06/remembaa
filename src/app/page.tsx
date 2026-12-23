@@ -1,5 +1,5 @@
-import { Journey } from "@/features/journey/Journey";
+import { Today } from "@/features/today/Today";
 
-export default function Home() {
-  return <Journey />;
+export default function Page() {
+  return <Today />;
 }

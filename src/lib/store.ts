@@ -45,6 +45,8 @@ export type State = {
   /** Per day, per supplement: what was recorded and when. */
   intake: IntakeLog;
   profile: Profile;
+  /** True once the first-time flow ended with a confirmed routine. */
+  onboarded: boolean;
 };
 
 const KEY = "pill-reminder-prototype-v1";
@@ -76,6 +78,7 @@ function initial(): State {
     log: {},
     intake: {},
     profile: initialProfile(),
+    onboarded: false,
   };
 }
 
