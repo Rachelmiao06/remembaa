@@ -704,6 +704,11 @@ const NOT_ASKED = "你答的是没在吃医生开的药；自己买的药（比�
 
 /** Which pharmacist questions apply to this person, and why each one is shown. */
 export function applicableQuestions(profiles: Supplement[], a: Answers): QuestionCheck {
+  return askedOf(profiles, a);
+}
+
+/** The rules themselves, for anything that has questions: a bottle that was looked up, or a typed one by its kind. */
+export function askedOf(profiles: { id: string; nameZh: string; questions: PharmacistQuestion[] }[], a: Answers): QuestionCheck {
   const all = profiles.flatMap((p) => p.questions.map((q) => ({ ...q, supplementId: p.id })));
   const bare = profiles.filter((p) => p.questions.length === 0);
   const notResearched = bare.map((p) => p.id);

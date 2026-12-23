@@ -4,11 +4,12 @@
 // Three things never mix: findings (something about her health to ask), one request (what she can check on
 // the bottles) and limits (what this app did not read or cannot do). Only the first is counted.
 import { CONTEXT_KEYS, CONTEXT_LABEL, type ContextKey } from "./plan.ts";
-import { included, itemOf, type RoutineItem } from "./day.ts";
+import { answers, included, itemOf, type RoutineItem } from "./day.ts";
 import { contextOf, routineView, type RoutineView } from "./planning-view.ts";
 import type { FollowUp } from "./review.ts";
 import { ASSESSED_INTAKES, type AppliedQuestion } from "./schedule.ts";
 import { SAFETY_SOURCES } from "./safety.ts";
+import { KIND_MEDICINE, guideFor, kindOfItem, kindQuestions } from "./kind-guide.ts";
 import type { LiteracySource } from "./literacy.ts";
 import type { State } from "./store.ts";
 import { meaningOf, type Supplement } from "./supplements.ts";
@@ -130,7 +131,7 @@ function medicines(s: State, v: RoutineView): Finding[] {
   const told = v.questions.filter((q) => q.why === "answered-yes");
   const questions = [...v.questions.filter(named), ...v.questions.filter((q) => !named(q))];
   const ids = unique(questions.map((q) => q.supplementId));
-  const kinds = unique(questions.flatMap((q) => MEDICINE[q.id] ?? []));
+  const kinds = unique(questions.flatMap((q) => MEDICINE[q.id] ?? KIND_MEDICINE[q.id] ?? []));
   const n = ids.length;
   return [{
     id: "medicines", kind: "medicine", supplementIds: ids, certain: told.length > 0, unverified: false,
@@ -204,8 +205,14 @@ const seen = (p: Supplement) => p.ingredients.length > 0 || p.questions.length >
 
 /** null when the list is empty, as in routineView. */
 export function comboView(s: State, today: string): Combo | null {
-  const view = routineView(s, today);
-  if (!view) return null;
+  const base = routineView(s, today);
+  if (!base) return null;
+  /* A typed bottle was never looked up, but its kind may have been: those questions join, and say that they are general. */
+  const kindOf = new Map(base.typed.map((x) => [x.id, kindOfItem(s.items[x.id])]));
+  const guided = base.typed.filter((x) => guideFor(kindOf.get(x.id) ?? ""));
+  const general = kindQuestions(guided.map((x) => ({ ...s.items[x.id], id: x.id })), answers(s)).questions
+    .map((q) => ({ ...q, text: `${q.text}这是${kindOf.get(q.supplementId)}的一般情况，这一瓶尚未核对。` }));
+  const view: RoutineView = { ...base, questions: [...base.questions, ...general] };
   const list = included(s).filter((x) => s.profile.lifecycle[x.id] !== "archived");
   const byAmount = amounts(s, view, list);
   const raised = new Set(view.askTotals.map((r) => `amount:${r.key}`));
@@ -221,7 +228,7 @@ export function comboView(s: State, today: string): Combo | null {
   const unticked = list.filter((x) => !s.items[x.id].sure || !s.items[x.id].verified).map((x) => x.id);
   const open = [...unticked.filter((id) => wanted.includes(id)), ...unticked.filter((id) => !wanted.includes(id))];
   const names = (ps: Supplement[]) => ps.map((p) => s.items[p.id].name).join("、");
-  const typed: RoutineItem[] = view.typed;
+  const typed: RoutineItem[] = view.typed.filter((x) => !guided.includes(x));
   const unseen = [...list.filter((p) => !seen(p)).map((p) => s.items[p.id].name), ...typed.map((x) => x.name)];
   const noBack = list.filter((p) => !p.backLabelRead);
   const noQuestions = list.filter((p) => p.questions.length === 0);
@@ -232,6 +239,7 @@ export function comboView(s: State, today: string): Combo | null {
     noBack.length > 0 ? `${names(noBack)}：背面标签尚未读取，成分和注意事项可能不完整。` : "",
     noQuestions.length > 0 ? `${names(noQuestions)}：尚未查证与药物的相互影响，不代表没有影响。` : "",
     keys.length > 1 && notChecked(keys).length > 0 ? "这些补剂之间是否互相影响：尚未核对，不代表没有影响。" : "",
+    guided.length > 0 ? `${guided.map((x) => x.name).join("、")}：自行添加，只有这一类的一般情况，成分和用量尚未核对。` : "",
     typed.length > 0 ? `${typed.map((x) => x.name).join("、")}：自行添加，暂无成分和用药资料。` : "",
     noValue.length > 0 ? `${noValue.map((l) => l.nameZh).join("、")}：没有可用的参考上限，未作比较。` : "",
     unreadRefs.length > 0 ? `${unreadRefs.map((l) => l.nameZh).join("、")}：参考值的原文尚未完整核对，未用于比较。` : "",

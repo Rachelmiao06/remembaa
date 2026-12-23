@@ -86,10 +86,10 @@ test("our own gaps are never her tasks, and stay readable in the details", async
 });
 
 test("nothing found, everything ticked, or only unknown bottles: never reassurance", async () => {
-  const none = await view((s) => ({ meds: "no", extras: ["辅酶Q10"], items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, included: k === "biosil", sure: true, verified: true }])) }));
+  const none = await view((s) => ({ meds: "no", extras: ["妈妈的那瓶"], items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, included: k === "biosil", sure: true, verified: true }])) }));
   assert.equal(none.v.findings.length, 0);
   assert.equal(none.v.request, null);
-  assert.deepEqual(none.v.unseen, ["BioSil 胶原", "辅酶Q10"]);
+  assert.deepEqual(none.v.unseen, ["BioSil 胶原", "妈妈的那瓶"]);
   assert.ok(none.v.limits.length > 3);
   const { v } = await view(verified);
   assert.equal(v.request, null, "nothing more is asked of her once she checked them");
@@ -163,4 +163,19 @@ test("the comparison is compare(): each authority by name, what is not a limit n
   assert.match(folate.compared!, /单位不同，因此未作比较/);
   assert.match(folate.amounts[0].text, /膳食叶酸当量/);
   assert.match(folate.next, /咨询药师/);
+});
+
+test("a typed bottle of a known kind brings its questions, under its own name and as a general case; others stay not looked up", async () => {
+  const { s, v } = await view((s) => ({ meds: "yes", thinner: "yes", extras: ["鱼油", "妈妈的那瓶"], items: Object.fromEntries(Object.entries(s.items).map(([k, it]) => [k, { ...it, included: k === "biosil" }])) }));
+  const med = v.findings.find((f) => f.id === "medicines")!;
+  assert.equal(med.questions.length, 1);
+  const q = med.questions[0];
+  assert.equal(s.items[q.supplementId].name, "鱼油");
+  assert.deepEqual(med.supplementIds, [q.supplementId]);
+  assert.match(q.text, /这是鱼油的一般情况，这一瓶尚未核对。$/);
+  assert.match(med.found, /抗凝药/);
+  assert.ok(med.certain && named(q));
+  assert.deepEqual(v.unseen, ["BioSil 胶原", "妈妈的那瓶"]);
+  assert.match(v.limits.join(""), /鱼油：自行添加，只有这一类的一般情况/);
+  assert.match(v.limits.join(""), /妈妈的那瓶：自行添加，暂无成分和用药资料/);
 });
