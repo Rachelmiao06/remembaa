@@ -141,7 +141,6 @@ export function Timeline2({ day, mode, topId, confirmKey, ack, topNote, end, act
         {/* Where the line ends. */}
         <div data-end className="h-6" />
       </div>
-      {day.rows.some((r) => r.known && r.sure && r.amountStatus !== "confirmed") ? <p className={`px-5 pt-1 ${TYPE.meta}`}><span className="border-b-(length:--rule) border-dotted border-current pb-px">{C.dotted}</span> {C.dottedMeans}</p> : null}
       <p className={`px-5 pt-1 pb-8 ${TYPE.meta}`}>{end}</p>
     </div>
   );

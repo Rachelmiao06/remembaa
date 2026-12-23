@@ -302,7 +302,7 @@
   - Source: conversation
 
 - 2026-12-23 · Use the proposal's home pages, with the sheep on the date and the coloured line kept
-  - Decision: On Today every group is open, with a smaller bottle, the amount beside the name and one line about the supplement. The header, the sheep standing on the date and the hand-drawn yellow, pink and blue line stay as they were. 我的手记 shows the week, the plans, every supplement with its time and amount, one card for the combination, then 个人信息 and 偏好设置. An unchecked amount is dotted, explained once on the page, and opens the check when tapped; one whose directions could not be read shows no number.
+  - Decision: On Today every group is open, with a smaller bottle, the amount beside the name and one line about the supplement. The header, the sheep standing on the date and the hand-drawn yellow, pink and blue line stay as they were. 我的手记 shows the week, the plans, every supplement with its time and amount, one card for the combination, then 个人信息 and 偏好设置. An unchecked amount is dotted, says 待核对 beside the number (never 每次, which reads as an instruction), and opens the check when tapped; one whose directions could not be read shows no number.
   - Why: The owner prefers the proposal's home pages and finds 我的手记 clearer there.
   - Not: The proposal's own header and gradient on Today
   - Scope: Today, Journal
