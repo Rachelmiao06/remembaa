@@ -1,0 +1,31 @@
+export const COPY = {
+  source: "美国公开的标签资料，没对过你这一瓶。国内版和澳洲版的配方可能不一样。",
+  opening: "正在打开标签资料…",
+  failed: "标签资料没打开。照样能手动添加。",
+  retry: "再试一次",
+  // Search
+  field: "品牌、产品、成分，或条形码数字",
+  year: (y: number) => `${y} 年的标签`,
+  offMarket: "资料标为停售",
+  panelOnly: "名字里没有，只在成分表里列着",
+  more: (n: number) => `还有 ${n.toLocaleString("en-US")} 样。多打几个字，会更准。`,
+  unread: (w: string) => `资料里没有「${w}」。这份资料只有在美国卖的产品，照样能手动添加。`,
+  nothing: "这份资料里没有它，照样能手动添加。",
+  fromText: "牌子和名字都在你给的文字里：",
+  slip: "这串数字有一位对不上，再看一眼条码下面的数字。",
+  // Confirming
+  confirm: "牌子、名字、粒数，和你手上这瓶都一样吗？",
+  yes: "一样，加上",
+  no: "不是这瓶",
+  added: "已添加",
+  // Barcode
+  scan: "拍条形码查一查",
+  scanAgain: "重拍条形码",
+  scanTip: "只拍黑白条那一块，拍清楚。照片只在这台手机上看，不上传，也不留。",
+  reading: "正在看条形码…",
+  unreadable: "没认出条形码。靠近一点再拍，或者把下面那串数字打进去。",
+  unopened: "这张照片打不开，换一张试试。",
+  code: (digits: string) => `条码 ${digits}`,
+  codeFound: "这个条码，在资料里是：",
+  codeMissing: "认出了条码，但资料里没有它。国内买的多半查不到，照样能手动添加。",
+} as const;

@@ -1,6 +1,6 @@
 "use client";
 // Component preview for Visual QA. Every shared component in every state, in the order and
-// context of docs/design/system.html. Query: ?only=system|today|journal|states|long, ?sheet=1, ?focus=tab|check|action.
+// context of docs/design/system.html. Query: ?only=system|today|journal|states|long|finder, ?sheet=1, ?focus=tab|check|action.
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Amount, DayMark, DAY_MARK_LABELS, IndexNumeral, NowBand, PenCheckbox, PenCheckMark, CHECK_STATE_LABELS,
@@ -9,6 +9,7 @@ import {
   type CheckState, type DayMarkKind, type SheepPose, type TabId,
 } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
+import { FinderPreview } from "@/features/recognize/FinderPreview";
 import { COLOURS, LONG, SCALE, SHEET, WEEK } from "./content";
 import { focusRing, measure, type Target } from "./measure";
 
@@ -433,6 +434,8 @@ export function Preview() {
       {show("journal") ? <>{only ? null : <Cap>Journal, as in the demonstration</Cap>}<JournalContext /></> : null}
       {show("states") ? <>{only ? null : <Cap>Every other state</Cap>}<States /></> : null}
       {show("long") ? <>{only ? null : <Cap>Long strings</Cap>}<LongStrings /></> : null}
+
+      {show("finder") ? <><Cap>Product finder, not on the add screen yet</Cap><FinderPreview /></> : null}
 
       {show("sheet") ? (
         <>
