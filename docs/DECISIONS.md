@@ -255,3 +255,11 @@
   - Scope: Today timeline
   - Source: conversation
   - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the thin grey line with a travelling gradient
+
+- 2026-12-23 · Keep each Today timeline node in its own colour when its group is done
+  - Decision: The morning node stays butter, the afternoon node pink and the evening node blue, also when every supplement of the group is recorded. Completion is shown by the ticks and the count beside the time.
+  - Why: "因为它这个线的渐变是黄、粉、蓝呀，所以我觉得它那个也应该是黄、粉、蓝呀。"
+  - Not: A node that turns sage when its group is complete
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Declutter Today and the Journal: serif mastheads, one status per row, a coloured timeline" for sage as the node colour of a finished group
