@@ -195,3 +195,17 @@
   - Scope: Onboarding, Today, Journal
   - Source: conversation
   - Replaces: "Do not integrate into production until I have reviewed the motion prototype"
+
+- 2026-12-23 · Build the first four steps of the evidence layer, with six rules for evidence
+  - Decision: Steps 1 to 4 of the evidence architecture are built now, incrementally and without changing a screen: sources, ingredients, reference values with a comparison function, and sentence templates with a check against reassuring wording. Six rules apply. A study read only as an abstract may be stored for research, but never supports a health conclusion shown to the user by itself. Manufacturer instructions, scientific evidence, personal context and the user's own plans are kept separate. Uncertainty is preserved without hiding a warning that may matter. Safety-critical content needs a qualified professional review before public release. Source updates, corrections and retractions are tracked. Automated tests enforce traceability and are not scientific validation.
+  - Why: reason not given
+  - Not: Waiting until after the iPhone test; showing abstract-only findings as support, even when marked
+  - Scope: Evidence data and logic; no screen changes in these steps
+  - Source: conversation
+
+- 2026-12-23 · Judge product recognition by the original experience, not by database size
+  - Decision: Recognition is measured against the original experience: photographing several bottles together and understanding what they are. Barcode scanning is one input method among others. The priorities are exact product and variant matching, Chinese and English aliases, typo-tolerant search, clear recovery when recognition fails, keeping partially entered information, separating confirmed matches from candidates, and preventing a wrong picture, product or dose from being substituted. A small independent benchmark reports real results.
+  - Why: "Database size is not the success metric."
+  - Not: Paid services, uploading personal data, a native app
+  - Scope: Adding supplements
+  - Source: conversation
