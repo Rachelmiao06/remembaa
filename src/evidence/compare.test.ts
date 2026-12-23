@@ -146,7 +146,7 @@ test("the scan catches reassurance and lets its denial through", () => {
 /** Reassuring words that are in the app today, read one by one. A new one fails here: reword it, or add it with a reason. */
 const KNOWN = [
   { file: "safety.ts", clause: "安全须知", why: "the title of the precautions section" },
-  { file: "safety.ts", clause: "这一样的安全须知还没有人整理", why: "says the precautions are missing" },
+  { file: "safety.ts", clause: "这一样的安全须知尚未整理", why: "says the precautions are missing" },
 ];
 
 function libHits() {

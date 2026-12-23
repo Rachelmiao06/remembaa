@@ -2,7 +2,7 @@
 // The page of a supplement the person typed in. In every place where the app would explain something it says
 // that nothing was looked up, unless its kind is certain (鱼油): then the general facts of that kind are shown, marked as such. Tracking is never held back.
 import { ProductSlot } from "@/components/ProductSlot";
-import { KindGuide, guideOf } from "@/features/explain/KindGuide";
+import { KindGuide, MixedQuestions, guideOf } from "@/features/explain/KindGuide";
 import { PlanBlock } from "@/features/planning/PlanBlock";
 import { PICTURE, RELABEL } from "@/features/recognize/content";
 import { OwnPicture } from "@/features/recognize/OwnPicture";
@@ -30,10 +30,11 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
         </Notice>
       ) : null}
       {guide ? <KindGuide s={s} id={id} guide={guide} /> : <p className={`mt-5 ${TYPE.secondary} text-ink!`}>{ITEM.typedLead}</p>}
+      {guide ? null : <MixedQuestions s={s} id={id} />}
       <Group title={ITEM.schedule}>
         <dl className="mt-1">
           {gone ? null : <InfoRow label={ITEM.time}>{at ? `${at.time} ${at.label}` : ITEM.none}</InfoRow>}
-          <InfoRow label={ITEM.amount}><Unverified>{item.amountText || ITEM.typedAmount}</Unverified></InfoRow>
+          <InfoRow label={ITEM.amount}>{item.verified ? item.amountText : <Unverified>{T.unverifiedAmount}</Unverified>}</InfoRow>
         </dl>
         {gone ? null : (
           <>

@@ -94,7 +94,7 @@ export function routineItems(s: State): RoutineItem[] {
     const moment = known ? null : it.moment ?? null;
     return {
       id, name: it.name, known, moment, placed: known || moment !== null,
-      lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified,
+      lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified && (known || !!it.amountText?.trim()),
     };
   };
   return [...included(s).map((x) => of(x.id, true)), ...customIds(s).map((id) => of(id, false))];
@@ -178,7 +178,8 @@ export function adoptExtras(s: State): State {
       items[`extra-${next++}`] = blankCustom(name, old ?? null);
       changed = true;
     } else if (!items[id].included || old !== undefined) {
-      items[id] = { ...items[id], included: true, moment: old ?? items[id].moment ?? null };
+      /* Back on the list it may be another bottle: its amount is to be checked again. */
+      items[id] = { ...items[id], included: true, verified: items[id].included && items[id].verified, moment: old ?? items[id].moment ?? null };
       changed = true;
     }
     if (old !== undefined) { delete overrides[oldKey]; changed = true; }

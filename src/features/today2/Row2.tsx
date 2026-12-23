@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { InfoDot, PenCheckbox, StatusMark } from "@/components/ui";
+import { InfoDot, PenCheckbox } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { MARK_WORD, T } from "@/features/today/content";
 import { clock, type RowVM } from "@/features/today/model";
@@ -33,11 +33,11 @@ function Todo({ children, name, onPress }: { children: ReactNode; name: string; 
 export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: Row2Actions }) {
   const rec = r.record;
   /* What to ask a pharmacist. For a typed one, and for one nobody researched, that is itself the thing to say. */
-  const ask = !r.known ? (!r.kindRead ? T.unknownAsk : r.questions > 0 ? T.askPharmacist(r.questions) : null) : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
+  const ask = !r.known ? (r.questions > 0 ? T.askPharmacist(r.questions) : r.kindRead ? null : T.unknownAsk) : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
   const open = () => actions.onExplain(r);
-  const unrecorded = !r.known ? <><span className="break-words">{r.amountText}</span> <StatusMark status="unverified" className="ml-1" /></>
-    : !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>
+  const unrecorded = !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>
     : r.amountStatus !== "confirmed" ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.verify}</Todo>
+    : !r.known ? <span className="break-words">{r.amountText}</span>
     : C.dose(r.amount, r.unit);
   return (
     <div className="grid grid-cols-[2.75rem_1fr_3rem] items-center gap-x-3 py-2">
@@ -62,6 +62,7 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
             <p className="col-start-1 row-start-1">{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</p>
           ) : null}
         </div>
+        {r.told ? <p className="mt-0.5 font-body text-[0.875rem] leading-[1.4]"><span className="bg-butter/40 box-decoration-clone px-1">{T.toldAsk}</span></p> : null}
       </div>
       <PenCheckbox state={rec ? rec.mark : "empty"} write label={r.name} disabled={mode === "future"} onPress={() => actions.onCheck(r)} className="justify-self-end" />
       {confirming && rec ? (

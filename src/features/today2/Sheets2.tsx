@@ -1,21 +1,20 @@
 "use client";
-import { useState } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { T } from "@/features/today/content";
 import type { SheetRecord } from "@/features/today/ItemSheet";
 import type { RowVM } from "@/features/today/model";
-import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { References } from "@/features/secondary/controls";
 import { answers, isKnown } from "@/lib/day";
 import { ExplainSheet } from "@/features/explain/ExplainSheet";
-import { KindGuide, guideOf } from "@/features/explain/KindGuide";
+import { KindGuide, MixedQuestions, guideOf } from "@/features/explain/KindGuide";
 import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
-import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
+import { byId } from "@/lib/supplements";
+import { BottleCheck } from "./BottleCheck";
 import { useOnPhone } from "@/native/bridge";
 import { PHONE } from "@/native/content";
 import { C } from "./content";
@@ -64,13 +63,18 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
         <>
           <section className={PART}>
             <h3 className={TYPE.secondary}>{T.unknownAmount}</h3>
-            <p className="break-words text-ink-soft">{row.amountText} <StatusMark status="unverified" className="ml-1" /></p>
+            {confirmed ? <p className="break-words lining-nums">{C.eachTime(row.amountText ?? "", row.how)} <StatusMark status="confirmed" className="ml-1">{C.labelConfirmed}</StatusMark></p>
+              : <TextAction onPress={() => onVerify(row)}>{C.verify}</TextAction>}
           </section>
           {guide ? null : (
             <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
-              <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
-              <p className="mt-1">{T.unknownAsk}。</p>
-              <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+              {row.questions > 0 ? <MixedQuestions s={state} id={row.id} /> : (
+                <>
+                  <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
+                  <p className="mt-1">{T.unknownAsk}。</p>
+                  <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>
+                </>
+              )}
             </section>
           )}
         </>
@@ -123,34 +127,6 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
   );
 }
 
-const FOODS: Food[] = ["with", "empty", "any"];
-
-function VerifyForm({ id, state, onDone }: { id: string; state: State; onDone: () => void }) {
-  const item = state.items[id];
-  const unit = byId(id).unit;
-  const [amount, setAmount] = useState(String(item.amount));
-  const [food, setFood] = useState<Food>(item.food);
-  const n = Number(amount);
-  const ok = Number.isInteger(n) && n >= 1 && n <= 20;
-  return (
-    <>
-      <p className={TYPE.secondary}>{C.verifyLead}</p>
-      <Field label={C.verifyAmount(unit)}>
-        <input type="number" inputMode="numeric" min={1} max={20} value={amount} onChange={(e) => setAmount(e.target.value)} className={`${INPUT} w-[7.5rem]!`} />
-      </Field>
-      <p className="mt-5 font-medium">{C.verifyFood}</p>
-      <Choices label={C.verifyFood}>
-        {FOODS.map((f) => <Choice key={f} on={food === f} onPress={() => setFood(f)}>{FOOD_LABEL[f]}</Choice>)}
-      </Choices>
-      <p className="mt-3">
-        <TextAction onPress={() => { if (!ok) return; updateItem(id, { amount: n, food, verified: true }); onDone(); }}>{C.verifyConfirm}</TextAction>
-      </p>
-      <p aria-live="polite" className={TYPE.secondary}>{ok ? "" : C.verifyBad}</p>
-      <QuietLink href={`/journal?s=${encodeURIComponent(id)}`} className="text-ink-soft!">{C.manage}</QuietLink>
-    </>
-  );
-}
-
 /**
  * "Is it this bottle?", left open when the supplement was added. The answer is the person's. Taking it
  * off the list keeps every record. Used by the 核对 sheet here and by the supplement's page in the Journal.
@@ -176,7 +152,12 @@ export function VerifySheet({ id, state, onClose }: { id: string | null; state: 
   return (
     <CalmSheet open={id !== null} onClose={onClose} title={id ? `${state.items[id].sure ? C.verifyBottle : C.unsureHead} · ${state.items[id].name}` : ""} closeLabel={C.verifyClose}>
       {id && !state.items[id].sure ? <IdentityAsk id={id} onGone={onClose} /> : null}
-      {id && state.items[id].sure ? <VerifyForm key={id} id={id} state={state} onDone={onClose} /> : null}
+      {id && state.items[id].sure ? (
+        <>
+          <BottleCheck key={id} id={id} state={state} onDone={onClose} />
+          <QuietLink href={`/journal?s=${encodeURIComponent(id)}`} className="text-ink-soft!">{C.manage}</QuietLink>
+        </>
+      ) : null}
     </CalmSheet>
   );
 }

@@ -84,11 +84,11 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
   if (surgery && !(today && surgery.date && surgery.date < today)) {
     const fish = supplements.filter((s) => hasKey(s, "omega3"));
     if (fish.length > 0) {
-      out.push({ id: "surgery-omega", about: "upcomingSurgery", supplementIds: fish.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：有些补充剂可能增加出血风险或影响麻醉。记得尽早告诉手术的医生你在吃${names(fish)}，手术前后怎么安排，请医生来定。` });
+      out.push({ id: "surgery-omega", about: "upcomingSurgery", supplementIds: fish.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `有些补充剂可能增加出血风险或影响麻醉。记得尽早告诉手术的医生你在吃${names(fish)}，手术前后怎么安排，请医生来定。` });
     }
     const rest = supplements.filter((s) => !hasKey(s, "omega3"));
     if (rest.length > 0) {
-      out.push({ id: "surgery-all", about: "upcomingSurgery", supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：手术前把在吃的补充剂都告诉医生。${names(rest)}也一起告诉医生。` });
+      out.push({ id: "surgery-all", about: "upcomingSurgery", supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `手术前把在吃的补充剂都告诉医生。${names(rest)}也一起告诉医生。` });
     }
   }
 
@@ -100,16 +100,16 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
       for (const s of supplements.filter((x) => mayContain(x, "vitamin-a"))) {
         used.add(s.id);
         const known = hasKey(s, "vitamin-a") ? "它的标签上有维生素 A。" : "它的背面标签还没读，有没有维生素 A、是哪种形式、有多少，现在都不知道。";
-        out.push({ id: `${about}-vitamin-a-${s.id}`, about, supplementIds: [s.id], source: S.nccihVitamins, status: "source-read", text: `NCCIH 写的是：怀孕期间摄入过量的视黄醇形式的维生素 A，会增加出生缺陷的风险。${names([s])}：${known}带着瓶子问医生或药师。` });
+        out.push({ id: `${about}-vitamin-a-${s.id}`, about, supplementIds: [s.id], source: S.nccihVitamins, status: "source-read", text: `怀孕期间摄入过量的视黄醇形式的维生素 A，会增加出生缺陷的风险。${names([s])}：${known}带着瓶子问医生或药师。` });
       }
     }
     for (const s of supplements.filter((x) => hasKey(x, "theanine"))) {
       used.add(s.id);
-      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `MedlinePlus 写的是：怀孕和哺乳期用茶氨酸，可靠的资料不够，稳妥起见先不用。${names([s])}要不要用，请先问医生或药师。` });
+      out.push({ id: `${about}-theanine-${s.id}`, about, supplementIds: [s.id], source: S.mpTheanine, status: "source-read", text: `怀孕和哺乳期用茶氨酸，可靠的研究不足，应避免使用。${names([s])}要不要用，请先问医生或药师。` });
     }
     const rest = supplements.filter((s) => !used.has(s.id));
     if (rest.length > 0) {
-      out.push({ id: `${about}-all`, about, supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：很多补充剂没有在怀孕或哺乳的人身上测试过。把${names(rest)}带去问医生。` });
+      out.push({ id: `${about}-all`, about, supplementIds: rest.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `许多补剂没有在怀孕或哺乳的人中研究过。把${names(rest)}带去问医生。` });
     }
   }
 
@@ -117,13 +117,13 @@ export function followUps(context: PersonalContext, supplements: Supplement[], t
     const iron = supplements.filter((s) => mayContain(s, "iron"));
     if (iron.length > 0) {
       const known = iron.some((s) => hasKey(s, "iron")) ? "标签上有铁" : "有没有铁还不知道，背面标签没读";
-      out.push({ id: "bleeding-iron", about: "menstruation", supplementIds: iron.map((s) => s.id), source: S.mpIron, status: "source-read", text: `MedlinePlus 提到，月经量多的人更容易缺铁。${names(iron)}${known}。出血量明显变了这件事，和要不要查铁，都请告诉医生，由医生来判断。` });
+      out.push({ id: "bleeding-iron", about: "menstruation", supplementIds: iron.map((s) => s.id), source: S.mpIron, status: "source-read", text: `月经量多的人更容易缺铁。${names(iron)}${known}。出血量明显变了这件事，和要不要查铁，都请告诉医生，由医生来判断。` });
     }
   }
 
   if (context.newMedication) {
     const questionIds = supplements.flatMap((s) => s.questions.map((q) => q.id));
-    out.push({ id: "new-medication", about: "newMedication", supplementIds: all, source: S.nccihWisely, status: "source-read", questionIds, text: `NCCIH 写的是：补充剂可能和药物互相影响。把在吃的${names(supplements)}告诉开药的医生或药师，请他们看看有没有要留意的。` });
+    out.push({ id: "new-medication", about: "newMedication", supplementIds: all, source: S.nccihWisely, status: "source-read", questionIds, text: `补剂可能与药物互相影响。把在吃的${names(supplements)}告诉开药的医生或药师，请他们看看有没有要留意的。` });
   }
 
   if (context.newConcern) {
@@ -185,9 +185,9 @@ export type IntakeRow = {
   complete: boolean;
   /**
    * A comparison of numbers. "above-limit" / "at-limit": the amounts that were read, checked or not, exceed or equal a
-   * published value. "not-above-limit": complete, confirmed, and every value counts supplements only. "not-compared": everything else.
+   * published value. "over-reference": only a level that is not a limit was reached. "not-above-limit": complete, confirmed, and every value counts supplements only. "not-compared": everything else.
    */
-  compare: "above-limit" | "at-limit" | "not-above-limit" | "not-compared";
+  compare: "above-limit" | "at-limit" | "over-reference" | "not-above-limit" | "not-compared";
   text: string;
   basis: ReviewBasis;
 };
@@ -257,9 +257,9 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
     const complete = notCounted.length === 0;
     let compare: IntakeRow["compare"] = "not-compared";
     let text: string;
-    if (t.compare === "above-limit" || t.compare === "at-limit" || t.compare === "above-assessed-range") {
+    if (t.compare === "above-limit" || t.compare === "at-limit" || t.compare === "above-assessed-range" || t.compare === "over-reference" || (t.attention && t.key === "folate")) {
       // Raised from every amount that was read. The sentence itself says what is unverified.
-      compare = t.compare === "at-limit" ? "at-limit" : "above-limit";
+      compare = t.compare === "at-limit" ? "at-limit" : t.compare === "over-reference" ? "over-reference" : t.compare === "cannot-compare" ? "not-compared" : "above-limit";
       text = t.text;
     } else if (confirmedTotal === null) {
       text = `${t.nameZh}：还没有核对过的数量，所以这里不加总，也没有对照。`;
@@ -322,7 +322,7 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
     if (!item.confirmed) add([p.id], `「${p.nameZh}」的数量和吃法还没对着瓶子核对。`);
     if (p.ingredients.some((i) => i.perServing.value !== null && i.perServing.status !== "confirmed")) add([p.id], `「${p.nameZh}」读到的成分含量还没对着瓶子核对，所以没有算进核对过的总数。`);
     if (!p.backLabelRead) add([p.id], `「${p.nameZh}」的背面标签还没读，完整的成分和瓶身上的提醒都不知道。`);
-    if (p.questions.length === 0) add([p.id], `「${p.nameZh}」没有写下任何和药物有关的提醒。原因是还没有人查过，而不是查过了没发现。`);
+    if (p.questions.length === 0) add([p.id], `「${p.nameZh}」和药物的关系尚未核对，所以没有列出提醒。这不代表没有影响。`);
     if (!plans.some((x) => x.supplementId === p.id)) add([p.id], `「${p.nameZh}」还没有写计划。`);
   }
   for (const t of totals) {

@@ -139,7 +139,7 @@ test("a day before the routine began has nothing scheduled, so it is not unrecor
 
 test("a flexible supplement moves to an allowed moment and the day follows", () => {
   const s = started();
-  assert.deepEqual(placementOf(s, "magnesium").options, ["morning", "evening"]);
+  assert.deepEqual(placementOf(s, "magnesium").options, ["morning", "afternoon", "evening"]);
   const moved = apply(s, moveSupplement(s, "magnesium", "morning", T));
   assert.deepEqual(placementOf(moved, "magnesium").current, ["morning"]);
   assert.ok(dayOf(moved).find((m) => m.id === "morning")?.entries.some((e) => e.id === "magnesium"));
@@ -148,16 +148,18 @@ test("a flexible supplement moves to an allowed moment and the day follows", () 
   assert.ok(nextReminders(reminderStateOf(moved, T), at("07:00")).find((r) => r.momentId === "morning")?.items.includes("magnesium"));
 });
 
-test("the label decides what cannot move, with the reason", () => {
+test("a store page sets the starting time, not a fixed one, and the reason says whose words they are", () => {
   const s = started();
-  const fixed = placementOf(s, "theanine");
-  assert.deepEqual(fixed.options, ["afternoon"]);
-  assert.match(fixed.reason, /空腹/);
-  assert.deepEqual(moveSupplement(s, "theanine", "evening", T), {});
+  const first = placementOf(s, "theanine");
+  assert.deepEqual(first.current, ["afternoon"]);
+  assert.deepEqual(first.options, ["morning", "afternoon", "evening"]);
+  assert.match(first.reason, /^商品页面写空腹吃/);
+  const moved = placementOf(apply(s, moveSupplement(s, "theanine", "evening", T)), "theanine");
+  assert.deepEqual(moved.current, ["evening"]);
+  assert.match(moved.reason, /商品页面写空腹吃，这个时间是你选的。吃法以瓶身标签为准/);
+  // Twice a day has no single time to pick.
   assert.deepEqual(placementOf(s, "biosil").options, []);
   assert.deepEqual(moveSupplement(s, "biosil", "afternoon", T), {});
-  // With-food never lands between meals.
-  assert.deepEqual(moveSupplement(s, "omega", "afternoon", T), {});
 });
 
 test("today's record moves with the supplement; earlier days keep theirs", () => {

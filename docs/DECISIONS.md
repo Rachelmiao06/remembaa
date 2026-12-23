@@ -377,3 +377,16 @@
   - Why: Reminders are off until chosen, and nobody would look for them in the settings.
   - Scope: iPhone app, Today
   - Source: delivery owner; reversible
+
+- 2026-12-23 · Let the amount of a supplement the person added be checked too
+  - Decision: One 核对用量 form serves every supplement. For one the person added, the fields start empty: they copy the number, the unit and the way of taking it from the bottle and confirm. Only then does the amount show on Today, in the Journal and, if they choose so, in a reminder. A new label, a changed amount, or taking it off the list and adding it again opens the check again.
+  - Why: Before, only the five reference products could ever be checked, so an added supplement could never have a confirmed amount.
+  - Not: Suggesting a number from a search result, a barcode or a photo
+  - Scope: Today, Journal, setup, reminders
+  - Source: delivery owner, from the brief ("Unverified amounts must never appear as instructions"); reversible
+
+- 2026-12-23 · Say in words on Today when a supplement concerns a medicine the person takes
+  - Decision: The row shows 与正在用的药有关，先问药师 when one of its questions is about a medicine they said they take. A mixture keeps the questions of every ingredient its name states.
+  - Why: "Do not hide important safety warnings behind decorative icons or collapsed sections."
+  - Scope: Today, supplement sheet, combination page
+  - Source: conversation

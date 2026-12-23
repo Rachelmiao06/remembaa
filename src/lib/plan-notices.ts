@@ -81,7 +81,7 @@ export function phonePlan(s: State, now: Now, days = WINDOW_DAYS, max = MAX_PEND
     for (const r of nextReminders(st, at)) {
       const m = st.moments.find((x) => x.id === r.momentId);
       if (!m || (i === 0 && r.at <= now.time)) continue;
-      reminders.push({ id: r.id, day, time: r.at, moment: m.id, label: m.label, items: r.items.map((id) => ({ id, name: s.items[id].name, amount: s.items[id].verified && isKnown(id) ? `${s.items[id].amount} ${byId(id).unit}` : null, sure: s.items[id].sure, verified: s.items[id].verified })) });
+      reminders.push({ id: r.id, day, time: r.at, moment: m.id, label: m.label, items: r.items.map((id) => ({ id, name: s.items[id].name, amount: !s.items[id].verified ? null : isKnown(id) ? `${s.items[id].amount} ${byId(id).unit}` : s.items[id].amountText?.trim() || null, sure: s.items[id].sure, verified: s.items[id].verified })) });
     }
     const time = dayOf(s)[0]?.time ?? DEFAULT_DAY_START;
     if (i > 0 || time > now.time) notices.push(...noticesOn(s, day).map(({ id, kind }) => ({ id, day, time, kind })));

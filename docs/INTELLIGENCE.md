@@ -51,8 +51,9 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 
 - **Hard**: a direction checked against the bottle (`Item.directionConfirmed`). Nothing sets that flag yet:
   the store has one tick, and it confirms the capsule count only.
-- **Listed**: a direction read on a store listing (twice a day, empty stomach, with food). It shapes the
-  schedule and still decides which moments are offered, but every sentence says 商品页面写, never 说明要求.
+- **Listed**: a direction read on a store listing (twice a day, empty stomach, with food). It sets the default time
+  (`defaultMoments`), not which times may be chosen (`allowedMoments`). Every sentence says 商品页面写, never 说明要求.
+- **Origin**: every rule carries `origin`: label, retailer, person, convention, finding or unknown.
 - **Soft**: our convenience (which meal, grouping). The person can move it; their choice is then fixed.
 - **Unresolved**: product not identified, directions not checked, back label not read, a total at or above a
   published value (also for one product alone) or not computable, medicine question skipped, each pharmacist
@@ -61,19 +62,21 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 ## Known limits
 - All five sample products are `unverified`. No back label was read; the multivitamin amounts are unknown.
 - Directions for four products come from store listings, not from the label.
-- The reference table has 8 nutrients, adult values only. No pregnancy, lactation, under-19 or kidney-disease
-  values: every comparison carries `POPULATION_NOTE`. Vitamin A, E, niacin, selenium and iodine are not in it yet.
-- Units are milligrams and micrograms only. IU, DFE, RAE, NE and elemental-versus-compound amounts are not modelled.
+- The reference table covers adults only. No pregnancy, lactation, under-19 or kidney-disease
+  values: every comparison carries `POPULATION_NOTE`.
+- Units are milligrams and micrograms. A DFE amount is marked and not compared. IU, RAE and NE are not modelled. An unknown mineral basis is said, not solved.
 - Totals count supplements only. Food and medicines (for example magnesium antacids) are not counted.
 - Label "Omega-3" is a total and is never compared. EPA and DHA (650 and 450 mg per 2 soft gels) were read on the
   NIH DSLD transcription of label 321716 (the 60-count bottle), not on the bottle: `unverified`.
-- Interactions cover only the questions written by hand. A missing question means nobody looked.
+- Interactions cover only the questions written by hand. A missing question means nobody looked: 尚未核对，不代表没有影响.
+- A typed bottle gets the questions of its kind (`kind-guide.ts`) when `kindOfItem` is certain of one ingredient. Two ingredients, a goal
+  (护眼), plain Omega-3 or an unknown word give no kind.
 - Three fixed moments a day. No spacing rules between products (for example magnesium and antibiotics).
 - Rules do not know a person's age, conditions or medicines beyond three yes / no / unsure answers.
 - ODS pages (and NCBI Bookshelf, PubMed, nap.edu, the EFSA Journal) blocked automated reading on 2026-12-22.
-  The pharmacist questions still link to ODS and stay `unverified`: those pages were not read.
-- Literacy content for BioSil rests on one read source (the National Academies table footnote on silicon).
-  The trials behind "clinically proven" and the EFSA opinion on silicon claims could not be opened.
+  No pharmacist question links to them any more.
+- Content for BioSil rests on the National Academies table footnote on silicon, one bone trial read in full and a label that may be
+  another version. The two trials behind "clinically proven" were read as abstracts, and the EFSA opinion on silicon claims could not be opened.
 - Literacy content has no source for why fish oil or magnesium glycinate is taken with food, or why theanine
   is taken on an empty stomach: those rules come from store listings only, and the text says so.
 
@@ -84,11 +87,11 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 The lowest value only triggers the question; no value is called "the limit". `worthShowing(row)` is the filter
 for screens: shared between products, or needing attention, or a label that was not read.
 
-| Nutrient | US National Academies (2019 tables, prepublication copy) | EFSA (summary table 2025 unless noted) |
+| Nutrient | US National Academies (2019 tables, prepublication copy) | EFSA (the year of each opinion is in the data) |
 |---|---|---|
 | Magnesium | 350 mg, supplements and medicines only | 250 mg, supplements, water and fortified food; glycinate not listed |
 | Vitamin D | 100 mcg, all sources | 100 mcg, all sources |
-| Calcium | 2000 mg at 51+ (2500 mg at 19 to 50), all sources | not entered |
+| Calcium | 2000 mg at 51+, 2500 mg at 19 to 50, all sources | 2500 mg, all sources |
 | Zinc | 40 mg, all sources | 25 mg, all sources |
 | Iron | 45 mg, all sources | 40 mg "safe level of intake", not an upper limit |
 | Vitamin B6 | 100 mg, all sources | 12 mg (2023), all sources |
@@ -97,7 +100,7 @@ for screens: shared between products, or needing attention, or a label that was 
 
 - EPA plus DHA is not in this table. `ASSESSED_INTAKES` holds the 5 g a day that EFSA (2012) assessed for
   bleeding, with `limit: null`. It is never called 上限 and is mentioned only when the sum is beyond it.
-  Above 2 g a day the row asks about heart rhythm (atrial fibrillation; trials read as abstracts only).
+  Above 2 g a day the row asks about heart rhythm (atrial fibrillation; pooled trials read in part).
 - A product whose back label was not read gets a `not-read` row; a product with no ingredients on file gets
   its own row saying nothing was compared.
 

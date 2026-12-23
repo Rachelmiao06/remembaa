@@ -174,7 +174,7 @@ test("claims the audit found overstated carry their qualifier (docs/research/06,
   // O3, G3, multivitamin sheet: no unsourced "it does not matter" about meals or time.
   for (const t of texts) assert.ok(!/跟哪一餐并不要紧|所以什么时候吃都行/.test(t), t);
   // M9, M14: the USPSTF statement names its population.
-  for (const t of texts.filter((x) => x.includes("美国预防服务工作组") && x.includes("证据不足"))) assert.match(t, /没有怀孕、也没有查出缺乏的成年人/, t);
+  for (const t of texts.filter((x) => x.includes("证据不足") && x.includes("利弊"))) assert.match(t, /没有怀孕、也没有查出缺乏的成年人/, t);
   // T7, T11: "no good evidence" for relaxation is not the whole picture.
   for (const t of texts.filter((x) => x.includes("没有好的科学证据"))) assert.match(t, /小型、短期的试验/, t);
   // F12 / B4, B5, B7: the two small trials are named for what they are.

@@ -149,7 +149,7 @@ test("missing: unverified, unanswered and unknown are all named; an empty check 
   assert.match(all, /不能说明“没超过”/);
   assert.match(all, /怀孕、哺乳、不满 19 岁、肾功能不好的情况没有对照/);
   assert.match(all, /「复合维生素」的背面标签还没读/);
-  assert.match(all, /「BioSil 胶原」没有写下任何和药物有关的提醒。原因是还没有人查过/);
+  assert.match(all, /「BioSil 胶原」和药物的关系尚未核对/);
   assert.match(all, /和药物能不能一起吃，还没有检查/);
   assert.match(all, /「复合维生素」里的镁含量还没读到/);
   assert.match(all, /茶氨酸没有可以对照的上限数字/);
@@ -162,7 +162,7 @@ test("missing: unverified, unanswered and unknown are all named; an empty check 
   assert.deepEqual(noMeds.interactions.questions.map((q) => q.id), ["magnesium-otc", "theanine-meds"]);
   assert.equal(noMeds.interactions.checked, false);
   assert.match(noMeds.interactions.note, /自己买的药/);
-  assert.match(noMeds.interactions.note, /没有人查过/);
+  assert.match(noMeds.interactions.note, /尚未核对/);
   assert.ok(noMeds.missing.length > 0);
 });
 
@@ -201,7 +201,7 @@ test("follow-ups: only for supplements present, each ending with a doctor or pha
   const meds = followUps({ newMedication: contextEntry({ text: "左甲状腺素" }, TODAY) }, only("theanine", "biosil"));
   assert.deepEqual(meds[0].questionIds, ["theanine-bp", "theanine-meds"]);
   // F11: the theanine line reports MedlinePlus's own caution.
-  assert.match(followUps(pregnant, only("theanine"))[0].text, /稳妥起见先不用.*请先问医生或药师/);
+  assert.match(followUps(pregnant, only("theanine"))[0].text, /应避免使用.*请先问医生或药师/);
 
   const all = followUps(FULL_CONTEXT, SUPPLEMENTS);
   const present = new Set(SUPPLEMENTS.map((s) => s.id));

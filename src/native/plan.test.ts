@@ -118,3 +118,25 @@ test("without confirmed days the previews still use the person's own names, and 
   assert.equal(offersReminders({ ...unconfirmed(), profile: { ...unconfirmed().profile, reminderLock: undefined } }, T), false);
   assert.ok(previewGroup(unconfirmed(), T, "00:00").items.length > 0);
 });
+
+/** Something the person added themselves, with its days confirmed and in the morning. */
+function added(patch: Partial<State["items"][string]>): State {
+  const s = base();
+  const id = "extra-1";
+  const item = { ...s.items.omega, name: "叶黄素", moment: "morning" as const, sure: true, verified: false, custom: true, ...patch };
+  return withRule({ ...s, extras: [item.name], items: { ...s.items, [id]: item } }, id, { kind: "daily" });
+}
+const morningItem = (s: State) => planForPhone(s, T).groups.find((g) => g.day === T && g.moment === "morning")!.items.find((x) => x.id === "extra-1")!;
+
+test("an added supplement's amount shows once it was checked, and never before", () => {
+  const before = morningItem(added({ amountText: "2 粒" })), after = morningItem(added({ amountText: "2 粒", verified: true }));
+  assert.deepEqual([before.amount, before.confirmed], [null, false]);
+  assert.deepEqual([after.amount, after.confirmed], ["2 粒", true]);
+  assert.equal(notificationText("amounts", { title: "", items: [before] }).body, "叶黄素");
+  assert.equal(notificationText("amounts", { title: "", items: [after] }).body, "叶黄素 2 粒");
+});
+
+test("a changed amount, a new label or a check taken back gives another signature, so the reminder made before is replaced", () => {
+  const sigs = [added({ amountText: "2 粒", verified: true }), added({ amountText: "3 粒", verified: true }), added({ amountText: "2 粒" }), added({ amountText: "2 粒", verified: true, name: "叶黄素 新标签" })].map((s) => morningItem(s).sig);
+  assert.equal(new Set(sigs).size, sigs.length);
+});

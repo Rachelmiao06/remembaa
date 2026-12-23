@@ -14,6 +14,9 @@ import { canCarry } from "./validate.ts";
 const NUMBERED: Record<string, string[][]> = {
   omega: [["nccih-omega3"], ["medlineplus-omega3"], ["dsld-321716"], ["bottle-front-photo"], ["gencer-2021"], ["cochrane-omega3-2020"], ["nccih-wisely"], ["dsld-fish-oil-1000"], ["abuknesha-2026"], ["lpi-fatty-acids"]],
   magnesium: [["medlineplus-magnesium"], ["schuster-2025"], ["cochrane-magnesium-cramps-2020"], ["nccih-sleep-cha"], ["medlineplus-ciprofloxacin", "medlineplus-alendronate"], ["bottle-front-photo", "dsld-295321"], [], ["pubchem-magnesium-salts"], ["schuchardt-hahn-2017"], ["mah-pitre-2021"], ["schuette-1994"], ["pajuelo-2024"], ["dailymed-levothyroxine"]],
+  multivitamin: [["nccih-vitamins"], ["medlineplus-vitamins"], ["medlineplus-vitamin-k"], ["uspstf-multivitamin-2022"], ["bottle-front-photo"], ["dsld-295321"], ["medlineplus-multivitamin-overdose"], ["nccih-wisely"], ["vyas-2024"], ["loftfield-2024"]],
+  biosil: [["dsld-334679"], ["bottle-front-photo"], ["nasem-ul-tables"], ["barel-2005"], ["wickett-2007"], ["spector-2008"], ["nccih-wisely"]],
+  theanine: [["medlineplus-theanine"], ["hidese-2019"], ["dsld-307738"], ["bottle-front-photo"], ["gerolymos-2026"], ["bulman-2025"], ["cotter-2025"], ["moshfeghinia-2024"]],
 };
 
 /** Lines that print no source number, by how they begin. null: no finding (advice to ask, a pointer, what we did not find). */
@@ -21,10 +24,10 @@ const UNNUMBERED: Record<string, [string, string[] | null][]> = {
   omega: [
     ["Omega-3 脂", ["lpi-fatty-acids"]], ["鱼油含 Ome", ["lpi-fatty-acids", "dsld-321716"]], ["服用抗血栓药（", ["dsld-321716", "bottle-front-photo", "gencer-2021"]],
     ["甘油三酯（一种", ["nccih-omega3"]], ["预防冠心病：作", ["nccih-omega3"]], ["预防中风：未见", ["nccih-omega3"]], ["凭感觉无法判断", ["nccih-omega3"]],
-    ["公开标签资料：", ["dsld-321716"]], ["用新药或手术前", null], ["用量和服用时长", null], ["家人推荐的补剂", null], ["与心脏有关的内", null], ["关于血脂，请先", null],
+    ["用量和服用方式", null], ["用新药或手术前", null], ["用量和服用时长", null], ["家人推荐的补剂", null], ["与心脏有关的内", null], ["关于血脂，请先", null],
     ["是否有助于记忆力，尚无定论。", ["nccih-omega3"]], ["你关注的问题，", null], ["部分问题上，吃", ["nccih-omega3"]], ["可以先了解鱼油", null],
     ["大脑中含有 O", null], ["原文为“为了心", ["bottle-front-photo"]], ["也有人因医生建", null], ["验血数值下降，", ["nccih-omega3"]], ["如有化验单，可", null],
-    ["可以自行留意的", ["nccih-omega3"]], ["这是公开标签资", null], ["标注“未核对”", null], ["记录未说明随早", null], ["曾有心律问题的", ["gencer-2021", "abuknesha-2026"]],
+    ["可以自行留意的", ["nccih-omega3"]], ["尚未与你这一瓶核", null], ["标注“未核对”", null], ["记录未说明随早", null], ["曾有心律问题的", ["gencer-2021", "abuknesha-2026"]],
     ["如感到心慌或心", null], ["应服用多久，未", null], ["更长时间的影响", null], ["平时就诊时也可", null], ["标注 1000", ["dsld-321716", "bottle-front-photo", "dsld-fish-oil-1000"]], ["EPA 和 D", null], ["10 份资料，", null],
   ],
   magnesium: [
@@ -33,6 +36,30 @@ const UNNUMBERED: Record<string, [string, string[] | null][]> = {
     ["先看如何服用，", null], ["先看两种常见的", null], ["关于睡眠，请先", null], ["关于抽筋，研究", ["cochrane-magnesium-cramps-2020", "nccih-sleep-cha"]], ["仅细查睡眠和抽", null], ["绿叶菜、豆类和", ["medlineplus-magnesium"]], ["可以先了解镁的", null],
     ["因这些原因服用", null], ["睡眠本来就时好", null], ["即使记录详细，", null], ["没有变化也是一", null], ["厂商页面无法打", null], ["必须在睡前服用", ["schuster-2025"]],
     ["如肠胃持续不适", ["medlineplus-magnesium", "nccih-sleep-cha"]], ["上述助眠试验只", ["schuster-2025"]], ["如问题仍在且没", null], ["如豆类和绿叶菜", null], ["这一瓶是否全部", null], ["购买时，请确认", null], ["12 份资料，", null],
+  ],
+  multivitamin: [
+    ["维生素用量很小", ["medlineplus-vitamins"]], ["把多种维生素和", ["nccih-vitamins"]], ["服用抗凝药（如", ["nccih-vitamins", "medlineplus-vitamin-k", "dsld-295321"]], ["饮食中摄入不足", ["nccih-vitamins"]], ["预防心脏病或癌", ["uspstf-multivitamin-2022"]],
+    ["没有感觉很常见", ["nccih-vitamins"]], ["用量和服用方式请", null], ["饮食改变、怀孕或", null], ["用量和服用时长请", null], ["家人推荐的补剂，", null],
+    ["先看哪些人可能用", null], ["关于精力，没有找", null], ["关于免疫，没有找", null], ["你关注的问题，可", null], ["它不能代替多样", ["nccih-vitamins"]],
+    ["可以先了解其中有", null], ["关于免疫和精力，", null], ["能够查证的是有没", null], ["如果觉得精神好了", null], ["可以这样问医生：", null],
+    ["尚未与你这一瓶核", null], ["放在早上，只是为", null], ["没有找到明确的期", null], ["如果当初是为了补", null], ["它们与药物的关系", null],
+    ["如患有与激素有关", null], ["10 份资料，部", null],
+  ],
+  biosil: [
+    ["主要成分可能是", ["dsld-334679", "nasem-ul-tables"]], ["同名产品的标签上", ["dsld-334679"]], ["先核对瓶身，确", ["dsld-334679", "nccih-wisely"]], ["头发、皮肤和指", ["barel-2005", "wickett-2007"]], ["骨骼：一项试验", ["spector-2008"]],
+    ["影响因素很多，难", null], ["用量和服用方式请", null], ["没有明确的期限，", null], ["用量和服用时长请", null], ["可以先看成分，再", null],
+    ["如近期脱发增多，", null], ["先看皮肤方面查到", null], ["先看指甲方面查到", null], ["你关注的问题，可", null], ["先了解它含有什么", null],
+    ["可以先了解它是什", null], ["尚未确认这一瓶是", null], ["硅在人体中具体起", null], ["“临床证明”只说", null], ["很难确定。年龄、", null],
+    ["如需观察，可以在", null], ["如近期脱发明显增", null], ["商品页面写随不随", null], ["安排在早晚各一次", null], ["这一瓶与药物的关", null],
+    ["如服用后出现不适", null], ["如果服用一段时间", null], ["开始服用新药、准", null], ["如果你想补充的是", null], ["7 份资料，部分", null],
+  ],
+  theanine: [
+    ["茶叶中的氨基酸", ["medlineplus-theanine"]], ["茶叶中天然含有", ["medlineplus-theanine"]], ["服用降压药、安", ["medlineplus-theanine", "dsld-307738"]], ["专注：健康的人", ["medlineplus-theanine"]], ["放松、焦虑：没", ["medlineplus-theanine"]],
+    ["睡眠：只有小型", ["hidese-2019"]], ["放松也可能来自休", null], ["用量和服用方式请", null], ["研究多为数周，", ["medlineplus-theanine"]], ["用量和服用时长请", null],
+    ["家人推荐的补剂，", null], ["先看放松方面的依", null], ["先看睡眠方面的依", null], ["先看专注方面的依", null], ["你关注的问题，可", null],
+    ["它不是人体必需", ["medlineplus-theanine"]], ["可以先了解茶氨酸", null], ["这不等于服用后一", null], ["也有人因家人推荐", null], ["不一定。放松程度", null],
+    ["如需观察，可以记", null], ["如长期焦虑或失眠", null], ["尚未与你这一瓶核", null], ["放在下午两餐之间", null], ["如出现头晕或白天", null],
+    ["八周是研究持续的", null], ["开始服用降压药或", null], ["如果当初的压力或", null], ["8 份资料，部分", null],
   ],
 };
 
@@ -114,17 +141,17 @@ test("literacy.ts and safety.ts: what counts as read was read, and the rest says
   for (const { text, source: s, status } of items) {
     const known = onFile(s);
     if (status === "source-read") assert.ok(canCarry(known), `not on file as read: ${s.name}: ${text}`);
-    else if (known && !canCarry(known)) assert.match(text, /先不下结论|不下结论|还?没有?读到|没能打开|不知道|不完整|还没有定论/, text);
+    else if (known && !canCarry(known)) assert.match(text, /先不下结论|不下结论|还?没有?读到|没能打开|没有找到|没有定论|尚未查证|不知道|不完整|还没有定论/, text);
   }
 });
 
-test("the softer reassurances are quotations that name who said it and what it covers", () => {
+test("the softer reassurances rest on a page that was read, and say what they cover", () => {
   const all = [...LITERACY_IDS.flatMap((id) => articleFor(id)!.sections.flatMap((s) => s.items)), ...SAFETY_IDS.flatMap((id) => safetyFor(id)!.answers)];
-  const soft = all.filter((x) => /比较轻|并不常见|不太可能带来|没有被证明对人有不良影响|没有发现/.test(x.text));
+  const soft = all.filter((x) => /通常较轻|并不常见|不太可能带来|没有被证明对人有不良影响|没有发现/.test(x.text));
   assert.equal(soft.length, 6);
   for (const x of soft) {
     assert.equal(x.status, "source-read");
-    assert.match(x.text, /^(NCCIH|MedlinePlus|美国国家科学院的参考表)写的是|^(NCCIH|MedlinePlus) 写的是/);
-    assert.match(x.text, /它没写是多大的量|这句话(只)?说/);
+    assert.ok(x.source.url.startsWith("https://"));
+    assert.match(x.text, /这说的是|没有写明是多大的量|并不清楚|基础配方/, x.text);
   }
 });

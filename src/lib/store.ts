@@ -411,7 +411,7 @@ export function updateItem(id: string, patch: Partial<ItemState>) {
   update((s) => {
     const old = s.items[id];
     const next = { ...old, ...patch };
-    if (patch.verified === undefined && (next.amount !== old.amount || next.food !== old.food)) next.verified = false;
+    if (patch.verified === undefined && (next.amount !== old.amount || next.food !== old.food || next.amountText !== old.amountText)) next.verified = false;
     return { items: { ...s.items, [id]: next } };
   });
 }
