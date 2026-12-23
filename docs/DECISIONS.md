@@ -390,3 +390,21 @@
   - Why: "Do not hide important safety warnings behind decorative icons or collapsed sections."
   - Scope: Today, supplement sheet, combination page
   - Source: conversation
+
+- 2026-12-23 · Explanations state what was read, never how much to take
+  - Decision: A store page may set a default time, never a fixed one. Reference values are compared per authority, and only a tolerable upper intake level is called 上限. Explanations never say how much to take. The guides per kind are general; a kind that is not certain has none and is shown as not looked up.
+  - Why: The evidence work found these to be the points where a source could be read as an instruction.
+  - Scope: Explanations, kind guides, combination page
+  - Source: delivery owner, from the brief ("Keep confirmed, uncertain and missing information distinguishable"); reversible
+
+- 2026-12-23 · Ask in setup about a medicine only when something in the list concerns it, also for added supplements
+  - Decision: Blood thinners and blood pressure medicine are asked about when any supplement in the list has a question about them, by its bottle or by the kinds its name states. In the setup draft, questions about a medicine the person said they take start open.
+  - Why: A list of only added supplements was never asked, so a warning about warfarin could stay general.
+  - Scope: Setup
+  - Source: delivery owner, from a walk-through; reversible
+
+- 2026-12-23 · One version for the web and the iPhone
+  - Decision: `claude/v2` holds everything, the iPhone app in `ios-app/` included. V1 stays as it was, with tags `checkpoint-v1-2026-12-23`, `checkpoint-v2-2026-12-23` and `checkpoint-v2-before-iphone-merge` to go back to.
+  - Why: "Maintain one canonical integrated version. Preserve a rollback checkpoint."
+  - Scope: Repository
+  - Source: conversation

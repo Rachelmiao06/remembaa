@@ -1,0 +1,15 @@
+import {start,B,OUT,KEY,txt,wide} from './lib.mjs';
+const {b,c,errs}=await start({viewport:{width:375,height:667}}); let bad=0; const ok=(v,m)=>{console.log((v?'ok   ':'FAIL ')+m); if(!v)bad++};
+const p=await c.newPage(); await p.goto(B+'/onboarding'); const it=(name,moment)=>({name,included:true,sure:true,backPhoto:false,verified:false,amount:0,food:'any',since:'',custom:true,moment,amountText:'',photoId:null});
+await p.evaluate(([k,v])=>{const s=JSON.parse(localStorage.getItem(k)||'{}');for(const i of Object.values(s.items||{}))i.included=false;localStorage.setItem(k,JSON.stringify({...s,...v,items:{...s.items,...v.items}}))},[KEY,{onboarded:true,routineSince:'2026-12-20',photo:'none',who:'other',callName:'妈妈',meds:'no',extras:['护肝片'],items:{'extra-1':it('护肝片','morning')}}]);
+const st=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).items['extra-1'],KEY);
+await p.goto(B+'/'); await p.waitForTimeout(900);
+const row=p.locator('div.grid',{has:p.getByRole('button',{name:/护肝片/})}).filter({hasText:'核对用量'}).last(); await row.getByText('核对用量').click(); await p.waitForTimeout(600);
+ok(await p.locator('dialog[open] input[type=text]').inputValue()==='','no number is proposed');
+await p.getByText('已对照瓶身，确认').click(); ok(/请填写数量，并选择单位/.test(await txt(p)),'asks for what is missing'); ok(!(await st()).verified,'nothing saved');
+await p.locator('dialog[open] input[type=text]').fill('2'); await p.locator('dialog[open]').getByRole('radio',{name:'粒',exact:true}).check(); await p.locator('dialog[open]').getByRole('radio',{name:'随餐',exact:true}).check(); await p.screenshot({path:OUT+'a-form.png'});
+await p.getByText('已对照瓶身，确认').click(); await p.waitForTimeout(600); let s=await st(); ok(s.verified&&s.amountText==='2 粒'&&s.food==='with','saved as checked');
+let t=await txt(p); ok(/2 粒/.test(t)&&await row.count()===0,'Today shows the checked amount'); await p.screenshot({path:OUT+'a-today.png'});
+await p.goto(B+'/journal'); await p.waitForTimeout(700); ok(/每次 2 粒/.test(await txt(p)),'Journal list shows it');
+await p.goto(B+'/journal?s=extra-1&check=1'); await p.waitForTimeout(900); t=await txt(p); ok(/2 粒/.test(t),'page shows it'); await p.screenshot({path:OUT+'a-page.png',fullPage:true});
+ok(await wide(p)<=0,'no sideways scroll'); ok(errs.length===0,'no errors '+errs.slice(0,2)); console.log(bad?bad+' FAIL':'ALL PASS'); await b.close();

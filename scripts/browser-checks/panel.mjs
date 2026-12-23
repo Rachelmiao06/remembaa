@@ -1,0 +1,10 @@
+import {start,B,OUT,KEY} from './lib.mjs'; const {b,c}=await start({viewport:{width:320,height:700}}); const ok=(n,v,x='')=>console.log(v?'ok  ':'FAIL',n,v?'':x);
+const p=await c.newPage(); p.on('pageerror',e=>ok('page error',false,e.message)); await p.goto(B+'/onboarding'); await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,{onboarded:true,routineSince:'2026-12-10',photo:'none',who:'self'}]);
+await p.goto(B+'/journal?s=multivitamin&check=1'); const st=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).items.multivitamin,KEY);
+await p.waitForTimeout(800); ok('panel open from the combination page',await p.locator('details#facts-panel').evaluate(e=>e.open).catch(()=>false));
+if(!await p.locator('details#facts-panel').evaluate(e=>e.open)) await p.locator('details#facts-panel summary').click();
+const f=p.locator('details#facts-panel'); await f.getByLabel(/每份数量/).fill('1'); await f.getByLabel(/每份镁/).fill('abc'); await f.getByRole('button',{name:'保存成分含量'}).click(); ok('letters refused',(await f.innerText()).includes('请填写大于 0'));
+await f.getByLabel(/每份镁/).fill('100'); await f.getByRole('button',{name:'保存成分含量'}).click(); await p.waitForTimeout(300); const x=await st(); ok('saved',x.panel?.amounts?.magnesium===100&&x.panel.serving===1,JSON.stringify(x)); ok('serving check untouched',x.verified===false);
+ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)); await p.screenshot({path:OUT+'panel.png',fullPage:true});
+await p.goto(B+'/journal?v=review'); await p.waitForTimeout(600); ok('used in the combination page',(await p.locator('body').evaluate(e=>e.textContent)).includes('每 1 片 100 毫克'));
+await p.reload(); ok('kept after reload',(await st()).panel?.amounts?.magnesium===100); await b.close();

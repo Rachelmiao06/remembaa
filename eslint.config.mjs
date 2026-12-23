@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Evaluation harnesses with vendored bundles, not app code.
     "scripts/bg-eval/**",
+    // Browser walk-throughs, run by hand against a built copy.
+    "scripts/browser-checks/**",
   ]),
 ]);
 
