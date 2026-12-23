@@ -6,7 +6,8 @@ import TERMS from "./product-terms.json" with { type: "json" };
 
 /** One brand seen in the text, and what the data has for it. */
 export type Section =
-  | { is: "found"; brand: string; candidates: Candidate[]; /** The count on the bottle, when no package in the data has it. */ missingCount: number | null }
+  | { is: "found"; brand: string; candidates: Candidate[]; /** The count on the bottle, when no package in the data has it. */ missingCount: number | null;
+      /** No count could be tied to this bottle. The packages shown may all be other sizes than hers, and the screen says so. */ countOpen: boolean }
   | { is: "no-product"; brand: string }
   | { is: "no-brand"; brand: string }
   /** The label is not a US one, and the data has only US ones: the same name can be another recipe. */
@@ -176,7 +177,7 @@ export function read(index: LabelIndex, brand: Seen, lines: Line[], several: boo
     if (counts.length > 0 && packs.some((p) => p.count !== null)) missingCount = Math.max(...counts);
     return { ...c, packs };
   });
-  return { is: "found", brand: brand.name, candidates: candidates.slice(0, 5), missingCount };
+  return { is: "found", brand: brand.name, candidates: candidates.slice(0, 5), missingCount, countOpen: counts.length === 0 && full.some((f) => f.p.count !== null) };
 }
 
 /** Long enough, or in lines: something copied, not something typed. */

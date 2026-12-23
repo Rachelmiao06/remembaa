@@ -9,7 +9,7 @@ import { readBarcodes } from "zxing-wasm/reader";
 type Expected = { name: string; accept: number[]; product: string; /** Where she would touch this bottle, as shares of the picture's width and height. */ tap?: [number, number] };
 type Case = { id: string; type: "front" | "group" | "barcode" | "text"; category: string; split: string; accept: number[]; product: string; query?: string; expect?: Expected[] };
 /** One product offered, with the packages of it she can choose between. `ids`: every label the package stands for. */
-type Offer = { title: string; packs: { ids: number[] }[]; /** The screen says that the size on her bottle is not in the data. */ sizeMissing?: boolean };
+type Offer = { title: string; packs: { ids: number[] }[]; /** The screen says that the size on her bottle is not in the data. */ sizeMissing?: boolean; /** The screen says that it could not read her count, so hers may not be among them. */ countOpen?: boolean };
 type Answer = { offers: Offer[]; said: string; afterSuggestion?: string };
 export type Outcome = "exact" | "asked" | "among" | "variant" | "wrong" | "none";
 
@@ -43,7 +43,7 @@ function judge(e: Expected, offers: Offer[]): Outcome {
   return offers.some((o) => same(o, e)) ? "variant" : "wrong";
 }
 
-const rows: { c: Case; e: Expected; got: Outcome; wrong: string[]; said: string; suggested: boolean; sizeMissing: boolean; shown: string }[] = [];
+const rows: { c: Case; e: Expected; got: Outcome; wrong: string[]; said: string; suggested: boolean; sizeMissing: boolean; countOpen: boolean; shown: string }[] = [];
 for (const c of manifest.cases) {
   /* Cases added later are scored on their own, so the tables stay comparable. */
   if (split ? c.split !== split : c.split === "added") continue;
@@ -62,7 +62,7 @@ for (const c of manifest.cases) {
   const strays = a.offers.filter((o) => !expect.some((e) => belongs(o, e))).map((o) => o.title);
   expect.forEach((e, i) => {
     const mine = each && c.expect ? each[i].offers : c.expect ? a.offers.filter((o) => belongs(o, e)) : a.offers;
-    rows.push({ c, e, got: judge(e, mine), wrong: i === 0 ? strays : [], said: each ? each[i].said : a.said, suggested: Boolean(a.afterSuggestion), sizeMissing: mine.length > 0 && mine.every((o) => o.sizeMissing), shown: mine.map((o) => `${o.title} (${o.packs.length})`).join("; ") });
+    rows.push({ c, e, got: judge(e, mine), wrong: i === 0 ? strays : [], said: each ? each[i].said : a.said, suggested: Boolean(a.afterSuggestion), sizeMissing: mine.length > 0 && mine.every((o) => o.sizeMissing), countOpen: mine.length > 0 && mine.every((o) => o.countOpen), shown: mine.map((o) => `${o.title} (${o.packs.length})`).join("; ") });
   });
 }
 
@@ -79,7 +79,7 @@ table("PACKAGE IS IN THE DATA, by category", (r) => r.c.category, inData);
 table("PACKAGE IS NOT IN THE DATA (none is right), by input", (r) => r.c.type, (r) => !inData(r));
 table("PACKAGE IS NOT IN THE DATA (none is right), by category", (r) => r.c.category, (r) => !inData(r));
 const said = rows.filter((r) => !inData(r) && r.got === "variant");
-console.log(`\nNot in the data, other size of the same product shown: ${said.length}, of which the screen says her size is missing: ${said.filter((r) => r.sizeMissing).length}`);
+console.log(`\nNot in the data, other size of the same product shown: ${said.length}, of which the screen says her size is missing: ${said.filter((r) => r.sizeMissing).length}, that it could not read the count: ${said.filter((r) => r.countOpen).length}`);
 console.log(`Reached only after tapping a "did you mean": ${rows.filter((r) => r.suggested).map((r) => r.c.id).join(", ") || "none"}`);
 console.log(`\nWRONG PRODUCTS OFFERED (every one)`);
 for (const r of rows) for (const w of r.wrong) console.log(`- ${r.c.id}: ${w}`);

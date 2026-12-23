@@ -104,7 +104,8 @@ function match(index: LabelIndex, q: Query): Ranked[] {
 
 export type Found =
   /** Everything typed is on these labels. */
-  | { is: "found"; candidates: Candidate[]; total: number; /** One of the words is on hardly any label: another spelling that finds more. */ orElse: string | null }
+  | { is: "found"; candidates: Candidate[]; total: number; /** One of the words is on hardly any label: another spelling that finds more. */ orElse: string | null;
+      /** She gave a count that no such label has. These are other sizes, and the screen has to say so. */ missingCount: number | null }
   /** Nothing as typed. A close spelling that does give something: offered as a question, never used by itself. */
   | { is: "suggest"; query: string }
   /** The brand has no label in the data. */
@@ -123,15 +124,19 @@ export function searchLabels(index: LabelIndex, query: string, limit = 5): Found
   const q = readQuery(query);
   if (q.absent) return { is: "no-brand", brand: q.absent };
   if (q.unread) {
-    const near = nearChinese(q.unread);
-    return near ? { is: "suggest", query: flat(query).replace(near.typed, near.meant) } : { is: "no-brand", brand: q.unread };
+    const near = nearChinese(flat(query), q.unread);
+    return near ? { is: "suggest", query: near } : { is: "no-brand", brand: q.unread };
   }
   if (q.kinds.length + q.brands.length + q.words.length === 0) return { is: "nothing", without: null };
-  const hits = match(index, q);
+  let hits = match(index, q), missingCount: number | null = null;
+  if (hits.length === 0 && q.count !== null) {
+    hits = match(index, { ...q, count: null });
+    if (hits.length > 0) missingCount = q.count;
+  }
   if (hits.length > 0) {
     const inside = new Set(hits.filter((h) => h.rank[0] === 2).map((h) => h.p));
     const all = gather(hits.map((h) => h.p), (p) => inside.has(p));
-    return { is: "found", candidates: all.slice(0, limit), total: all.length, orElse: hits.length < 4 ? respell(index, q, query) : null };
+    return { is: "found", candidates: all.slice(0, limit), total: all.length, missingCount, orElse: hits.length < 4 && missingCount === null ? respell(index, q, query) : null };
   }
   const better = respell(index, q, query);
   if (better) return { is: "suggest", query: better };
@@ -145,8 +150,8 @@ function lessOne(index: LabelIndex, q: Query, query: string): { word: string; qu
   if (q.words.length + q.kinds.length + q.brands.length < 2) return null;
   const rest = (word: string) => ` ${flat(query)} `.replace(` ${word} `, " ").trim();
   const brand = ` ${flat(brandIn(index, q) ?? "")} `;
-  for (const w of q.words) if (!brand.includes(` ${w} `) && match(index, { ...q, words: q.words.filter((o) => o !== w) }).length > 0) return { word: w, query: rest(w) };
-  if (q.count !== null && match(index, { ...q, count: null }).length > 0) return { word: `${q.count} 粒`, query: flat(query).replace(new RegExp(`${q.count} ?(片|粒|颗|[a-z]+)`), " ").trim() };
+  /* A number first: it is the likeliest to be missing, and the name without it is still her product. */
+  for (const w of [...q.words].sort((a, b) => Number(/\d/.test(b)) - Number(/\d/.test(a)))) if (!brand.includes(` ${w} `) && match(index, { ...q, words: q.words.filter((o) => o !== w) }).length > 0) return { word: w, query: rest(w) };
   return null;
 }
 
@@ -167,13 +172,19 @@ export function distance(a: string, b: string, max: number): number {
   return one[b.length];
 }
 
-/** A name of three characters or more with exactly one of them different: 汤臣倍建, 澳加宝. */
-function nearChinese(unread: string): { typed: string; meant: string } | null {
-  const names = [...TERMS.brands.map((b) => b.zh), ...TERMS.absent.map((b) => b.zh)].filter((n) => n.length >= 3);
-  for (const meant of names) for (let i = 0; i + meant.length <= unread.length; i++) {
-    const typed = unread.slice(i, i + meant.length);
-    if ([...typed].filter((c, j) => c !== meant[j]).length === 1) return { typed, meant };
+/** Characters that a Chinese keyboard or a tired eye swaps. */
+const MIXED_UP: Record<string, string> = { 渔: "鱼", 胺: "氨", 紊: "素", 由: "油", 梅: "酶", 媒: "酶", 美: "镁", 盖: "钙", 心: "锌", 新: "锌", 铅: "钙", 苔: "胎", 骄: "胶", 钠: "纳" };
+
+/** The query with one wrong character put right: a name of three or more with exactly one different (汤臣倍建), or a usual mix-up (渔油). */
+function nearChinese(text: string, unread: string): string | null {
+  const names = [...TERMS.brands.map((b) => b.zh), ...TERMS.absent.map((b) => b.zh), ...ZH_NAMES.map((n) => n.text)].filter((n) => n.length >= 3 && !/[a-z0-9]/.test(n));
+  const fits = (t: string) => { const q = readQuery(t); return !!q.absent || !q.unread; };
+  for (const meant of names) for (let i = 0; i + meant.length <= text.length; i++) {
+    const typed = text.slice(i, i + meant.length);
+    const wrong = [...typed].filter((c, j) => c !== meant[j]);
+    if (wrong.length === 1 && unread.includes(wrong[0]) && fits(text.replace(typed, meant))) return text.replace(typed, meant);
   }
+  for (const c of unread) if (MIXED_UP[c] && fits(text.replace(c, MIXED_UP[c]))) return text.replace(c, MIXED_UP[c]);
   return null;
 }
 
@@ -188,7 +199,7 @@ export function vocabulary(index: LabelIndex): Vocabulary {
   for (const p of index.packs) {
     if (p.hay === last) continue;
     last = p.hay;
-    for (const w of new Set(p.hay.split(" "))) if (w.length > 3 && !/\d/.test(w)) v.set(w, (v.get(w) ?? 0) + 1);
+    for (const w of new Set(p.hay.split(" "))) if (w.length > 2 && !/\d/.test(w)) v.set(w, (v.get(w) ?? 0) + 1);
   }
   vocabularies.set(index, v);
   return v;
@@ -202,15 +213,25 @@ const slack = (w: string) => (w.length >= 8 ? 2 : 1);
  */
 function respell(index: LabelIndex, q: Query, query: string): string | null {
   const words = vocabulary(index);
-  const known = (w: string) => /\d/.test(w) || w.length < 4 || (words.get(w) ?? 0) > 2 || [...words.keys()].some((v) => v.length > w.length && v.startsWith(w) && words.get(v)! > 2);
+  const known = (w: string) => /\d/.test(w) || w.length < 3 || (words.get(w) ?? 0) > 2 || [...words.keys()].some((v) => v.length > w.length && v.startsWith(w) && words.get(v)! > 2);
   const odd = q.words.filter((w) => !known(w));
-  if (odd.length === 0 || odd.length > 2) return null;
-  const near = odd.map((w) => [...words]
-    .filter(([v, n]) => n > 2 && (w.length > 4 ? true : v.length > 4) && distance(w, v, slack(w)) <= slack(w))
-    .sort(([a, m], [b, n]) => distance(w, a, 2) - distance(w, b, 2) || n - m).slice(0, 8).map(([v]) => v));
+  if (odd.length === 0 || odd.length > 3) return null;
+  /* A short word has many neighbours: only a word that hundreds of labels use counts as the one that was meant, and never a shorter one. */
+  const near = odd.map((w) => {
+    const close = [...words]
+      .filter(([v, n]) => n > (w.length > 4 || v.length > 4 ? 2 : 200) && (w.length > 4 || v.length >= Math.max(4, w.length)) && distance(w, v, slack(w)) <= slack(w))
+      .map(([v, n]) => ({ v, n, far: distance(w, v, 2) }));
+    /* "fishoil", "naturemade": two words without the space. */
+    for (let i = 3; i <= w.length - 3; i++) {
+      const [a, b] = [w.slice(0, i), w.slice(i)];
+      const n = Math.min(words.get(a) ?? 0, words.get(b) ?? 0);
+      if (n > 20) close.push({ v: `${a} ${b}`, n, far: 1 });
+    }
+    return close.sort((a, b) => a.far - b.far || b.n - a.n).slice(0, odd.length > 2 ? 3 : 8).map((c) => c.v);
+  });
   const swap = (picks: string[]) => odd.reduce((t, w, i) => t.replace(` ${w} `, ` ${picks[i]} `), ` ${flat(query)} `).trim();
-  for (const a of near[0]) for (const b of near[1] ?? [""]) {
-    const text = swap([a, b]);
+  for (const a of near[0]) for (const b of near[1] ?? [""]) for (const c of near[2] ?? [""]) {
+    const text = swap([a, b, c]);
     if (match(index, readQuery(text)).length > 0) return text;
   }
   return null;

@@ -9,6 +9,7 @@ import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "
 import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
+import { clearPhotos } from "./photos.ts";
 import { isSetupStep, type SetupStep } from "./resume.ts";
 import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type Picked, type SavedLabel } from "./label.ts";
 
@@ -46,6 +47,8 @@ export type ItemState = {
   identified?: Identified;
   label?: SavedLabel;
   bottle?: ConfirmedBottle;
+  /** Typed supplement only: the person's own picture of it, a key in lib/photos.ts. The photo itself stays in this browser's IndexedDB. */
+  photoId?: string;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
 };
@@ -370,6 +373,7 @@ export function go(view: View, extra: Partial<State> = {}) {
 
 export function reset() {
   ownPhotoUrl = null;
+  if (!state.demo) void clearPhotos().catch(() => { /* blocked: nothing was kept */ });
   state = { ...initial(), demo: state.demo };
   emit();
 }
@@ -428,6 +432,22 @@ export function addCustom(name: string, picked?: Picked): AddResult {
 /** Rename any item. Its id, records, time and plan stay as they are. */
 export function renameItem(id: string, name: string) {
   update((s) => renameIn(s, id, name));
+}
+
+/**
+ * Another label for a supplement the person added: the first pick was wrong, or this is a new bottle. Name, time, plan, notes and every
+ * record stay. What was checked against the old label is open again: a search result never says how much to take. The amount in the
+ * person's own words stays too, as their words. A picture of the old bottle is not a picture of a new one.
+ */
+export function relabelItem(id: string, picked: Picked, why: "wrong" | "new-bottle") {
+  update((s) => {
+    const old = s.items[id];
+    if (!old?.custom) return {};
+    const next: ItemState = { ...old, ...frozen({ identified: picked.identified, label: picked.label }), verified: false, backPhoto: false };
+    if (picked.bottle) next.bottle = frozen(picked.bottle); else delete next.bottle;
+    if (why === "new-bottle") delete next.photoId;
+    return { items: { ...s.items, [id]: next } };
+  });
 }
 
 /** Put a typed supplement in a moment, or take it out again (null). Today's record moves with it. */
