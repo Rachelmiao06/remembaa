@@ -180,7 +180,7 @@ function nearChinese(unread: string): { typed: string; meant: string } | null {
 type Vocabulary = Map<string, number>;
 const vocabularies = new WeakMap<LabelIndex, Vocabulary>();
 /** Every word on the labels without a digit in it, and how many names carry it. Made on the first slip. */
-function vocabulary(index: LabelIndex): Vocabulary {
+export function vocabulary(index: LabelIndex): Vocabulary {
   let v = vocabularies.get(index);
   if (v) return v;
   v = new Map();

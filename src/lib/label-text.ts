@@ -16,14 +16,22 @@ const BENEFIT = new Set("energy immune immunity heart brain bone bones joint joi
 /** Which salt of a mineral, or a double dose: when the bottle says it and the label does not, they are two products. */
 const SALTS = new Set("glycinate bisglycinate citrate threonate oxide malate taurate carbonate picolinate gluconate chloride lactate orotate aspartate".split(" "));
 
-type Line = { hay: string; words: Set<string> };
-const KNOWN = new Set(TERMS.brands.map((b) => ` ${flat(b.match)} `));
+export type Line = { hay: string; words: Set<string> };
+export const lineOf = (hay: string): Line => ({ hay, words: new Set(hay.split(" ").filter(Boolean).map(alike)) });
+export const KNOWN = new Set(TERMS.brands.map((b) => ` ${flat(b.match)} `));
 /** Slips a reader makes: "6O VEGGIE", "40•" for "40+", a dash read as the Chinese one. A percentage is never a count. */
-const clean = (t: string) => t.replace(/(?<=\d)[oO](?![a-zA-Z])/g, "0").replace(/(?<!\d)([4-7][05])\s?[•*](?!\d)/g, "$1+").replace(/\d+(\.\d+)?\s?%/g, " ")
+export const clean = (t: string) => t.replace(/(?<=\d)[oO](?![a-zA-Z])/g, "0").replace(/(?<!\d)([4-7][05])\s?[•*](?!\d)/g, "$1+").replace(/\d+(\.\d+)?\s?%/g, " ")
   .replace(/(?<=[A-Za-z])[一ー]|[一ー](?=[A-Za-z])/g, " ");
 
 /** Words that product names of at least five other brands use: as a brand name they are ordinary words. */
-function commonWords(index: LabelIndex): Set<string> {
+export function commonWords(index: LabelIndex): Set<string> {
+  let common = commons.get(index);
+  if (!common) commons.set(index, (common = countCommon(index)));
+  return common;
+}
+const commons = new WeakMap<LabelIndex, Set<string>>();
+
+function countCommon(index: LabelIndex): Set<string> {
   const seen = new Map<string, Set<string>>();
   let last = "";
   for (const p of index.packs) {
@@ -33,12 +41,11 @@ function commonWords(index: LabelIndex): Set<string> {
   }
   return new Set([...seen].filter(([, brands]) => brands.size >= 5).map(([w]) => w));
 }
-const commons = new WeakMap<LabelIndex, Set<string>>();
 
-type Seen = { root: string; name: string; line: number };
-type Brand = { root: string; name: string; packs: number };
+export type Seen = { root: string; name: string; line: number };
+export type Brand = { root: string; name: string; packs: number };
 const brandLists = new WeakMap<LabelIndex, Brand[]>();
-function brandsOf(index: LabelIndex): Brand[] {
+export function brandsOf(index: LabelIndex): Brand[] {
   let list = brandLists.get(index);
   if (list) return list;
   const by = new Map<string, Brand>();
@@ -55,9 +62,8 @@ function brandsOf(index: LabelIndex): Brand[] {
  * Every place where a brand stands in the text. A brand that is an ordinary word ("Now", "Life", "Pure") must have a line to itself.
  * A long brand name with one letter misread ("Biosili") still counts: the product name has to fit as well, and she checks it.
  */
-function brandsIn(index: LabelIndex, lines: Line[]): Seen[] {
-  let common = commons.get(index);
-  if (!common) commons.set(index, (common = commonWords(index)));
+export function brandsIn(index: LabelIndex, lines: Line[]): Seen[] {
+  const common = commonWords(index);
   const at: { word: string; line: number }[] = lines.flatMap((l, line) => l.hay.split(" ").filter((w) => w.length > 1).map((word) => ({ word, line })));
   const found: (Seen & { from: number; to: number; sure: boolean })[] = [];
   for (const b of brandsOf(index)) {
@@ -108,12 +114,16 @@ function countsIn(hay: string): number[] {
 /** Not a title: "FISH OIL SUPPLEMENT", "1280 mg Omega-3s per 2 Soft Gels", "for heart, brain and", "supplement for adults". */
 const smallPrint = (hay: string) => /\d.* (per|of) | supplement $|^ (for|and|supports|helps|promotes|brand|made|ideal) | for (adults|the) /.test(hay);
 /** The words of a name stand together on a label. Spread over the whole of it, they are claims and small print. */
-const together = (core: string[], runs: Line[][]) => runs.some((lines) => lines.some((_, i) => core.every((w) => lines.slice(i, i + 4).some((l) => l.words.has(w) || l.words.has(w.replace(/s$/, "")) || l.words.has(`${w}s`)))));
+const together = (core: string[], runs: Line[][], span: number) => runs.some((lines) => lines.some((_, i) => core.every((w) => lines.slice(i, i + span).some((l) => l.words.has(w) || l.words.has(w.replace(/s$/, "")) || l.words.has(`${w}s`)))));
 
-/** `several`: other bottles are in the same text, so a number in it may be theirs. Then it neither picks a size nor says that one is missing. */
-function read(index: LabelIndex, brand: Seen, lines: Line[], several: boolean): Section {
+/**
+ * `several`: other bottles are in the same text, so a number in it may be theirs. Then it neither picks a size nor says that one is missing.
+ * `rough`: the letters come from the reader in the app, which loses a "+" or a small line. An age or "2X" that was not read then rules nothing out.
+ */
+export function read(index: LabelIndex, brand: Seen, lines: Line[], several: boolean, rough = false): Section {
   const hay = ` ${lines.map((l) => l.hay.trim()).join(" ")} `;
   const words = new Set(hay.split(" ").filter(Boolean).flatMap((w) => [alike(w), w.replace(/s$/, "")]));
+  const span = rough ? 7 : 4;
   const there = (w: string) => words.has(alike(w)) || words.has(w.replace(/s$/, ""));
   const numbers = numbersIn(hay);
   const doses = hay.match(/\d(?:mg|mcg|iu)(?![a-z])/) !== null;
@@ -121,7 +131,7 @@ function read(index: LabelIndex, brand: Seen, lines: Line[], several: boolean): 
   const times = [...words].filter(isTimes);
   const salts = [...words].filter((w) => SALTS.has(w));
   const runs: Line[][] = [[]];
-  for (const l of lines) if (lines.length > 2 && smallPrint(l.hay)) runs.push([]); else runs[runs.length - 1].push(l);
+  for (const l of lines) if (lines.length > 2 && smallPrint(l.hay) && !(rough && l.words.size < 4)) runs.push([]); else runs[runs.length - 1].push(l);
   /** A name of one word has to be printed as a title: a line with nothing else on it, near the brand. */
   const titled = (core: string[], p: Pack) => lines.some((l, i) => {
     const near = Math.abs(i - brand.line) <= (core.every((w) => BENEFIT.has(w)) ? 1 : 6);
@@ -133,23 +143,30 @@ function read(index: LabelIndex, brand: Seen, lines: Line[], several: boolean): 
     if (rootOf(p.brandHay) !== brand.root) continue;
     const core = coreOf(p);
     if (!core.every(there)) continue;
-    if (!together(core.filter((w) => !p.brandHay.includes(` ${w} `)), runs)) continue;
+    if (!together(core.filter((w) => !p.brandHay.includes(` ${w} `)), runs, span)) continue;
     const name = p.hay.slice(p.brandHay.length).split(" ").filter(Boolean);
-    if (name.some((w) => (OTHER_FORM.has(w) || isAge(w) || isTimes(w)) && !there(w))) continue;
+    /* "Supports heart, eye & joint health" is a claim. In a name such a word stands large, with little beside it. */
+    if (rough && core.some((w) => BENEFIT.has(w) && !lines.some((l) => l.words.has(w) && l.words.size < 4 && !l.words.has("health") && !l.words.has("support")))) continue;
+    if (name.some((w) => (OTHER_FORM.has(w) || (!rough && (isAge(w) || isTimes(w)))) && !there(w))) continue;
     if (ages.some((w) => !name.includes(w)) || times.some((w) => !name.includes(w)) || salts.some((w) => !name.includes(w))) continue;
     /* Strength: "125 mcg (5000 IU)" is one amount said twice, so one of them is enough. */
     const strengths = name.filter(isStrength);
     const said = strengths.filter((w) => numbers.has(bare(w))).length;
     if (strengths.length > 0 && said === 0 && doses) continue;
     if (core.filter((w) => !/^\d+$/.test(w)).length < 2 && lines.length > 1 && !titled(core, p)) continue;
-    fits.push({ p, core, said, unsaid: name.filter((w) => (PRAISE.has(w) || FLAVOURS.has(w)) && !there(w)).length });
+    const marks = name.filter((w) => isAge(w) || isTimes(w));
+    /* The age came through without its plus: that one first, the others stay possible. */
+    const nearly = rough && marks.length > 0 && marks.every((w) => numbers.has(w.replace(/plus|x$/, "")) || there(w)) ? 1 : 0;
+    fits.push({ p, core, said: said + nearly, unsaid: name.filter((w) => (PRAISE.has(w) || FLAVOURS.has(w) || isAge(w) || isTimes(w)) && !there(w)).length });
   }
   /* A name that is part of a longer one also found ("Fish Oil" in "Fish Oil Mini") is the lesser reading. */
   const full = fits.filter((f) => !fits.some((o) => o.core.length > f.core.length && f.core.every((w) => o.core.includes(w))));
   if (full.length === 0) return { is: "no-product", brand: brand.name };
   full.sort((a, b) => b.core.length - a.core.length || b.said - a.said || a.unsaid - b.unsaid || Number(a.p.offMarket) - Number(b.p.offMarket) || b.p.year - a.p.year || b.p.dsldId - a.p.dsldId);
 
-  const counts = several ? [] : countsIn(hay);
+  let counts = several ? [] : countsIn(hay);
+  /* "366" in a circle, the small "capsules" under it lost: a number on a line of its own that is no strength of this product. */
+  if (rough && counts.length === 0) counts = lines.map((l) => l.hay.trim()).filter((t) => /^\d{2,3}$/.test(t) && Number(t) > 23 && !full.some((f) => f.p.hay.includes(` ${t}`))).map(Number);
   let missingCount: number | null = null;
   const candidates = gather(full.map((f) => f.p)).map((c) => {
     const flavoured = c.packs.filter((p) => [...FLAVOURS].some((w) => words.has(w) && p.hay.includes(` ${w} `)));
@@ -167,7 +184,7 @@ export const isLabelText = (text: string) => text.trim().split("\n").filter((l) 
 
 /** One section for each brand seen. Empty: no brand we know is in the text. */
 export function readLabelText(index: LabelIndex, text: string): Section[] {
-  const lines: Line[] = clean(text).split("\n").map((l) => ` ${flat(l)} `).filter((h) => h.trim()).map((hay) => ({ hay, words: new Set(hay.split(" ").filter(Boolean).map(alike)) }));
+  const lines: Line[] = clean(text).split("\n").map((l) => ` ${flat(l)} `).filter((h) => h.trim()).map(lineOf);
   const absent = absentIn(` ${lines.map((l) => l.hay.trim()).join(" ")} `);
   const brands = brandsIn(index, lines);
   const out: Section[] = absent ? [{ is: "no-brand", brand: absent }] : [];
