@@ -2,6 +2,7 @@
 import { SUPPLEMENTS, type MomentId, type Supplement } from "./supplements.ts";
 import { allowedMoments, buildDay, type Answers, type Item, type Moment } from "./schedule.ts";
 import type { ItemState, ReminderDay, State } from "./store.ts";
+import { keepFacts, withKept, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
 import {
@@ -13,8 +14,20 @@ export function answers(s: State): Answers {
   return { meds: s.meds, thinner: s.thinner, bp: s.bp, breakfast: s.breakfast, dinner: s.dinner, skipsBreakfast: s.skipsBreakfast };
 }
 
+/** The samples in the list, each with the label facts that were kept when it joined the routine. */
 export function included(s: State): Supplement[] {
-  return SUPPLEMENTS.filter((x) => s.items[x.id].included);
+  return SUPPLEMENTS.filter((x) => s.items[x.id].included).map((x) => withKept(x, s.items[x.id].kept));
+}
+
+/**
+ * Once there is a routine, each sample in it keeps the label facts of that day: newer data in the app never
+ * changes a routine by itself. One that is taken out and put back starts from the facts of the day it returns.
+ */
+export function keepRoutineFacts(s: State, today: string, before?: State): State {
+  if (!s.onboarded) return s;
+  const joined = SUPPLEMENTS.filter((x) => s.items[x.id].included && (!s.items[x.id].kept || (before && !before.items[x.id]?.included)));
+  if (joined.length === 0) return s;
+  return { ...s, items: { ...s.items, ...Object.fromEntries(joined.map((x) => [x.id, { ...s.items[x.id], kept: keepFacts(x, today) }])) } };
 }
 
 export function itemOf(s: State, x: Supplement): Item {
@@ -129,6 +142,17 @@ const blankCustom = (name: string, moment: MomentId | null): ItemState => ({
   name, included: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "", custom: true, moment, amountText: "",
 });
 
+/** Every item id in use or in the records. An id is there more than once when records or earlier lists name it. */
+const usedIds = (s: State): string[] =>
+  [...Object.keys(s.items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId)), ...s.past.flatMap((p) => p.slots.map((x) => x.id))];
+const nextCustom = (used: string[]): number => Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
+
+/** A new item of its own for `name`, with the label it was found by, even when an earlier item had that name: old records keep the old label. */
+export function addPicked(s: State, name: string, picked: Picked | null): Partial<State> {
+  const from = picked ? { identified: picked.identified, label: picked.label, ...(picked.bottle ? { bottle: picked.bottle } : {}) } : {};
+  return { extras: [...s.extras, name], items: { ...s.items, [`extra-${nextCustom(usedIds(s))}`]: { ...blankCustom(name, null), ...from } } };
+}
+
 /**
  * Keeps `items` in step with the names in `extras`, so that appending a name anywhere is enough.
  * A new name gets an item under the next free "extra-N" (numbers used in the log are never given out again,
@@ -142,12 +166,13 @@ export function adoptExtras(s: State): State {
   const items = { ...s.items };
   const overrides = { ...s.overrides };
   const lifecycle = { ...s.profile.lifecycle };
-  const used = [...Object.keys(items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId)), ...s.past.flatMap((p) => p.slots.map((x) => x.id))];
-  let next = Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
+  const used = usedIds(s);
+  let next = nextCustom(used);
   for (const name of names) {
     const oldKey = `extra:${name}`;
     const old = overrides[oldKey] as MomentId | undefined;
-    const id = Object.keys(items).find((k) => items[k].custom && items[k].name === name);
+    const named = Object.keys(items).filter((k) => items[k].custom && items[k].name === name);
+    const id = named.find((k) => items[k].included) ?? named[0];
     if (!id) {
       items[`extra-${next++}`] = blankCustom(name, old ?? null);
       changed = true;
@@ -222,6 +247,7 @@ function keepPast(before: State, after: State, today: string): State {
 
 /** Everything that follows from a change to the state, in order. `update` runs it on every change. */
 export function afterChange(before: State, merged: State, today: string): State {
+  merged = keepRoutineFacts(merged, today, before);
   const next = adoptExtras(merged);
   const kept = keepPast(before, next, today);
   /* A deleted typed supplement that earlier days still list keeps its name: adopt again, knowing that. */
@@ -319,7 +345,7 @@ export type Placement = {
 
 /** Where one supplement sits and where it may go. The rules are `allowedMoments`; nothing is decided here. */
 export function placementOf(s: State, id: string): Placement {
-  const x = SUPPLEMENTS.find((p) => p.id === id);
+  const x = included(s).find((p) => p.id === id);
   const typed = s.items[id];
   /* A typed supplement goes wherever the person says: no label was read that could narrow it. */
   if (typed?.custom) return { current: typed.included && typed.moment ? [typed.moment] : [], options: typed.included ? ORDER : [], reason: UNKNOWN.reason };

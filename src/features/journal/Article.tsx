@@ -4,6 +4,7 @@ import { IndexNumeral, StatusMark, TextAction } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { isKnown, routineItems } from "@/lib/day";
 import { ASPECT_LABEL, articleFor, glanceFor, type ArticleItem, type ArticleSection } from "@/lib/literacy";
+import { withKept } from "@/lib/label";
 import { FOOD_LABEL, byId } from "@/lib/supplements";
 import { updateProfile, type State } from "@/lib/store";
 import { KIND_SHORT, T, zhNum } from "./content";
@@ -75,7 +76,7 @@ export function Article(props: ArticleProps) {
 }
 
 function KnownArticle({ s, id, today, onBack, openCalendar, identity }: ArticleProps) {
-  const profile = byId(id);
+  const profile = withKept(byId(id), s.items[id].kept);
   const item = s.items[id];
   const article = articleFor(id);
   const list = routineItems(s);

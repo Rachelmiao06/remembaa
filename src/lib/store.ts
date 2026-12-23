@@ -6,9 +6,10 @@ import type { Tri } from "./schedule.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark, type Slot } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { adoptExtras, afterChange, closeReminder, deliverDue, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
+import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
+import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type Picked, type SavedLabel } from "./label.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -40,6 +41,12 @@ export type ItemState = {
    * was put aside. The answer itself is `profile.why`. Only the order of an explanation depends on it.
    */
   whyDetail?: string;
+  /** Typed supplement that was found by search or barcode. Three separate things, see label.ts. None of them says anything about `verified`. */
+  identified?: Identified;
+  label?: SavedLabel;
+  bottle?: ConfirmedBottle;
+  /** Sample only: the label facts as they were when it joined the routine. */
+  kept?: KeptFacts;
 };
 
 /** What the routine consisted of on the days before `until` (and from the entry before it on). */
@@ -151,7 +158,7 @@ export function hydrate(saved: Partial<State>, today: string): State {
   /* Typed supplements saved as bare names (and their time under overrides["extra:名字"]) become items. */
   next.saveFailed = false;
   next.past = (Array.isArray(next.past) ? next.past : []).filter((p) => typeof p?.until === "string" && Array.isArray(p.slots));
-  return settleRecords(pastFromDates(adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] })), today);
+  return settleRecords(pastFromDates(keepRoutineFacts(adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] }), today)), today);
 }
 
 const SERVER = initial();
@@ -338,15 +345,22 @@ export const ALREADY_LISTED = "已经有这一样了。";
 /**
  * Add a supplement by name. It becomes an item like any other, with nothing known about it and no time
  * until the person picks one. A name already in the list, typed or sample, adds nothing and says so.
+ * `picked`: the label it was found by. It is kept with the item and confirms no amount.
  */
-export function addCustom(name: string): AddResult {
+export function addCustom(name: string, picked?: Picked): AddResult {
   fresh();
   const clean = name.trim();
   if (!clean) return { status: "empty", id: null };
   const there = routineItems(state).find((x) => x.name.trim() === clean);
   if (there) return { status: "exists", id: there.id };
-  update((s) => ({ extras: [...s.extras, clean] }));
-  return { status: "added", id: Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].name === clean) as string };
+  update((s) => {
+    /* Taken off the list earlier: it comes back as the same item only when it is the same label. */
+    const before = Object.values(s.items).find((x) => x.custom && !x.included && x.name === clean);
+    if (!picked && (!before || !labelOf(before))) return { extras: [...s.extras, clean] };
+    if (picked && before && sameLabel(labelOf(before), picked.label)) return { extras: [...s.extras, clean] };
+    return addPicked(s, clean, picked ? frozen(picked) : null);
+  });
+  return { status: "added", id: Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].included && state.items[id].name === clean) as string };
 }
 
 /** Rename any item. Its id, records, time and plan stay as they are. */
