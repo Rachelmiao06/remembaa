@@ -143,3 +143,10 @@
   - Scope: Today and Journal previews; onboarding already follows the type rule
   - Source: conversation
   - Replaces: the "Onboarding first" scope of "Keep serif type for the wordmark and editorial moments only"
+
+- 2026-12-23 · Use a rounder, handwritten-feeling typeface, and keep the sheep interacting with the type
+  - Decision: The revised Today and Journal move from the phone's system font to a rounder, handwritten-feeling Chinese typeface, chosen from candidates shown side by side. The revised Today keeps the clarity of the second version and brings back the first version's sheep standing on the large date, at a size that does not push the supplements down.
+  - Why: You do not like the phone's own font and prefer rounder handwritten type. The second version is clearer, but the sheep interacting with the type in the first version is what you like most; it only took too much room.
+  - Scope: Revised Today and Journal previews first
+  - Source: conversation
+  - Replaces: the system sans-serif (PingFang SC) part of "Keep serif type for the wordmark and editorial moments only" and of "Calm the visual hierarchy of Today and Journal, in a separate preview"
