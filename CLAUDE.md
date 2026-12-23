@@ -38,8 +38,8 @@ Shared files change one owner at a time. Need a change in a file you do not own:
 Only the main agent commits, switches branches or starts the dev server.
 
 ## Shared contracts (read before building a page)
-- Routes: `/` Today, `/journal` Journal, `/onboarding` first-time flow, `/onboarding-2` revised first-time flow (preview), `/preview` component preview, `/draft` old draft. A feature exports one client component and manages its own sub-views (sheets, detail pages) in local state.
-- Wrap a tab screen in `AppShell` from `@/features/shell/AppShell` (`tab="today"` or `"journal"`); flows use `tab={null}`.
+- Routes: `/` Today, `/journal` Journal, `/onboarding` first-time flow. These are the revised screens (`src/features/today2`, `journal2`, `onboarding2`). `/today-2`, `/journal-2`, `/onboarding-2`, `/compare` redirect to them. The earlier screens are unlinked at `/old`, `/old/journal`, `/old/onboarding`; `/preview`, `/alarm-poc`, `/draft` are unlinked tools. No new preview routes: change the product in place. A feature exports one client component and manages its own sub-views in local state.
+- Wrap a tab screen in the shell the revised screens use (`Shell2` from `@/features/today2/calm`; the earlier `AppShell` in `src/features/shell` serves only `/old`).
 - State: only `useStore`, `update`, `updateItem`, `updateProfile`, `mark`, `unmark`, `setMedAnswers` from `@/lib/store`. No second store, no direct localStorage.
 - Day and slots: `dayOf`, `slotsOf`, `included`, `answers` from `@/lib/day`. Intake states: `@/lib/intake`. Explanations: `@/lib/literacy`. Questions and overlaps: `@/lib/schedule`.
 - Product pictures: only `ProductSlot` from `@/components/ProductSlot`.
