@@ -17,17 +17,19 @@ export type DayMarkProps = {
   label?: string;
   /** Size utilities. 26px in the strip, 15px in the legend. */
   className?: string;
+  /** "sage" fills what was recorded in the colour of done; without it the fill is ink. */
+  tone?: "ink" | "sage";
 };
 
-/** How a day went, in the same pen as the checkbox, with no colour. */
-export function DayMark({ kind, label, className = "size-[26px]" }: DayMarkProps) {
+/** How a day went, in the same pen as the checkbox, with no colour unless asked. */
+export function DayMark({ kind, label, className = "size-[26px]", tone = "ink" }: DayMarkProps) {
   const a11y = label ? ({ role: "img", "aria-label": label } as const) : ({ "aria-hidden": true } as const);
   return (
     <svg viewBox="0 0 24 24" className={`block overflow-visible ${className}`} style={{ filter: penFilter("small") }} focusable="false" {...a11y}>
-      {kind === "complete" ? <circle className="pen-d pen-solid" cx="12" cy="12" r="8.5" /> : null}
+      {kind === "complete" ? <circle className={`pen-d ${tone === "sage" ? "pen-sage" : "pen-solid"}`} cx="12" cy="12" r="8.5" /> : null}
       {kind === "partial" ? (
         <>
-          <path className="pen-k" d="M12 3.5 a8.5 8.5 0 0 0 0 17 z" />
+          <path className={tone === "sage" ? "pen-sage" : "pen-k"} d="M12 3.5 a8.5 8.5 0 0 0 0 17 z" />
           <circle className="pen-d" cx="12" cy="12" r="8.5" />
         </>
       ) : null}

@@ -12,6 +12,7 @@ import { Timeline2, TOP_GROUP } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
 import { SavedNotice2 } from "./SavedNotice2";
 import { Unplaced2 } from "./Unplaced2";
+import { forgetUntick, mayUntick, tickTime } from "./taps";
 import { nextLabel, T } from "@/features/today/content";
 import { PhotoOverlay, UnsureSheet, type SheetRecord } from "@/features/today/ItemSheet";
 import { buildDay, type RowVM } from "@/features/today/model";
@@ -122,7 +123,11 @@ export function Today2() {
   /** Record one item. When that finishes a period today: one line, then at most one extra. */
   function record(r: RowVM, value: "taken" | "skipped" | "unsure") {
     if (!today || mode === "future") return;
-    mark(date, r.key, value, today);
+    /* Ticked again soon after taking the tick off: the earlier record comes back with its own time. */
+    let at: string | undefined;
+    if (value === "taken") at = tickTime(date, r.key);
+    else forgetUntick();
+    mark(date, r.key, value, today, at);
     setConfirmKey(null);
     if (mode !== "today") return;
     if (r.slot.momentId === topId) setStayId(topId);
@@ -147,7 +152,13 @@ export function Today2() {
   }
 
   const actions: Row2Actions = {
-    onCheck: (r) => (r.record ? setConfirmKey(r.key) : record(r, "taken")),
+    /* A tick is taken off by tapping it again, without a question. Only "skipped" and "unsure" still ask, because they can also become "taken". */
+    onCheck: (r) => {
+      if (!r.record) return record(r, "taken");
+      if (r.record.mark !== "taken") return setConfirmKey(r.key);
+      if (!mayUntick(date, r.key, r.record.at)) return;
+      actions.onUndo(r);
+    },
     onSkip: (r) => record(r, "skipped"),
     onUnsure: (r) => setUnsure(r),
     onLater: (r) => setSnoozeFor(r.slot.momentId),
@@ -203,9 +214,9 @@ export function Today2() {
         sample={isSample(state)}
         greeting={!now ? "" : mode !== "today" ? greeting2(mode, callName) : allDone ? greeting2("done", callName) : hello.greeting}
         summary={summary}
-        pose={pose}
         motion={motionOf(pose, cue)}
         motionKey={cueKey}
+        done={allDone}
         word={now && mode === "today" ? hello.word : ""}
         onShift={shift}
         onToday={() => shift(-offset)}
@@ -217,7 +228,6 @@ export function Today2() {
         day={day}
         mode={mode}
         topId={topId}
-        topDue={dueId !== null && dueId === topId}
         openIds={openIds}
         onToggle={(id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))}
         confirmKey={confirmKey}
@@ -226,7 +236,7 @@ export function Today2() {
         end={end}
         actions={actions}
       /> : null}
-      <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onClose={() => setExplainKey(null)} />
+      <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet
         open={snoozeFor !== null}

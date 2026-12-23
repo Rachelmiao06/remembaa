@@ -52,3 +52,9 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - Its `/proposal` pages were left out: no new preview routes. `docs/design/ux-proposal.md` is kept for reference.
 - 健康目标 is hidden; saved answers stay.
 - Still in the older, spoken wording: `schedule.ts`, `reminders.ts`, `literacy.ts`, `safety.ts`, the search and barcode texts, and the articles of BioSil, 茶氨酸 and 复合维生素.
+
+## Today and Journal redesign
+- Merged from `redesign-declutter` (ca7dd1a). Decisions are in `docs/DECISIONS.md`, 2026-12-23.
+- `src/features/today2/taps.ts`: a tick comes off without a question; a double tap is ignored for 600 ms; ticking again within two minutes brings back the first time. "Skipped" and "unsure" still ask.
+- `InkLine.tsx` draws the timeline and fills it with scrolling. On a screen where the page does not scroll, the whole line is coloured. All motion follows 小羊动一动 and reduced motion.
+- Titles of the secondary screens and of 我的补剂搭配 still use the rounded face, not the serif one: open for the owner.

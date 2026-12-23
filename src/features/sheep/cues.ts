@@ -5,7 +5,10 @@ import type { SheepPose } from "@/components/ui";
 /** The latest record. `n` counts them, so a new one restarts the motion and never waits for the one before. */
 export type Cue = { n: number; mark: "taken" | "skipped" | "unsure"; finishes: boolean };
 
-/** Every motion there is. The names are the classes in sheep.module.css. */
+/**
+ * Every motion there is. On Today a "curl" that completes the day is the stretch and every other one the short look up
+ * (src/features/today2/DateSheep.tsx); "lookUp" is the class in sheep.module.css.
+ */
 export type Motion = "nod" | "tilt" | "jot" | "arrive" | "curl" | "stir" | "lookUp";
 
 /** Longer than any motion. After this the cue is dropped, so coming back to the page replays nothing. */

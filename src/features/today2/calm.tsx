@@ -3,21 +3,28 @@
 // Sizes are in rem so larger system text scales them. The families behind the roles are tokens in src/app/globals.css.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
+import { Highlighter, Sheet, TAB_LABELS, type SheetProps, type TabId } from "@/components/ui";
 import { sheepMoves } from "@/lib/profile";
 import { useStore } from "@/lib/store";
 
 export const TYPE = {
-  /** The greeting: the sheep speaking, in handwriting. */
-  hello: "font-voice text-[1.75rem] leading-[1.25] font-medium", // 28px
+  /** The greeting. */
+  hello: "font-brand text-[1.875rem] leading-[1.15] font-bold", // 30px
   /** The title of a page. */
   title: "font-name text-[1.75rem] leading-[1.2] font-medium", // 28px
   /** The day of the month the sheep stands on. */
-  date: "font-numeral text-[3.375rem] leading-none font-medium tracking-[-0.01em] lining-nums", // 54px
+  date: "font-brand text-[5.5rem] leading-[0.8] font-bold tracking-[-0.04em] lining-nums", // 88px
+  /** The name of the Journal, on its own page. */
+  masthead: "font-brand text-[2.875rem] leading-[1.1] font-black", // 46px
+  /** A section of Today or the Journal. */
+  heading: "font-brand text-[1.5rem] leading-[1.3] font-black", // 24px
   section: "font-name text-[1.25rem] leading-[1.3] font-medium", // 20px
   time: "font-numeral text-[1.4375rem] leading-none font-medium lining-nums tabular-nums", // 23px
-  /** A time inside a one-line group. */
-  timeSmall: "font-numeral text-[1.125rem] leading-[1.3] font-medium lining-nums tabular-nums", // 18px
+  /** The time of a group on Today, and of the one on top. */
+  slot: "font-brand text-[1.5625rem] leading-[1.3] font-bold lining-nums tabular-nums", // 25px
+  slotTop: "font-brand text-[2.125rem] leading-[1.2] font-bold lining-nums tabular-nums", // 34px
+  /** A supplement in a list of its own. */
+  item: "font-name text-[1.1875rem] leading-[1.3] font-medium", // 19px
   name: "font-name text-[1.125rem] leading-[1.3] font-medium", // 18px
   body: "font-body text-[1.0625rem] leading-[1.5] font-normal", // 17px
   secondary: "font-body text-[0.9375rem] leading-[1.45] font-normal text-ink-soft", // 15px
@@ -125,11 +132,9 @@ export function Shell2({ tab, children }: { tab: TabId | null; children: ReactNo
                 key={t.id}
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`relative flex min-h-[3.75rem] items-center justify-center focus-visible:-outline-offset-4 ${TYPE.body} ${
-                  on ? "font-medium! text-ink after:absolute after:bottom-[0.625rem] after:left-1/2 after:w-8 after:-translate-x-1/2 after:border-t-(length:--rule) after:border-ink after:content-['']" : "text-ink-soft"
-                }`}
+                className={`flex min-h-[3.75rem] items-center justify-center font-brand text-[1.0625rem] focus-visible:-outline-offset-4 ${on ? "font-black text-ink" : "font-normal text-ink-soft"}`}
               >
-                {TAB_LABELS[t.id]}
+                {on ? <Highlighter tone="butter">{TAB_LABELS[t.id]}</Highlighter> : TAB_LABELS[t.id]}
               </Link>
             );
           })}

@@ -216,3 +216,58 @@
   - Not: New features; more disconnected prototypes; repeated reviews of the same material
   - Scope: Whole project until V1 is complete or blocked
   - Source: conversation
+
+- 2026-12-23 · Declutter Today and the Journal: serif mastheads, one status per row, a coloured timeline
+  - Decision: Today and the Journal keep their layout and lose boxes, row lines and most underlines. Date, times and headings use the serif face; names and body stay rounded. The timeline is a thin grey line with coloured nodes: butter for morning, pink for afternoon, blue for evening, sage for done. Each row shows one main status. A small amber information icon marks a supplement with pharmacist questions and opens them; important safety warnings stay visible. A verified amount is always shown on Today with its instructions. The bottle and the name both open the details.
+  - Why: "保留现有设计的 80%，做一次 visual decluttering（视觉减负）就够了。" "Do not sacrifice essential execution information for visual simplicity."
+  - Not: A new visual direction; boxes and card grids; the large first-version date header; a colour block per time slot
+  - Scope: Today, Journal, shared tokens
+  - Source: conversation
+  - Replaces: "Typeface set A" for dates, times and headings; the Today explanation line shown on each row; pink for articles and blue for the Journal as colour meanings
+
+- 2026-12-23 · Move the Today timeline with scrolling: gradient line, highlighter strokes, a sleeping sheep
+  - Decision: On Today a coloured line draws along the timeline as the page scrolls and reverses on the way up. Each time gets a highlighter stroke in its colour when its group is read. A node pops once when passed. In the evening group a sleeping sheep rests at the end of the timeline. Scrolling never changes a record, a reminder or the mark of the real current time. All of it follows the 小羊动一动 switch and the reduce-motion setting.
+  - Why: "I want to physically scroll through each version and feel the difference." Chosen after the preview: "B + sleeping sheep".
+  - Not: The afternoon sheep peeking at the pink node; scroll snapping; animated product pictures or body text
+  - Scope: Today
+  - Source: conversation
+
+- 2026-12-23 · Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive
+  - Decision: The timeline stays a thin light grey line. A short, soft gradient travels along it with the reading position, shifting between butter, pink and blue, and does not stay behind. Only the group of the real current time has a highlighter stroke; scrolling past another group leaves none. The sheep rests on top of the date: it breathes, now and then moves an ear or blinks at irregular times, wakes briefly when a supplement is ticked, and stretches and settles when the day is complete. Its parts move one by one; the whole drawing is never scaled or bounced. A node gives one small soft response when it enters the reading area. Timeline elements never overlap the navigation.
+  - Why: "The current animations feel a little mechanical and decorative. I want something more organic, subtle and alive." "The animation should feel like a little discovery, not a performance."
+  - Not: A line that stays filled with the gradient; a highlight on every time that was scrolled past; glow, neon or strong saturation; repeating loops that distract; more A/B/C rounds
+  - Scope: Today
+  - Source: conversation
+  - Replaces: "Move the Today timeline with scrolling: gradient line, highlighter strokes, a sleeping sheep" for the filled line, the per-group highlighter strokes and the sheep at the end of the timeline
+
+- 2026-12-23 · Show the current time on Today without a highlighter stroke
+  - Decision: No time on the Today timeline has a highlighter stroke, the current time included. The current time is shown by its coloured node, the travelling gradient and the type hierarchy. The yellow highlighter stays under the selected tab of the bottom navigation only.
+  - Why: reason not given
+  - Not: A highlighter under the current time; a highlighter under any time that was scrolled past
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the highlighter stroke under the current time
+
+- 2026-12-23 · Draw the Today timeline as a hand-drawn line that fills with colour
+  - Decision: The Today timeline is a hand-drawn, slightly uneven pen line. As the page scrolls the whole line fills with colour along its length, from butter through pink to blue, and unfills on the way back up.
+  - Why: "感觉好像是好丑。我喜欢之前那种手绘的……就是整个线都会变成彩色这种。"
+  - Not: A straight, even line; a short patch of colour that travels and leaves the rest grey
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the thin grey line with a travelling gradient
+
+- 2026-12-23 · Keep each Today timeline node in its own colour when its group is done
+  - Decision: The morning node stays butter, the afternoon node pink and the evening node blue, also when every supplement of the group is recorded. Completion is shown by the ticks and the count beside the time.
+  - Why: "因为它这个线的渐变是黄、粉、蓝呀，所以我觉得它那个也应该是黄、粉、蓝呀。"
+  - Not: A node that turns sage when its group is complete
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Declutter Today and the Journal: serif mastheads, one status per row, a coloured timeline" for sage as the node colour of a finished group
+
+- 2026-12-23 · Keep the sheep standing on the date; it sleeps only when the day is recorded
+  - Decision: On Today the sheep stands on the date as before, with its cup, at the same size and place. It breathes, now and then blinks or moves an ear, and looks up when a supplement is ticked. When everything for the day is recorded it stretches and lies down asleep.
+  - Why: reason not given ("换回之前的。")
+  - Not: A small sheep lying asleep on top of the date all day
+  - Scope: Today header
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the sheep resting asleep on top of the date
