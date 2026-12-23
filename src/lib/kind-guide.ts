@@ -334,7 +334,7 @@ const GUIDES: Record<string, Draft> = {
 export const GUIDE_KINDS: string[] = Object.keys(GUIDES);
 
 /** Short names of the medicines the questions are about, by question id. */
-export const KIND_MEDICINE: Record<string, string> = Object.fromEntries(Object.entries(GUIDES).flatMap(([kind, g]) => g.questions.map((q) => [`kind:${kind}:${q.id}`, q.medicine])));
+export const KIND_MEDICINE: Record<string, string> = Object.fromEntries([["kind:维生素K:thinner", "抗凝药"], ...Object.entries(GUIDES).flatMap(([kind, g]) => g.questions.map((q) => [`kind:${kind}:${q.id}`, q.medicine]))]);
 
 /** What is known about a kind in general. null: nobody looked it up, and the screen says so. */
 export function guideFor(kind: string): KindGuide | null {
@@ -439,17 +439,34 @@ export function kindsNamed(item: KindItem): string[] {
   const codes = label ? label.facts.own : [...(/^[加和与及]*$/.test(typed.rest) ? typed.codes : typed.plainly)];
   return [...new Set(codes.map((c) => nameOfCode.get(c)).filter((k): k is string => !!k && guideFor(k) !== null))];
 }
+/** Vitamin K has no guide, but it often stands beside vitamin D or calcium, and what it does with warfarin was read. */
+const VITAMIN_K = /维生素 ?k|维他命 ?k|维k|(?<![a-z])(?:vitamin|vit) k(?![a-z])|(?<![bcf-z])k ?[12](?!\d)|(?<![a-z])mk ?[47](?!\d)|(?<=d3? ?)k(?![a-z0-9])|menaquinone|phylloquinone|甲萘醌/u;
+const K_QUESTION: PharmacistQuestion = {
+  id: "kind:维生素K:thinner", ask: "thinner", condition: THINNER, text: "维生素 K 可能影响华法林一类药物的效果。如正在服用，请先问医生或药师。",
+  source: "MedlinePlus 医学百科：维生素 K", url: "https://medlineplus.gov/ency/article/002407.htm", status: "unverified", sourceRead: true,
+};
+const holdsK = (item: KindItem): boolean => {
+  const facts = labelOf(item)?.facts;
+  return VITAMIN_K.test(plain(item.name)) || readName(item.name).codes.has("vk") || !!facts && [...facts.own, ...facts.inside].includes("vk");
+};
+/** Every medicine question of a typed item, whatever was answered. */
+export const questionsNamed = (item: KindItem): PharmacistQuestion[] => [
+  ...kindsNamed(item).flatMap((k) => guideFor(k)?.questions ?? []),
+  ...(holdsK(item) ? [K_QUESTION] : []),
+];
+
 /** The kind a general question is about, from its id. */
 export const kindOfQuestion = (id: string): string | null => (id.startsWith("kind:") ? id.split(":")[1] : null);
 
 /** Which of these items have a question about this kind of medicine, whatever was answered. Setup asks about a medicine only then. */
 export const itemsAsking = <T extends KindItem>(items: T[], ask: PharmacistQuestion["ask"]): T[] =>
-  items.filter((x) => kindsNamed(x).some((k) => guideFor(k)?.questions.some((q) => q.ask === ask)));
+  items.filter((x) => questionsNamed(x).some((q) => q.ask === ask));
 
 /**
  * The questions of the kinds of these items, by the same rules as applicableQuestions. An item without a guide, or
- * whose guide has no question, stands in `notResearched`.
+ * whose guide has no question, stands in `notResearched`. One of which only a part was looked up stands in `partly`.
  */
-export function kindQuestions(items: (KindItem & { id: string })[], a: Answers): QuestionCheck {
-  return askedOf(items.map((x) => ({ id: x.id, nameZh: x.name, questions: kindsNamed(x).flatMap((k) => guideFor(k)?.questions ?? []) })), a);
+export function kindQuestions(items: (KindItem & { id: string })[], a: Answers): QuestionCheck & { partly: string[] } {
+  const named = items.map((x) => ({ id: x.id, nameZh: x.name, questions: questionsNamed(x) }));
+  return { ...askedOf(named, a), partly: items.filter((x, i) => named[i].questions.length > 0 && kindOfItem(x) === null).map((x) => x.id) };
 }

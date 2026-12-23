@@ -180,6 +180,7 @@ export const COPY = {
     },
     med: { thinner: "抗凝药", bp: "降压药", meds: "药" },
     // Typed items: the app knows nothing about them
+    typedPartly: (names: string[]) => `${names.join("、")}：其中部分成分尚未查阅资料，请携带瓶身咨询药师。`,
     typedUnknown: (names: string[]) => `${names.join("、")}：尚未查阅资料，请携带瓶身咨询药师。`,
     typedTitle: "你自己加的",
     unplaced: "未安排时间",

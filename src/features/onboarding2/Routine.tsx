@@ -103,7 +103,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
   /* A typed item was checked against nothing, so each one counts as something to ask. */
   /* Something about a medicine they said they take is never behind a fold until they fold it themselves. */
   const asks = folded === null ? [...check.questions, ...typedCheck.questions].some((q) => q.why === "answered-yes") : !folded;
-  const n = check.questions.length + typedCheck.questions.length + typedCheck.notResearched.length;
+  const n = check.questions.length + typedCheck.questions.length + typedCheck.notResearched.length + typedCheck.partly.filter((id) => !typedCheck.questions.some((q) => q.supplementId === id)).length;
   const unplaced = s.extras.filter((name) => !extraMoment(s, name));
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const moments = MOMENTS.flatMap((id) => {
@@ -143,6 +143,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
               <>
                 <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink!`}>{c.typedTitle}</h3>
                 <Questions s={s} title={null} list={typedCheck.questions} />
+                {typedCheck.partly.length > 0 ? <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedPartly(typedCheck.partly.map((id) => s.items[id].name))}</p> : null}
                 {typedCheck.notResearched.length > 0 ? <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedUnknown(typedCheck.notResearched.map((id) => s.items[id].name))}</p> : null}
               </>
             ) : null}

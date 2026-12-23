@@ -98,3 +98,13 @@ test("setup asks about blood thinners also when the list has only added suppleme
   assert.deepEqual(itemsAsking(list, "thinner").map((x) => x.name), ["深海鱼油", "氨糖软骨素"]);
   assert.deepEqual(itemsAsking([{ name: "婆婆给的药丸" }], "thinner"), []);
 });
+
+test("vitamin K beside vitamin D or calcium asks about blood thinners, and the rest is said to be open", () => {
+  const a = { meds: "yes", thinner: "yes", bp: null, breakfast: "08:00", dinner: "18:30", skipsBreakfast: false } as const;
+  for (const name of ["维生素D3K2", "维生素D3+K2", "D3 K2", "钙加维生素K", "维生素K2", "Vitamin D3 K2 MK-7", "维D3 + K"]) {
+    assert.ok(kindQuestions([{ id: "x", name }], a).questions.some((q) => q.id === "kind:维生素K:thinner"), name);
+    assert.equal(itemsAsking([{ name }], "thinner").length, 1, name);
+  }
+  for (const name of ["维生素D3", "钙片", "KIRKLAND 维生素D3", "Omega 10K", "辅酶Q10"]) assert.ok(!kindQuestions([{ id: "x", name }], a).questions.some((q) => q.id.includes("维生素K")), name);
+  assert.deepEqual(kindQuestions([{ id: "x", name: "鱼油维生素E" }, { id: "y", name: "鱼油" }], a).partly, ["x"]);
+});

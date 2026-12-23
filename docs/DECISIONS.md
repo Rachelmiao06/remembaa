@@ -408,3 +408,9 @@
   - Why: "Maintain one canonical integrated version. Preserve a rollback checkpoint."
   - Scope: Repository
   - Source: conversation
+
+- 2026-12-23 · Fix what the independent review confirmed
+  - Decision: A supplement deleted and added again has no confirmed days. A name with vitamin K (K1, K2, D3K2, MK-7) asks about blood thinners, and setup says when only part of a mixture was looked up. Restoring on a phone that is still in setup takes the settings of the file and keeps what was already added.
+  - Why: Each could go wrong without anyone noticing: reminders nobody confirmed, a missing warfarin question, lost settings.
+  - Scope: Schedules, medicine questions, restore
+  - Source: independent review of c5afac7; reversible
