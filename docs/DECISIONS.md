@@ -150,3 +150,17 @@
   - Scope: Revised Today and Journal previews first
   - Source: conversation
   - Replaces: the system sans-serif (PingFang SC) part of "Keep serif type for the wordmark and editorial moments only" and of "Calm the visual hierarchy of Today and Journal, in a separate preview"
+
+- 2026-12-23 · Nobody has to understand supplements already to use 记得咩？
+  - Decision: Adding a supplement accepts three levels of knowledge: "I know the exact product" (search the brand, confirm the bottle); "I only know it is fish oil" (add it by kind now, fill in details later); "I know nothing" (take a photo for help identifying it). Incomplete information can be saved. An amount that nobody confirmed is never generated automatically.
+  - Why: A product that helps people understand supplements must not require them to understand supplements first. You called this the most important product design principle of 记得咩？.
+  - Not: Treating a generic ingredient as a specific product, formulation or dose
+  - Scope: Whole product; onboarding first
+  - Source: conversation
+
+- 2026-12-23 · Pair typefaces by role, with handwriting only in emotional moments
+  - Decision: Brand logo keeps the current expressive Songti-style serif. Dates and times use a numeral face with character. Supplement names use a medium-weight rounded face. Body text and amounts use a clear, slightly rounded face. What the sheep says uses handwriting. The revised Today header is the sheep standing on a 48–56px date, about 120px tall in all, and the first screen puts the supplements to take now ahead of fitting all three time groups.
+  - Why: Handwriting only where there is feeling keeps the warmth without looking childish; fitting three groups into one screen would cost readability.
+  - Scope: Revised Today and Journal previews first
+  - Source: conversation
+  - Replaces: the single-typeface wording of "Use a rounder, handwritten-feeling typeface, and keep the sheep interacting with the type"
