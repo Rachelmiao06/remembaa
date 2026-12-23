@@ -247,3 +247,11 @@
   - Scope: Today timeline
   - Source: conversation
   - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the highlighter stroke under the current time
+
+- 2026-12-23 · Draw the Today timeline as a hand-drawn line that fills with colour
+  - Decision: The Today timeline is a hand-drawn, slightly uneven pen line. As the page scrolls the whole line fills with colour along its length, from butter through pink to blue, and unfills on the way back up.
+  - Why: "感觉好像是好丑。我喜欢之前那种手绘的……就是整个线都会变成彩色这种。"
+  - Not: A straight, even line; a short patch of colour that travels and leaves the rest grey
+  - Scope: Today timeline
+  - Source: conversation
+  - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the thin grey line with a travelling gradient
