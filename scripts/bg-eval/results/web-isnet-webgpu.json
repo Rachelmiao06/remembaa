@@ -1,0 +1,19 @@
+{
+ "candidate": "web-isnet-webgpu",
+ "model": "isnet",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 178.6,
+ "load_ms": 807,
+ "error": "ceil_mode output-shape is computed, but ceil_mode kernel execution (padding) is not yet implemented in the WebGPU MaxPool kernel",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 2261,
+  "renderer": 1299,
+  "gpu_process": 223
+ }
+}

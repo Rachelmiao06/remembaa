@@ -1,0 +1,19 @@
+{
+ "candidate": "web-isnet-webgpu-ort1.21",
+ "model": "isnet",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 178.6,
+ "load_ms": 1122,
+ "error": "using ceil() in shape computation is not yet supported for MaxPool",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 1798,
+  "renderer": 993,
+  "gpu_process": 171
+ }
+}

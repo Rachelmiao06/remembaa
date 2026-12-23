@@ -1,0 +1,27 @@
+{
+ "candidate": "py-silueta",
+ "runtime": "rembg + onnxruntime CPU",
+ "load_ms": 30.8,
+ "first_inference_ms": 269.0,
+ "cold_ms": 299.8,
+ "times_ms": {
+  "01-fishoil-glossy": 226.5,
+  "02-hand-jar": 207.6,
+  "03-hand-gummies": 208.0,
+  "04-box-and-bottle-grey": 340.2,
+  "05-white-on-marble": 261.3,
+  "06-white-on-windowsill": 477.0,
+  "07-white-on-pattern": 228.1,
+  "08-desk-clutter": 235.8,
+  "09-two-on-shelf": 243.1,
+  "10-many-on-counter": 229.1,
+  "11-box-and-bottle-wood": 336.9,
+  "12-box-blisters-white": 213.7,
+  "13-white-on-granite": 204.6,
+  "20-hers-whole-frame": 203.8,
+  "21-hers-biosil-crop": 197.2,
+  "22-hers-magnesium-crop": 199.1,
+  "23-hers-omega-crop": 203.5
+ },
+ "peak_rss_mb": 833.5
+}

@@ -1,0 +1,19 @@
+{
+ "candidate": "web-birefnet-lite-512-fp16-webgpu",
+ "model": "birefnet-lite-512-fp16",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 114.5,
+ "load_ms": 2768,
+ "error": "failed to call OrtRun(). ERROR_CODE: 2, ERROR_MESSAGE: Got invalid dimensions for input: input_image for the following indices\n index: 2 Got: 512 Expected: 1024\n index: 3 Got: 512 Expected: 1024\n Please fix either the inputs/outputs or the model.",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 1783,
+  "renderer": 947,
+  "gpu_process": 100
+ }
+}

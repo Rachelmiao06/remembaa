@@ -1,0 +1,38 @@
+{
+ "candidate": "web-modnet-webgpu",
+ "model": "modnet",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {
+  "01-fishoil-glossy": 91,
+  "02-hand-jar": 108,
+  "03-hand-gummies": 71,
+  "04-box-and-bottle-grey": 79,
+  "05-white-on-marble": 93,
+  "06-white-on-windowsill": 83,
+  "07-white-on-pattern": 100,
+  "08-desk-clutter": 89,
+  "09-two-on-shelf": 80,
+  "10-many-on-counter": 64,
+  "11-box-and-bottle-wood": 81,
+  "12-box-blisters-white": 89,
+  "13-white-on-granite": 106,
+  "20-hers-whole-frame": 81,
+  "21-hers-biosil-crop": 57,
+  "22-hers-magnesium-crop": 56,
+  "23-hers-omega-crop": 59
+ },
+ "model_mb": 25.9,
+ "load_ms": 508,
+ "first_inference_ms": 874,
+ "cold_ms": 1382,
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 1844,
+  "renderer": 850,
+  "gpu_process": 262
+ }
+}

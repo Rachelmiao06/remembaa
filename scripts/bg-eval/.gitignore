@@ -1,0 +1,13 @@
+.venv/
+models/
+node_modules/
+web/node_modules/
+web/models/
+web/vendor/
+inputs/raw/
+inputs/private/
+results/full/
+__pycache__/
+*.onnx
+.tmp/
+inputs/*.png

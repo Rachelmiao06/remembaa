@@ -1,0 +1,19 @@
+{
+ "candidate": "web-u2netp-webgpu-ort1.21",
+ "model": "u2netp",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 4.6,
+ "load_ms": 511,
+ "error": "using ceil() in shape computation is not yet supported for MaxPool",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 1188,
+  "renderer": 340,
+  "gpu_process": 108
+ }
+}

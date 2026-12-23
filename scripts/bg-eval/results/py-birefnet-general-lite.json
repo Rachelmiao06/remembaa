@@ -1,0 +1,27 @@
+{
+ "candidate": "py-birefnet-general-lite",
+ "runtime": "rembg + onnxruntime CPU",
+ "load_ms": 15449.2,
+ "first_inference_ms": 3881.9,
+ "cold_ms": 19331.1,
+ "times_ms": {
+  "01-fishoil-glossy": 7049.0,
+  "02-hand-jar": 8449.4,
+  "03-hand-gummies": 6137.0,
+  "04-box-and-bottle-grey": 5342.3,
+  "05-white-on-marble": 5121.5,
+  "06-white-on-windowsill": 8066.4,
+  "07-white-on-pattern": 8188.0,
+  "08-desk-clutter": 6365.3,
+  "09-two-on-shelf": 6735.1,
+  "10-many-on-counter": 5430.5,
+  "11-box-and-bottle-wood": 7285.5,
+  "12-box-blisters-white": 6270.6,
+  "13-white-on-granite": 6116.9,
+  "20-hers-whole-frame": 7202.7,
+  "21-hers-biosil-crop": 7920.1,
+  "22-hers-magnesium-crop": 6430.1,
+  "23-hers-omega-crop": 5678.7
+ },
+ "peak_rss_mb": 8865.5
+}

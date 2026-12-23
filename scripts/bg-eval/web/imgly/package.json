@@ -1,0 +1,1 @@
+{"name":"bg-eval-imgly","private":true,"version":"0.0.0","type":"module","dependencies":{"@imgly/background-removal":"^1.7.0","esbuild":"^0.28.2","onnxruntime-web":"^1.21.0"}}

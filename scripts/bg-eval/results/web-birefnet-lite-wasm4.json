@@ -1,0 +1,19 @@
+{
+ "candidate": "web-birefnet-lite-wasm4",
+ "model": "birefnet-lite",
+ "backend": "wasm",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 224,
+ "load_ms": 3018,
+ "error": "failed to call OrtRun(). ERROR_CODE: 6, ERROR_MESSAGE: std::bad_alloc",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 5090,
+  "renderer": 4369,
+  "gpu_process": 98
+ }
+}

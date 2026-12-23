@@ -1,0 +1,51 @@
+{
+ "lede": "17 test photos (13 openly licensed phone-style photos, 4 crops of the owner's own photo), each cut out by every candidate that ran. Every cutout is the source pixels plus a mask: nothing inside the product is repainted. Each cutout is shown on white and on butter yellow #F6DC6A, with the time it took on this Mac (Apple M5, 24 GB, macOS 26.6; browser runs in headless Chrome). Measured 22 December 2026.",
+ "method": "Time here = median per image, end to end (resize, model, mask, PNG). 'Mac' rows are rembg on the CPU; 'browser' rows are onnxruntime-web in headless Chrome with 4 WASM threads or WebGPU. iPhone 14 figures are estimates, not measurements: Mac single-thread WASM time x 1.3 to 2.4 (the A15 has two fast cores at about half the M5's speed, and Safari's WASM is usually a little slower); WebGPU x 6 to 12 is a guess. Quality = how many of the 12 single-product photos came out clean with no retouching, judged by eye on yellow and white. 'Label pixels identical' under a cutout means the RGB of every fully opaque pixel equals the source photo, checked numerically. Where it says they differ (imgly and Transformers.js on the three Display P3 photos), the library converted the photo to sRGB while decoding: a colour-space change, not repainting. In browser cutouts the soft edge pixels can also differ slightly, because a canvas stores colour multiplied by alpha.",
+ "shown": [
+  ["py-birefnet-general", "BiRefNet general (Mac)"],
+  ["py-birefnet-general-lite", "BiRefNet lite (Mac)"],
+  ["py-bria-rmbg", "RMBG-2.0 (Mac)"],
+  ["web-isnet-wasm4", "ISNet (browser WASM)"],
+  ["web-imgly-isnet_fp16-gpu", "imgly ISNet fp16 (WebGPU)"],
+  ["web-imgly-isnet_quint8-cpu", "imgly ISNet 8-bit (WASM)"],
+  ["web-rmbg14-fp16-webgpu", "RMBG-1.4 fp16 (WebGPU)"],
+  ["web-rmbg14-q8-wasm4", "RMBG-1.4 8-bit (WASM)"],
+  ["web-u2net-wasm4", "U2Net (browser WASM)"],
+  ["web-u2netp-wasm4", "U2Net-p (browser WASM)"],
+  ["web-modnet-wasm4", "MODNet (browser WASM)"]
+ ],
+ "pick_images": ["04-box-and-bottle-grey", "09-two-on-shelf", "10-many-on-counter", "11-box-and-bottle-wood", "20-hers-whole-frame"],
+ "summary": [
+  {"candidate": "ISNet general-use, fp32", "where": "browser, onnxruntime-web WASM", "licence": "Code Apache-2.0; runtime MIT. Trained on DIS5K, whose terms are separate (not verified)", "size": "179 MB + 15 MB runtime", "time_here": "2.3 s (4 threads), 6.3 s (1 thread)", "iphone": "8 to 15 s; memory is the risk", "quality": "8 of 12 clean, 3 small flaws, 1 fail. Crisp edges", "offline": "Yes", "ran": "Yes. WebGPU failed (MaxPool ceil_mode)"},
+  {"candidate": "@imgly/background-removal, ISNet fp16", "where": "browser, WASM or WebGPU", "licence": "AGPL-3.0 (code and model package); commercial licence on request", "size": "88 MB + 12 to 23 MB runtime", "time_here": "1.9 s WASM, 0.26 s WebGPU", "iphone": "7 to 12 s WASM; 1.5 to 3 s if WebGPU works", "quality": "Same masks as ISNet above (IoU 0.997)", "offline": "Yes, with publicPath (default is their CDN)", "ran": "Yes, both backends"},
+  {"candidate": "@imgly/background-removal, ISNet 8-bit", "where": "browser, WASM", "licence": "AGPL-3.0", "size": "44 MB + 12 MB runtime", "time_here": "1.3 s", "iphone": "4.5 to 8.5 s", "quality": "As ISNet, plus speckles on white backgrounds", "offline": "Yes, with publicPath", "ran": "Yes"},
+  {"candidate": "RMBG-1.4 (BRIA), fp16 / 8-bit", "where": "browser, onnxruntime-web or Transformers.js", "licence": "Non-commercial only; paid licence from BRIA for anything else", "size": "88 MB (fp16) or 44 MB (8-bit) + 15 to 30 MB runtime", "time_here": "0.25 s WebGPU, 2.1 s WASM 8-bit", "iphone": "9 to 16 s WASM; 1.5 to 3 s if WebGPU works", "quality": "8 of 12 clean, 2 fails (kept a hand, kept a shadow). 8-bit adds speckles", "offline": "Yes (Hugging Face is only the default)", "ran": "Yes, both routes, both backends"},
+  {"candidate": "U2Net-p", "where": "browser, onnxruntime-web WASM", "licence": "Apache-2.0", "size": "4.6 MB + 15 MB runtime", "time_here": "0.4 s (4 threads), 0.85 s (1 thread)", "iphone": "1 to 2 s", "quality": "5 of 12 clean. Soft edges, smudges, white caps go see-through", "offline": "Yes", "ran": "Yes. WebGPU failed (MaxPool ceil_mode)"},
+  {"candidate": "U2Net", "where": "browser, onnxruntime-web WASM", "licence": "Apache-2.0", "size": "176 MB + 15 MB runtime", "time_here": "0.9 s", "iphone": "about 3 to 6 s", "quality": "Between U2Net-p and ISNet; keeps shadows, soft edges", "offline": "Yes", "ran": "Yes, WASM only"},
+  {"candidate": "MODNet", "where": "browser, WASM and WebGPU", "licence": "Apache-2.0", "size": "26 MB or 6.6 MB", "time_here": "0.28 s WASM, 0.08 s WebGPU", "iphone": "about 1 s", "quality": "1 of 12. A portrait model: it does not see bottles", "offline": "Yes", "ran": "Yes"},
+  {"candidate": "BiRefNet lite", "where": "browser: failed. Mac: rembg CPU", "licence": "MIT (author states weights may be used commercially)", "size": "224 MB, 115 MB fp16", "time_here": "6.4 s on the Mac CPU, 8.9 GB memory", "iphone": "Not feasible in a browser", "quality": "9 of 12 clean; sometimes keeps a sliver of the neighbour", "offline": "Mac only", "ran": "Mac yes. Browser: out of memory on WASM and WebGPU"},
+  {"candidate": "BiRefNet general", "where": "Mac, rembg CPU (quality ceiling)", "licence": "MIT", "size": "973 MB", "time_here": "11.7 s, 7.7 GB memory", "iphone": "Not feasible", "quality": "11 of 12 clean. Best edges, removes hands and shadows", "offline": "Mac only", "ran": "Yes"},
+  {"candidate": "RMBG-2.0 (rembg 'bria-rmbg')", "where": "Mac, rembg CPU", "licence": "CC BY-NC 4.0, non-commercial", "size": "977 MB", "time_here": "11.8 s, 7.9 GB memory", "iphone": "Not feasible", "quality": "9 of 12 clean; keeps hands", "offline": "Mac only", "ran": "Yes"},
+  {"candidate": "Apple Vision subject lifting", "where": "native iOS / macOS only", "licence": "Part of the OS", "size": "0", "time_here": "not run", "iphone": "not measured", "quality": "not tested", "offline": "Yes", "ran": "No: needs a native app; the Swift script does not compile here"},
+  {"candidate": "Border flood fill (scripts/packshots)", "where": "any device, plain canvas code", "licence": "Own code", "size": "0", "time_here": "not measured", "iphone": "not measured", "quality": "Studio white backgrounds only", "offline": "Yes", "ran": "Not re-run: none of these photos has a plain white background to the border"}
+ ],
+ "verdicts": {
+  "01-fishoil-glossy": "Glare on a glossy label is not a problem for any real candidate. BiRefNet lite also kept a sliver of the bottle at the right edge.",
+  "02-hand-jar": "ISNet, U2Net, RMBG-1.4 and BiRefNet removed the hand. RMBG-2.0 and MODNet kept it.",
+  "03-hand-gummies": "BiRefNet is clean. ISNet leaves a faint ghost of the fingers; U2Net-p leaves a smudge; RMBG-1.4 keeps the whole hand.",
+  "04-box-and-bottle-grey": "Two objects in the frame: every model keeps both. U2Net also keeps the shadow under the box. Needs a 'which one?' step (see the pieces below).",
+  "05-white-on-marble": "White bottle on pale marble: ISNet and BiRefNet are clean. RMBG-1.4 keeps the dark cast shadow. U2Net-p lets the cap go slightly see-through.",
+  "06-white-on-windowsill": "Backlit white bottle on a white sill: ISNet and U2Net keep the shadow at the base; RMBG-1.4 and BiRefNet do not.",
+  "07-white-on-pattern": "Busy cloth is easy. ISNet leaves one small blob at the left edge of the base.",
+  "08-desk-clutter": "Clutter behind the bottle is easy for all but MODNet. U2Net-p leaves a speck on the desk.",
+  "09-two-on-shelf": "Two touching bottles come out as one object. ISNet also keeps a ghost of the bottle behind them. No model separates touching bottles: take one bottle at a time.",
+  "10-many-on-counter": "Many small bottles far away: every candidate fails. This must end in 'take another photo, one bottle, closer'.",
+  "11-box-and-bottle-wood": "Box and bottle both kept by all; the split into pieces below works because they do not touch.",
+  "12-box-blisters-white": "White box on white: ISNet makes the front of the box partly see-through (the real white-on-white failure). RMBG-1.4 fp16 and BiRefNet are clean. Both 8-bit models add speckles in the background.",
+  "13-white-on-granite": "Speckled granite is easy for every candidate, even MODNet.",
+  "20-hers-whole-frame": "Her whole photo: ISNet, RMBG-1.4 and BiRefNet keep all five bottles as one touching group; U2Net drops the one cut by the frame. The pieces below show that a touching row cannot be split by the mask alone.",
+  "21-hers-biosil-crop": "Her photo, cropped to one bottle that is cut by the frame, white on a pale wall: ISNet and U2Net are clean. The three large models keep a sliver of the neighbour.",
+  "22-hers-magnesium-crop": "Her photo, cropped to one bottle: clean with ISNet and BiRefNet general. Small smudge at the left with U2Net-p.",
+  "23-hers-omega-crop": "Her photo, cropped to one bottle with water bottles behind it: clean with every candidate except MODNet."
+ }
+}

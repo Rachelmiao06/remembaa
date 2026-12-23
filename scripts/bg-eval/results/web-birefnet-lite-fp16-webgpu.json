@@ -1,0 +1,19 @@
+{
+ "candidate": "web-birefnet-lite-fp16-webgpu",
+ "model": "birefnet-lite-fp16",
+ "backend": "webgpu",
+ "threads": 4,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {},
+ "model_mb": 114.5,
+ "load_ms": 2756,
+ "error": "failed to call OrtRun(). ERROR_CODE: 6, ERROR_MESSAGE: std::bad_alloc",
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 6236,
+  "renderer": 4215,
+  "gpu_process": 1651
+ }
+}

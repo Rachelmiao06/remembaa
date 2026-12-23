@@ -1,0 +1,27 @@
+{
+ "candidate": "py-u2netp",
+ "runtime": "rembg + onnxruntime CPU",
+ "load_ms": 40.1,
+ "first_inference_ms": 129.6,
+ "cold_ms": 169.7,
+ "times_ms": {
+  "01-fishoil-glossy": 153.8,
+  "02-hand-jar": 121.7,
+  "03-hand-gummies": 98.6,
+  "04-box-and-bottle-grey": 99.0,
+  "05-white-on-marble": 116.9,
+  "06-white-on-windowsill": 123.9,
+  "07-white-on-pattern": 107.8,
+  "08-desk-clutter": 82.4,
+  "09-two-on-shelf": 103.9,
+  "10-many-on-counter": 100.7,
+  "11-box-and-bottle-wood": 124.2,
+  "12-box-blisters-white": 104.7,
+  "13-white-on-granite": 116.4,
+  "20-hers-whole-frame": 133.7,
+  "21-hers-biosil-crop": 103.5,
+  "22-hers-magnesium-crop": 110.2,
+  "23-hers-omega-crop": 94.0
+ },
+ "peak_rss_mb": 968.3
+}

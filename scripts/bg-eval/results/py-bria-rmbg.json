@@ -1,0 +1,27 @@
+{
+ "candidate": "py-bria-rmbg",
+ "runtime": "rembg + onnxruntime CPU",
+ "load_ms": 51793.2,
+ "first_inference_ms": 17524.1,
+ "cold_ms": 69317.4,
+ "times_ms": {
+  "01-fishoil-glossy": 10674.4,
+  "02-hand-jar": 11221.3,
+  "03-hand-gummies": 14316.4,
+  "04-box-and-bottle-grey": 11896.5,
+  "05-white-on-marble": 14931.8,
+  "06-white-on-windowsill": 15529.8,
+  "07-white-on-pattern": 10941.5,
+  "08-desk-clutter": 14612.7,
+  "09-two-on-shelf": 10679.7,
+  "10-many-on-counter": 10651.9,
+  "11-box-and-bottle-wood": 12498.7,
+  "12-box-blisters-white": 13596.2,
+  "13-white-on-granite": 13611.4,
+  "20-hers-whole-frame": 11695.5,
+  "21-hers-biosil-crop": 10048.1,
+  "22-hers-magnesium-crop": 9173.4,
+  "23-hers-omega-crop": 11760.9
+ },
+ "peak_rss_mb": 7949.9
+}

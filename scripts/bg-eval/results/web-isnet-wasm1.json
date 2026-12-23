@@ -1,0 +1,38 @@
+{
+ "candidate": "web-isnet-wasm1",
+ "model": "isnet",
+ "backend": "wasm",
+ "threads": 1,
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {
+  "01-fishoil-glossy": 6168,
+  "02-hand-jar": 6287,
+  "03-hand-gummies": 6300,
+  "04-box-and-bottle-grey": 6147,
+  "05-white-on-marble": 6248,
+  "06-white-on-windowsill": 6104,
+  "07-white-on-pattern": 6232,
+  "08-desk-clutter": 6108,
+  "09-two-on-shelf": 6209,
+  "10-many-on-counter": 6290,
+  "11-box-and-bottle-wood": 6260,
+  "12-box-blisters-white": 6432,
+  "13-white-on-granite": 6342,
+  "20-hers-whole-frame": 6398,
+  "21-hers-biosil-crop": 6469,
+  "22-hers-magnesium-crop": 6235,
+  "23-hers-omega-crop": 6312
+ },
+ "model_mb": 178.6,
+ "load_ms": 580,
+ "first_inference_ms": 6234,
+ "cold_ms": 6814,
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 2476,
+  "renderer": 1724,
+  "gpu_process": 145
+ }
+}

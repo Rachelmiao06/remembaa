@@ -1,0 +1,34 @@
+{
+ "candidate": "web-imgly-isnet_fp16-cpu",
+ "model": "isnet_fp16",
+ "backend": "cpu",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "crossOriginIsolated": true,
+ "hasWebGPU": true,
+ "times_ms": {
+  "01-fishoil-glossy": 1964,
+  "02-hand-jar": 2581,
+  "03-hand-gummies": 2615,
+  "04-box-and-bottle-grey": 1925,
+  "05-white-on-marble": 2134,
+  "06-white-on-windowsill": 1881,
+  "07-white-on-pattern": 1943,
+  "08-desk-clutter": 2110,
+  "09-two-on-shelf": 1915,
+  "10-many-on-counter": 2514,
+  "11-box-and-bottle-wood": 1853,
+  "12-box-blisters-white": 1803,
+  "13-white-on-granite": 1816,
+  "20-hers-whole-frame": 1957,
+  "21-hers-biosil-crop": 1894,
+  "22-hers-magnesium-crop": 1821,
+  "23-hers-omega-crop": 1906
+ },
+ "cold_ms": 2412,
+ "runtime": "headless Chrome",
+ "peak_mb": {
+  "chrome_total": 2117,
+  "renderer": 1127,
+  "gpu_process": 183
+ }
+}
