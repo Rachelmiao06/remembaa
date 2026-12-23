@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Design tokens. Colors come from the English Space palette: lilac and blush on near-white. */
+@theme {
+  --color-ink: #2a2926;
+  --color-muted: #6b6761;
+  --color-faint: #a39f97;
+  --color-line: #ece9e3;
+  --color-soft: #f7f5f1;
+  --color-lilac: #6e6496;
+  --color-lilac-bg: #d8cff3;
+  --color-lilac-wash: #f1edfb;
+  --color-lilac-ink: #4a4270;
+  --color-blush: #9c5a4c;
+  --color-blush-bg: #f4bdae;
+  --color-blush-wash: #fcefea;
+  --color-blush-ink: #7a4035;
+  --font-sans: "Yuanti SC", ui-rounded, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--color-soft);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, label[role="button"] { cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(0.98); }
+:focus-visible { outline: 2px solid var(--color-lilac); outline-offset: 2px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.screen { animation: rise 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } button:active { transform: none; } }

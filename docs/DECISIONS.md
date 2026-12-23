@@ -32,3 +32,15 @@
   - Why: reason not given
   - Scope: Supplement cards
   - Source: conversation
+
+- 2026-12-22 · Organize the app around Today and Journal
+  - Decision: Today (the daily reminder) and Journal (profiles, explanations, rationale, history) are the only permanent destinations; other experiences are contextual flows.
+  - Why: reason not given
+  - Scope: Navigation
+  - Source: conversation
+
+- 2026-12-22 · Agree the visual direction before styling screens
+  - Decision: A shared design system comes from the approved visual direction and UX structure before either page is styled.
+  - Why: You are not settled on the visual ideas yet.
+  - Scope: Design system
+  - Source: conversation

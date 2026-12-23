@@ -1,0 +1,31 @@
+# pill-reminder (working name)
+
+A minimal personal supplement companion. Two destinations: Today and Journal. Everything else is a contextual flow.
+Read docs/SPEC.md and docs/DECISIONS.md before changing behavior.
+
+## Stack
+Next.js 16 (App Router, TypeScript), Tailwind 4, no backend. This Next.js has breaking changes: read AGENTS.md first.
+Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm run lint`.
+
+## Rules
+- User-facing text is Simplified Chinese. Warm, never scolding, no guilt, no streaks.
+- Every amount carries a status: sample, unverified or confirmed. An unverified amount is never shown as a medical instruction.
+- The app organizes what the label says and flags questions for a pharmacist. It never sets a dose, never says "safe together", never suggests a make-up dose.
+- Data stays on the device. No health information or photos go to any external service. No paid APIs, no deployment without the owner's approval.
+- Colors, type and radius only from tokens in `src/app/globals.css`. No typed-in colors.
+- Pages in `src/app/` stay thin. A feature never edits another feature's folder.
+- Text and settings live in a feature's `content.ts` when they grow beyond a few lines.
+
+## Who owns which files
+| Files | Owner |
+|---|---|
+| `docs/design/directions.html`, later `src/app/globals.css` tokens and `src/components/ui/` | Art Director |
+| `docs/design/ux.html` | UX Designer |
+| `src/lib/supplements.ts`, `src/lib/schedule.ts`, their tests, `docs/INTELLIGENCE.md` | Supplement Intelligence |
+| `src/features/today/` | Today Builder |
+| `src/features/journal/` | Journal Builder |
+| `src/lib/store.ts`, `src/lib/day.ts`, `src/app/`, `src/features/journey/`, `CLAUDE.md`, `docs/SPEC.md`, `docs/DECISIONS.md`, `package.json` | Main agent |
+| `src/features/setup/`, `src/features/routine/`, `src/features/reminder/` | Iteration-1 draft. Read for reference; the main agent moves or retires it. |
+
+Shared files change one owner at a time. Need a change in a file you do not own: say so in your report, do not edit it.
+Only the main agent commits, switches branches or starts the dev server.
