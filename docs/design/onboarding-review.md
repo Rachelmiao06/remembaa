@@ -74,3 +74,40 @@ Fixed in `src/features/onboarding2/` only, re-walked in headless Chrome at 390×
 Counts at 390×844: screens 4 on every path. Myself (demo set, bottle answered, medicines skipped): 5 taps, 493 characters. Mother on a blood-pressure medicine: 8 taps, 530 characters. Typed list (one item, time picked): 6 taps and 1 text input, 269 characters.
 
 Not done here, needs other owners: Today does not show typed items or the 没认准 mark after the flow (`src/lib/day.ts`, Today); the overlap sentence still says 拍一下瓶身背面 (`src/lib/schedule.ts`).
+
+## Refinement of 2026-12-23: three levels of knowledge
+
+Only `src/features/onboarding2/` changed. This replaces two notes above: the header 〔演示〕 tag is gone, and a
+photo of one's own no longer turns into the five demo bottles. Earlier counts and tap totals were not measured again.
+
+**Welcome.** One centred column: sheep and wordmark, tagline right under it, the three steps, one line that
+says recognition is simulated, one plain black action. The sheep is drawn in this folder without 早!. The picture is
+CSS around the product cutouts of `public/assets/products/` (omega, multivitamin, theanine): no generated
+image, no photo of a table. On load the three bottles leave the photo and the day draws itself, 1.4 s, once,
+nothing waits for it; with reduced motion the end state is there at once.
+
+**Adding by hand** (`Manual.tsx`, `AddPanel.tsx`)
+
+| The person knows | What they do | What is saved |
+|---|---|---|
+| The product | Search, pick, answer 和你手上这瓶一样吗？ | One of the five bottles: `included`, `sure`, amount still 未核对. A label record: a typed item with its brand in the name, no amount |
+| The kind | Tap a kind, or 说不准，先记「鱼油」 on a result | A typed item 鱼油: no brand, amount or time |
+| Any name | 找不到？手动添加「…」 | A typed item with that name |
+| Nothing | Photograph the bottle | Nothing yet. The photo screen says it was not recognised and offers the list with the photo beside it, another photo, or the demo set |
+
+**Where results come from.** `label-products.json`: 30 products cut from `scripts/dsld/results.json` (NIH DSLD,
+CC0, retrieved 2026-12-22) by `build-label-products.py`. Brand, name, count, label year and market flag only;
+the Chinese names are ours. Shown under 公开标签资料，没对过你这一瓶, with an empty slot for a picture. No request
+is made while typing.
+
+**The list survives** back, forward, a reload (state in the store, step in the URL) and a trip to the
+welcome screen or a photo. A bottle picked by hand is also kept across a look at the demo set, except after a
+reload in the middle of that look.
+
+**Walked in headless Chrome** at 390×844, every path to Today: demo set, uncertain bottle, unrecognised photo, by product,
+by kind, own name, demo plus typed. An empty list does not continue: the button says 先添加一样, and pressing
+it explains and focuses the search. Layout also looked at in 375×667, 320×568 and 320×568 with 20px text: no sideways scroll, no
+target under 44px. At 320×568 with 20px text the three steps are partly below the fold.
+
+**Open, other owners.** An item has no field for the product it was matched to, so a label record is only recognised
+by its unchanged name (`src/lib/store.ts`). Today does not show 没认准.

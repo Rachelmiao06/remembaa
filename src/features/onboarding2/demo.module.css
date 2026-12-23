@@ -1,0 +1,62 @@
+/* The welcome picture. Every size is in em of the strip, and the strip fits its column, so it scales as one piece. */
+.box { container-type: inline-size; width: 100%; }
+.strip {
+  font-size: min(2.857cqw, 11px); /* 35em wide */
+  display: grid;
+  grid-template-columns: 11.6em 1.8em 11.4em 1.8em 8.4em;
+  justify-content: center;
+}
+.stage { position: relative; display: block; height: 9.4em; }
+.arrow { display: flex; align-items: center; justify-content: center; height: 9.4em; color: var(--color-ink-soft); }
+.arrow > svg { width: 1.5em; height: 1.5em; }
+.fill { width: 100% !important; height: 100% !important; }
+
+/* 1. The photo: a wall, a table, window light from the left, and the bottles standing on it. */
+.photo, .group {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--color-surface) 75%, transparent), transparent 60%),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-line-soft) 82%, var(--color-ink-soft)) 0 62%,
+      color-mix(in srgb, color-mix(in srgb, var(--color-butter) 60%, var(--color-pink)) 26%, var(--color-ink-soft)) 62% 63%,
+      color-mix(in srgb, color-mix(in srgb, var(--color-butter) 60%, var(--color-pink)) 42%, var(--color-ink-soft)) 63% 100%);
+}
+/* The foot of each bottle is at 96% of its picture, so the shadow sits there. */
+.stand { position: absolute; aspect-ratio: 0.76; }
+.stand::before {
+  content: ""; position: absolute; left: 14%; right: 6%; bottom: 0; height: 9%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-ink) 62%, transparent), transparent);
+}
+.stand > * { position: relative; }
+.stand.multivitamin { height: 8.3em; left: 2.75em; bottom: 1.35em; }
+.stand.omega { height: 7.7em; left: 0.1em; bottom: 0.5em; }
+.stand.theanine { height: 7.9em; left: 5.45em; bottom: 0.4em; }
+
+.group { display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 2; padding-bottom: 5%; }
+.group > .stand { position: relative; width: 23%; margin-inline: -2%; }
+
+/* 2. The same three, on white. Each is pulled from where it stood in the photo. */
+.cut { position: absolute; bottom: 1em; aspect-ratio: 0.76; animation: lift 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.cut.omega { height: 6.9em; left: -1em; animation-delay: 0.3s; --from: translate(-12.1em, 0) scale(1.1); }
+.cut.multivitamin { height: 6.9em; left: 2.55em; animation-delay: 0.38s; --from: translate(-12.7em, -1.4em) scale(1.2); }
+.cut.theanine { height: 6.9em; left: 6.5em; animation-delay: 0.46s; --from: translate(-14em, -0.4em) scale(1.14); }
+@keyframes lift {
+  0% { opacity: 0; transform: var(--from); }
+  20% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* 3. The day. */
+.line { position: absolute; top: 0.9em; bottom: 0.5em; left: 1.35em; border-left: var(--rule) solid var(--color-ink); transform-origin: top; animation: draw 0.4s ease-out 0.85s both; }
+.stop { position: absolute; left: 0.65em; display: flex; align-items: center; gap: 0.7em; animation: land 0.3s ease-out both; }
+.stop:nth-child(2) { top: 1.7em; animation-delay: 0.95s; }
+.stop:nth-child(3) { top: 5.7em; animation-delay: 1.1s; }
+.dot { width: 1.4em; height: 1.4em; border: var(--rule) solid var(--color-ink); border-radius: var(--radius-dot); background: var(--color-surface); }
+.stop:nth-child(2) .dot { background: var(--color-butter); }
+.time { font-size: 1.75em; line-height: 1.2; font-variant-numeric: lining-nums; }
+@keyframes draw { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes land { from { opacity: 0; transform: translateY(-0.5em); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cut, .line, .stop { animation: none; }
+}

@@ -1,0 +1,157 @@
+"use client";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { ProductSlot } from "@/components/ProductSlot";
+import { addCustom, update, updateItem, type State } from "@/lib/store";
+import { KINDS, search, type Hit } from "./catalog";
+import { COPY, TYPE } from "./content";
+import { isListed, removeExtra } from "./model";
+import { Icon, Quiet, QuietFile } from "./parts";
+
+const c = COPY.manual;
+const SHOWN = 5;
+const LINE = "border-b-(length:--hairline) border-line-soft";
+
+/** Where a picture would be. Never a similar bottle. */
+export function EmptySlot() {
+  return <span aria-hidden="true" className="block h-[72px] w-[52px] shrink-0 border-(length:--hairline) border-dashed border-line-soft" />;
+}
+
+/** One product from the local data. A tap asks whether it is the person's own bottle before anything is added. */
+function Result({ s, hit, open, toggle, add, addKind }: {
+  s: State; hit: Hit; open: boolean; toggle: () => void; add: () => void; addKind: (kind: string) => void;
+}) {
+  const listed = hit.from === "sample" ? s.items[hit.sample.id].included : isListed(s, hit.title);
+  const facts = hit.from === "label" ? [c.count(hit.label.count), c.year(hit.label.year), hit.label.offMarket ? c.offMarket : ""].filter(Boolean).join(" · ") : null;
+  /* The question is part of the row: opening it brings all of it above the footer. */
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => { if (open) row.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [open]);
+  return (
+    <li ref={row} className={LINE}>
+      <button type="button" disabled={listed} aria-expanded={listed ? undefined : open} onClick={toggle}
+        className="grid w-full grid-cols-[52px_1fr_auto] items-center gap-x-4 rounded-flat border-0 bg-transparent px-0 py-2 text-left">
+        {hit.from === "sample" ? <ProductSlot id={hit.sample.id} /> : <EmptySlot />}
+        <span className="min-w-0">
+          <span className={`block break-words ${TYPE.name}`}>{hit.title}</span>
+          <span className={`block break-words ${TYPE.meta}`}>{hit.sub}</span>
+          {facts ? <span className={`block ${TYPE.meta} lining-nums`}>{facts}</span> : null}
+        </span>
+        {listed ? <span className={TYPE.meta}>{c.already}</span> : <Icon name={open ? "down" : "plus"} className={`size-6 ${open ? "rotate-180" : ""}`} />}
+      </button>
+      {open && !listed ? (
+        <div className="-mx-5 bg-butter px-5 pt-3 pb-1">
+          <p className={TYPE.body}>{hit.from === "sample" ? c.confirmSample : c.confirmLabel}</p>
+          <div className="flex flex-wrap gap-x-5">
+            <Quiet underline className="font-medium text-ink!" onPress={add}>{c.yes}</Quiet>
+            {hit.kind && !isListed(s, hit.kind) ? <Quiet underline className="text-ink!" onPress={() => addKind(hit.kind!)}>{c.unsure(hit.kind)}</Quiet> : null}
+            <Quiet underline className="text-ink!" onPress={toggle}>{c.no}</Quiet>
+          </div>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/**
+ * Adding, for any level of knowledge: search the exact product, take a kind, write any name,
+ * or (with `onPhoto`) photograph what one cannot name. Only local data; no amount is ever added.
+ */
+export function AddPanel({ s, say, onPhoto, input }: {
+  s: State; say: (line: string) => void; onPhoto?: (file: File) => void; input?: RefObject<HTMLInputElement | null>;
+}) {
+  const [text, setText] = useState("");
+  /* While a Chinese keyboard is composing, the letters are not what the person means yet. */
+  const [composing, setComposing] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const local = useRef<HTMLInputElement>(null);
+  const field = input ?? local;
+  const query = composing ? "" : text.trim();
+  const { kinds, products } = search(query);
+  const clear = () => { setText(""); setOpenKey(null); };
+  const addName = (name: string) => {
+    if (isListed(s, name)) { say(c.saidListed(name)); return; }
+    addCustom(name);
+    say(c.saidAdded(name));
+    clear();
+  };
+  const addHit = (hit: Hit) => {
+    if (hit.from === "label") { addName(hit.title); return; }
+    /* The person said it is this bottle. That settles which one it is, not how much is in it. */
+    updateItem(hit.sample.id, { included: true, sure: true });
+    say(c.saidAdded(s.items[hit.sample.id].name));
+    clear();
+  };
+  const toggleKind = (name: string) => {
+    if (!s.extras.includes(name)) { addName(name); return; }
+    update((st) => removeExtra(st, name));
+    say(c.saidRemoved(name));
+  };
+  const group = (title: string, list: Hit[]) => (list.length === 0 ? null : (
+    <section className="mt-4">
+      <h2 className={TYPE.meta}>{title}</h2>
+      <ul>
+        {list.map((h) => <Result key={h.key} s={s} hit={h} open={openKey === h.key} toggle={() => setOpenKey(openKey === h.key ? null : h.key)} add={() => addHit(h)} addKind={addName} />)}
+      </ul>
+    </section>
+  ));
+  const shown = products.slice(0, SHOWN);
+
+  return (
+    <div>
+      <form role="search" onSubmit={(e) => { e.preventDefault(); field.current?.blur(); }}
+        className="flex min-h-[3.25rem] items-center gap-2 border-(length:--rule) border-ink pl-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ink">
+        <Icon name="search" className="size-5" />
+        <input ref={field} value={text} onChange={(e) => { setText(e.target.value); setOpenKey(null); }}
+          onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
+          aria-label={c.search} placeholder={c.search} maxLength={40} enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
+          className={`min-h-(--tap) w-full min-w-0 rounded-flat border-0 bg-transparent p-0 text-ink placeholder:text-ink-soft focus:outline-0! ${TYPE.body}`} />
+        {text ? <button type="button" aria-label={c.clear} onClick={() => { clear(); field.current?.focus(); }} className="flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent"><Icon name="close" className="size-5" /></button> : null}
+      </form>
+
+      {query ? (
+        <>
+          <ul className="mt-2">
+            {kinds.map((k) => {
+              const on = isListed(s, k.name);
+              return (
+                <li key={k.name} className={LINE}>
+                  <button type="button" disabled={on} aria-label={on ? `${k.name}，${c.already}` : `${c.addOf(k.name)}，${c.kindSub}`} onClick={() => addName(k.name)}
+                    className="flex min-h-[3.75rem] w-full items-center justify-between gap-4 rounded-flat border-0 bg-transparent px-0 py-2 text-left">
+                    <span><span className={`block ${TYPE.name}`}>{k.name}</span><span className={`block ${TYPE.meta}`}>{c.kindSub}</span></span>
+                    {on ? <span className={TYPE.meta}>{c.already}</span> : <Icon name="plus" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {group(c.samples, shown.filter((h) => h.from === "sample"))}
+          {group(c.labels, shown.filter((h) => h.from === "label"))}
+          {products.length > SHOWN ? <p className={`mt-2 ${TYPE.meta} lining-nums`}>{c.more(products.length - SHOWN)}</p> : null}
+          {products.length === 0 && kinds.length === 0 ? (
+            <>
+              <p className={`mt-3 ${TYPE.secondary}`}>{c.nothing}</p>
+              <button type="button" onClick={() => addName(query)} className={`mt-3 min-h-[3rem] w-full rounded-flat border-(length:--rule) border-ink bg-surface px-3 py-2 break-all ${TYPE.body}`}>{c.byName(query)}</button>
+            </>
+          ) : <Quiet underline className="mt-1 max-w-full text-left break-all text-ink!" onPress={() => addName(query)}>{c.byName(query)}</Quiet>}
+        </>
+      ) : (
+        <>
+          <h2 className={`mt-5 [@media(max-height:620px)]:mt-3 ${TYPE.secondary}`}>{c.kinds}</h2>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {KINDS.filter((k) => k.first).map((k) => {
+              const on = isListed(s, k.name);
+              return (
+                <li key={k.name}>
+                  <button type="button" aria-pressed={on} onClick={() => toggleKind(k.name)}
+                    className={`min-h-(--tap) rounded-flat border-(length:--hairline) px-3.5 ${TYPE.body} ${on ? "border-ink bg-ink text-surface" : "border-line-soft bg-surface text-ink"}`}>{k.name}</button>
+                </li>
+              );
+            })}
+          </ul>
+          {onPhoto ? (
+            <QuietFile capture onPick={onPhoto} className="mt-3 text-ink!"><Icon name="camera" className="size-5" /><span className="underline decoration-1 underline-offset-4">{c.help}</span></QuietFile>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}

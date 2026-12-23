@@ -45,7 +45,7 @@ function Questions({ s, title, list }: { s: State; title: string | null; list: A
   if (list.length === 0) return null;
   return (
     <>
-      {title ? <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{title}</h3> : null}
+      {title ? <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink!`}>{title}</h3> : null}
       <ul>
         {list.map((q) => (
           <li key={q.id} className={`${LINE} py-2`}>
@@ -69,9 +69,9 @@ function Row({ picture, name, mark, amount, soft, tag, reason, open, toggle, chi
         <div className="min-w-0">
           <h3 className={`break-words ${TYPE.name}`}>{name}{mark}</h3>
           <p className={`${TYPE.body} lining-nums ${soft ? "text-ink-soft" : ""}`}>{amount}</p>
-          <p className={TYPE.meta}>{tag ? <span className="mr-2 font-medium text-ink">{tag}</span> : null}{reason}</p>
+          <p className={TYPE.meta}>{tag ? <span className="mr-2 font-medium text-ink!">{tag}</span> : null}{reason}</p>
         </div>
-        <Quiet underline className="-mt-2 text-ink" onPress={toggle}>{open ? c.close : c.adjust}<span className="sr-only">{name}</span></Quiet>
+        <Quiet underline className="-mt-2 text-ink!" onPress={toggle}>{open ? c.close : c.adjust}<span className="sr-only">{name}</span></Quiet>
       </div>
       {children}
     </li>
@@ -112,7 +112,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
   return (
     <Frame stage="last" onBack={back}
       footer={<>
-        <p className={`mb-2 text-center ${TYPE.meta} text-ink`}>{c.noProofShort}</p>
+        <p className={`mb-2 text-center ${TYPE.meta} text-ink!`}>{c.noProofShort}</p>
         <Primary onPress={start}>{c.start}</Primary>
       </>}>
       <h1 className={TYPE.h1}>{c.title(who)}</h1>
@@ -132,13 +132,13 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
             <Questions s={s} title={related.length > 0 && others.length > 0 ? c.others : null} list={others} />
             {s.extras.length > 0 ? (
               <>
-                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{c.typedTitle}</h3>
+                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink!`}>{c.typedTitle}</h3>
                 <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedUnknown([...s.extras])}</p>
               </>
             ) : null}
             {overlaps.length > 0 ? (
               <>
-                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink`}>{c.overlap}</h3>
+                <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink!`}>{c.overlap}</h3>
                 {overlaps.map((t) => (
                   <div key={t.key} className={`${LINE} py-2`}>
                     <p className={TYPE.meta}>{t.nameZh} · {t.parts.map((p) => s.items[p.id].name).join(" + ")}</p>
@@ -147,7 +147,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
                 ))}
               </>
             ) : null}
-            <p className={`mt-3 ${TYPE.secondary} font-medium text-ink`}>{c.noProof}</p>
+            <p className={`mt-3 ${TYPE.secondary} font-medium text-ink!`}>{c.noProof}</p>
           </div>
         ) : null}
       </section>
@@ -171,7 +171,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
       {moments.map((m) => (
         <section key={m.id} className="mt-5">
           <div className={`flex flex-wrap items-baseline gap-x-3 ${LINE} pb-2`}>
-            <h2 className="flex items-baseline gap-3"><span className={TYPE.time}>{m.time}</span><span className={`whitespace-nowrap ${TYPE.secondary} text-ink`}>{m.label}</span></h2>
+            <h2 className="flex items-baseline gap-3"><span className={TYPE.time}>{m.time}</span><span className={`whitespace-nowrap ${TYPE.secondary} text-ink!`}>{m.label}</span></h2>
             <span className={`ml-auto ${TYPE.meta} lining-nums`}>{c.count(m.entries.length + m.typed.length)}</span>
           </div>
           <ul>
@@ -189,11 +189,11 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
                   amount={<>{e.amount} {x.unit} · {c.food[it.food]}<StatusMark status={it.verified ? "confirmed" : "unverified"} className="ml-2" /></>}
                   tag={allowed.length > 1 ? c.flex : null} reason={e.reason}>
                   {it.sure || m.id !== day.find((d) => d.entries.some((k) => k.id === e.id))?.id ? null : (
-                    <div className={`-mx-5 mt-2 flex flex-wrap items-center justify-between gap-x-4 bg-butter px-5 ${TYPE.secondary} text-ink`}>
+                    <div className={`-mx-5 mt-2 flex flex-wrap items-center justify-between gap-x-4 bg-butter px-5 ${TYPE.secondary} text-ink!`}>
                       <span className="py-2">{COPY.products.uncertain}</span>
                       <span className="flex gap-3">
-                        <Quiet underline className="justify-center font-medium text-ink" onPress={() => updateItem(e.id, { sure: true })}>{COPY.products.yes}</Quiet>
-                        <Quiet underline className="justify-center text-ink" onPress={() => updateItem(e.id, { included: false, verified: false })}>{COPY.products.no}</Quiet>
+                        <Quiet underline className="justify-center font-medium text-ink!" onPress={() => updateItem(e.id, { sure: true })}>{COPY.products.yes}</Quiet>
+                        <Quiet underline className="justify-center text-ink!" onPress={() => updateItem(e.id, { included: false, verified: false })}>{COPY.products.no}</Quiet>
                       </span>
                     </div>
                   )}
@@ -239,7 +239,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
         </section>
       ))}
 
-      <p className={`mt-4 ${TYPE.secondary} lining-nums`}><span className="font-medium text-ink">{c.summary(list.length + s.extras.length, moments.length)}</span>{list.length > 0 ? c.notDose : c.notDoseTyped}</p>
+      <p className={`mt-4 ${TYPE.secondary} lining-nums`}><span className="font-medium text-ink!">{c.summary(list.length + s.extras.length, moments.length)}</span>{list.length > 0 ? c.notDose : c.notDoseTyped}</p>
     </Frame>
   );
 }

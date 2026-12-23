@@ -8,6 +8,7 @@ import { dateKey } from "@/lib/intake";
 import { finishOnboarding, update, useStore } from "@/lib/store";
 import { isStep, type StepId } from "./content";
 import { Add } from "./Add";
+import { Photo } from "./Photo";
 import { Products } from "./Products";
 import { You } from "./You";
 import { Routine } from "./Routine";
@@ -28,8 +29,9 @@ function Flow() {
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
   switch (step) {
-    case "add": return <Add next={() => go("products")} nextManual={() => go("products")} />;
-    case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} />;
+    case "add": return <Add next={() => go("products")} failed={() => go("photo")} />;
+    case "photo": return <Photo back={() => back("add")} next={() => go("products")} />;
+    case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} failed={() => go("photo")} />;
     case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
     case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); router.push("/"); }} />;
   }
