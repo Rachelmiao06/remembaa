@@ -231,3 +231,11 @@
   - Not: The afternoon sheep peeking at the pink node; scroll snapping; animated product pictures or body text
   - Scope: Today
   - Source: conversation
+
+- 2026-12-23 · Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive
+  - Decision: The timeline stays a thin light grey line. A short, soft gradient travels along it with the reading position, shifting between butter, pink and blue, and does not stay behind. Only the group of the real current time has a highlighter stroke; scrolling past another group leaves none. The sheep rests on top of the date: it breathes, now and then moves an ear or blinks at irregular times, wakes briefly when a supplement is ticked, and stretches and settles when the day is complete. Its parts move one by one; the whole drawing is never scaled or bounced. A node gives one small soft response when it enters the reading area. Timeline elements never overlap the navigation.
+  - Why: "The current animations feel a little mechanical and decorative. I want something more organic, subtle and alive." "The animation should feel like a little discovery, not a performance."
+  - Not: A line that stays filled with the gradient; a highlight on every time that was scrolled past; glow, neon or strong saturation; repeating loops that distract; more A/B/C rounds
+  - Scope: Today
+  - Source: conversation
+  - Replaces: "Move the Today timeline with scrolling: gradient line, highlighter strokes, a sleeping sheep" for the filled line, the per-group highlighter strokes and the sheep at the end of the timeline
