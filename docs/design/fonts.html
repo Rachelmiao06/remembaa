@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记得咩？ · 字体搭配对比</title>
+<!--
+  Static specimen. Open at http://localhost:3211/docs/design/fonts.html (static server rooted at the project).
+  Three font SETS by role plus the system baseline. Tokens are copied as values from src/app/globals.css.
+  Fonts: public/fonts/<family>/ (subset WOFF2 + licence). Notes: docs/FONTS.md.
+-->
+<style>
+/* Rounded text faces: GB2312 level 1 + every character the app uses */
+@font-face { font-family: "RHR CN"; src: url("../../public/fonts/resource-han-rounded/ResourceHanRoundedCN-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "RHR CN"; src: url("../../public/fonts/resource-han-rounded/ResourceHanRoundedCN-Medium.subset.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Jide Yuan"; src: url("../../public/fonts/chillround/JideYuan-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "LXGW Marker Gothic"; src: url("../../public/fonts/lxgw-marker-gothic/LXGWMarkerGothic-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "LXGW WenKai GB Screen"; src: url("../../public/fonts/lxgw-wenkai-gb/LXGWWenKaiGBScreen.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "LXGW WenKai GB"; src: url("../../public/fonts/lxgw-wenkai-gb/LXGWWenKaiGB-Medium.subset.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+/* Handwriting: only the characters the app's own text uses */
+@font-face { font-family: "Jide Shouxie"; src: url("../../public/fonts/yozai/JideShouxie-Regular.voice.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Jide Shouxie"; src: url("../../public/fonts/yozai/JideShouxie-Medium.voice.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Xiaolai"; src: url("../../public/fonts/xiaolai/Xiaolai-Regular.voice.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* Numerals: Latin and digits only */
+@font-face { font-family: "Fraunces"; src: url("../../public/fonts/fraunces/Fraunces-VF.latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../public/fonts/bricolage-grotesque/BricolageGrotesque-VF.latin.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("../../public/fonts/instrument-serif/InstrumentSerif-Regular.latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --paper: #f6f4ef; --surface: #ffffff; --ink: #141414; --ink-soft: #55534e; --line-soft: #d8d5cd;
+  --butter: #f6dc6a; --sage: #a9bf9b; --blue: #7c9ceb; --pink: #f7a8ce;
+  --serif: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --system: -apple-system, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", sans-serif;
+}
+/* The five roles. Each set fills them; the brand serif never changes. */
+.set { --font-brand: var(--serif); --numeral-settings: normal; --numeral-weight: 500; --name-weight: 500; --name-size: 18px; --voice-weight: 400; --voice-scale: 1; --numeral-scale: 1; }
+.set-system { --font-numeral: var(--system); --font-name: var(--system); --font-body: var(--system); --font-voice: var(--system); --voice-weight: 600; }
+.set-a { --font-numeral: "Fraunces", var(--serif); --numeral-settings: "opsz" 72, "SOFT" 100, "WONK" 0; --numeral-weight: 500;
+  --font-name: "RHR CN", var(--system); --font-body: "RHR CN", var(--system); --font-voice: "Jide Shouxie", "RHR CN", var(--system); --voice-weight: 500; --voice-scale: 1.06; }
+.set-b { --font-numeral: "Bricolage Grotesque", var(--system); --numeral-settings: "opsz" 48, "wdth" 88; --numeral-weight: 600;
+  --font-name: "LXGW Marker Gothic", var(--system); --name-weight: 400; --name-size: 20px; --font-body: "Jide Yuan", var(--system); --font-voice: "Xiaolai", "Jide Yuan", var(--system); --voice-scale: 1.12; }
+.set-c { --font-numeral: "Instrument Serif", var(--serif); --numeral-weight: 400; --numeral-scale: 1.14;
+  --font-name: "LXGW WenKai GB", var(--system); --name-size: 19px; --font-body: "LXGW WenKai GB Screen", var(--system); --font-voice: "Xiaolai", "LXGW WenKai GB Screen", var(--system); --voice-scale: 1.12; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--system); -webkit-font-smoothing: antialiased; }
+.page { padding: 32px 28px 64px; min-width: 1720px; }
+.page > h1 { font: 700 30px/1.2 var(--serif); margin: 0 0 6px; }
+.page > p { margin: 0 0 4px; max-width: 62em; color: var(--ink-soft); font-size: 15px; }
+.cols { display: grid; grid-template-columns: repeat(4, 390px); gap: 34px; margin-top: 28px; align-items: start; }
+.col > h2 { font: 700 22px/1.2 var(--serif); margin: 0; }
+.col > .honest { font-size: 14px; line-height: 1.45; color: var(--ink-soft); margin: 6px 0 14px; min-height: 61px; }
+.block-title { font: 500 14px/1.4 var(--system); letter-spacing: .12em; color: var(--ink-soft); margin: 22px 0 8px; }
+
+/* Phone */
+.phone { width: 390px; background: var(--surface); border: 1.5px solid var(--ink); font-family: var(--font-body); }
+.num { font-family: var(--font-numeral); font-variation-settings: var(--numeral-settings); font-weight: var(--numeral-weight); font-variant-numeric: lining-nums tabular-nums; }
+.top { display: flex; align-items: center; min-height: 44px; padding: 8px 20px 0; gap: 8px; }
+.wordmark { font: 700 21px/1 var(--font-brand); }
+.top .date { margin-left: auto; font-size: 15px; color: var(--ink-soft); }
+.tag { font: 500 14px/1 var(--font-body); letter-spacing: .08em; border: 1px solid var(--ink); padding: 3px 6px; }
+.head { display: flex; align-items: flex-end; gap: 14px; margin: 4px 20px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); min-height: 108px; position: relative; }
+.bigdate { position: relative; line-height: .8; padding-top: 47px; }
+.bigdate .num { font-size: calc(54px * var(--numeral-scale)); line-height: .8; letter-spacing: -.01em; display: block; }
+.sheep { position: absolute; left: 4px; top: 0; width: 52px; height: 42px; }
+.bubble { position: absolute; left: 58px; top: 2px; white-space: nowrap; font: var(--voice-weight) calc(17px * var(--voice-scale))/1 var(--font-voice); }
+.hello { min-width: 0; padding-bottom: 1px; }
+.hello h3 { margin: 0; font: var(--voice-weight) calc(27px * var(--voice-scale))/1.2 var(--font-voice); }
+.hello p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+.line { position: relative; padding-top: 8px; }
+.line::before { content: ""; position: absolute; left: 28px; top: 30px; bottom: 26px; border-left: 1px solid var(--line-soft); }
+.group-h { display: grid; grid-template-columns: 40px 1fr; align-items: center; min-height: 44px; padding: 0 20px 0 8px; position: relative; }
+.node { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--surface); justify-self: center; position: relative; }
+.node.due { background: var(--butter); }
+.group-h .t { display: flex; align-items: baseline; gap: 12px; }
+.time { font-size: calc(23px * var(--numeral-scale)); line-height: 1; }
+.soft { color: var(--ink-soft); }
+.count { margin-left: auto; font-size: 15px; color: var(--ink-soft); }
+.rows { padding: 0 12px 0 48px; }
+.row { display: grid; grid-template-columns: 48px 1fr 44px; align-items: center; column-gap: 12px; padding: 12px 0; }
+.row + .row { border-top: 1px solid var(--line-soft); }
+.row img { width: 48px; height: 64px; object-fit: contain; }
+.name { margin: 0; font: var(--name-weight) var(--name-size)/1.3 var(--font-name); }
+.sec { margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; }
+.sec b { font-weight: 500; color: var(--ink); display: inline-flex; align-items: center; }
+.amount { margin: 2px 0 0; font-size: 17px; line-height: 1.5; }
+.meta { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); display: flex; align-items: center; }
+.box { width: 28px; height: 28px; border: 1.6px solid var(--ink); justify-self: end; margin-right: 8px; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.compact { display: grid; grid-template-columns: 40px 1fr; align-items: center; min-height: 52px; padding: 0 12px 0 8px; position: relative; }
+.compact .t { display: flex; align-items: center; gap: 12px; }
+.compact .time { font-size: calc(19px * var(--numeral-scale)); }
+.compact .lab { font-size: 15px; color: var(--ink-soft); }
+.compact .what { margin-left: auto; font-size: 17px; }
+.tip { margin: 10px 20px 0; padding: 14px 0 18px; border-top: 1px solid var(--line-soft); }
+.tip .k { font-size: 14px; color: var(--ink-soft); margin: 0 0 4px; }
+.tip p.b { margin: 0; font-size: 17px; line-height: 1.5; border-left: 5px solid var(--pink); padding-left: 12px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid var(--ink); text-align: center; }
+.tabs span { padding: 13px 0 15px; font: var(--name-weight) 21px/1 var(--font-name); position: relative; }
+.tabs span.on::before { content: ""; position: absolute; left: 34%; right: 34%; top: -1.5px; border-top: 5px solid var(--ink); }
+.tabs span:not(.on) { color: var(--ink-soft); }
+
+/* Scale and tables */
+.scale { background: var(--surface); border: 1px solid var(--line-soft); padding: 12px 14px; }
+.scale div { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 3px 0; white-space: nowrap; overflow: hidden; }
+.scale small { font: 400 12px/1 var(--system); color: var(--ink-soft); }
+.scale .n { font-family: var(--font-name); font-weight: var(--name-weight); }
+.scale .b { font-family: var(--font-body); }
+.scale .v { font-family: var(--font-voice); font-weight: var(--voice-weight); }
+.scale .f { font-family: var(--font-body); font-weight: 700; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 13px; line-height: 1.35; }
+th, td { text-align: left; padding: 6px 8px; border: 1px solid var(--line-soft); vertical-align: top; }
+th { font-weight: 500; color: var(--ink-soft); }
+td:first-child { white-space: nowrap; }
+.total { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>字体搭配对比：三套 + 系统字体</h1>
+  <p>同一屏「今天」，只换字体。五个角色：品牌字、数字（日期和时间）、补剂名、正文和用量、小羊说的话。品牌字每一套都是原来的宋体；手写体只出现在小羊的话和问候里。</p>
+  <p>屏幕宽 390px（iPhone 14）。所有字体都是 SIL OFL 1.1，可以免费嵌进网页，文件在 public/fonts。说明见 docs/FONTS.md。</p>
+  <div class="cols" id="cols"></div>
+</div>
+
+<template id="phone">
+  <div class="phone">
+    <div class="top">
+      <span class="wordmark">记得咩？</span><span class="tag">示例</span>
+      <span class="date">12月23日 周三</span>
+    </div>
+    <div class="head">
+      <div class="bigdate">
+        <svg class="sheep" viewBox="0 0 52 42" fill="#fff" stroke="#141414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 33v7M23 34v6M33 34v6M39 33v7" fill="none"/>
+          <path d="M14 30c-5-1-6-8-1-10-2-6 5-9 9-6 2-5 10-5 12 0 5-2 10 2 8 7 5 2 4 9-1 10-2 4-8 4-10 1-3 3-9 3-11 0-3 2-6 1-6-2z"/>
+          <path d="M5 16c0-4 3-6 6-6s6 2 6 6-2 8-6 8-6-4-6-8z"/>
+          <path d="M5 14l-3-3M17 14l3-3" fill="none"/>
+          <circle cx="9" cy="17" r=".9" fill="#141414" stroke="none"/><circle cx="13.5" cy="17" r=".9" fill="#141414" stroke="none"/>
+        </svg>
+        <span class="bubble">早！</span>
+        <span class="num">23</span>
+      </div>
+      <div class="hello"><h3>妈，早上好</h3><p>今天 5 样 · 3 个时段</p></div>
+    </div>
+    <div class="line">
+      <div class="group-h"><span class="node due"></span><div class="t"><span class="time num">08:30</span><span class="soft">早餐后</span><span class="count">0/3</span></div></div>
+      <div class="rows">
+        <div class="row"><img src="../../public/assets/products/multivitamin.webp" alt=""><div><h4 class="name">复合维生素</h4><p class="sec"><span>用量待核对</span><b>核对<svg class="i" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></b></p></div><span class="box"></span></div>
+        <div class="row"><img src="../../public/assets/products/omega.webp" alt=""><div><h4 class="name">鱼油 Omega-3</h4><p class="amount">每次 1 粒 · 随餐</p><p class="meta">有 1 件事要问药师<svg class="i" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></p></div><span class="box"></span></div>
+        <div class="row"><img src="../../public/assets/products/biosil.webp" alt=""><div><h4 class="name">BioSil 胶原</h4><p class="sec"><span>用量待核对</span><b>核对<svg class="i" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></b></p></div><span class="box"></span></div>
+      </div>
+      <div class="compact"><span class="node"></span><div class="t"><span class="time num">15:30</span><span class="lab">下午</span><span class="what">镁</span><svg class="i soft" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+      <div class="compact"><span class="node"></span><div class="t"><span class="time num">19:00</span><span class="lab">晚饭后</span><span class="what">茶氨酸</span><svg class="i soft" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></div></div>
+    </div>
+    <div class="tip">
+      <p class="k">顺手知道</p>
+      <p class="b">“1000 毫克”说的是整粒油的重量。瓶上要找 EPA 和 DHA 那两行，再看那是几粒的量。</p>
+    </div>
+    <div class="tabs"><span class="on">今天</span><span>手记</span></div>
+  </div>
+  <p class="block-title">字号 28 · 20 · 17 · 15 · 14</p>
+  <div class="scale">
+    <div><small>28</small><span class="n" style="font-size:28px">镁鳕螯氨酸胶囊维钙锌咩</span></div>
+    <div><small>20</small><span class="n" style="font-size:20px">镁 鳕 螯 氨 酸 胶 囊 维 钙 锌 咩</span></div>
+    <div><small>17</small><span class="b" style="font-size:17px">镁 鳕 螯 氨 酸 胶 囊 维 钙 锌 咩 08:30</span></div>
+    <div><small>15</small><span class="b" style="font-size:15px">镁鳕螯氨酸胶囊维钙锌咩 BioSil Omega-3</span></div>
+    <div><small>14</small><span class="b" style="font-size:14px">镁鳕螯氨酸胶囊维钙锌咩 1000 毫克 EPA DHA</span></div>
+    <div><small>加粗</small><span class="f" style="font-size:17px">正文加粗：螯合镁 氨基酸 08:30</span></div>
+    <div><small>小羊</small><span class="v" style="font-size:calc(20px * var(--voice-scale))">记好了，咩。明天见！</span></div>
+  </div>
+  <p class="block-title">角色表</p>
+</template>
+
+<script>
+const SETS = [
+  { cls: "set-system", title: "现在 · 系统字体", honest: "对照组。苹方最清楚，也最像手机自带的界面，正是你说不喜欢的那种感觉。不用下载任何文件。",
+    rows: [["品牌", "系统宋体 Songti SC", "700", "21", "0"], ["数字", "系统 SF", "500", "54 / 23", "0"], ["补剂名", "苹方 PingFang SC", "500", "18", "0"], ["正文 用量", "苹方 PingFang SC", "400", "17 / 15 / 14", "0"], ["小羊的话", "苹方（没有手写体）", "600", "27 / 17", "0"]], total: "下载 0 KB" },
+  { cls: "set-a", title: "A · 圆润清楚", honest: "资源圆体笔画粗细均匀、字面大，14px 的「镁 螯 囊」还是清楚，有真正的中等字重。悠哉手写体只管小羊和问候，像圆珠笔写的便条。最稳的一套。",
+    rows: [["品牌", "系统宋体（不变）", "700", "21", "0"], ["数字", "Fraunces 可变字体，软角", "500", "54 / 23", "85"], ["补剂名", "资源圆体 CN Medium", "500", "18", "635"], ["正文 用量", "资源圆体 CN Regular", "400", "17 / 15 / 14", "632"], ["小羊的话", "悠哉字体 Yozai Medium", "500", "29 / 18", "223"]], total: "合计约 1.58 MB · 全部 OFL 1.1" },
+  { cls: "set-b", title: "B · 马克笔和圆体", honest: "最活泼。补剂名用霞鹜漫黑，像马克笔写的标签，但笔画偏细，「Omega」的 O 容易看成 0；正文用寒蝉全圆体，圆得最彻底。两个都只有一个字重，加粗是浏览器硬描的。",
+    rows: [["品牌", "系统宋体（不变）", "700", "21", "0"], ["数字", "Bricolage Grotesque 可变字体", "600", "54 / 23", "112"], ["补剂名", "霞鹜漫黑 LXGW Marker Gothic", "400（仅一个字重）", "20", "316"], ["正文 用量", "寒蝉全圆体 ChillRoundM（子集改名 Jide Yuan）", "400（仅一个字重）", "17 / 15 / 14", "722"], ["小羊的话", "小赖字体 Xiaolai", "400", "30 / 19", "162"]], total: "合计约 1.31 MB · 全部 OFL 1.1" },
+  { cls: "set-c", title: "C · 文楷手写感", honest: "最有手写味：整屏都是楷体，像认真抄写的笔记。但楷体笔画细、字面小，15px 和 14px 的灰色小字对六十岁的眼睛偏吃力；时间数字又细又窄；文件也最大。",
+    rows: [["品牌", "系统宋体（不变）", "700", "21", "0"], ["数字", "Instrument Serif", "400（仅一个字重）", "62 / 26", "11"], ["补剂名", "霞鹜文楷 GB Medium", "500", "19", "907"], ["正文 用量", "霞鹜文楷 GB 屏幕阅读版", "400", "17 / 15 / 14", "1040"], ["小羊的话", "小赖字体 Xiaolai", "400", "30 / 19", "162"]], total: "合计约 2.12 MB · 全部 OFL 1.1" },
+];
+const tpl = document.getElementById("phone"), cols = document.getElementById("cols");
+for (const s of SETS) {
+  const col = document.createElement("section");
+  col.className = "col set " + s.cls;
+  col.innerHTML = `<h2>${s.title}</h2><p class="honest">${s.honest}</p>`;
+  col.append(tpl.content.cloneNode(true));
+  const t = document.createElement("table");
+  t.innerHTML = "<tr><th>角色</th><th>字体</th><th>字重</th><th>字号 px</th><th>子集 KB</th></tr>" + s.rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+  col.append(t);
+  const p = document.createElement("p"); p.className = "total"; p.textContent = s.total; col.append(p);
+  cols.append(col);
+}
+</script>
+</body>
+</html>
