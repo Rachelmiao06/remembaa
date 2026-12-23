@@ -48,6 +48,8 @@ struct Plan: Codable, Equatable {
     var quietAfter: String
     var groups: [PlanGroup]
     var notices: [PlanNotice]
+    /// Something is planned after the last of these days too. A course that ends inside them has nothing to be opened for.
+    var more: Bool? = nil
 
     static let none = Plan(on: false, lock: .nothing, quietAfter: "21:30", groups: [], notices: [])
 }
@@ -72,6 +74,20 @@ struct PhoneState: Codable, Equatable {
 }
 
 enum Clock {
+    /// The days in the records are Gregorian, whatever calendar the phone shows (Buddhist, Japanese and others count years differently).
+    static var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .current
+        return c
+    }
+
+    /// When a notification fires. No time zone in it: 08:30 stays 08:30 on the wall wherever the phone is.
+    /// iOS reads these numbers in the phone's own calendar unless told otherwise, so only a phone with another one is told.
+    static func trigger(_ day: String, _ time: String, phone: Calendar = .current) -> DateComponents {
+        let d = parts(day, "-"), t = parts(time, ":")
+        return DateComponents(calendar: phone.identifier == .gregorian ? nil : calendar, year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1])
+    }
+
     static func parts(_ s: String, _ separator: Character) -> [Int] { s.split(separator: separator).compactMap { Int($0) } }
 
     static func day(_ date: Date, _ cal: Calendar) -> String {

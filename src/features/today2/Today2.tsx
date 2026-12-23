@@ -8,7 +8,7 @@ import { NotToday, PlanNotes } from "@/features/planning/PlanNotes";
 import { Shell2 } from "./calm";
 import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
-import { linkedPeriod, momentIn } from "./link";
+import { asksYesterday, linkedPeriod, momentIn } from "./link";
 import { Timeline2, TOP_GROUP } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
 import { SavedNotice2 } from "./SavedNotice2";
@@ -64,6 +64,12 @@ export function Today2() {
     if (!today) return;
     const id = window.setTimeout(() => {
       const moment = momentIn(window.location.search);
+      if (asksYesterday(window.location.search, today)) {
+        /* Used once: the address is then plain again, so a reload or the next midnight does not lead back here. */
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+        setOffset(-1);
+        return;
+      }
       setLink((old) => (old?.moment === moment ? old : moment ? { moment, date: today } : null));
     }, 0);
     return () => window.clearTimeout(id);
