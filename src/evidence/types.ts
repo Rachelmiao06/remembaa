@@ -2,7 +2,7 @@
  * The evidence layer: what a record is, and which kinds must never be mixed.
  * Passing tests prove traceability (every value names a source that exists). They do not prove
  * that the science is right. Only a qualified person's review can speak to that.
- * Not imported by any screen yet. How to use it: docs/EVIDENCE.md.
+ * Reaches the screens through schedule.ts and combo.ts. How to use it: docs/EVIDENCE.md.
  */
 
 export type ReadStatus = "full" | "part" | "abstract" | "search-only" | "inaccessible";

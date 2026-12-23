@@ -86,7 +86,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
               glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
-              questions: guide ? kindQuestions([item], a).questions.length : 0, kindRead: guide !== null && guide.questions.length > 0,
+              questions: kindQuestions([{ ...item, id: slot.id }], a).questions.length, kindRead: guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }

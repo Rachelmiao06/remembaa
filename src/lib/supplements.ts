@@ -46,6 +46,12 @@ export type Ingredient = {
   nameZh: string;
   unit: AmountUnit;
   perServing: Fact<number>;
+  /** Form id from data/evidence/ingredients.json, when the label names one. Missing: not known. */
+  form?: string;
+  /** For minerals: whether the amount is the element's own weight or the whole compound's. Missing: nobody checked. */
+  basis?: "elemental" | "compound";
+  /** Set when the label may count in another unit than `unit`. Such a number is shown, never compared. */
+  labelUnit?: "mcg DFE";
 };
 
 export type LabelWarning = { text: string; status: FactStatus; source: Provenance };
@@ -57,7 +63,7 @@ export type PharmacistQuestion = Flag & {
   condition: string;
   /** Status of the product fact the question rests on (for example "contains vitamin K"). */
   status: FactStatus;
-  /** True only when the page behind `url` was opened and read in full. False: the caution is conventional, its source is unread. */
+  /** True only when the page behind `url` was opened and the passage the question rests on was read. False: the caution is conventional, its source is unread. */
   sourceRead: boolean;
 };
 
@@ -144,17 +150,17 @@ export const HISTORY_LABEL: Record<HistoryEventType, string> = {
   paused: "先停一停",
 };
 
-// Published references. ODS = NIH Office of Dietary Supplements.
+// Published references. The NIH ODS fact sheets refused every request, so no question rests on them.
 export const REF = {
-  magnesium: "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
-  omega3: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
-  vitaminK: "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+  cipro: "https://medlineplus.gov/druginfo/meds/a688016.html",
+  omegaLabel: "https://api.ods.od.nih.gov/dsld/v9/label/321716",
+  vitaminK: "https://medlineplus.gov/ency/article/002407.htm",
   theanine: "https://medlineplus.gov/druginfo/natural/1053.html",
   magnesiumDiet: "https://medlineplus.gov/ency/article/002423.htm",
 } as const;
 
-/** Pages behind pharmacist questions that were opened and read in full (2026-12-22). ods.od.nih.gov refused every request. */
-export const READ_QUESTION_URLS: string[] = [REF.theanine, REF.magnesiumDiet];
+/** Pages behind pharmacist questions that were opened, and the passage each question rests on read (2026-12-22 and 23). */
+export const READ_QUESTION_URLS: string[] = [REF.theanine, REF.magnesiumDiet, REF.vitaminK, REF.cipro, REF.omegaLabel];
 
 const FRONT: Provenance = { kind: "front-label", note: "docs/reference/mom-supplements.webp" };
 const LISTING: Provenance = { kind: "store-listing" };
@@ -204,21 +210,21 @@ export const SUPPLEMENTS: Supplement[] = [
     image: "/assets/supplements/multivitamin.jpg",
     unit: "片",
     prefer: "morning",
-    preferReason: "什么时候吃都可以。放在早上，是为了和别的一起吃，少记一次。",
-    basis: "瓶身正面写：一天一片（One Daily）；商品页面写什么时候吃都可以",
+    preferReason: "什么时候吃都可以。放在早上，是为了和其他补剂一起，少记一次。",
+    basis: "瓶身正面写有用量；商品页面写什么时候吃都可以",
     facts: {
       amount: read(1, FRONT),
       perDay: read(1, FRONT),
       food: read("any", LISTING),
       servingUnits: read(1, FRONT),
       count: read(96, FRONT),
-      claim: read("瓶身写的是：一天一片的女性复合维生素，支持免疫、能量和健康老去。", FRONT),
+      claim: read("瓶身写的是：女性复合维生素，支持免疫、能量和健康老去。", FRONT),
     },
-    overlap: "它可能也含少量镁（具体多少要看背面）。和甘氨酸镁加起来的数，值得带着两个瓶子问药师。",
+    overlap: "它可能也含少量镁（具体多少要看背面）。与甘氨酸镁合计的数字，可以带着两个瓶子问药师。",
     ingredients: [
       { key: "magnesium", nameZh: "镁", unit: "mg", perServing: unknown() },
       { key: "vitamin-k", nameZh: "维生素 K", unit: "mcg", perServing: unknown() },
-      { key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", perServing: unknown() },
+      { key: "folate", nameZh: "叶酸（甲基叶酸）", unit: "mcg", form: "methylfolate", labelUnit: "mcg DFE", perServing: unknown() },
       { key: "vitamin-b12", nameZh: "维生素 B12", unit: "mcg", perServing: unknown() },
     ],
     questions: [
@@ -227,10 +233,10 @@ export const SUPPLEMENTS: Supplement[] = [
         ask: "thinner",
         condition: "在吃抗凝药（比如华法林）",
         text: "可能含维生素 K，含量待核对。在吃抗凝药（比如华法林）的话，先问医生或药师。",
-        source: "NIH 维生素 K 说明",
+        source: "MedlinePlus 医学百科：维生素 K",
         url: REF.vitaminK,
         status: "unverified",
-        sourceRead: false,
+        sourceRead: true,
       },
     ],
   }),
@@ -241,7 +247,7 @@ export const SUPPLEMENTS: Supplement[] = [
     image: "/assets/supplements/omega.jpg",
     unit: "粒",
     prefer: "morning",
-    preferReason: "要随餐吃。放在早饭还是晚饭都可以，早饭是为了和别的一起。",
+    preferReason: "商品页面写随餐吃。早饭或晚饭都可以，早饭是为了和其他补剂一起。",
     basis: "瓶身正面写：每 2 粒含 1280 毫克 Omega-3；商品页面写随餐",
     facts: {
       amount: read(2, FRONT),
@@ -261,11 +267,11 @@ export const SUPPLEMENTS: Supplement[] = [
         id: "omega-thinner",
         ask: "thinner",
         condition: "在吃抗凝药（比如华法林）",
-        text: "在吃抗凝药（比如华法林）的话，先问医生或药师。",
-        source: "NIH Omega-3 说明",
-        url: REF.omega3,
+        text: "同名产品的公开标签提醒，服用血液稀释药前先咨询医生。在吃抗凝药（比如华法林）的话，先问医生或药师。",
+        source: "美国 NIH 标签库 321716 号，同名产品的公开标签",
+        url: REF.omegaLabel,
         status: "unverified",
-        sourceRead: false,
+        sourceRead: true,
       },
     ],
   }),
@@ -276,8 +282,8 @@ export const SUPPLEMENTS: Supplement[] = [
     image: "/assets/supplements/biosil.jpg",
     unit: "粒",
     prefer: "morning",
-    preferReason: "一天两次，所以早晚各一次。",
-    basis: "商品页面写：每天 2 次，每次 1 粒，随不随餐都可以",
+    preferReason: "商品页面写分两次吃，所以早晚各一次。",
+    basis: "商品页面写分两次吃，随不随餐都可以",
     facts: {
       amount: read(1, LISTING),
       perDay: read(2, LISTING),
@@ -298,7 +304,7 @@ export const SUPPLEMENTS: Supplement[] = [
     image: "/assets/supplements/magnesium.jpg",
     unit: "粒",
     prefer: "evening",
-    preferReason: "要随餐吃。放在晚饭是图方便，可以换到早饭。",
+    preferReason: "商品页面写随餐吃。放在晚饭只是为了方便，可以换到早饭。",
     basis: "瓶身正面写：每 3 粒含 250 毫克镁；商品页面写随餐",
     facts: {
       amount: read(3, FRONT),
@@ -308,25 +314,25 @@ export const SUPPLEMENTS: Supplement[] = [
       count: read(90, FRONT),
       claim: read("瓶身写的是：支持肌肉功能和放松、心血管健康。", FRONT),
     },
-    overlap: "复合维生素里可能也含少量镁，背面还没读。两样加起来的数，值得带着两个瓶子问药师。",
-    ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", perServing: read(250, FRONT) }],
+    overlap: "复合维生素里可能也含少量镁，背面标签尚未读到。两瓶合计的数字，可以带着瓶子问药师。",
+    ingredients: [{ key: "magnesium", nameZh: "镁", unit: "mg", form: "glycinate", perServing: read(250, FRONT) }],
     questions: [
       {
         id: "magnesium-meds",
         ask: "meds",
         condition: "在吃别的药（比如某些抗生素、治骨质疏松的药）",
         text: "在吃抗生素或治骨质疏松的药的话，问药师要不要和镁错开时间。",
-        source: "NIH 镁说明",
-        url: REF.magnesium,
+        source: "MedlinePlus 环丙沙星（另见阿仑膦酸）",
+        url: REF.cipro,
         status: "unverified",
-        sourceRead: false,
+        sourceRead: true,
       },
       {
         id: "magnesium-otc",
         ask: "meds",
         otc: true,
         condition: "在用含镁的胃药或泻药",
-        text: "MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。在用含镁的胃药或泻药的话，带着瓶子问药师。",
+        text: "镁过量多见于补剂或含镁的泻药服用过多。在用含镁的胃药或泻药的话，带着瓶子问药师。",
         source: "MedlinePlus 医学百科：饮食中的镁",
         url: REF.magnesiumDiet,
         status: "unverified",
@@ -342,7 +348,7 @@ export const SUPPLEMENTS: Supplement[] = [
     unit: "粒",
     prefer: "afternoon",
     preferReason: "商品页面写空腹吃，所以放在两餐之间。",
-    basis: "瓶身正面写：每粒 200 毫克；商品页面写：每天 1 粒，空腹，用水送服",
+    basis: "瓶身正面写：每粒 200 毫克；商品页面写空腹，用水送服",
     facts: {
       amount: read(1, LISTING),
       perDay: read(1, LISTING),
@@ -388,6 +394,15 @@ export function byId(id: string): Supplement {
   const found = SUPPLEMENTS.find((s) => s.id === id);
   if (!found) throw new Error(`Unknown supplement ${id}`);
   return found;
+}
+
+/**
+ * What a number on this product's label means: its form, basis and unit. A routine keeps the facts of the day it was
+ * made, and those older copies lack these fields, so the product's own entry fills them in. It never changes an amount.
+ */
+export function meaningOf(productId: string, i: Ingredient): Pick<Ingredient, "form" | "basis" | "labelUnit"> {
+  const own = SUPPLEMENTS.find((s) => s.id === productId)?.ingredients.find((x) => x.key === i.key);
+  return { form: i.form ?? own?.form, basis: i.basis ?? own?.basis, labelUnit: i.labelUnit ?? own?.labelUnit };
 }
 
 /** The weakest status among facts: one sample or unverified fact keeps the whole card unconfirmed. */

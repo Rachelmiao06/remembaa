@@ -192,7 +192,7 @@ export const COPY = {
     unsureFirst: "先认准是不是这一瓶，再核对用量。",
     start: "开始使用",
     when: "放在什么时候",
-    fixed: "时间是照商品页面写的吃法排的，还没对过瓶身，这里先不调。",
+    fixed: "时间按瓶身的服用方式安排。",
     amount: "实际每次吃多少",
     less: "少一点",
     more: "多一点",

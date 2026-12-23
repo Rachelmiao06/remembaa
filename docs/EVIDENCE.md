@@ -1,6 +1,6 @@
 # The evidence layer
 
-Steps 1 to 4 of `docs/research/07-evidence-architecture.md`, as corrected by `docs/research/09-independent-review.md`. No screen imports it yet.
+Steps 1 to 4 of `docs/research/07-evidence-architecture.md`, as corrected by `docs/research/09-independent-review.md`. Since 2026-12-23 the screens use it: the published values in `schedule.ts` and the comparison in 我的补剂搭配 come from here.
 
 **Passing tests prove traceability: every value names a source that exists, and the wording keeps to the rules. They do not prove that the science is correct.** Only a qualified person's review can speak to that.
 
@@ -15,6 +15,9 @@ Steps 1 to 4 of `docs/research/07-evidence-architecture.md`, as corrected by `do
 | `src/evidence/validate.ts` | Traceability checks, `displayOf`, `releaseReady`, `dueForCheck` |
 | `src/evidence/compare.ts`, `templates.ts` | The comparison, and one Chinese sentence for each kind of result |
 | `src/evidence/scan.ts` | Finds reassuring wording |
+| `src/evidence/values.ts` | The published values in the shape `schedule.ts` uses. No number is typed a second time |
+| `src/evidence/routine.ts` | A person's list as input for `compare`. `NOT_ASKED`: age and conditions are not asked, so they stay open |
+| `src/evidence/interactions.ts` | 6 pairs with a source. `interactionOf` answers `not-checked` for every other pair |
 
 ## Rules
 
@@ -38,28 +41,33 @@ Steps 1 to 4 of `docs/research/07-evidence-architecture.md`, as corrected by `do
 
 Doc 07 keeps a mineral out of the comparison when the label's basis is unknown. Doc 09 says that hiding a warning is also an error. So the amount is compared, marked `basis`, and can only end as "above" or "open". A weight known to be the salt's is left out.
 
-## Where the current code differs
+## How the reader sees it
 
-| Today | New layer |
+- **Sentences do not name their source** (owner, 2026-12-23). `s` numbers and `sources` stay in the data and fill the closed 参考资料 at the end. The sentence itself says how sure it is, and says 厂家称 for a maker's claim. Tests in `explain.test.ts` and `kind-guide.test.ts`.
+- **No explanation says how much to take** (owner, 2026-12-23). What a serving contains and what a trial used may stay.
+- **Kind guides** (`src/lib/kind-guide.ts`) are about a kind in general, for a bottle nobody looked up. Their sources are listed in that file, not yet in `sources.json`.
+
+## What was corrected on 2026-12-23
+
+| Before | Now |
 |---|---|
-| `schedule.ts:329` holds the EFSA iron 40 mg inside `UPPER_LIMITS`; reaching it returns `above-limit` | A safe level, not a UL: `over-reference` |
-| `schedule.ts:325` has one calcium number, US 2000 mg for 51 and over | Adds US 2500 mg (19 to 50) and EFSA 2500 mg, chosen by age |
-| `schedule.ts:320-323` does not ask if the magnesium weight is elemental | Marked `basis` until known |
-| `schedule.ts:335-338` has one folate unit, so a DFE figure can be entered as mcg | `mcg DFE` is its own unit and is not converted |
-| `schedule.ts:294-295` dates every EFSA value 2025 except B6, the year of the overview | The year of each opinion: magnesium 2001, zinc 2002 |
-| `schedule.ts:319-340` has no row for vitamin A, E, niacin, selenium or iodine | Rows for all five |
-| `schedule.ts:370-371` asks above 2 g EPA plus DHA "from abstracts only" | No row: it is not an authority's value. The main analysis has since been opened |
-| `literacy.ts:250`, `safety.ts:121` say the heart-rhythm trials were read as abstracts only | `gencer-2021` is read in part. Update the wording, keep the caution |
-| `literacy.ts:285-286` and `:478` show silicon findings from two abstracts | Would not be shown |
-| `explain.ts:126-128`, `:165`, `:175`, `:270`, `:275-276` rest on Cochrane abstracts alone; `:274` on one abstract | Would not be shown, or turned into a question when it is a caution |
+| EFSA iron 40 mg stood among the upper limits | A reference level: `over-reference`, never 上限 |
+| One calcium number, US 2000 mg | US 2500 mg (19 to 50), US 2000 mg (51 and over) and EFSA 2500 mg, each with its age |
+| Nobody asked whose weight a magnesium amount is | `basis` stays open until known, and is said |
+| A DFE folate figure could be entered as mcg | `mcg DFE` is its own unit: shown, not compared |
+| Every EFSA value was dated 2025 | The year of each opinion |
+| Heart-rhythm trials described as abstracts only | Read in part. The caution stays |
+| Results from abstracts told as findings | 还没读到全文，先不下结论, or a question for a doctor when it is a possible harm |
+| Questions linked to NIH ODS pages nobody could open | They link to a page whose passage was read |
+| Magnesium side effects: "not listed" | Named: diarrhoea, nausea, cramps |
 
-## What steps 5 to 12 would change
+## Steps 5 to 12
 
-5. Labels: status for each fact, basis and form as printed.
-6. `interactions.json`, with `not-checked` as the default.
-7. Questions about age, pregnancy and conditions, so that `population` can close.
-8. `review.ts` and the overlap screens use `compare`. This is the first change people see.
-9. Claims and explanations replace the text in `literacy.ts` and `safety.ts`.
-10. Timing rules that say whether a label, a retailer or convenience set them.
-11. A frozen list of what was released, a script that checks sources, and stale states.
-12. Review by a qualified professional.
+5. Labels: status per fact is in use. Basis and form as printed: open.
+6. Interactions: done in `interactions.ts` as code. Moving them to a JSON file: open.
+7. Questions about age, pregnancy and conditions, so that `population` can close: open.
+8. 我的补剂搭配 uses `compare`: done. `review.ts` and the other overlap screens use the same values through `schedule.ts`, not `compare`.
+9. Claims and explanations: all five products are written to one depth in `explain.ts`. `literacy.ts` and `safety.ts` are reworded, not replaced.
+10. Timing rules say who set them: done (`Constraint.origin`).
+11. A frozen list of what was released, a script that checks sources, and stale states: open.
+12. Review by a qualified professional: open. The list is `docs/PHARMACIST-REVIEW.md`.

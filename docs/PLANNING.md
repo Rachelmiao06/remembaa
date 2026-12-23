@@ -31,8 +31,9 @@ Code: `src/lib/plan.ts`, `safety.ts`, `review.ts` (tests beside each). Pure func
 | The person's own plan and context | `provenance: "user-entered"`, `basis: "entered-by-you"` | 你写的 |
 | Demo data | `provenance: "sample"` | 示例, on every field that carries it |
 Read on 2026-12-22: NCCIH (supplements wisely, vitamins and minerals, omega-3), MedlinePlus (theanine, vitamins, multivitamin
-too much, iron, magnesium, omega-3 fats), National Academies upper-limit table. Not readable: NIH ODS (403), so the three
-ODS-based pharmacist questions and the answers resting on them stay unverified. No back label was read: for the multivitamin,
+too much, iron, magnesium, omega-3 fats), National Academies upper-limit table. Not readable: NIH ODS (403). The three
+questions that linked there now rest on pages that were read (MedlinePlus vitamin K and ciprofloxacin, one maker's label in DSLD).
+They stay `unverified`, because the fact about the bottle in hand is not confirmed. No back label was read: for the multivitamin,
 iron, vitamin A, vitamin K and folate are only ever "not known until the label is read".
 
 ## Limits (enforced by tests)
@@ -44,7 +45,7 @@ iron, vitamin A, vitamin K and folate are only ever "not known until the label i
   question (`above-limit` / `at-limit`); nothing unverified, partial or food-inclusive is ever reported as below.
 - Immediate precautions are never truncated. "Unsure" and unanswered follow-ups show the question; "no prescription
   medicines" keeps the questions about self-bought medicines.
-- The fish-oil sheet carries the atrial-fibrillation note with dose and population, `unverified` (abstracts only).
+- The fish-oil sheet carries the atrial-fibrillation note with dose and population (two pooled analyses, read in part on 2026-12-23).
 - Menstrual status never changes a schedule. Context only produces questions for a clinician, never a dose.
 - Context is private by default. `shareable()` returns nothing unless the person opened an entry, and then only its heading and date.
 

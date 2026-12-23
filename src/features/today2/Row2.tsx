@@ -33,7 +33,7 @@ function Todo({ children, name, onPress }: { children: ReactNode; name: string; 
 export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: Row2Actions }) {
   const rec = r.record;
   /* What to ask a pharmacist. For a typed one, and for one nobody researched, that is itself the thing to say. */
-  const ask = !r.known ? (!r.kindRead ? T.unknownAsk : r.questions > 0 ? T.askPharmacist(r.questions) : null) : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
+  const ask = !r.known ? (r.questions > 0 ? T.askPharmacist(r.questions) : r.kindRead ? null : T.unknownAsk) : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
   const open = () => actions.onExplain(r);
   const unrecorded = !r.known ? <><span className="break-words">{r.amountText}</span> <StatusMark status="unverified" className="ml-1" /></>
     : !r.sure ? <Todo name={r.name} onPress={() => actions.onVerify(r)}>{C.confirmBottle}</Todo>

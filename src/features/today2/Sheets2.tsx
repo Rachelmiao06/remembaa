@@ -9,7 +9,7 @@ import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { References } from "@/features/secondary/controls";
 import { answers, isKnown } from "@/lib/day";
 import { ExplainSheet } from "@/features/explain/ExplainSheet";
-import { KindGuide, guideOf } from "@/features/explain/KindGuide";
+import { KindGuide, MixedQuestions, guideOf } from "@/features/explain/KindGuide";
 import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
@@ -66,6 +66,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           </section>
           {guide ? null : (
             <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
+              <MixedQuestions s={state} id={row.id} />
               <h3 className={TYPE.name}>{T.pharmacistHead}</h3>
               <p className="mt-1">{T.unknownAsk}。</p>
               <p className={`mt-1 ${TYPE.secondary}`}>{T.unknownSheet}</p>

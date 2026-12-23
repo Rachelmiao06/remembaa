@@ -5,6 +5,7 @@ import { ProductSlot } from "@/components/ProductSlot";
 import { DaysAsk } from "@/features/planning/DaysAsk";
 import { subject } from "@/features/onboarding/content";
 import { answers, dayOf, included, isKnown, itemOf, routineItems } from "@/lib/day";
+import { kindQuestions } from "@/lib/kind-guide";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type Answers, type AppliedQuestion, type QuestionCheck } from "@/lib/schedule";
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
@@ -93,9 +94,11 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
   const items = list.map((x) => itemOf(s, x));
   const overlaps = ingredientTotals(items, list).filter(worthShowing);
   const check = applicableQuestions(list, a);
+  /* Typed ones: what is known about the ingredients in their names. The rest stays one thing to ask. */
+  const typedCheck = kindQuestions(s.extras.flatMap((name) => { const id = typedId(s, name); return id ? [{ ...s.items[id], id }] : []; }), a);
   const { related, others } = sortQuestions(check.questions);
   /* A typed item was checked against nothing, so each one counts as something to ask. */
-  const n = check.questions.length + s.extras.length;
+  const n = check.questions.length + typedCheck.questions.length + typedCheck.notResearched.length;
   const unplaced = s.extras.filter((name) => !extraMoment(s, name));
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const moments = MOMENTS.flatMap((id) => {
@@ -134,7 +137,8 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
             {s.extras.length > 0 ? (
               <>
                 <h3 className={`mt-3 ${TYPE.meta} font-medium text-ink!`}>{c.typedTitle}</h3>
-                <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedUnknown([...s.extras])}</p>
+                <Questions s={s} title={null} list={typedCheck.questions} />
+                {typedCheck.notResearched.length > 0 ? <p className={`${LINE} py-2 ${TYPE.body}`}>{c.typedUnknown(typedCheck.notResearched.map((id) => s.items[id].name))}</p> : null}
               </>
             ) : null}
             {overlaps.length > 0 ? (
