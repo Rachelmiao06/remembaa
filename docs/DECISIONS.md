@@ -110,3 +110,13 @@
   - Not: A cutout from your own photo
   - Scope: Product imagery
   - Source: conversation
+
+- 2026-12-22 · Add long-term supplement planning and safety education
+  - Decision: Journal gains 我的补充计划: per supplement, the reason, start, schedule, planned duration, review date, end date, status, open questions and schedule changes, for ongoing, fixed-duration, clinician-directed recurring and as-needed plans. Supplement details answer safety questions in everyday language with sources and explicit uncertainty. A whole-routine review covers duplicates, cumulative confirmed intake, upper limits, documented interactions and missing information. Optional, user-initiated context updates (menstruation, pregnancy, new medicine, surgery, new symptoms) ask only relevant follow-ups. Today shows only immediately relevant precautions and upcoming reviews.
+  - Why: The product answered what to take today; people also need to know whether it could harm them, how long they have taken it and when to reassess.
+  - Not: Invented cycling schedules, or assuming a supplement should stop after a set time
+  - Not: An overall numerical safety score, or treating an incomplete check as safe
+  - Not: A full menstrual tracker; changing doses or pausing because of menstrual status alone
+  - Not: Sharing sensitive context with family by default
+  - Scope: Journal, supplement details, onboarding, Today
+  - Source: conversation

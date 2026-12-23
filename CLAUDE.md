@@ -24,6 +24,7 @@ Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm 
 | `docs/design/ux.html` | UX Designer |
 | `src/lib/supplements.ts`, `src/lib/schedule.ts`, their tests, `docs/INTELLIGENCE.md` | Supplement Intelligence |
 | `public/assets/products/`, `src/lib/product-images.ts`, `src/components/product/`, `docs/design/packshots.html` | Product Imagery |
+| `src/lib/plan.ts`, `src/lib/safety.ts`, `src/lib/review.ts`, their tests, `docs/PLANNING.md` | Planning & Safety |
 | `docs/design/motion.html` | Motion Designer |
 | `src/lib/reminders.ts`, its test, `docs/NOTIFICATIONS.md` | Notification Logic |
 | `src/features/today/` | Today Builder |
