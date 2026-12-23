@@ -41,7 +41,8 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
             {r.name}
           </button>
         </h3>
-        {explained && !rec ? <p className={`mt-0.5 ${TYPE.secondary}`}>{explained.today}</p> : null}
+        {/* Stays after recording, so the row keeps its height and the next checkbox does not jump under a finger. */}
+        {explained ? <p className={`mt-0.5 ${TYPE.secondary}`}>{explained.today}</p> : null}
         {rec ? (
           <p className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${TYPE.secondary} lining-nums`}>
             <span>{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</span>
