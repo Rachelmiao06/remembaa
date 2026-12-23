@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { phonePlan } from "../lib/plan-notices.ts";
+import type { ScheduleRule } from "../lib/plan-schedule.ts";
+import { hydrate, type State } from "../lib/store.ts";
+import { withAnswers, type Answer } from "./merge.ts";
+import { planForPhone, titleFor } from "./plan.ts";
+
+const T = "2026-12-23";
+function base(): State {
+  const s = hydrate({ onboarded: true, routineSince: "2026-12-01" }, T);
+  return { ...s, profile: { ...s.profile, remindersOn: true } };
+}
+const withRule = (s: State, id: string, rule: ScheduleRule): State => ({ ...s, profile: { ...s.profile, plans: { ...s.profile.plans, [id]: { schedule: [{ from: T, rule, source: "me" }] } } } });
+const theanineDays = (s: State) => planForPhone(s, T).groups.filter((g) => g.day >= T && g.items.some((x) => x.id === "theanine")).map((g) => g.day);
+const checked = (s: State, id: string): State => ({ ...s, items: { ...s.items, [id]: { ...s.items[id], sure: true, verified: true } } });
+
+test("the same days, moments and supplements as the planning rules list", () => {
+  const cases = [base(), withRule(base(), "theanine", { kind: "cycle", start: T, on: 3, off: 2, cycles: null }), withRule(base(), "theanine", { kind: "weekdays", days: [1, 4] }), withRule(base(), "omega", { kind: "unknown" })];
+  for (const s of cases) {
+    const mine = planForPhone(s, T).groups.filter((g) => g.day >= T && g.day < "2026-12-30").map((g) => [g.day, g.moment, g.time, g.items.map((x) => x.id)]);
+    const theirs = phonePlan(s, { date: T, time: "00:00" }, 7).reminders.map((r) => [r.day, r.moment, r.time, r.items.map((x) => x.id)]);
+    assert.deepEqual(mine, theirs);
+  }
+});
+
+test("a schedule that is unknown, or only when needed, never reminds", () => {
+  for (const kind of ["unknown", "as-needed"] as const) assert.deepEqual(theanineDays(withRule(base(), "theanine", { kind })), []);
+  const old = base();
+  assert.deepEqual(theanineDays({ ...old, profile: { ...old.profile, plans: { theanine: { kind: "unknown" } } } }), []);
+});
+
+test("a pause in a cycle, and a pause by hand, leave the plan", () => {
+  assert.ok(!theanineDays(withRule(base(), "theanine", { kind: "cycle", start: T, on: 3, off: 2, cycles: null })).includes("2026-12-26"));
+  const s = base();
+  assert.deepEqual(theanineDays({ ...s, profile: { ...s.profile, lifecycle: { theanine: "paused" } } }), []);
+});
+
+test("off, in the sample, or before setup: nothing", () => {
+  const s = base();
+  for (const x of [{ ...s, demo: true }, { ...s, onboarded: false }, { ...s, profile: { ...s.profile, remindersOn: false } }]) assert.deepEqual(planForPhone(x, T).groups, []);
+});
+
+test("an amount goes over only when checked, and only then can it be completed in one press", () => {
+  const item = (s: State) => planForPhone(s, T).groups.flatMap((g) => g.items).find((x) => x.id === "theanine")!;
+  assert.deepEqual([item(base()).amount, item(base()).confirmed], [null, false]);
+  const ok = item(checked(base(), "theanine"));
+  assert.ok(ok.confirmed && ok.amount);
+  const s = checked(base(), "theanine");
+  assert.equal(item({ ...s, items: { ...s.items, theanine: { ...s.items.theanine, sure: false } } }).confirmed, false);
+});
+
+test("forms of address: never 妈, none for oneself", () => {
+  const s = base();
+  assert.equal(titleFor({ ...s, who: "other", callName: "妈" }, "morning"), "妈妈，早饭吃好了吗？");
+  assert.equal(titleFor({ ...s, who: "other", callName: "妈咪" }, "evening"), "妈咪，晚饭吃好了吗？");
+  assert.equal(titleFor({ ...s, who: "self", callName: "妈咪" }, "morning"), "早饭吃好了吗？");
+});
+
+const at = new Date(2026, 11, 23, 8, 41).toISOString();
+const taken: Answer = { uid: "a", kind: "taken", day: T, moment: "morning", ids: ["omega", "multivitamin"], at };
+
+test("an answer is recorded once, with the time of the press", () => {
+  const s = { ...base(), ...withAnswers(base(), [taken, taken], T) };
+  assert.deepEqual(s.intake[T], { "morning:omega": { mark: "taken", at }, "morning:multivitamin": { mark: "taken", at } });
+  assert.deepEqual(withAnswers(s, [taken], T), {});
+  /* Unticked in the app afterwards: handing the same answer over again does not bring it back. */
+  assert.deepEqual(withAnswers({ ...s, intake: {} }, [taken], T), {});
+});
+
+test("what was recorded in the app stays, and an answer after midnight belongs to its own day", () => {
+  const before = { ...base(), intake: { [T]: { "morning:omega": { mark: "skipped" as const, at: "x" } } } };
+  assert.equal(withAnswers(before, [taken], T).intake![T]["morning:omega"].mark, "skipped");
+  const late = new Date(2026, 11, 24, 0, 20).toISOString();
+  const r = withAnswers(base(), [{ ...taken, moment: "evening", ids: ["magnesium"], at: late }], "2026-12-24").intake!;
+  assert.deepEqual(r[T], { "evening:magnesium": { mark: "taken", at: late, edited: true } });
+});
+
+test("a snooze records nothing, and comes back in the plan", () => {
+  const s = { ...base(), ...withAnswers(base(), [{ uid: "b", kind: "snooze", day: T, moment: "morning", ids: [], at, until: "08:56", count: 1 }], T) };
+  assert.deepEqual(s.intake, {});
+  const g = planForPhone(s, T).groups.find((x) => x.day === T && x.moment === "morning")!;
+  assert.deepEqual([g.snooze, g.snoozesUsed, g.followUp], [{ until: "08:56" }, 1, "09:56"]);
+});

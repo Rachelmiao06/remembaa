@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import "./fonts.css";
 import "./globals.css";
 import { PenFilterDefs } from "@/components/ui/PenFilterDefs";
+import { Phone } from "@/native/Phone";
 
 export const metadata: Metadata = {
   title: { default: "记得咩？", template: "%s · 记得咩？" },
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN" className="h-full">
       <body className="min-h-full"><PenFilterDefs />
-        {children}</body>
+        {children}<Phone /></body>
     </html>
   );
 }

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { DayMark, DAY_MARK_LABELS, Highlighter, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { dotDate, partsOf, zhDate } from "@/features/journal/content";
+import { ABOUT, dotDate, partsOf, REMIND, zhDate } from "@/features/journal/content";
 import { slotsFor } from "@/features/journal/History";
 import { NoPicture } from "@/features/journal/parts";
 import { Icon, TYPE } from "@/features/today2/calm";
@@ -14,6 +14,7 @@ import { dayOf, isSample, routineItems, UNKNOWN, type RoutineItem } from "@/lib/
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { Moment } from "@/lib/schedule";
 import type { State } from "@/lib/store";
+import { useOnPhone } from "@/native/bridge";
 import { J } from "./content";
 import type { View2 } from "./view";
 import css from "@/features/sheep/sheep.module.css";
@@ -164,6 +165,7 @@ function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
 }
 
 export function Index2({ s, today, open }: Props) {
+  const onPhone = useOnPhone();
   /* Nothing is planned today: the sheep looks up from its book, once. A planned day with no record gets no such look. */
   const looksUp = useOnce("journal-empty", today !== null && slotsFor(s, today).length === 0);
   return (
@@ -177,12 +179,21 @@ export function Index2({ s, today, open }: Props) {
       <List s={s} open={open} />
       <div className="mt-5 pb-6">
         <ReviewRow s={s} today={today} open={open} />
-        <Link href="/alarm-poc" className={`${ROW} no-underline`}>
-          <Icon name="bell" />
-          <span className={`flex-1 ${TYPE.body}`}>{J.phoneReminder}</span>
-          <span className={TYPE.secondary}>{J.phoneReminderHow}</span>
-          <Chevron />
-        </Link>
+        {onPhone ? (
+          <button type="button" onClick={() => open({ name: "reminders" })} className={ROW}>
+            <Icon name="bell" />
+            <span className={`flex-1 ${TYPE.body}`}>{REMIND.title}</span>
+            <span className={TYPE.secondary}>{s.profile.remindersOn ? ABOUT.on : ABOUT.off}</span>
+            <Chevron />
+          </button>
+        ) : (
+          <Link href="/alarm-poc" className={`${ROW} no-underline`}>
+            <Icon name="bell" />
+            <span className={`flex-1 ${TYPE.body}`}>{J.phoneReminder}</span>
+            <span className={TYPE.secondary}>{J.phoneReminderHow}</span>
+            <Chevron />
+          </Link>
+        )}
         <FamilyRow s={s} open={open} />
         <button type="button" onClick={() => open({ name: "about" })} className={ROW}>
           <Icon name="person" />

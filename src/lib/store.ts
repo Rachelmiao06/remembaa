@@ -104,6 +104,8 @@ export type State = {
   reminderDay: ReminderDay | null;
   /** Set when the saved records could not be read; the raw text was kept. null once the notice is put away. */
   recovery: Recovery | null;
+  /** iPhone app only: the notification answers already in `intake`, by number, so that each counts once (src/native/merge.ts). */
+  phoneSeen?: string[];
   /** True while changes cannot be written to this device. Never saved itself. */
   saveFailed: boolean;
 };
