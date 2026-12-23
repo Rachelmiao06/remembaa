@@ -97,7 +97,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             known: true, sure: item.sure, amountText: null,
           };
         });
-      return { id: m.id, time: m.time, label: m.label, rows, recorded: rows.filter((r) => r.record).length };
+      return { id: m.id, time: rows[0]?.slot.time ?? m.time, label: m.label, rows, recorded: rows.filter((r) => r.record).length };
     })
     .filter((p) => p.rows.length > 0);
   const rows = periods.flatMap((p) => p.rows);
@@ -110,7 +110,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
     recorded: rows.filter((r) => r.record).length,
     firstTime: periods[0]?.time ?? null,
     scheduled,
-    unplaced: scheduled ? unplacedOf(s).filter((x) => !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name })) : [],
+    unplaced: scheduled && date >= today ? unplacedOf(s).filter((x) => !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name })) : [],
     moments: MOMENTS.map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: m.time }; }),
   };
 }

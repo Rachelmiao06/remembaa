@@ -2,6 +2,7 @@
 // Sensitive fields are optional. A skipped question is recorded as skipped, so the app can say what was not checked.
 import type { Ask } from "./supplements.ts";
 import type { Tri } from "./schedule.ts";
+import type { PersonalContext, PlanEdit } from "./plan.ts";
 import { DEFAULT_QUIET_AFTER } from "./reminders.ts";
 
 export type WhyStarted = "doctor" | "deficiency" | "family" | "goal" | "general" | "unsure";
@@ -42,8 +43,12 @@ export type Profile = {
   sharing: Sharing;
   /** A message, and whether a photo was added, from a family member. Text only in the prototype. */
   familyNote: string;
-  /** Supplements that need another look because an answer changed. */
+  /** Supplements that need another look because an answer about medicines or 近况 changed. */
   needsReview: string[];
+  /** The long-term plan the person wrote, by supplement id. Read with `planEditOf`, written with `planPatch`. */
+  plans: Record<string, PlanEdit>;
+  /** 近况. Private: never part of a family summary. Read with `contextOf`, written with `contextPatch`. */
+  context: PersonalContext;
 };
 
 export function initialProfile(): Profile {
@@ -60,6 +65,8 @@ export function initialProfile(): Profile {
     sharing: { on: false, withName: "", dailySummary: true, routineChanges: false },
     familyNote: "",
     needsReview: [],
+    plans: {},
+    context: {},
   };
 }
 

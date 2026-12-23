@@ -154,3 +154,16 @@ test("the person's own start month replaces the demo one", async () => {
   const p = planOf(o.s(), "multivitamin");
   assert.deepEqual([p.startedOn, p.startedAbout, p.provenance.started, p.provenance.kind], ["2026-11", undefined, "user-entered", "sample"]);
 });
+
+test("近况 marks what is worth another look, says what changed truthfully, and leaves notes alone", async () => {
+  const o = await open(mine);
+  o.store.updateProfile(contextPatch(o.s(), "menstruation", { note: "来了" }, T));
+  assert.deepEqual(o.s().profile.needsReview, []);
+  o.store.updateProfile(contextPatch(o.s(), "menstruation", { note: "来了", significantChange: true }, T));
+  assert.deepEqual(o.s().profile.needsReview, ["multivitamin"]);
+  o.store.updateProfile({ needsReview: [] });
+  o.store.updateProfile(contextPatch(o.s(), "menstruation", { note: "来了，量多", significantChange: true }, T));
+  assert.deepEqual(o.s().profile.needsReview, [], "typing a note does not ask again");
+  const { T: words } = await import("../features/journal/content.ts") as { T: { reviewNote: string; reviewOne: string } };
+  for (const t of [words.reviewNote, words.reviewOne]) assert.match(t, /用药的回答或近况/);
+});

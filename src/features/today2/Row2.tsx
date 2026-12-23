@@ -5,6 +5,7 @@ import { NoPicture } from "@/features/journal/parts";
 import { MARK_WORD, T } from "@/features/today/content";
 import { clock, type RowVM } from "@/features/today/model";
 import type { RowActions } from "@/features/today/Row";
+import { explanationOf } from "@/lib/explain";
 import { NOT_RESEARCHED_SHORT } from "@/lib/schedule";
 import { byId } from "@/lib/supplements";
 import { C } from "./content";
@@ -20,6 +21,7 @@ export type Row2Actions = RowActions & { onVerify: (r: RowVM) => void };
  */
 export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: Row2Actions }) {
   const rec = r.record;
+  const explained = r.known ? explanationOf(r.id) : null;
   const confirmed = r.amountStatus === "confirmed";
   /* What to ask a pharmacist. For a typed one, and for one nobody researched, that is itself the thing to say. */
   const ask = !r.known ? T.unknownAsk : r.questions > 0 ? T.askPharmacist(r.questions) : byId(r.id).questions.length === 0 ? NOT_RESEARCHED_SHORT : null;
@@ -39,6 +41,7 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
             {r.name}
           </button>
         </h3>
+        {explained && !rec ? <p className={`mt-0.5 ${TYPE.secondary}`}>{explained.today}</p> : null}
         {rec ? (
           <p className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${TYPE.secondary} lining-nums`}>
             <span>{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</span>

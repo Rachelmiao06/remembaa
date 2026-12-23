@@ -70,6 +70,9 @@ export function customIds(s: State): string[] {
   return ids.sort((a, b) => at(a) - at(b));
 }
 
+/** True while what is on screen is the demo set: before setting up, and after setting up with the demo photo. */
+export const isSample = (s: State): boolean => !s.onboarded || s.photo === "sample";
+
 /** Every supplement in the list: samples first, then typed ones. Paused and archived ones are included. */
 export function routineItems(s: State): RoutineItem[] {
   const of = (id: string, known: boolean): RoutineItem => {
@@ -130,7 +133,7 @@ const blankCustom = (name: string, moment: MomentId | null): ItemState => ({
  * Keeps `items` in step with the names in `extras`, so that appending a name anywhere is enough.
  * A new name gets an item under the next free "extra-N" (numbers used in the log are never given out again,
  * so old records cannot attach to a new item). A name that left the list takes its item with it; if it
- * has records, the item stays, out of the list, so history can still name it. A time saved the old way,
+ * has records, or earlier days list it, the item stays, out of the list, so history can still name it. A time saved the old way,
  * under overrides["extra:名字"], moves onto the item. Returns the same object when nothing is to do.
  */
 export function adoptExtras(s: State): State {
@@ -139,7 +142,7 @@ export function adoptExtras(s: State): State {
   const items = { ...s.items };
   const overrides = { ...s.overrides };
   const lifecycle = { ...s.profile.lifecycle };
-  const used = [...Object.keys(items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId))];
+  const used = [...Object.keys(items), ...Object.values(s.intake).flatMap((day) => Object.keys(day).map(slotId)), ...s.past.flatMap((p) => p.slots.map((x) => x.id))];
   let next = Math.max(0, ...used.map((id) => Number(CUSTOM_ID.exec(id)?.[1] ?? 0))) + 1;
   for (const name of names) {
     const oldKey = `extra:${name}`;
@@ -202,42 +205,59 @@ export function scheduledOn(s: State, date: string): boolean {
   return !s.routineSince || date >= s.routineSince;
 }
 
-const hasMoment = (s: State, id: string) => {
-  const it = s.items[id];
-  return !!it?.included && (!it.custom || !!it.moment);
-};
+const sameSlots = (a: Slot[], b: Slot[]) =>
+  a.length === b.length && a.every((x, i) => x.id === b[i].id && x.momentId === b[i].momentId && x.time === b[i].time);
 
 /**
- * Notes the day a supplement joined the routine (for a typed one: got its first time), so that earlier
- * days do not wait for it. Taking one out and putting it back on the same day changes nothing.
+ * Keeps the list as it was for the days before `today`, the first time it changes on a day. Pausing, archiving,
+ * removing, moving, resuming or other meal times then never rewrite a day that is over. Nothing is kept
+ * before the routine has a first day.
  */
-export function noteAdded(before: State, after: State, today: string): State {
-  let items = after.items;
-  for (const id of Object.keys(after.items)) {
-    const was = hasMoment(before, id);
-    const is = hasMoment(after, id);
-    if (was === is) continue;
-    const it = { ...after.items[id] };
-    if (!is) it.leftOn = today;
-    else {
-      if (it.leftOn !== today) it.addedOn = today;
-      delete it.leftOn;
-    }
-    items = { ...items, [id]: it };
-  }
-  return items === after.items ? after : { ...after, items };
+function keepPast(before: State, after: State, today: string): State {
+  const last = after.past[after.past.length - 1];
+  if (!before.routineSince || (last && last.until >= today)) return after;
+  const slots = slotsOf(before);
+  return sameSlots(slots, slotsOf(after)) ? after : { ...after, past: [...after.past, { until: today, slots }] };
 }
+
+/** Everything that follows from a change to the state, in order. `update` runs it on every change. */
+export function afterChange(before: State, merged: State, today: string): State {
+  const next = adoptExtras(merged);
+  const kept = keepPast(before, next, today);
+  /* A deleted typed supplement that earlier days still list keeps its name: adopt again, knowing that. */
+  return settleRecords(kept === next ? next : adoptExtras({ ...merged, past: kept.past }), today);
+}
+
+/** Data saved before `past` existed: the days each supplement joined and left (`addedOn`, `leftOn`) become lists. */
+export function pastFromDates(s: State): State {
+  const dated = Object.values(s.items).flatMap((it) => [it.addedOn, it.leftOn]).filter((d): d is string => typeof d === "string" && d !== "");
+  if (dated.length === 0) return s;
+  const plain = Object.fromEntries(Object.entries(s.items).map(([id, it]) => { const next = { ...it }; delete next.addedOn; delete next.leftOn; return [id, next]; }));
+  if (s.past.length > 0) return { ...s, items: plain };
+  const past = [...new Set(dated)].sort().map((until) => ({
+    until,
+    slots: slotsOf({
+      ...s,
+      items: Object.fromEntries(Object.entries(s.items).map(([id, it]) =>
+        [id, { ...it, included: (it.addedOn ?? "") < until && (it.leftOn ? until <= it.leftOn : it.included) }])),
+    }),
+  }));
+  return { ...s, items: plain, past };
+}
+
+/** The list in force on `date`: an earlier one when the routine has changed since, otherwise the present one. */
+const listOn = (s: State, date: string): Slot[] => s.past.find((p) => date < p.until)?.slots ?? slotsOf(s);
 
 /**
  * The one answer to "what does this day consist of", for Today, the day before and the Journal alike.
  * A day is judged by what was recorded for it: a supplement recorded under another moment than today's
- * routine has is shown once, where it was recorded, and does not ask again. One that joined the routine
- * later is not expected. Whatever was recorded is always in the list, also for a supplement since
+ * routine has is shown once, where it was recorded, and does not ask again. A day that is over expects
+ * exactly what was in the routine then (`State.past`), whatever happened to the list since. Whatever was recorded is always in the list, also for a supplement since
  * paused, archived or removed, and on a day before the routine began.
  */
 export function slotsOn(s: State, date: string): Slot[] {
   const recorded = s.intake[date] ?? {};
-  const base = scheduledOn(s, date) ? slotsOf(s).filter((x) => !(date < (s.items[x.id].addedOn ?? ""))) : [];
+  const base = scheduledOn(s, date) ? listOn(s, date) : [];
   const keys = new Set(base.map((x) => slotKey(x.momentId, x.id)));
   const a = answers(s);
   const elsewhere = Object.keys(recorded).filter((key) => !keys.has(key)).map((key): Slot => {

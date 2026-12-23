@@ -7,8 +7,12 @@
 //   opened, or a study of which only the abstract was read.
 // - It never says this person needs, should continue, should stop or will benefit. It never sets a dose
 //   and never says a combination is safe. "Should I continue" appears only as a question for a doctor.
+// - Fish oil and magnesium: the current text is in explain.ts, and their glance comes from there. Their sheet and
+//   article below are the earlier text. Only the earlier screens under /old still show that sheet.
 // - Interactions and overlaps are referenced by id (questions in supplements.ts, totals in schedule.ts),
 //   never repeated here.
+
+import { explanationOf } from "./explain.ts";
 
 export type LiteracyKind =
   /** What a nutrient does in the body. */
@@ -119,6 +123,7 @@ const S = {
   mpVitaminK: { name: "MedlinePlus 医学百科：维生素 K", url: "https://medlineplus.gov/ency/article/002407.htm" },
   mpMagnesium: { name: "MedlinePlus 医学百科：饮食中的镁", url: "https://medlineplus.gov/ency/article/002423.htm" },
   mpOmega3: { name: "MedlinePlus 医学百科：Omega-3 脂肪", url: "https://medlineplus.gov/ency/patientinstructions/000767.htm" },
+  lpiFats: { name: "俄勒冈州立大学 Linus Pauling 研究所：必需脂肪酸", url: "https://lpi.oregonstate.edu/mic/other-nutrients/essential-fatty-acids" },
   mpTheanine: { name: "MedlinePlus：茶氨酸", url: "https://medlineplus.gov/druginfo/natural/1053.html" },
   nccihVitamins: { name: "NIH NCCIH：维生素和矿物质", url: "https://www.nccih.nih.gov/health/vitamins-and-minerals" },
   nccihOmega3: { name: "NIH NCCIH：Omega-3 补充剂须知", url: "https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know" },
@@ -207,7 +212,7 @@ const CONTENT: Record<string, Entry> = {
   },
 
   omega: {
-    glance: read("body", S.mpOmega3, "细胞膜里的一类脂肪，多数人从鱼里得到"),
+    glance: read("body", S.lpiFats, explanationOf("omega")!.today),
     sheet: {
       "why-body": {
         question: WHY_BODY,
@@ -296,7 +301,7 @@ const CONTENT: Record<string, Entry> = {
   },
 
   magnesium: {
-    glance: read("body", S.mpMagnesium, "帮肌肉和神经正常工作"),
+    glance: read("body", S.mpMagnesium, explanationOf("magnesium")!.today),
     sheet: {
       "why-body": {
         question: WHY_BODY,
@@ -314,7 +319,7 @@ const CONTENT: Record<string, Entry> = {
     article: {
       know: [
         read("body", S.mpMagnesium, "镁是一种矿物质，身体里 300 多种化学反应都要用到它。"),
-        unverified("label", S.frontLabel, "瓶身正面写：每 3 粒含 250 毫克镁；支持肌肉功能和放松、心血管健康和健康的压力反应。这是厂家的说法，这里只是照抄。"),
+        unverified("label", S.frontLabel, "瓶身正面写：每 3 粒含 250 毫克镁；支持肌肉功能和放松、心血管健康和心情平衡。这是厂家的说法，这里只是照抄。"),
       ],
       expect: [
         { aspect: "does", ...read("body", S.mpMagnesium, "它帮肌肉和神经正常工作，让心跳平稳，让骨头结实，还参与调节血糖、产生能量和蛋白质。") },

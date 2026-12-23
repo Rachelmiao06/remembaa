@@ -126,7 +126,7 @@ function Review({ s }: { s: State }) {
   if (ids.length === 0) return null;
   return (
     <Block title={T.reviewHead}>
-      <p className="mt-[14px] text-ink-soft">{T.reviewNote}回到手记，点开它们各自的那一篇就能看。</p>
+      <p className="mt-[14px] text-ink-soft">{T.reviewNote}</p>
       <ul>
         {ids.map((id) => (
           <li key={id} className="flex items-baseline justify-between gap-4 border-b-(length:--hairline) border-line-soft">
@@ -143,7 +143,7 @@ export function AboutMe({ s, onBack }: { s: State; onBack: () => void }) {
   const p = s.profile;
   return (
     <SubView onBack={onBack}>
-      <ViewTitle kicker="我的手记">关于我</ViewTitle>
+      <ViewTitle kicker="我的手记">{T.about}</ViewTitle>
       <p className="px-[26px] pt-[22px] text-center font-display text-tab leading-[1.6]">改了就算数，不用按保存。都只留在这台手机上。</p>
 
       <Block title="怎么称呼">

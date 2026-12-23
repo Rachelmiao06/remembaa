@@ -10,7 +10,7 @@
 import type { AmountUnit, FactStatus, Supplement } from "./supplements.ts";
 import {
   POPULATION_NOTE, applicableQuestions, buildDay, describeValue, ingredientTotals, pillsPerDay,
-  type Answers, type AppliedQuestion, type Item, type UpperLimit,
+  type Answers, type AppliedQuestion, type Item, type Moment, type UpperLimit,
 } from "./schedule.ts";
 import { unchecked } from "./profile.ts";
 import type { LiteracySource, LiteracyStatus } from "./literacy.ts";
@@ -73,13 +73,15 @@ const mayContain = (s: Supplement, key: string) => hasKey(s, key) || (s.id === "
 /**
  * Questions that follow from what the person told us, limited to what they take.
  * Nothing here moves a time, changes an amount or pauses anything, whatever the context says.
+ * With `today`, a surgery whose date is past asks nothing: what is on file is about before a surgery.
  */
-export function followUps(context: PersonalContext, supplements: Supplement[]): FollowUp[] {
+export function followUps(context: PersonalContext, supplements: Supplement[], today?: string): FollowUp[] {
   const out: FollowUp[] = [];
   if (supplements.length === 0) return out;
   const all = supplements.map((s) => s.id);
 
-  if (context.upcomingSurgery) {
+  const surgery = context.upcomingSurgery;
+  if (surgery && !(today && surgery.date && surgery.date < today)) {
     const fish = supplements.filter((s) => hasKey(s, "omega3"));
     if (fish.length > 0) {
       out.push({ id: "surgery-omega", about: "upcomingSurgery", supplementIds: fish.map((s) => s.id), source: S.nccihWisely, status: "source-read", text: `NCCIH 写的是：有些补充剂可能增加出血风险或影响麻醉。记得尽早告诉手术的医生你在吃${names(fish)}，手术前后怎么安排，请医生来定。` });
@@ -131,17 +133,19 @@ export function followUps(context: PersonalContext, supplements: Supplement[]): 
 }
 
 /**
- * After the context changes, which supplements deserve another look?
+ * After the context changes, which supplements deserve another look? The ones with a question that came,
+ * went, or is about something else now (another medicine, another concern). A note, a date or the day it
+ * was written changes no question, so it asks for no look.
  * Returns ids only. The caller marks them for review; nothing is rescheduled.
  */
-export function needsReview(before: PersonalContext, after: PersonalContext, supplements: Supplement[]): string[] {
-  const changed: PersonalContext = {};
-  for (const key of CONTEXT_KEYS) {
-    if (JSON.stringify(before[key] ?? null) === JSON.stringify(after[key] ?? null)) continue;
-    // An entry that was removed still deserves a look at what it had touched.
-    Object.assign(changed, { [key]: after[key] ?? before[key] });
-  }
-  const ids = new Set(followUps(changed, supplements).flatMap((f) => f.supplementIds));
+export function needsReview(before: PersonalContext, after: PersonalContext, supplements: Supplement[], today?: string): string[] {
+  const asked = (c: PersonalContext) => new Map(followUps(c, supplements, today).map((f) => {
+    const about = f.about === "newMedication" || f.about === "newConcern" ? c[f.about]?.text.trim() ?? "" : "";
+    return [`${f.id} ${about}`, f.supplementIds] as const;
+  }));
+  const was = asked(before);
+  const is = asked(after);
+  const ids = new Set([...was, ...is].filter(([key]) => !(was.has(key) && is.has(key))).flatMap(([, list]) => list));
   return supplements.map((s) => s.id).filter((id) => ids.has(id));
 }
 
@@ -157,6 +161,10 @@ export type ReviewInput = {
   answers: Answers;
   context?: PersonalContext;
   today: string;
+  /** The day as the person arranged it, with the times they chose. Without it the day is what the label rules alone would make. */
+  day?: Moment[];
+  /** What the person calls each one, by id. Needed for a typed supplement, which has no profile. */
+  names?: Record<string, string>;
 };
 
 export type MissingRow = { supplementIds: string[]; text: string };
@@ -202,6 +210,8 @@ export type RoutineFacts = {
   repeatedIngredients: { key: string; nameZh: string; supplementIds: string[] }[];
   /** Facts only. Whether that is a lot is not something this app says. */
   text: string;
+  /** `text` without its first sentence, for a screen that counts typed and paused ones apart. */
+  rest: string;
   basis: ReviewBasis;
 };
 
@@ -226,7 +236,7 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   const profiles = input.profiles.filter((p) => items.some((i) => i.id === p.id));
   const plans = input.plans.filter((p) => items.some((i) => i.id === p.supplementId));
   const profileOf = (id: string) => profiles.find((p) => p.id === id);
-  const nameOf = (id: string) => profileOf(id)?.nameZh ?? id;
+  const nameOf = (id: string) => profileOf(id)?.nameZh ?? input.names?.[id] ?? "这一样";
   const quote = (ids: string[]) => ids.map((id) => `「${nameOf(id)}」`).join("、");
   // Rows that only say "this label was not read" are covered by `missing` below.
   const totals = ingredientTotals(items, profiles).filter((t) => t.compare !== "not-read");
@@ -280,20 +290,22 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   });
 
   const check = applicableQuestions(profiles, answers);
-  const circumstances = input.context ? followUps(input.context, profiles) : [];
-  const summary = summarizePlans(plans, today, items.filter((i) => !i.confirmed).map((i) => i.id));
+  const circumstances = input.context ? followUps(input.context, profiles, today) : [];
+  const summary = summarizePlans(plans, today, items.filter((i) => !i.confirmed).map((i) => i.id), Object.fromEntries(items.map((i) => [i.id, nameOf(i.id)])));
 
-  const day = buildDay(items, answers);
+  const day = input.day ?? buildDay(items, answers);
+  const products = new Set(day.flatMap((m) => m.entries.map((e) => e.id))).size;
+  const rest = [
+    duplicates.length > 0 ? `出现不止一次的成分：${duplicates.map((d) => `${d.nameZh}（${quote(d.supplementIds)}）`).join("；")}。` : "按已经读到的成分，没有看到重复出现的；没读到的成分不在其中。",
+    "这是多是少，这里不下判断。想知道的话，把这张清单带去问医生或药师。",
+  ].join("");
   const facts: RoutineFacts = {
-    products: items.length,
+    products,
     timesPerDay: day.length,
     unitsPerDay: pillsPerDay(day),
     repeatedIngredients: duplicates.map((d) => ({ key: d.key, nameZh: d.nameZh, supplementIds: d.supplementIds })),
-    text: [
-      `现在一共 ${items.length} 样，一天分 ${day.length} 次，合起来 ${pillsPerDay(day)} 粒（片）。`,
-      duplicates.length > 0 ? `出现不止一次的成分：${duplicates.map((d) => `${d.nameZh}（${quote(d.supplementIds)}）`).join("；")}。` : "按已经读到的成分，没有看到重复出现的；没读到的成分不在其中。",
-      "这是多是少，这里不下判断。想知道的话，把这张清单带去问医生或药师。",
-    ].join(""),
+    text: `现在一共 ${products} 样，一天分 ${day.length} 次，合起来 ${pillsPerDay(day)} 粒（片）。${rest}`,
+    rest,
     basis: "computed",
   };
 
@@ -303,7 +315,7 @@ export function reviewRoutine(input: ReviewInput): RoutineReview {
   for (const item of items) {
     const p = profileOf(item.id);
     if (!p) {
-      add([item.id], `「${item.id}」没有任何资料，这份回顾里没有它。`);
+      add([item.id], `「${nameOf(item.id)}」没有任何资料，这份回顾里没有它。`);
       continue;
     }
     if (p.uncertain && !item.confirmed) add([p.id], `还不确定这一瓶是不是「${p.nameZh}」。`);

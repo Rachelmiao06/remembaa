@@ -3,10 +3,10 @@
 import { useSyncExternalStore } from "react";
 import { SUPPLEMENTS, type Food, type MomentId } from "./supplements.ts";
 import type { Tri } from "./schedule.ts";
-import { clear, dateKey, record, type IntakeLog, type IntakeMark } from "./intake.ts";
+import { clear, dateKey, record, type IntakeLog, type IntakeMark, type Slot } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { adoptExtras, closeReminder, deliverDue, moveSupplement, noteAdded, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
+import { adoptExtras, afterChange, closeReminder, deliverDue, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 
 export type View =
@@ -31,11 +31,18 @@ export type ItemState = {
   moment?: MomentId | null;
   /** Typed supplement only: the amount in the person's own words. Empty: "as the bottle says". */
   amountText?: string;
-  /** YYYY-MM-DD it joined the routine. Missing: from the routine's first day. Kept by `update`; never set it by hand. */
+  /** Only in data saved before `State.past`: the day it joined the routine, and the day it was last taken out. `hydrate` turns both into `past`. */
   addedOn?: string;
-  /** YYYY-MM-DD it was last taken out, so that putting it back the same day changes nothing. Kept by `update`. */
   leftOn?: string;
+  /**
+   * What the answer "想改善某个问题" was about (an id in src/lib/explain.ts), or "skipped" when the question
+   * was put aside. The answer itself is `profile.why`. Only the order of an explanation depends on it.
+   */
+  whyDetail?: string;
 };
+
+/** What the routine consisted of on the days before `until` (and from the entry before it on). */
+export type PastList = { until: string; slots: Slot[] };
 
 export type DoseMark = "taken" | "skipped";
 
@@ -77,6 +84,8 @@ export type State = {
   onboarded: boolean;
   /** The day the routine began, YYYY-MM-DD. Set once, when the first-time flow ends. Earlier days had nothing scheduled. */
   routineSince: string | null;
+  /** Earlier lists, oldest first, one for every day the routine changed. Kept by `update`; read through `slotsOn`. */
+  past: PastList[];
   /** The reminder ledger of one day (simulated delivery only). */
   reminderDay: ReminderDay | null;
   /** Set when the saved records could not be read; the raw text was kept. null once the notice is put away. */
@@ -116,6 +125,7 @@ function initial(): State {
     profile: initialProfile(),
     onboarded: false,
     routineSince: null,
+    past: [],
     reminderDay: null,
     recovery: null,
     saveFailed: false,
@@ -139,7 +149,8 @@ export function hydrate(saved: Partial<State>, today: string): State {
   else next.reminderDay = { date: day.date, ledger: { moments: day.ledger.moments, familyNotified: day.ledger.familyNotified ?? [] }, open: day.open ?? {} };
   /* Typed supplements saved as bare names (and their time under overrides["extra:名字"]) become items. */
   next.saveFailed = false;
-  return settleRecords(adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] }), today);
+  next.past = (Array.isArray(next.past) ? next.past : []).filter((p) => typeof p?.until === "string" && Array.isArray(p.slots));
+  return settleRecords(pastFromDates(adoptExtras({ ...next, extras: Array.isArray(next.extras) ? next.extras : [] })), today);
 }
 
 const SERVER = initial();
@@ -214,9 +225,8 @@ export function useStore(): State {
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
   load();
   const today = dateKey(new Date());
-  const next = adoptExtras({ ...state, ...(typeof patch === "function" ? patch(state) : patch) });
-  /* Whatever changed and whoever changed it: today's records stay with their supplement. */
-  state = settleRecords(noteAdded(state, next, today), today);
+  /* Whatever changed and whoever changed it: earlier days keep their list, and today's records stay with their supplement. */
+  state = afterChange(state, { ...state, ...(typeof patch === "function" ? patch(state) : patch) }, today);
   /* However the first-time flow ends, the routine's first day is kept, once. */
   if (state.onboarded && !state.routineSince) state = { ...state, routineSince: today };
   emit();
@@ -307,10 +317,9 @@ export function removeCustom(id: string) {
   update((s) => {
     if (!s.items[id]?.custom) return {};
     // What was written about it (its long-term plan) goes with it, so a later supplement can never inherit it.
-    const profile = s.profile as typeof s.profile & { plans?: Record<string, unknown> };
-    const plans = { ...(profile.plans ?? {}) };
+    const plans = { ...s.profile.plans };
     delete plans[id];
-    return { extras: s.extras.filter((n) => n !== s.items[id].name), profile: { ...profile, plans } as typeof s.profile };
+    return { extras: s.extras.filter((n) => n !== s.items[id].name), profile: { ...s.profile, plans } };
   });
 }
 

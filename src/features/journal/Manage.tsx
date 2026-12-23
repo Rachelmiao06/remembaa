@@ -37,7 +37,7 @@ function CheckBottle({ s, id }: { s: State; id: string }) {
       </p>
       <p aria-live="polite" className="text-ink-soft">
         {!ok ? "数量填一个整数就好。" : saved ? "记下了。" : null}
-        {item.verified ? <StatusMark status="confirmed" /> : <StatusMark status="unverified">还没核对</StatusMark>}
+        {item.verified ? <StatusMark status="confirmed" /> : <StatusMark status="unverified">{T.unverifiedAmount}</StatusMark>}
       </p>
     </div>
   );
@@ -154,9 +154,9 @@ export function Manage({ s, id, today, onRemoved, locked }: {
           {known ? (
             <>
               <h3 className={SUB}>换了一瓶</h3>
-              <p className="mt-1 text-ink-soft">新瓶子的写法可能不一样，所以用量会回到“未核对”，等你再对一次。</p>
+              <p className="mt-1 text-ink-soft">新瓶子的写法可能不一样，所以会回到“{T.unverifiedAmount}”，等你再对一次。</p>
               <TextAction onPress={() => { updateItem(id, { verified: false, backPhoto: false }); setNewBottle(true); }}>换了新的一瓶</TextAction>
-              <p aria-live="polite" className="text-ink-soft">{newBottle ? "好，标成未核对了。换瓶的日子，原型里还记不下来。" : null}</p>
+              <p aria-live="polite" className="text-ink-soft">{newBottle ? "好，标成待核对了。换瓶的日子，原型里还记不下来。" : null}</p>
             </>
           ) : null}
 

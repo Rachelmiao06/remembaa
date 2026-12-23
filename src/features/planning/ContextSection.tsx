@@ -1,5 +1,5 @@
 "use client";
-// 近况: the optional personal context of plan.ts, in 关于我. Private, never asked for, and it changes no schedule.
+// 近况: the optional personal context of plan.ts, in 个人资料与作息. Private, never asked for, and it changes no schedule.
 import { TextAction } from "@/components/ui";
 import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { CONTEXT_KEYS, CONTEXT_LABEL, type ContextKey } from "@/lib/plan";

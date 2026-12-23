@@ -1,12 +1,13 @@
 // Every string on Today. Warm, spoken, never scolding. 「咩」 appears once, on the all-done line.
 import type { ItemStatus } from "@/lib/intake";
 import { UNKNOWN } from "@/lib/day";
+import type { HourPart } from "@/lib/daypart";
 
 export const MONTHS = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
 export const WEEKDAYS_ZH = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
 export const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-export type DayPart = "morning" | "afternoon" | "evening" | "done" | "past" | "future";
+export type DayPart = HourPart | "done" | "past" | "future";
 
 /** Two short lines, at most six characters each, so the headline never wraps on a 390pt phone. */
 export function greeting(part: DayPart, callName: string | null): [string, string] {
@@ -15,21 +16,25 @@ export function greeting(part: DayPart, callName: string | null): [string, strin
   if (callName) {
     return {
       morning: [`${callName}，早饭`, "吃过了吗？"],
+      noon: [`${callName}，中午`, "歇一会儿吧。"],
       afternoon: [`${callName}，下午`, "歇一会儿吧。"],
       evening: [`${callName}，晚饭`, "吃过了吗？"],
+      night: [`${callName}，`, "夜深了。"],
       done: [`${callName}，今天的`, "记好了，咩。"],
     }[part] as [string, string];
   }
   return {
     morning: ["早上好。", "早饭吃了吗？"],
+    noon: ["中午好。", "歇一会儿吧。"],
     afternoon: ["下午好。", "歇一会儿吧。"],
     evening: ["晚上好。", "晚饭吃了吗？"],
+    night: ["夜深了。", "早点歇着。"],
     done: ["今天的，", "记好了，咩。"],
   }[part] as [string, string];
 }
 
 export const T = {
-  setup: "还没设置？从拍一张照片开始",
+  setup: "还没设置？从添加第一样开始",
   sampleData: "示例数据",
   prevDay: "前一天",
   nextDay: "后一天",
@@ -80,9 +85,9 @@ export const T = {
   keep: "留着",
   toTaken: "改成吃了",
   periodDone: (label: string) => `${label}的，都记好了。`,
-  familyNote: "家里人留的话",
+  familyNote: "家人留的话",
   tipKicker: "今天懂一点",
-  endSummary: (n: number, times: number) => `${n} 样，${times} 个时间。`,
+  endSummary: (n: number, times: number) => `${n} 样，${times} 个时段。`,
   endToday: "今天就这些。没记的不算漏，想起来再记。",
   endDone: (time: string) => `今天的都记下了，这一页留着随时看。明天第一次是 ${time}。`,
   endPast: "这一天就这些。没记的不算漏，只是没记。",

@@ -9,7 +9,7 @@ import { Icon, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
 import { REVIEW } from "@/features/planning/content";
 import { routineView } from "@/lib/planning-view";
-import { routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
+import { isSample, routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { State } from "@/lib/store";
 import { J } from "./content";
@@ -163,7 +163,7 @@ export function Index2({ s, today, open }: Props) {
           {J.title}
           <Sheep pose="read" className="pointer-events-none absolute -bottom-[0.1rem] left-[calc(100%-0.3rem)] h-[4.75rem] w-[4.35rem]" />
         </h1>
-        {s.onboarded && s.photo !== "sample" ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
+        {!isSample(s) ? null : <StatusMark status="sample" className="pb-1.5">{J.sample}</StatusMark>}
       </header>
       <button type="button" onClick={() => open({ name: "about" })} className={`${ROW} border-b-(length:--hairline) border-line-soft`}>
         <Icon name="person" />

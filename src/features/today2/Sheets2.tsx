@@ -6,12 +6,15 @@ import type { SheetRecord } from "@/features/today/ItemSheet";
 import type { RowVM } from "@/features/today/model";
 import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { answers, isKnown } from "@/lib/day";
+import { ExplainSheet } from "@/features/explain/ExplainSheet";
+import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { KIND_LABEL, LITERACY_STATUS_LABEL, sheetFor } from "@/lib/literacy";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
 import { FOOD_LABEL, SOURCE_NOT_READ, byId, type Food } from "@/lib/supplements";
 import { C } from "./content";
+import { ThisTime } from "./ThisTime";
 import { CalmSheet, Icon, Quiet, QuietLink, TYPE } from "./calm";
 
 function SourceName({ name, url }: { name: string; url: string }) {
@@ -25,27 +28,23 @@ const PART = "border-t-(length:--hairline) border-line-soft py-3";
 /**
  * The item's sheet, in the calm type. Same order as the current one: the quieter ways to record this
  * occurrence, what the label says and whether it was checked, the pharmacist questions in full,
- * then the 30-second explanation.
+ * then the 30-second explanation. A supplement in src/lib/explain.ts starts with its explanation instead,
+ * because its precautions stand first.
  */
 export function ItemSheet2({ row, state, record, onVerify, onClose }: {
   row: RowVM | null; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onClose: () => void;
 }) {
   const id = row?.id ?? null;
   const known = id !== null && isKnown(id);
-  const sheet = known ? sheetFor(id) : null;
+  const explained = known && explanationOf(id) !== null;
+  const sheet = known && !explained ? sheetFor(id) : null;
   const check = known ? applicableQuestions([byId(id)], answers(state)) : null;
   const confirmed = row?.amountStatus === "confirmed";
+  const unread = !confirmed && known && explanationOf(id)?.directionsUnread;
   return (
     <CalmSheet open={id !== null} onClose={onClose} title={id ? state.items[id]?.name ?? "" : ""}>
-      {row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
-      {record && (record.onSkip || record.onUnsure || record.onLater) ? (
-        <section className={`mt-3 ${PART} pb-1`}>
-          <h3 className={TYPE.secondary}>{T.thisTime}</h3>
-          {record.onSkip ? <TextAction onPress={record.onSkip} className="mr-5">{record.skipLabel}</TextAction> : null}
-          {record.onUnsure ? <TextAction onPress={record.onUnsure} className="mr-5">{T.unsure}</TextAction> : null}
-          {record.onLater ? <TextAction onPress={record.onLater}>{T.later}</TextAction> : null}
-        </section>
-      ) : null}
+      {id && explained ? <ExplainSheet key={id} id={id} state={state} confirmed={confirmed} /> : row ? <p className={TYPE.secondary}>{row.glance}</p> : null}
+      <ThisTime row={row} record={record} />
       {row && !known ? (
         <>
           <section className={PART}>
@@ -63,8 +62,12 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
         <section className={`${PART} ${confirmed ? "" : "pb-1"}`}>
           <h3 className={TYPE.secondary}>{C.labelHead}</h3>
           <p className={`lining-nums ${confirmed ? "" : "text-ink-soft"}`}>
-            {confirmed ? null : <span className="block">{C.labelUnverified}：</span>}
-            {C.amount(row.amount, row.unit, row.how)}
+            {unread ? EXPLAIN.directionsUnread : (
+              <>
+                {confirmed ? null : <span className="block">{C.labelUnverified}：</span>}
+                {C.amount(row.amount, row.unit, row.how)}
+              </>
+            )}
             {row.sure ? null : <StatusMark status="unverified" className="ml-3">{C.unsure}</StatusMark>}
             <StatusMark status={confirmed ? "confirmed" : "unverified"} className="ml-3">{confirmed ? C.labelConfirmed : undefined}</StatusMark>
           </p>
@@ -89,9 +92,9 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
           {check.questions.length > 0 ? <QuietLink href="/journal?v=review">{C.reviewAll}</QuietLink> : null}
         </section>
       ) : null}
-      {known ? <section className={PART}>
+      {sheet ? <section className={PART}>
         <h3 className={TYPE.secondary}>{T.sheetLead}</h3>
-        {sheet?.items.map((item) => (
+        {sheet.items.map((item) => (
           <div key={item.id} className="mt-3">
             <h4 className={TYPE.name}>{item.question}</h4>
             <p className="mt-1">{item.text}</p>
@@ -103,7 +106,7 @@ export function ItemSheet2({ row, state, record, onVerify, onClose }: {
           </div>
         ))}
       </section> : null}
-      {id ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known ? T.readAll : T.unknownManage}</QuietLink> : null}
+      {id && !explained ? <QuietLink href={`/journal?s=${encodeURIComponent(id)}`}>{known ? T.readAll : T.unknownManage}</QuietLink> : null}
     </CalmSheet>
   );
 }

@@ -599,8 +599,8 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
       out.push(row(above.length > 0 ? "above-limit" : "at-limit", `${amount}${more}${refs}${where}${left}${POPULATION_NOTE}带着瓶子问问药师。`, { limit, exceeded: above.map((c) => c.v), attention: true }));
     } else if (unknownFrom.length > 0) {
       const text = known > 0
-        ? `读到的${nameZh}是每天 ${show(known)} ${u}，${quote(unknownFrom)}里的含量还没读到，所以加不出总数，也没法对照。拍一下瓶身背面就能算。`
-        : `${quote(unknownFrom)}里的${nameZh}含量还没读到，所以没法对照。拍一下瓶身背面就能算。`;
+        ? `读到的${nameZh}是每天 ${show(known)} ${u}，${quote(unknownFrom)}里的含量还没读到，所以加不出总数，也没法对照。得看瓶身背面才知道。`
+        : `${quote(unknownFrom)}里的${nameZh}含量还没读到，所以没法对照。得看瓶身背面才知道。`;
       out.push(row("cannot-compare", text, { limit }));
     } else if (confirmed && limit.values.every((v) => v.scope === "supplemental" && v.verified)) {
       out.push(row("not-above-limit", `${amount}${refs}比上面的数字低。${left}${POPULATION_NOTE}这只是对照数字，不代表适合你。`, { limit }));

@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- a local or user-picked photo, shown as it is, never uploaded */
 import { useState } from "react";
 import { Sheep, TextAction } from "@/components/ui";
-import { getOwnPhoto, setOwnPhoto, update, type State } from "@/lib/store";
+import { ALREADY_LISTED, addCustom, getOwnPhoto, setOwnPhoto, update, type State } from "@/lib/store";
 import { COPY, SAMPLE_PHOTO } from "../content";
 import { FIELD, FilePick, Frame, Headline, Primary } from "../parts";
 
@@ -23,11 +23,11 @@ export function Photo({ s, progress, back, next }: { s: State; progress: number;
   const c = COPY.photo;
   const [naming, setNaming] = useState(false);
   const [draft, setDraft] = useState("");
+  const [twice, setTwice] = useState(false);
   const src = s.photo === "own" ? getOwnPhoto() : s.photo === "sample" ? SAMPLE_PHOTO : null;
   const pick = (file: File) => { setOwnPhoto(URL.createObjectURL(file)); update({ photo: "own" }); };
   const addName = () => {
-    const name = draft.trim();
-    if (name) update((st) => ({ extras: [...st.extras, name] }));
+    if (addCustom(draft).status === "exists") { setTwice(true); return; }
     next();
   };
   return (
@@ -43,10 +43,11 @@ export function Photo({ s, progress, back, next }: { s: State; progress: number;
       </div>
       {naming ? (
         <form className="mt-4 flex items-end gap-4" onSubmit={(e) => { e.preventDefault(); addName(); }}>
-          <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={COPY.add.name} placeholder={COPY.confirm.addPlaceholder} className={FIELD} />
+          <input autoFocus value={draft} onChange={(e) => { setDraft(e.target.value); setTwice(false); }} aria-label={COPY.add.name} placeholder={COPY.confirm.addPlaceholder} className={FIELD} />
           <button type="submit" className="min-h-(--tap) shrink-0 rounded-flat border-0 bg-transparent underline decoration-1 underline-offset-[5px]">{COPY.add.submit}</button>
         </form>
       ) : null}
+      <p role="status" className="text-ink-soft">{twice ? ALREADY_LISTED : ""}</p>
     </Frame>
   );
 }

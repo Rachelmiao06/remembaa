@@ -10,7 +10,7 @@ export function Family({ s, onBack }: { s: State; onBack: () => void }) {
   const who = sh.withName.trim() || "家人";
   return (
     <SubView onBack={onBack}>
-      <ViewTitle kicker={T.familyKicker}>家人</ViewTitle>
+      <ViewTitle kicker={T.title}>{T.family}</ViewTitle>
       <p className="px-[26px] pt-[22px] text-center font-voice text-tab leading-[1.6]">{T.tagline}</p>
 
       <Block title="要不要分享">
@@ -30,7 +30,7 @@ export function Family({ s, onBack }: { s: State; onBack: () => void }) {
           </Field>
           <p className="mt-5 font-medium">分享什么</p>
           <Choices label="分享什么">
-            <Choice on={sh.dailySummary} onPress={() => set({ dailySummary: !sh.dailySummary })}>每天记了几样</Choice>
+            <Choice on={sh.dailySummary} onPress={() => set({ dailySummary: !sh.dailySummary })}>{T.shareDaily}</Choice>
             <Choice on={sh.routineChanges} onPress={() => set({ routineChanges: !sh.routineChanges })}>安排有了变化</Choice>
           </Choices>
           <p className="mt-2 text-ink-soft">在吃的药、你写的原因，这些不在可选的范围里，不会分享。</p>

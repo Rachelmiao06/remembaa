@@ -110,7 +110,7 @@ test("recordChange is pure, keeps order, and follows the person's pause and resu
   const paused = recordChange(plan, { date: "2026-12-10", what: "paused" });
   assert.equal(plan.changes.length, 0);
   assert.equal(paused.status, "paused");
-  assert.match(planStatusLine(paused, TODAY), /先歇一歇 · 2026-12-10/);
+  assert.match(planStatusLine(paused, TODAY), /提醒先停着 · 2026-12-10/);
   const again = recordChange(recordChange(paused, { date: "2026-12-20", what: "resumed" }), { date: "2026-12-01", what: "bottle-replaced" });
   assert.equal(again.status, "active");
   assert.deepEqual(again.changes.map((c) => c.what), ["bottle-replaced", "paused", "resumed"]);

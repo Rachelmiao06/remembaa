@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
+import { NoPicture } from "@/features/journal/parts";
 import { addCustom, update, updateItem, updateProfile, type State } from "@/lib/store";
 import { KINDS, search, type Hit } from "./catalog";
 import { COPY, TYPE } from "./content";
@@ -11,9 +12,9 @@ const c = COPY.manual;
 const SHOWN = 5;
 const LINE = "border-b-(length:--hairline) border-line-soft";
 
-/** Where a picture would be. Never a similar bottle. */
-export function EmptySlot() {
-  return <span aria-hidden="true" className="block h-[72px] w-[52px] shrink-0 border-(length:--hairline) border-dashed border-line-soft" />;
+/** Where a picture would be: the same empty frame as on Today and in the Journal. Never a similar bottle. */
+export function EmptySlot({ className = "" }: { className?: string }) {
+  return <span aria-hidden="true" className="flex shrink-0"><NoPicture className={className} /></span>;
 }
 
 /** One product from the local data. A tap asks whether it is the person's own bottle before anything is added. */

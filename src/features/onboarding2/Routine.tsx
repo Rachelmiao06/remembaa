@@ -8,6 +8,7 @@ import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, ty
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { update, updateItem, type State } from "@/lib/store";
 import { COPY, TYPE } from "./content";
+import { EmptySlot } from "./AddPanel";
 import { extraMoment, momentMeta, MOMENTS, placeExtra, removeExtra } from "./model";
 import { Frame, Icon, Primary, Quiet, Segments, Stepper, Tick } from "./parts";
 
@@ -220,7 +221,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
               const key = `${m.id}:extra:${name}`;
               return (
                 <Row key={key} open={openId === key} toggle={() => toggle(key)}
-                  picture={<span aria-hidden="true" className="h-[56px] w-[40px] border-(length:--hairline) border-dashed border-line-soft" />}
+                  picture={<EmptySlot className="h-[56px]! w-[40px]!" />}
                   name={name} soft amount={<>{c.typedAmount}<StatusMark status="unverified" className="ml-2" /></>}
                   tag={c.flex} reason={c.typedReason}>
                   {openId === key ? (

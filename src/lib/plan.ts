@@ -51,6 +51,9 @@ export type SupplementPlan = {
   provenance: Partial<Record<PlanField, PlanProvenance>>;
 };
 
+/** The fields of a plan the person writes themselves. Kept in `profile.plans`; the rest of a plan is read from the state. */
+export type PlanEdit = Partial<Pick<SupplementPlan, "kind" | "plannedUntil" | "reviewOn" | "recurrenceNote">>;
+
 export const PLAN_KIND_LABEL: Record<PlanKind, string> = {
   ongoing: "一直在吃",
   fixed: "吃到自己定的日子",
@@ -61,7 +64,7 @@ export const PLAN_KIND_LABEL: Record<PlanKind, string> = {
 
 export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = {
   active: "在吃",
-  paused: "先歇一歇",
+  paused: "提醒先停着",
   ended: "已结束",
   archived: "已收起",
 };
@@ -70,7 +73,7 @@ export const PLAN_CHANGE_LABEL: Record<PlanChangeKind, string> = {
   "time-moved": "改了时间",
   "amount-edited": "按瓶身改了数量",
   "bottle-replaced": "换了新的一瓶",
-  paused: "先歇一歇",
+  paused: "提醒先停着",
   resumed: "又开始吃",
   "plan-edited": "改了计划",
 };
@@ -315,15 +318,15 @@ export type PlanSummary = {
 
 /**
  * What the 我的补充计划 overview shows. `unverifiedAmountIds` comes from the store
- * (items whose amount was not checked against the bottle).
+ * (items whose amount was not checked against the bottle). `names`: what the person calls each one, by id.
  */
-export function summarizePlans(plans: SupplementPlan[], today: string, unverifiedAmountIds: string[] = []): PlanSummary {
+export function summarizePlans(plans: SupplementPlan[], today: string, unverifiedAmountIds: string[] = [], names: Record<string, string> = {}): PlanSummary {
   const byStatus: Record<PlanStatus, number> = { active: 0, paused: 0, ended: 0, archived: 0 };
   const out: PlanSummary = { total: plans.length, byStatus, reviews: [], ends: [], prompts: [], missing: [] };
   for (const plan of plans) {
     byStatus[plan.status] += 1;
     const id = plan.supplementId;
-    const name = nameOf(id);
+    const name = nameOf(id, names[id]);
     const review = reviewState(plan, today);
     if (plan.reviewOn && review !== "none" && review !== "later") {
       out.reviews.push({ supplementId: id, state: review, date: plan.reviewOn.date, text: reviewLine(plan, today) ?? "" });
@@ -332,7 +335,7 @@ export function summarizePlans(plans: SupplementPlan[], today: string, unverifie
     if (plan.plannedUntil && end !== "none" && end !== "later") {
       out.ends.push({ supplementId: id, state: end, date: plan.plannedUntil.date, text: endLine(plan, today) ?? "" });
     }
-    const prompt = reviewPrompt(plan, today);
+    const prompt = reviewPrompt(plan, today, names[id]);
     if (prompt) out.prompts.push(prompt);
     if (plan.status === "ended" || plan.status === "archived") continue;
     if (plan.kind === "unknown") out.missing.push({ supplementId: id, what: "no-plan", text: `「${name}」打算怎么吃、吃到什么时候，还没写。不确定也可以写“不确定”。` });

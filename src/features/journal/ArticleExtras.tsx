@@ -1,5 +1,6 @@
 "use client";
 // The parts of an article that come from this person's routine rather than from the literature.
+import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { StatusMark } from "@/components/ui";
 import { answers, dayOf, included, itemOf, routineItems, UNKNOWN } from "@/lib/day";
 import { isActive, unchecked } from "@/lib/profile";
@@ -13,6 +14,8 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
   const unit = byId(id).unit;
   const moments = dayOf(s).filter((m) => m.entries.some((e) => e.id === id));
   const active = isActive(s.profile, id);
+  /* Nobody could read how this one is taken: no number and no meal rule is repeated until the bottle was checked. */
+  const unread = !s.items[id].verified && explanationOf(id)?.directionsUnread;
   return (
     <Block title="为什么排在这个时间">
       {moments.length === 0 ? <p className="mt-[14px] text-ink-soft">它现在不在每天的安排里。</p> : null}
@@ -23,11 +26,11 @@ export function WhyThen({ s, id }: { s: State; id: string }) {
             <p className="type-kicker text-ink-soft">这份安排选的</p>
             <p className="mt-1 flex items-baseline gap-3">
               <time className="font-numeral text-amount font-[weight:var(--numeral-strong)] lining-nums">{m.time}</time>
-              <span>{m.label} · {e.amount} {unit}</span>
+              <span>{unread ? m.label : `${m.label} · ${e.amount} ${unit}`}</span>
             </p>
-            <p className="mt-1 leading-[1.75]">{e.reason}</p>
+            <p className="mt-1 leading-[1.75]">{unread ? EXPLAIN.directionsUnread : e.reason}</p>
             <p className="mt-1 text-ink-soft">
-              {e.kind === "must" ? "这一条跟着商品页面写的吃法，不是瓶身上核对过的要求。" : "这一条只是图方便，可以挪。"}
+              {unread ? "时间是这份安排先放的，等对过瓶身再定。" : e.kind === "must" ? "这一条跟着商品页面写的吃法，不是瓶身上核对过的要求。" : "这一条只是图方便，可以挪。"}
               {s.items[id].verified ? null : <> <StatusMark status="unverified">说明还没对过瓶身</StatusMark></>}
             </p>
           </div>

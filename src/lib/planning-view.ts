@@ -2,44 +2,43 @@
 // state in the shape those files take, and their results with the names the person uses. Pure functions.
 // Nothing is decided here. Every date, prompt, question and total comes from those files.
 //
-// The person's plan and context are kept inside `profile`, under two optional keys the store does not declare
-// yet. They are written with `updateProfile` like everything else there, and are never part of a family summary.
-import { answers, dayOf, included, itemOf, reminderStateOf, routineItem, routineItems, type RoutineItem } from "./day.ts";
+// The person's plan and context are kept in `profile.plans` and `profile.context`. They are written with
+// `updateProfile` like everything else there, and are never part of a family summary.
+import { answers, dayOf, included, itemOf, momentMeta, reminderStateOf, routineItems, slotsOn, type RoutineItem } from "./day.ts";
 import {
   CONTEXT_KEYS, SAMPLE_PLANS, contextEntry, durationSoFar, endLine, planStatusLine, reviewLine, reviewPrompt, shareable, summarizePlans,
-  type ContextKey, type PersonalContext, type PlanMissing, type ReviewPrompt, type ShareableContext, type SupplementPlan,
+  type ContextKey, type PersonalContext, type PlanEdit, type PlanMissing, type ReviewPrompt, type ShareableContext, type SupplementPlan,
 } from "./plan.ts";
 import { isActive, unchecked, type Profile } from "./profile.ts";
 import { nextReminders, summaryForFamily, type FamilySummary, type Reminder } from "./reminders.ts";
-import { reviewRoutine, type FollowUp, type IntakeRow, type MissingRow, type RoutineReview } from "./review.ts";
+import { needsReview, reviewRoutine, type FollowUp, type IntakeRow, type MissingRow, type RoutineReview } from "./review.ts";
 import { safetyFor, type SafetyAnswer } from "./safety.ts";
-import { ingredientTotals, pillsPerDay, type AppliedQuestion } from "./schedule.ts";
-import { SUPPLEMENTS } from "./supplements.ts";
+import { ingredientTotals, type AppliedQuestion } from "./schedule.ts";
 import type { State } from "./store.ts";
 
 // ---------------------------------------------------------------------------
 // What the person wrote
 // ---------------------------------------------------------------------------
 
-export type PlanEdit = Partial<Pick<SupplementPlan, "kind" | "plannedUntil" | "reviewOn" | "recurrenceNote">>;
-type Planned = Profile & { plans?: Record<string, PlanEdit>; context?: PersonalContext };
+export type { PlanEdit };
 
-export const contextOf = (s: State): PersonalContext => (s.profile as Planned).context ?? {};
-export const planEditOf = (s: State, id: string): PlanEdit => (s.profile as Planned).plans?.[id] ?? {};
+export const contextOf = (s: State): PersonalContext => s.profile.context;
+export const planEditOf = (s: State, id: string): PlanEdit => s.profile.plans[id] ?? {};
 
 /** For `updateProfile`. A field set to undefined is cleared. */
 export function planPatch(s: State, id: string, edit: PlanEdit): Partial<Profile> {
-  const patch: Partial<Planned> = { plans: { ...(s.profile as Planned).plans, [id]: { ...planEditOf(s, id), ...edit } } };
-  return patch;
+  return { plans: { ...s.profile.plans, [id]: { ...planEditOf(s, id), ...edit } } };
 }
 
-/** For `updateProfile`. null takes the entry away. What is written is always private: sharing it is not offered. */
+/** For `updateProfile`. null takes the entry away. What is written is always private: sharing it is not offered.
+ * Once the routine is the person's own, the supplements with something else to ask now are marked for another look. */
 export function contextPatch<K extends ContextKey>(s: State, key: K, data: Omit<NonNullable<PersonalContext[K]>, "updatedOn" | "private"> | null, today: string): Partial<Profile> {
   const context: PersonalContext = { ...contextOf(s) };
   delete context[key];
   if (data) Object.assign(context, { [key]: contextEntry(data, today) });
-  const patch: Partial<Planned> = { context };
-  return patch;
+  if (!s.onboarded) return { context };
+  const taken = included(s).filter((x) => s.profile.lifecycle[x.id] !== "archived");
+  return { context, needsReview: [...new Set([...s.profile.needsReview, ...needsReview(contextOf(s), context, taken, today)])] };
 }
 
 // ---------------------------------------------------------------------------
@@ -65,21 +64,6 @@ export function planOf(s: State, id: string): SupplementPlan {
   return plan;
 }
 
-/**
- * The libraries name a sample by its original name, and a typed supplement by its id or as 「这一样」.
- * On screen each goes by the name in the person's own list.
- */
-export function named(s: State, text: string, ids: string[]): string {
-  let out = text;
-  for (const id of ids) {
-    const name = routineItem(s, id)?.name;
-    if (!name) continue;
-    const said = [id, SUPPLEMENTS.find((x) => x.id === id)?.nameZh, ids.length === 1 ? "这一样" : undefined];
-    for (const x of said) if (x) out = out.split(`「${x}」`).join(`「${name}」`);
-  }
-  return out;
-}
-
 export type PlanView = {
   plan: SupplementPlan;
   status: string;
@@ -101,7 +85,7 @@ export function planView(s: State, id: string, today: string): PlanView {
     review: reviewLine(plan, today),
     end: endLine(plan, today),
     prompt: reviewPrompt(plan, today, s.items[id].name),
-    missing: summarizePlans([plan], today).missing.map((m) => ({ ...m, text: named(s, m.text, [id]) })),
+    missing: summarizePlans([plan], today, [], { [id]: s.items[id].name }).missing,
     longTerm: safetyFor(id)?.answers.find((a) => a.id === "long-term") ?? null,
   };
 }
@@ -118,8 +102,6 @@ export type RoutineView = {
   review: RoutineReview;
   /** The day as Today shows it: supplements, times and pieces. Typed ones have no number of pieces. */
   day: { products: number; times: number; units: number; typed: number; paused: number };
-  /** What the review says after its own count of the day. */
-  factsRest: string;
   typed: RoutineItem[];
   /** Totals that raise a question, and the other ones. */
   askTotals: IntakeRow[];
@@ -146,17 +128,9 @@ export function routineView(s: State, today: string): RoutineView | null {
   ];
   const a = answers(s);
   const context = contextOf(s);
-  const raw = reviewRoutine({ items, profiles, plans: list.map((x) => planOf(s, x.id)), answers: a, context, today });
-  const fix = <T extends { supplementId: string; text: string }>(x: T): T => ({ ...x, text: named(s, x.text, [x.supplementId]) });
-  const review: RoutineReview = {
-    ...raw,
-    missing: raw.missing.map((m): MissingRow => ({ ...m, text: named(s, m.text, m.supplementIds) })),
-    reviews: { reviews: raw.reviews.reviews.map(fix), ends: raw.reviews.ends.map(fix), prompts: raw.reviews.prompts.map(fix) },
-  };
-
-  /* The review counts the times of day without the person's own choices of time, so the count is taken from the day itself. */
   const day = dayOf(s).map((m) => ({ ...m, entries: m.entries.filter((e) => isActive(s.profile, e.id)) })).filter((m) => m.entries.length > 0);
   const inDay = new Set(day.flatMap((m) => m.entries.map((e) => e.id)));
+  const review = reviewRoutine({ items, profiles, plans: list.map((x) => planOf(s, x.id)), answers: a, context, today, day, names: Object.fromEntries(list.map((x) => [x.id, x.name])) });
 
   const raised = new Set(ingredientTotals(items, profiles).filter((t) => t.attention).map((t) => t.key));
   const askTotals = review.intake.filter((r) => raised.has(r.key));
@@ -177,8 +151,7 @@ export function routineView(s: State, today: string): RoutineView | null {
   const unique = (rows: string[]) => [...new Set(rows)];
   return {
     review,
-    day: { products: inDay.size, times: day.length, units: pillsPerDay(day), typed: typed.filter((x) => inDay.has(x.id)).length, paused: list.filter((x) => x.lifecycle === "paused").length },
-    factsRest: review.facts.text.slice(review.facts.text.indexOf("。") + 1),
+    day: { products: review.facts.products, times: review.facts.timesPerDay, units: review.facts.unitsPerDay, typed: typed.filter((x) => inDay.has(x.id)).length, paused: list.filter((x) => x.lifecycle === "paused").length },
     typed,
     askTotals,
     otherTotals: review.intake.filter((r) => !raised.has(r.key)),
@@ -214,9 +187,15 @@ export function familyView(s: State, today: string): FamilyView {
   const notice = waiting
     ? nextReminders({ ...st, settings: { ...st.settings, remindersOn: true, quietAfter: "24:00" }, family: waiting }, { date: today, time: "12:00" }).find((r) => r.kind === "family-message")
     : undefined;
+  /* The same list Today and the Journal count, so the numbers agree: one that was recorded and then paused still counts. */
+  const slots = slotsOn(s, today);
+  const moments = [...new Set(slots.map((x) => x.momentId))].map((id) => ({
+    ...momentMeta(answers(s), id),
+    entries: slots.filter((x) => x.momentId === id).map((x) => ({ id: x.id, amount: 0, kind: "flex" as const, reason: "" })),
+  }));
   return {
     on: sharing.on,
-    summary: summaryForFamily({ ...st, sharing: { ...sharing, on: true }, callName }),
+    summary: summaryForFamily({ ...st, moments, lifecycle: {}, sharing: { ...sharing, on: true }, callName }),
     context: shareable(contextOf(s)),
     notice: notice ? { title: notice.title, body: notice.body } : null,
   };

@@ -36,7 +36,7 @@ export function AddMore({ s, done }: { s: State; done: () => void }) {
       {photo ? (
         <div className="mb-4 flex items-center gap-3">
           <img src={photo} alt={COPY.manual.photoAlt} className="h-[72px] w-[96px] shrink-0 bg-paper object-contain" />
-          <p className={TYPE.secondary}>{COPY.photo.title}。{COPY.manual.photoTip}</p>
+          <p className={TYPE.secondary}>{COPY.photo.sub}</p>
         </div>
       ) : null}
       <AddPanel s={s} say={say} onPhoto={(file) => setPhoto(URL.createObjectURL(file))} onAdded={(id) => setAdded((ids) => [...ids.filter((x) => x !== id), id])} />

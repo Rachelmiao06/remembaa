@@ -1,23 +1,31 @@
 // Words of Today that src/features/today/content.ts does not have. Everything else comes from there.
 import type { DayPart } from "@/features/today/content";
+import { hourPart, type HourPart } from "@/lib/daypart";
 
 export const WEEKDAY_SHORT = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
 /** One short line. 「咩」 appears once, on the all-done line. */
 export function greeting2(part: DayPart, callName: string | null): string {
-  const hello = { morning: "早上好", afternoon: "下午好", evening: "晚上好" } as const;
+  const hello: Record<HourPart, string> = { morning: "早上好", noon: "中午好", afternoon: "下午好", evening: "晚上好", night: "夜深了" };
   if (part === "past") return "这一天记了这些";
   if (part === "future") return "这一天还没到";
   if (part === "done") return callName ? `${callName}，记好了，咩` : "今天记好了，咩";
   return callName ? `${callName}，${hello[part]}` : hello[part];
 }
 
+/** What the sheep on the date says, in the voice typeface. Only a morning has a word; at night above all it says nothing. */
+const SHEEP_WORD: Partial<Record<HourPart, string>> = { morning: "早!" };
+
+/** The greeting and the sheep's word at one time of day. */
+export function helloAt(hhmm: string, callName: string | null): { greeting: string; word: string } {
+  const part = hourPart(hhmm);
+  return { greeting: greeting2(part, callName), word: SHEEP_WORD[part] ?? "" };
+}
+
 export const C = {
   sample: "示例",
   /** Setting up was started and left. The words for "not started" are T.setup. */
   setupMore: "还没设置完，接着来",
-  /** What the sheep on the date says, mornings only. Set in the voice typeface. */
-  sheepMorning: "早!",
   /* Counts are doses ("次"), the same unit as the Journal's line under the seven days. */
   planned: (n: number, times: number) => `今天 ${n} 次 · ${times} 个时段`,
   progress: (done: number, total: number) => `已记录 ${done} / ${total} 次`,
@@ -29,7 +37,7 @@ export const C = {
   earlier: "稍早",
   allRecorded: "都记了",
   count: (done: number, total: number) => `${done}/${total}`,
-  countAria: (done: number, total: number) => `${total} 样里记了 ${done} 样`,
+  countAria: (done: number, total: number) => `${total} 次里记了 ${done} 次`,
   expand: (label: string) => `展开${label}`,
   collapse: (label: string) => `收起${label}`,
   pending: "用量待核对",

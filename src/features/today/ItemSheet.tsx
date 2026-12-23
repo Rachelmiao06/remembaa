@@ -20,7 +20,9 @@ function SourceName({ name, url }: { name: string; url: string }) {
 }
 
 /** What can be done about this one occurrence besides ticking it. Each is left out when it does not apply. */
-export type SheetRecord = { skipLabel: string; onSkip?: () => void; onUnsure?: () => void; onLater?: () => void };
+export type SheetRecord = { skipLabel: string; onSkip?: () => void; onUnsure?: () => void; onLater?: () => void;
+  /** Only for one that is already recorded. */
+  onUndo?: () => void; onToTaken?: () => void };
 
 /**
  * The item's sheet. First the quieter ways to record this occurrence, then the pharmacist questions

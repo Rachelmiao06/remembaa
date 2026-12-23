@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import * as nodeModule from "node:module";
 import { readFileSync } from "node:fs";
 import { dateKey, dayStatus, record, shiftDate, slotId, slotKey, type IntakeLog } from "./intake.ts";
-import { dayOf, noteAdded, reminderStateOf, settleRecords, slotsOf, slotsOn } from "./day.ts";
+import { dayOf, reminderStateOf, settleRecords, slotsOf, slotsOn } from "./day.ts";
 import { applySnooze, emptyLedger, nextReminders, snoozeChoices, type ReminderState } from "./reminders.ts";
 import { resumeOnboardingHref } from "./resume.ts";
 import type { State } from "./store.ts";
@@ -183,9 +183,7 @@ test("history: taking one out and putting it back the same day does not make it 
   o.store.updateItem("omega", { included: false });
   o.store.updateItem("omega", { included: true });
   assert.equal(rowsOf(o.saved(), shiftDate(T, -1), "omega")[0].status, "unrecorded");
-  const s = o.saved();
-  const out = noteAdded(s, { ...s, items: { ...s.items, omega: { ...s.items.omega, included: false } } }, shiftDate(T, -5));
-  assert.equal(noteAdded(out, { ...out, items: { ...out.items, omega: { ...out.items.omega, included: true } } }, T).items.omega.addedOn, T);
+  /* Out for several days: see history.test.ts. */
 });
 
 // 3 ---------------------------------------------------------------------------------------------

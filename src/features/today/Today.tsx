@@ -8,6 +8,7 @@ import { resumeOnboardingHref } from "@/lib/resume";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
 import type { MomentId } from "@/lib/supplements";
+import { hourPart } from "@/lib/daypart";
 import { greeting, nextLabel, T, type DayPart } from "./content";
 import { Header } from "./Header";
 import { ExplainSheet, PhotoOverlay, UnsureSheet, type SheetRecord } from "./ItemSheet";
@@ -115,8 +116,7 @@ export function Today() {
       ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
   } : null;
 
-  const hour = Number(hhmm.slice(0, 2));
-  const part: DayPart = mode !== "today" ? mode : allDone ? "done" : hour < 11 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const part: DayPart = mode !== "today" ? mode : allDone ? "done" : hourPart(hhmm);
   const callName = state.who === "other" && state.callName.trim() ? state.callName.trim() : null;
 
   const open = day.rows.filter((r) => !r.record);
@@ -143,7 +143,7 @@ export function Today() {
         sub={sub}
         next={next}
         pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
-        morning={!!now && mode === "today" && hour < 11}
+        morning={!!now && mode === "today" && hourPart(hhmm) === "morning"}
         onShift={shift}
         onToday={() => shift(-offset)}
       />

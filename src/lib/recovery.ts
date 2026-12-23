@@ -23,7 +23,7 @@ const isItem = (v: unknown) => isObj(v) && typeof v.name === "string";
 const isRecord = (v: unknown) => isObj(v) && ["taken", "skipped", "unsure"].includes(v.mark as string) && typeof v.at === "string";
 const isDay = (v: unknown) => isObj(v) && Object.values(v).every(isRecord);
 const isProfile = (v: unknown) => isObj(v)
-  && ["why", "startedOn", "lifecycle", "sharing"].every((k) => orMissing(v[k], isObj))
+  && ["why", "startedOn", "lifecycle", "sharing", "plans", "context"].every((k) => orMissing(v[k], isObj))
   && ["goals", "seenTips", "needsReview"].every((k) => orMissing(v[k], Array.isArray))
   && orMissing(v.familyNote, (x) => typeof x === "string")
   && orMissing(v.quietAfter, isClock);

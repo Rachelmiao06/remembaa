@@ -253,3 +253,35 @@ test("review wording: no forbidden phrase in any review the module can produce",
     assert.ok(!text.includes("咩"), text);
   }
 });
+
+test("the day of the review is the person's own: moved times count, and a typed supplement goes by its name", () => {
+  const items = [...only("magnesium").map((s) => item(s)), { id: "extra-1", amount: 0, perDay: 1, food: "any", prefer: "morning" } satisfies Item];
+  const own = buildDay(items, ANSWERS, { magnesium: "morning", "extra-1": "evening" });
+  const r = reviewRoutine(input({ items, plans: [{ ...SAMPLE_PLANS[0], supplementId: "extra-1", why: undefined, kind: "unknown" }], day: own, names: { "extra-1": "辅酶Q10" } }));
+  assert.equal(r.facts.timesPerDay, 2);
+  assert.match(r.facts.text, /一天分 2 次/);
+  assert.equal(r.facts.text.endsWith(r.facts.rest), true);
+  assert.ok(r.missing.some((m) => m.text.includes("「辅酶Q10」没有任何资料")));
+  for (const t of reviewText(r)) assert.ok(!t.includes("extra-1") && !t.includes("「这一样」"), t);
+  /* Without a name it is still never called by its id. */
+  for (const t of reviewText(reviewRoutine(input({ items })))) assert.ok(!t.includes("extra-1"), t);
+});
+
+test("a surgery date that is past asks nothing about before a surgery; today, later and no date still do", () => {
+  const on = (date?: string): PersonalContext => ({ upcomingSurgery: contextEntry(date ? { date } : {}, TODAY) });
+  const asked = (c: PersonalContext) => reviewRoutine(input({ context: c })).circumstances.map((f) => f.id);
+  assert.deepEqual(asked(on("2026-12-21")), []);
+  assert.deepEqual(asked(on(TODAY)), ["surgery-omega", "surgery-all"]);
+  assert.deepEqual(asked(on("2027-01-15")), ["surgery-omega", "surgery-all"]);
+  assert.deepEqual(asked(on()), ["surgery-omega", "surgery-all"]);
+});
+
+test("needsReview: only a change in what there is to ask counts, not a note, a date or the day it was written", () => {
+  const surgery = (date: string, written: string): PersonalContext => ({ upcomingSurgery: contextEntry({ date }, written) });
+  assert.deepEqual(needsReview(surgery("2027-01-15", TODAY), surgery("2027-01-20", "2026-12-23"), SUPPLEMENTS, TODAY), []);
+  const bleeding = (note: string): PersonalContext => ({ menstruation: contextEntry({ note, significantChange: true }, TODAY) });
+  assert.deepEqual(needsReview(bleeding("多"), bleeding("多了一点"), SUPPLEMENTS, TODAY), []);
+  assert.deepEqual(needsReview({}, surgery("2026-12-01", TODAY), SUPPLEMENTS, TODAY), []);
+  const med = (text: string): PersonalContext => ({ newMedication: contextEntry({ text }, TODAY) });
+  assert.deepEqual(needsReview(med("甲"), med("乙"), only("omega"), TODAY), ["omega"], "another medicine is a change");
+});

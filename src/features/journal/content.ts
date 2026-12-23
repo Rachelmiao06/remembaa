@@ -30,7 +30,11 @@ export const T = {
   addSubmit: "加上",
   addCancel: "先不加",
   addEmpty: "先写个名字。",
-  unverifiedAmount: "用量未核对",
+  unverifiedAmount: "用量待核对",
+  /** The same names as the rows of the index (src/features/journal2/content.ts). */
+  about: "个人资料与作息",
+  family: "家人共享",
+  shareDaily: "每天记了几次",
   paused: "提醒先停着",
   removeHead: "从单子里拿掉",
   remove: "删掉这一样",
@@ -46,7 +50,8 @@ export const T = {
   tagline: "记得吃，也记得有人惦记你。",
   familyOpen: "家人和分享",
   reviewHead: "这几样值得再看一眼",
-  reviewNote: "你改过用药的回答，所以它们“带去问药师”的内容可能变了。",
+  reviewNote: "你改过用药的回答或近况，要带去问的内容可能变了。在它们各自的“带去问药师”里，也在“整体看一看”里。",
+  reviewOne: "你改过用药的回答或近况。这一篇的“带去问药师”，或“整体看一看”里要问的，可能变了。",
   reviewDone: "看过了",
 } as const;
 
@@ -59,7 +64,7 @@ export const KIND_SHORT: Record<LiteracyKind, string> = {
   uncertain: "还不确定",
 };
 
-export const MARK_LABEL: Record<IntakeMark, string> = { taken: "吃了", skipped: "这次没吃", unsure: "不确定" };
+export const MARK_LABEL: Record<IntakeMark, string> = { taken: "吃了", skipped: "没吃", unsure: "不确定" };
 export const MARKS: IntakeMark[] = ["taken", "skipped", "unsure"];
 
 export const MOMENT_LABEL: Record<string, string> = { morning: "早上", afternoon: "下午", evening: "晚上" };

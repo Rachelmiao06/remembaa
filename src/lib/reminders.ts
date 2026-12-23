@@ -56,7 +56,7 @@ export const STRINGS = {
   greetPlain: "{call}，来看看今天的安排吧。",
 
   familyTitle: "{from}给你留了一句话",
-  familyTitleAnon: "家里人给你留了一句话",
+  familyTitleAnon: "家人给你留了一句话",
   familyBody: "不急，有空再拆。",
 
   summaryTitle: "{date} 的记录",

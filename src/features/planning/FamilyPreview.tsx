@@ -1,8 +1,10 @@
 "use client";
 // 家人会看到什么: the family summary exactly as src/lib/reminders.ts writes it, and what stays out of it. Nothing is sent.
 import { StatusMark, TextAction } from "@/components/ui";
+import { T } from "@/features/journal/content";
 import { Block } from "@/features/journal/parts";
 import { CONTEXT_KEYS, CONTEXT_LABEL } from "@/lib/plan";
+import { isSample } from "@/lib/day";
 import { contextOf, familyView } from "@/lib/planning-view";
 import type { State } from "@/lib/store";
 import { FAMILY } from "./content";
@@ -24,12 +26,12 @@ export function FamilyPreview({ s, today, onBack }: { s: State; today: string | 
   const { sharing } = s.profile;
   const mine = CONTEXT_KEYS.filter((k) => contextOf(s)[k] && !v?.context.some((x) => x.key === k)).map((k) => CONTEXT_LABEL[k]);
   return (
-    <Page title={FAMILY.title} kicker="家人共享" onBack={onBack}>
+    <Page title={FAMILY.title} kicker={T.family} onBack={onBack}>
       <p className="px-5 pt-[22px] text-center">{FAMILY.demo}</p>
       {v ? (
         <>
           <section className="px-5 pt-[30px]">
-            <p>{!v.summary ? FAMILY.nothing : v.on ? FAMILY.on(sharing.withName.trim() || "家人") : FAMILY.off} {s.onboarded ? null : <StatusMark status="sample" />}</p>
+            <p>{!v.summary ? FAMILY.nothing : v.on ? FAMILY.on(sharing.withName.trim() || "家人") : FAMILY.off} {!isSample(s) ? null : <StatusMark status="sample" />}</p>
             {v.summary ? (
               <div className="mt-3 border-(length:--rule) border-ink px-4 py-4">
                 <h2 className="font-display text-lede font-black lining-nums">{v.summary.title}</h2>

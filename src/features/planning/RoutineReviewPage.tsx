@@ -3,6 +3,7 @@
 import { StatusMark, TextAction } from "@/components/ui";
 import { Block, Source } from "@/features/journal/parts";
 import { CONTEXT_LABEL } from "@/lib/plan";
+import { isSample } from "@/lib/day";
 import { contextOf, routineView } from "@/lib/planning-view";
 import { REVIEW_BASIS_LABEL } from "@/lib/review";
 import { SOURCE_NOT_READ } from "@/lib/supplements";
@@ -27,7 +28,7 @@ export function RoutineReviewPage({ s, today, onBack, openItem, openAbout }: {
       {today && !v ? <p className="px-5 pt-5 text-ink-soft">{REVIEW.empty}</p> : null}
       {v ? (
         <>
-          <p className="px-5 pt-5 leading-[1.75]">{REVIEW.day(v.day)}{v.factsRest} {s.onboarded ? null : <StatusMark status="sample" />}</p>
+          <p className="px-5 pt-5 leading-[1.75]">{REVIEW.day(v.day)}{v.review.facts.rest} {!isSample(s) ? null : <StatusMark status="sample" />}</p>
 
           <Block title={REVIEW.checksHead}>
             <ul>

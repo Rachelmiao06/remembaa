@@ -2,7 +2,8 @@
 // Today, at /. The data, the rules and the sheets for "not sure", "later" and the photo are shared with
 // the earlier Today (src/features/today); the layout and the type are its own.
 import { useEffect, useMemo, useState } from "react";
-import { greeting2, C } from "./content";
+import { greeting2, helloAt, C } from "./content";
+import { sheetOptions } from "./options";
 import { Shell2 } from "./calm";
 import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
@@ -10,13 +11,13 @@ import { Timeline2 } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
 import { SavedNotice2 } from "./SavedNotice2";
 import { Unplaced2 } from "./Unplaced2";
-import { nextLabel, T, type DayPart } from "@/features/today/content";
+import { nextLabel, T } from "@/features/today/content";
 import { PhotoOverlay, UnsureSheet, type SheetRecord } from "@/features/today/ItemSheet";
 import { buildDay, type RowVM } from "@/features/today/model";
 import { SnoozeSheet } from "@/features/today/Reminders";
 import type { Ack } from "@/features/today/Timeline";
 import { useNow } from "@/features/today/useNow";
-import { openReminders, reminderStateOf } from "@/lib/day";
+import { isSample, openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
@@ -122,18 +123,18 @@ export function Today2() {
   /* The sheet of one row: the explanation, and what else can be recorded for this occurrence. */
   const explain = explainKey ? day.rows.find((r) => r.key === explainKey) ?? null : null;
   const then = (run: (r: RowVM) => void) => () => { if (explain) run(explain); setExplainKey(null); };
-  const explainRecord: SheetRecord | null = explain && !explain.record && mode !== "future" ? {
+  const offered = explain ? sheetOptions(explain, mode) : [];
+  const explainRecord: SheetRecord | null = offered.length > 0 ? {
     skipLabel: mode === "past" ? T.skipPast : T.skip,
-    onSkip: then((r) => record(r, "skipped")),
-    onUnsure: explain.status !== "upcoming" ? then((r) => setUnsure(r)) : undefined,
-    /* Also with reminders off: the sheet then says so and offers to turn them on. */
-    onLater: mode === "today" && !explain.snoozedUntil && !explain.silentTonight && (explain.status === "due" || explain.status === "overdue")
-      ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
+    onSkip: offered.includes("skip") ? then((r) => record(r, "skipped")) : undefined,
+    onUnsure: offered.includes("unsure") ? then((r) => setUnsure(r)) : undefined,
+    onLater: offered.includes("later") ? then((r) => setSnoozeFor(r.slot.momentId)) : undefined,
+    onUndo: offered.includes("undo") ? then((r) => actions.onUndo(r)) : undefined,
+    onToTaken: offered.includes("taken") ? then((r) => actions.onToTaken(r)) : undefined,
   } : null;
 
-  const hour = Number(hhmm.slice(0, 2));
-  const part: DayPart = mode !== "today" ? mode : allDone ? "done" : hour < 11 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const callName = state.who === "other" && state.callName.trim() ? state.callName.trim() : null;
+  const hello = helloAt(hhmm, callName);
 
   const first = day.firstTime ?? "";
   const upcoming = day.rows.find((r) => !r.record && r.status === "upcoming");
@@ -154,11 +155,11 @@ export function Today2() {
         date={date}
         isToday={mode === "today"}
         setup={state.onboarded ? null : { href: resumeOnboardingHref(state), label: resumeStep(state) === "add" ? T.setup : C.setupMore }}
-        sample={!state.onboarded || state.photo === "sample"}
-        greeting={now ? greeting2(part, callName) : ""}
+        sample={isSample(state)}
+        greeting={!now ? "" : mode !== "today" ? greeting2(mode, callName) : allDone ? greeting2("done", callName) : hello.greeting}
         summary={summary}
         pose={mode === "today" && ack ? "note" : allDone || mode === "past" ? "sleep" : "wait"}
-        word={now && mode === "today" && hour < 11 ? C.sheepMorning : ""}
+        word={now && mode === "today" ? hello.word : ""}
         onShift={shift}
         onToday={() => shift(-offset)}
       />
