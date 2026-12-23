@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三稿 · 点开鱼油和甘氨酸镁，会读到什么 · 记得咩？</title>
+<style>
+:root{
+  /* values copied from src/app/globals.css */
+  --color-paper:#f6f4ef;--color-surface:#ffffff;--color-ink:#141414;--color-ink-soft:#55534e;--color-line-soft:#d8d5cd;
+  --color-pink:#f7a8ce;--color-blue:#7c9ceb;--color-butter:#f6dc6a;--color-sage:#a9bf9b;
+  --font-display:"Iowan Old Style","Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --font-ui:-apple-system,"PingFang SC","Helvetica Neue","Noto Sans CJK SC",sans-serif;
+  --text-meta:14px;--text-small:15px;--text-body:17px;--text-lede:20px;--text-name:25px;--text-head:30px;--text-amount:36px;
+  --rule:1.5px;--hairline:1px;--pen:1.6px;--tap:44px;
+}
+*{box-sizing:border-box}
+html{background:var(--color-paper);-webkit-text-size-adjust:100%}
+body{margin:0;padding:28px 24px 80px;font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;color:var(--color-ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure,ul{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;border-radius:0;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--color-ink);outline-offset:2px}
+.top{max-width:1210px}
+.top .st{font-size:var(--text-small);font-weight:600}
+.top h1{font-size:var(--text-head);line-height:1.2;font-weight:800;margin:6px 0 8px}
+.top p{max-width:76ch}
+.top p+p{margin-top:6px;font-size:var(--text-small);color:var(--color-ink-soft)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button{min-height:var(--tap);padding:0 14px;border:var(--rule) solid var(--color-ink);background:var(--color-surface);font-size:var(--text-small)}
+.tools button[aria-pressed=true]{background:var(--color-ink);color:var(--color-surface)}
+.supp{margin-top:44px;max-width:1218px}
+.supp>h2{font-size:var(--text-name);font-weight:800;border-top:var(--rule) solid var(--color-ink);padding-top:12px;margin-bottom:14px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.col{width:390px;max-width:100%;flex:none}
+.cap{display:flex;justify-content:space-between;font-size:var(--text-small);font-weight:600;margin-bottom:8px}
+.cap span{font-weight:400;color:var(--color-ink-soft)}
+.phone{width:100%;background:var(--color-surface);border:var(--hairline) solid var(--color-ink-soft);position:relative}
+.phone.tall{height:844px;overflow-y:auto;overscroll-behavior:contain}
+body.full .phone.tall{height:auto;overflow:visible}
+.pad{padding:20px}
+.note{font-size:var(--text-meta);color:var(--color-ink-soft);margin-top:8px}
+.soft{color:var(--color-ink-soft)}
+.u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tag{font-size:var(--text-meta);border-bottom:1.5px dotted var(--color-ink);padding-bottom:1px;white-space:nowrap}
+.pn{display:none;font:500 13px/20px var(--font-ui);width:20px;height:20px;text-align:center;border:1px solid var(--color-ink-soft);color:var(--color-ink-soft);margin-right:6px;flex:none}
+body.nums .pn{display:inline-block}
+
+/* Today */
+.today .day{font-size:var(--text-head);font-weight:800;line-height:1.2;padding-bottom:12px;border-bottom:var(--rule) solid var(--color-ink);margin-bottom:16px}
+.trow{display:grid;grid-template-columns:56px 1fr 30px;gap:12px;align-items:start}
+.trow img{width:48px;height:64px;object-fit:contain}
+.trow button{display:block;width:100%}
+.trow h3{font-size:var(--text-name);line-height:1.2;font-weight:800;margin-bottom:4px}
+.amt{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.num{font-size:var(--text-amount);line-height:1;font-weight:300}
+.chk{width:28px;height:28px;border:var(--rule) solid var(--color-ink)}
+
+/* safety, never collapsed */
+.ask{border:var(--rule) solid var(--color-ink);padding:10px 14px 12px}
+.ask h3{font-size:var(--text-body);font-weight:800;display:flex;gap:8px;align-items:center}
+.ask h3::before{content:"";width:10px;height:10px;background:var(--color-ink)}
+.ask p,.ask li{margin-top:4px}
+.ask ul{padding-left:18px}
+
+/* sheet */
+.bar{display:flex;justify-content:space-between;align-items:baseline;border-bottom:var(--rule) solid var(--color-ink);padding-bottom:10px;margin-bottom:14px}
+.bar h2{font-size:var(--text-head);line-height:1.2;font-weight:800}
+.lead{font-size:var(--text-lede);line-height:1.5;margin:14px 0}
+.why{border-top:var(--hairline) solid var(--color-line-soft);border-bottom:var(--hairline) solid var(--color-line-soft);padding:4px 0}
+.why .l{display:flex;align-items:center;gap:16px;min-height:var(--tap);flex-wrap:wrap;column-gap:16px}
+.why .l>:first-child{flex:1;min-width:9em}
+.why button{min-height:var(--tap)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px}
+.chips button{border:var(--rule) solid var(--color-ink);padding:0 12px;background:var(--color-surface)}
+.chips button:hover{background:var(--color-paper)}
+.chips .q2{width:100%;font-size:var(--text-small);color:var(--color-ink-soft)}
+.line{background:var(--color-butter);padding:0 12px;margin-top:12px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.line button{min-height:var(--tap);min-width:32px;text-align:right;font-weight:400;flex:none}
+.rows{margin-top:4px}
+.rows button{display:block;width:100%;padding:10px 0;border-bottom:var(--hairline) solid var(--color-line-soft)}
+.rows b{display:flex;align-items:center;font-weight:800}
+.rows b::after{content:"›";margin-left:auto;font-weight:400;font-size:var(--text-lede);line-height:1}
+.rows .hl,.sec.hl,.lead.hl{box-shadow:inset 5px 0 0 var(--color-butter);padding-left:14px}
+.go{display:block;font-weight:700;min-height:var(--tap);margin-top:6px}
+.src{font-size:var(--text-meta);color:var(--color-ink-soft)}
+.acts{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-top:var(--rule) solid var(--color-ink);margin-top:10px;padding-top:4px;min-height:var(--tap)}
+
+/* article */
+.back{font-size:var(--text-small);min-height:var(--tap);display:block}
+.bar .x{min-height:var(--tap);min-width:var(--tap);text-align:right;margin:-9px 0}
+.art h2.t{font-family:var(--font-display);font-weight:900;font-size:32px;line-height:1.25;margin:4px 0 14px}
+.art .why{margin-top:14px}
+.sec{border-bottom:var(--hairline) solid var(--color-line-soft);padding:14px 0 12px}
+.sec h3{font-size:var(--text-lede);line-height:1.35}
+.sec h3 button{display:flex;width:100%;gap:10px;align-items:baseline;font-weight:800;min-height:var(--tap)}
+.sec h3 button::after{content:"展开";margin-left:auto;flex:none;font-size:var(--text-small);font-weight:400;text-decoration:underline;text-underline-offset:4px}
+.sec h3 button[aria-expanded=true]::after{content:"收起"}
+.sec p{line-height:1.7}
+.sec .v+.v{margin-top:6px}
+.det{margin-top:12px;padding-top:12px;border-top:var(--hairline) dashed var(--color-ink-soft)}
+.det[hidden]{display:none}
+.det p+p,.det figure+p{margin-top:12px}
+sup{white-space:nowrap;font-size:12px;line-height:0;margin-left:1px;color:var(--color-ink-soft);font-weight:600}
+.det ol{margin:0;padding-left:22px;font-size:var(--text-small);line-height:1.55}
+.det ol li+li{margin-top:12px}
+.det ol a{color:inherit;font-weight:600;text-underline-offset:3px}
+.det .no{font-size:var(--text-small);color:var(--color-ink-soft);margin-top:12px}
+
+/* figure, from revision 2 */
+.fig{margin:16px 0;border-top:var(--rule) solid var(--color-ink);border-bottom:var(--rule) solid var(--color-ink);padding:12px 0}
+.fig .t{font-size:var(--text-body);font-weight:700}
+.fig .cue{font-size:var(--text-small);color:var(--color-ink-soft);margin:0 0 8px}
+.seg{display:flex;gap:8px;margin-bottom:16px}
+.seg button{flex:1;text-align:center;background:var(--color-surface);border:var(--rule) solid var(--color-ink);min-height:48px;padding:0 6px;box-shadow:0 3px 0 var(--color-ink)}
+.seg button[aria-pressed=true]{background:var(--color-ink);color:var(--color-surface);font-weight:700;box-shadow:none;transform:translateY(3px)}
+.fig svg{display:block;width:100%;height:auto}
+.capn{font-size:var(--text-small)}
+.bed{fill:var(--color-ink)}
+.pen-d{fill:none;stroke:var(--color-ink);stroke-width:var(--pen);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pen-w{fill:var(--color-surface)}.pen-k{fill:var(--color-ink);stroke:none}
+.pen-bar{fill:none;stroke:var(--color-ink);stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pen-butter{fill:var(--color-butter)}.pen-sage{fill:var(--color-sage)}
+.sv{font-family:var(--font-ui);fill:var(--color-ink);font-size:16px}.sv.b{font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:no-preference){
+  .mv{transition:width .35s ease,cx .35s ease}
+  .new{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+@media (max-width:460px){body{padding:20px 0 60px}.top,.supp>h2,.cap,.note{padding-left:16px;padding-right:16px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="sheep-walk">
+  <path class="pen-d" d="M25 46 q-8 -3 -7 4 q1 5 6 2"/>
+  <path class="pen-d" d="M40 66 l-2 22 l5 0 M51 68 l0 21 l5 0 M74 68 l1 21 l5 0 M84 66 l3 22 l5 0"/>
+  <path class="pen-d pen-w" d="M30 50 q-8 -10 4 -16 q2 -12 16 -9 q8 -10 20 -3 q12 -6 18 5 q12 1 9 13 q8 9 -2 16 q1 11 -12 10 q-8 8 -18 2 q-10 7 -19 -1 q-13 2 -13 -9 q-9 -3 -3 -8 z"/>
+  <g transform="translate(93 37) rotate(4)">
+    <path class="pen-d pen-w" d="M-9 -4 q-11 -2 -14 5 q7 4 14 -1"/>
+    <path class="pen-d pen-w" d="M9 -4 q11 -2 14 5 q-7 4 -14 -1"/>
+    <path class="pen-d pen-w" d="M0 -13 q10 0 11 11 q1 13 -10 15 q-12 1 -12 -13 q0 -12 11 -13 z"/>
+    <path class="pen-d pen-w" d="M-7 -10 q-3 -6 3 -7 q3 -5 8 -1 q6 0 3 7"/>
+    <circle class="pen-k" cx="-4.2" cy="-1" r="1.35"/><circle class="pen-k" cx="5" cy="-1.2" r="1.35"/>
+    <path class="pen-d" d="M-1 6 h3.6"/>
+  </g>
+</g>
+</defs></svg>
+<header class="top">
+<p class="st">Revision 3 · built 2026-12-23 · proposal, not approved · nothing in the app changed · accuracy review of this revision still pending</p>
+<h1>点开鱼油和甘氨酸镁，会读到什么</h1>
+<p>三屏按点开的顺序排：今天那一行，点开的一页，整篇文章。都可以点。</p>
+<p>「你当初为什么开始吃它？」可以答，可以跳过，随时能改。答了只换先后和高亮，内容一句不改，提醒一直在最上面。鱼油那瓶的背面信息来自标签库，还没对过；镁那瓶的背面还没读到；两篇都没给药师看过。</p>
+<div class="tools"><button type="button" id="t-full" aria-pressed="false">不限屏高，整页看</button><button type="button" id="t-open" aria-pressed="false">文章全部展开</button><button type="button" id="t-num" aria-pressed="false">标出九个部分的编号</button></div>
+</header>
+<main id="main"></main>
+<p class="vh" id="live" aria-live="polite"></p>
+<template id="fig-omega"><figure class="fig" id="fo-fig">
+<p class="t">一粒油里的三个数</p>
+<p class="cue">点一下，看看 1280 是哪来的</p>
+<div class="seg" role="group" aria-label="看一粒，还是看两粒">
+<button type="button" aria-pressed="true" data-n="1">一粒</button><button type="button" aria-pressed="false" data-n="2">两粒</button></div>
+<svg viewBox="0 0 330 262" role="img" aria-labelledby="fo-t fo-d">
+<title id="fo-t">鱼油里的三个数</title>
+<desc id="fo-d">每一粒油画成一样长的一条，约 1000 毫克：EPA 加 DHA 550，别的 Omega-3 90，别的脂肪 360。小羊扶着一块木牌，插在 Omega-3 结束的地方。</desc>
+<use href="#sheep-walk" transform="translate(134 26) scale(.6)"/>
+<path class="pen-bar" id="fo-post" d="M208.4 34 V114"/>
+<rect class="pen-d pen-w" x="196" y="4" width="124" height="32"/>
+<text class="sv b" x="258" y="26" text-anchor="middle">Omega-3 <tspan id="fo-sign">640</tspan></text>
+<g id="fo-one"><clipPath id="foa"><rect x="10" y="80" width="310" height="34" rx="17"/></clipPath><g clip-path="url(#foa)"><rect class="pen-butter" x="10" y="80" width="170.5" height="34"/><rect class="pen-sage" x="180.5" y="80" width="27.9" height="34"/></g><path class="pen-d" d="M180.5 80 v34 M208.4 80 v34"/><rect class="pen-d" x="10" y="80" width="310" height="34" rx="17"/><text class="sv b" x="96" y="102.500" text-anchor="middle">EPA 加 DHA</text><text class="sv" x="262" y="102.500" text-anchor="middle">别的脂肪</text></g>
+<use href="#fo-one" id="fo-second" y="42" style="display:none"/>
+<g id="fo-ghost"><rect class="pen-d" x="10" y="122" width="310" height="34" rx="17" stroke-dasharray="4 6"/><text class="sv" x="165" y="144.500" text-anchor="middle">另一粒，先不数</text></g>
+<path class="pen-d" d="M10 166 v5 H180.5 v-5"/><text class="sv b" x="10" y="188">馅：EPA 加 DHA <tspan id="fo-in">550</tspan></text>
+<path class="pen-d" d="M10 198 v5 H208.4 v-5"/><text class="sv b" x="10" y="220">馄饨：Omega-3 <tspan id="fo-mid">640</tspan></text>
+<path class="pen-d" d="M10 230 v5 H320 v-5"/><text class="sv b" x="10" y="252">整碗：油约 <tspan id="fo-out">1000</tspan> 毫克</text>
+</svg>
+<p class="capn" id="fo-cap" aria-live="polite">一粒：木牌插在 Omega-3 到头的地方，640 毫克。</p>
+</figure></template>
+<template id="fig-magnesium"><figure class="fig" id="mg-fig">
+<p class="t">车上的镁一样多</p>
+<p class="cue">点一下，换个搭档看看</p>
+<div class="seg" role="group" aria-label="换一种镁"><button type="button" aria-pressed="false" data-k="ox">氧化镁</button><button type="button" aria-pressed="false" data-k="ci">柠檬酸镁</button><button type="button" aria-pressed="true" data-k="gl">甘氨酸镁</button></div>
+<svg viewBox="0 0 330 118" role="img" aria-labelledby="mg-t mg-d">
+<title id="mg-t">同样 250 毫克镁，搭档不同，一车粉的分量不同</title>
+<desc id="mg-d">小羊推着一辆车。车上黄色的一小块是 250 毫克镁，三种情况下一样大；旁边白色的一块是搭档，按重量画：氧 165 毫克，柠檬酸约 1297 毫克，甘氨酸约 1523 毫克。</desc>
+<use href="#sheep-walk" transform="translate(2 38) scale(.62)"/>
+<path class="pen-d" d="M62 72 q10 6 22 2 M84 74 v8"/>
+<rect class="bed mv" id="mg-bed" x="84" y="81.200" width="228.800" height="1.600"/>
+<circle class="pen-d pen-w" cx="104" cy="88" r="6"/><circle class="pen-d pen-w mv" id="mg-wheel" cx="292.800" cy="88" r="6"/>
+<rect class="pen-d pen-butter" x="94" y="50" width="30" height="30"/>
+<text class="sv b" x="109" y="70.500" text-anchor="middle">镁</text>
+<rect class="pen-d pen-w mv" id="mg-p" x="124" y="50" width="182.800" height="30"/>
+<text class="sv" id="mg-pl" x="215.400" y="70.500" text-anchor="middle">甘氨酸</text>
+<text class="sv b" x="94" y="38">250 毫克镁</text>
+<text class="sv" id="mg-pw" x="177" y="38">＋ 1523 毫克甘氨酸</text>
+<path class="pen-d" d="M4 94 H326"/>
+</svg>
+<p class="capn" id="mg-cap" aria-live="polite"></p>
+</figure></template>
+<script>
+var U='<span class="tag">未核对</span>';
+function s(n){return '<sup>'+n+'</sup>'}
+/* In a part: v = visible lines, d = lines that open on tap. A line may be [key, html]; the key lets an answer move it up. */
+var DATA={
+omega:{
+  name:'鱼油', product:'Nordic Naturals Ultimate Omega', img:'omega', dose:'2', today:'鱼里的一类油脂，身体要用，吃了多半没感觉',
+  askT:'先问医生', ask:'在吃防血栓的药（华法林、阿司匹林），快做手术，对鱼或碘过敏，有过心跳不齐。',
+  lead:'鱼里的油脂，叫 Omega-3。身体搭脑细胞要用它，主要靠吃进来。常有人为心脏、血脂吃它。',
+  rows:{
+    ev:[3,'哪些靠得住',[['tg','甘油三酯（一种血脂）能降一些。'],['heart','冠心病，好处很小。'],['stroke','防中风，没看到明显用处。']]],
+    know:[4,'没感觉？','不说明什么。血脂变没变，化验才知道。'],
+    how:[5,'怎么吃','标签库记录：一天两粒，随餐 '+U],
+    long:[7,'要吃多久','开新药、做手术前，再问一遍。']},
+  order:['ev','know','how','long'],
+  go:'读整篇，有碗馄饨', src:'2026-12-23 核对',
+  subs:[['heart','心脏'],['tg','血脂'],['memory','记性'],['other','别的事']],
+  why:{
+    doctor:{line:'吃多少、吃多久，都听医生的。',rows:['how','long'],parts:[5,7]},
+    family:{line:'家里人惦记你，好处也得查一查。',rows:['ev'],parts:[2,3]},
+    heart:{line:'冲着心脏来的，先看心脏这几条。',rows:['ev','know'],parts:[3,4],keys:['heart','stroke']},
+    tg:{line:'冲着血脂来的，先看甘油三酯。',rows:['ev','know'],parts:[3,4],keys:['tg']},
+    memory:{line:'记性这件事，研究还没有定论。',rows:['ev'],parts:[3],keys:['memory']},
+    other:{line:'你说的那件，也许还没查到。',rows:['ev'],parts:[3]},
+    general:{line:'有些事上，吃鱼的依据比胶囊强。',rows:['ev','long'],parts:[3,7],keys:['food']},
+    unsure:{line:'说不上来也行，从头认识它。',rows:[],parts:[1]}},
+  title:'鱼油吃了没感觉，怎么看它有没有用',
+  askA:['在吃防血栓的药（华法林、阿司匹林这类），快做手术，或者对碘过敏。'+s(3),'对鱼过敏：油是鱼油，胶囊壳也是鱼明胶。'+s(4),'有过心跳不齐，或者心脏有过毛病。'+s(5)],
+  parts:{
+   1:['它到底是什么？',['一类油脂，叫 Omega-3，海鱼里多。身体搭脑细胞要用它，自己又造不了多少，主要靠吃进来。'+s(2)],
+     ['「身体用得上」和「多吃更聪明」是两回事，别画等号。',
+      'Omega-3 也不止一种。鱼油里被研究得最多的两样，叫 EPA 和 DHA，看标签时会碰上。亚麻籽、核桃里有另一种，叫 ALA。'+s(1)]],
+   2:['大家冲着什么吃？',['常听说它护心脏、降血脂。这瓶正面写的是心脏、大脑和免疫，那是厂家的话。'+s(4)],
+     ['瓶子上那几个词，说的是「支持健康」，没说能治什么。',
+      '也有人是医生让吃的，有人是孩子塞到手里的。理由不一样，该先看哪一条也不一样。']],
+   3:['哪些好处靠得住？',[
+      ['tg','<b>拿得准的：</b>血里的甘油三酯（一种血脂）会降一些，平均大约 15%。'+s(6)],
+      ['heart','<b>很小的：</b>冠心病，大约 167 个人都多补，才少一个人碰上，这条还不牢。'+s(6)],
+      ['stroke','<b>没看到的：</b>防中风、活得更久，没看到明显用处。心梗、中风这些大事合在一起算，也一样。'+s(6)]],
+     [['tg','甘油三酯那条，试验里的量有高有低，你这瓶能降多少，说不准。本来就偏高的人，有资料说可能更用得上，这要和医生商量。'+s(1)],
+      ['heart','上面这些，来自一份把 86 项试验合起来看的汇总，十六万多人。已经有心脏病的人，有资料说可能得益多一点，是不是你，得医生看。'+s('1 6')],
+      ['memory','记性这件事，几份汇总说法不一：有的在没病的人里看到一点苗头，已经得了阿尔茨海默病的人，有一份没看到用处。还下不了结论。'+s(1)],
+      ['food','多吃点鱼行不行？在有些健康问题上，吃海鲜的依据比吃胶囊更强。鱼里不光有油，端上桌的鱼，往往还顶掉了一盘别的菜。'+s(1)]]],
+   4:['没感觉，是没用吗？',['说明不了有用，也说明不了没用。读到的资料没提吃了会有什么好的感觉；甘油三酯的变化，要验血才看得到。'+s(1)],
+     ['验血的数字降了，也先别急着记它的功。那阵子吃得清淡了、瘦了几斤、在吃别的药，都会让这个数动一动。',
+      '手头要是有化验单，带给医生，可以这样问：「照我的血脂，鱼油对我有没有用？」',
+      '自己留意得到的，多半是不舒服的那一头：嘴里返腥味、烧心、拉肚子。']],
+   5:['怎么吃？',['标签库里同名产品的记录写着：一天两粒，随餐。'+s(3)+' '+U+' 以你手里那瓶的标签为准。'],
+     ['为什么未核对？瓶子正面写着鱼明胶胶囊，记录里只写了明胶，也许不是同一版标签。翻到瓶子背面看一眼，就清楚了。',
+      '跟早饭还是跟晚饭，记录没说。医生另外交代过的，听医生的。']],
+   6:['会不会伤身？',['常见的不适多半不重：嘴里有腥味、烧心、拉肚子。'+s(1)+'要当回事的是心跳：几项大试验里，吃的人房颤略多一点，量大的更明显。'+s(5)],
+     ['房颤，是心跳乱了节奏的一种。七项大试验合起来，吃 Omega-3 的人里略多；量小的那几项也多，只是多得少些。'+s(5),
+      '另一份汇总把各种心律不齐放在一起算，又没看到差别。'+s(6)+'两边还对不上，所以有过心跳问题的人，先问再吃。',
+      '觉得心慌、心跳忽快忽慢，别自己猜是不是鱼油，去看医生。']],
+   7:['要一直吃下去吗？',['没有查到现成的期限。碰上这些事，就把瓶子拿出来重新问一遍：开了新药、要做手术、查出心脏有事、饭桌上的鱼变多了。'],
+     ['读到的试验，长的做了七年多。'+s(6)+'再往后会怎样，没读到。吃一阵歇一阵的讲究，也没读到依据。',
+      '要做手术的话，早点把正在吃的都告诉医生，停不停、哪天停，由他们定。'+s(7),
+      '平时去看病也能顺口问：「我当初是为了这个吃的，现在还用得着吗？」']],
+   8:['有的瓶子写 1000，你这瓶写 1280？',['称的东西不一样，数的粒数也不一样。一粒鱼油，好比一碗馄饨。'],
+     ['整碗连汤称，是一粒油的分量，约 1000 毫克。光数馄饨，那才是 Omega-3，640 毫克。再只算馅，就是 EPA 加 DHA，550 毫克。汤是别的脂肪，也一起喝进肚子。'+s(3)+' '+U,
+      'FIG',
+      '下回比两瓶鱼油，先看表最上头那行 Serving Size，就是「按几粒算」，再找 EPA 和 DHA。标签库里翻到 11 瓶写着 1000 毫克的，一粒都只有 300 毫克 Omega-3，其中九瓶没写馅有多少。'+s(8),
+      '馅多的，也不等于更好，只是同样的量少吞几粒。']],
+   9:['这些话从哪儿来？',['8 份资料，2026-12-23 核对过。还没给药师看过。'],['SRC']]},
+  sources:[
+   ['NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新','https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know','全文已读','研究得最多的是 EPA 和 DHA；甘油三酯偏高或有心脏病的人；记性；吃鱼和吃胶囊；常见不适'],
+   ['MedlinePlus 医学百科《Omega-3 脂肪》','https://medlineplus.gov/ency/patientinstructions/000767.htm','全文已读 · 它对心脏和中风说得更乐观，还说能减少心律不齐；这几条跟第 5、6 份走','搭脑细胞要用；主要靠吃进来'],
+   ['美国 NIH 标签库 321716 号，Nordic Naturals Ultimate Omega','https://api.ods.od.nih.gov/dsld/v9/label/321716','记录全文已读 · 还没和你这瓶对过。提醒里写的是「血液稀释药」，没点名，华法林、阿司匹林是我们举的例子；1000 是约数','一天两粒，随餐；问医生的提醒；一粒里的三个数'],
+   ['瓶子正面的照片','','已读','1280 是每两粒的数；鱼明胶；心脏、大脑和免疫。对鱼过敏先问，这条是我们加的'],
+   ['Gencer 等，七项试验的汇总，Circulation 2021','https://pubmed.ncbi.nlm.nih.gov/34612056/','全文已读（作者稿，准确性审稿人读的）；这一稿重读了摘要','房颤略多，量大的更明显。没有一项正好试过这瓶的量'],
+   ['Cochrane 汇总 CD003177，2020 年，86 项试验','https://pubmed.ncbi.nlm.nih.gov/32114706/','只读了摘要 · 甘油三酯：把握高；冠心病：把握低；中风：把握中等；心律不齐：把握低','甘油三酯、冠心病、中风、寿命、心律不齐；试验最长 88 个月'],
+   ['NIH NCCIH《聪明地用补充剂》；补充剂停用与复查的研究笔记（docs/research/04）','https://www.nccih.nih.gov/health/using-dietary-supplements-wisely','全文已读（写研究笔记时）','手术前早点告诉医生；没找到歇一阵的依据，也没找到固定的期限'],
+   ['标签库里 11 瓶名叫 Fish Oil 1000 mg 的记录','https://dsld.od.nih.gov/','记录全文已读 · 搜索结果里靠前的 11 瓶，不是抽样','一粒 300 毫克 Omega-3；九瓶没列 EPA 和 DHA']],
+  unread:'没读到的：NIH ODS 的鱼油说明（网站拒绝访问）；这瓶背面的标签。'
+},
+magnesium:{
+  name:'甘氨酸镁', product:'Nordic Naturals Magnesium Glycinate', img:'magnesium', dose:'3', today:'肌肉和神经都要用镁；助眠，还没定论',
+  askT:'先问一声', ask:'肾不太好，问医生。在吃抗生素、治骨质疏松的药，问药师要不要错开。胃药、泻药里也可能有镁。',
+  lead:'肌肉一收一放、神经传话、心跳平稳，都用得上镁。',
+  rows:{
+    sleep:[3,'都说助眠','甘氨酸镁只读到一项试验，好处很小。'],
+    cramp:[3,'都说防抽筋','中老年人的试验里，多半帮不上忙。'],
+    know:[4,'睡好了？','不一定算它的，没吃镁的人也好了些。'],
+    how:[5,'怎么吃','商品页面写：一天一次，随餐 '+U],
+    long:[7,'要吃多久','开了新药，或者当初的事没了，再问问。']},
+  order:['sleep','cramp','know','how','long'],
+  go:'读整篇', src:'2026-12-23 核对',
+  subs:[['sleep','睡眠'],['cramp','抽筋'],['other','别的事']],
+  why:{
+    doctor:{line:'先看怎么吃，拿不准就问回去。',rows:['how','long'],parts:[5,6]},
+    family:{line:'心意收下，那两个说法也查一查。',rows:['sleep','cramp'],parts:[3]},
+    sleep:{line:'冲着睡觉来的，先说睡觉。',rows:['sleep','know'],parts:[3,4],keys:['sleep']},
+    cramp:{line:'抽筋这件事，查得比睡觉清楚。',rows:['cramp','long'],parts:[3,7],keys:['cramp']},
+    other:{line:'细查过的就这两件，别的问药师。',rows:['long'],parts:[2,7]},
+    general:{line:'绿叶菜、豆子、坚果里也有镁。',rows:['long'],parts:[1,7],keys:['food']},
+    unsure:{line:'不清楚也没什么，先认认它是谁。',rows:[],parts:[1]}},
+  title:'都说镁助眠、防抽筋，真的吗？',
+  askA:['肾不太好：先问医生。镁多了，肾不好的人更容易出问题。'+s(1),'在吃抗生素，或者治骨质疏松的药：问药师要不要和镁错开时间。'+s(5),'复合维生素、胃药、泻药里也可能有镁，一起带去问药师。'+s('1 5 6')],
+  parts:{
+   1:['镁在身体里忙什么？',['肌肉一收一放、神经传话、心跳平稳、骨头结实，都用得上它。镁是一种矿物质，绿叶菜、豆子、坚果里就有。'+s(1)],
+     [['need','不过，身体要用，不等于你缺。平时吃得不太够的人有，真正缺镁的少见。年纪大了，吸收会差一些。到底缺不缺，要医生来判断。'+s(1)],
+      ['food','饭菜里的镁，大头在深绿色的叶菜。香蕉、牛油果、杏仁、腰果、豆腐、糙米、牛奶里也有。'+s(1)]]],
+   2:['大家为什么买它？',['多半是听说它助眠、防抽筋。有意思的是，这瓶正面一个字没提睡觉，写的是肌肉放松和心情平衡。'+s(6)],
+     ['正面还写着心血管健康，这些都是厂家的话。美国的 MedlinePlus（一部给普通人看的医学百科）写的是：镁对高血压、心脏病、糖尿病的作用还在研究，目前并不建议为这些吃镁补充剂。'+s(1),
+      '你要是正为这几样吃着，带去问问医生。']],
+   3:['两个说法，查过了',[
+      ['sleep','<b>助眠：</b>专门用甘氨酸镁做的试验，只读到一项。好处很小，还下不了结论。'+s(2)],
+      ['cramp','<b>防腿抽筋：</b>五项试验合起来看，做的多是中老年人，多半帮不上忙。'+s(3)]],
+     [['sleep','那项试验找了 155 个睡不好的人，吃四周。有张失眠评分，满分 28，越低睡得越好：吃镁的降了 3.9 分，吃不含镁胶囊的降了 2.3 分。找的人最大 65 岁。'+s(2)],
+      ['sleep','别种镁的研究也有，质量不高，说法还打架。'+s(4)],
+      ['cramp','抽筋那几项，四周下来，每周抽几次，两边差不多。这和「还不知道」不一样，是查过了，没看到明显的用处。'+s(3)],
+      ['cramp','怀孕时的抽筋是另一回事，几项试验结果不一。腿总抽筋，值得专门跟医生说一声。'+s(3)]]],
+   4:['睡好了，是它的功劳吗？',['不一定。那项试验里，吃不含镁胶囊的人也睡好了一些，有吃镁那组的一半多。'+s(2)],
+     ['睡觉本来就一阵好一阵坏。能留意的是具体的事：躺下多久睡着，夜里醒几回，腿抽了几次。',
+      '只是记得再细，也分不清是镁，是天凉了，还是下午少喝了一杯茶。跟医生说起来，倒是比「好像好点了」有用。',
+      '什么变化都没有，也是一个答案，照实说就行。']],
+   5:['怎么吃？',['商品页面写：一天一次，随餐。'+U+' 正面写的 250 毫克镁，是三粒加起来的。'+s(6)],
+     ['那个页面现在打不开，瓶子背面的标签也还没读到，所以先别当准。一天几粒，看背面怎么写，或者拿着瓶子问药师。',
+      '非得睡前吃吗？没读到这样的依据。']],
+   6:['吃多了会怎样？',['最容易察觉的是拉肚子、恶心、肚子绞痛。'+s(4)+'都说甘氨酸镁不伤肠胃，这句还没读到比较过的研究。'],
+     ['肠胃不舒服一直不好，带着瓶子去问。镁是加在一起算的，这一瓶、复合维生素、胃药、泻药，都算。',
+      '吃得极多，会伤到心跳。镁过多，多半出在补充剂，或者含镁的泻药吃得太多。'+s('1 4'),
+      '要问错开的药，比如环丙沙星（抗生素）、阿仑膦酸钠（治骨质疏松）。对着家里的药盒找找这两个名字，名字不同的同类药也问。'+s(5)]],
+   7:['要吃到什么时候？',['那项试验只有四周，吃上几年会怎样，没读到。这些时候值得重新问问：开了新药、肾有变化、要做手术，或者当初想解决的事已经没了。'],
+     ['事情还在，一点没见好，也可以问：「它对我到底有没有用？」睡不好拖久了，单独去看一次，别全指望一瓶镁。',
+      '饭菜变了也算一件，比如豆子、绿叶菜吃得多了。',
+      '吃几周、歇几周的说法，没找到依据。'+s(7)]],
+   8:['三粒胶囊，装的都是镁吗？',['不全是，大头多半是搭档。镁总要和别的东西结在一起，这瓶结的是甘氨酸。最后那个「镁」字，才是要补的。'+s(8)],
+     ['搭档有轻有重。氧很轻，氧化镁的粉里六成是镁；甘氨酸重得多，一个镁还要带两个，粉里的镁只占一成四。'+s(8),
+      'FIG',
+      '所以 250 毫克镁，连搭档算上，粉将近 1800 毫克，三粒多半是这么来的。这笔账按里面全是甘氨酸镁算，背面要是写着还掺了别的镁，就得重算。',
+      '买镁的时候，看清那个数说的是镁，还是连搭档一起。粉多粉少，不分高下。',
+      '正面还印着「高吸收」。比过几种镁的研究不多，结果也不一样。有篇综述说，搭档是哪种，没大家想的那么要紧。'+s(9)]],
+   9:['依据和日期',['9 份资料，2026-12-23 核对过。还没给药师看过。'],['SRC']]},
+  sources:[
+   ['MedlinePlus 医学百科《饮食中的镁》，2025-01-21 审阅','https://medlineplus.gov/ency/article/002423.htm','全文已读','身体用镁做什么；食物；缺镁少见；不建议为心脏病等吃；肾；镁过多的来路'],
+   ['Schuster 等，甘氨酸镁与睡眠的随机试验，2025','https://pmc.ncbi.nlm.nih.gov/articles/PMC12412596/','全文已读（准确性审稿人读的）；这一稿重读了结果和不适两节 · 一位作者的公司接受保健品企业经费；肾不好的人没有参加；别的几项量表没看到差别','155 人、四周、3.9 分对 2.3 分、效果小。「一半多」是我们算的'],
+   ['Cochrane 汇总 CD009402，2020 年，镁与抽筋','https://pubmed.ncbi.nlm.nih.gov/32956536/','只读了摘要 · 把握中等；用的是各种镁，不专指甘氨酸镁','中老年人的五项试验；孕期说法不一'],
+   ['NIH NCCIH《睡眠问题须知》，镁一节','https://www.nccih.nih.gov/health/sleep-disorders-and-complementary-health-approaches','这一节已读','别种镁和睡眠；拉肚子、恶心、绞痛；极大量伤心跳'],
+   ['MedlinePlus 药物信息：环丙沙星、阿仑膦酸钠','https://medlineplus.gov/druginfo/meds/a688016.html','相关段落已读（写第二稿时）· 两页都没点名镁补充剂','错开时间，问药师'],
+   ['瓶子正面的照片；标签库 295321 号（复合维生素）','https://api.ods.od.nih.gov/dsld/v9/label/295321','照片已读；记录全文已读，还没和瓶子对过','每三粒 250 毫克；肌肉放松、心情平衡、心血管；没提睡觉；高吸收。复合维生素里也有一点镁'],
+   ['补充剂停用与复查的研究笔记（docs/research/04）','','研究笔记，列了各份资料的阅读情况','没找到歇一阵的依据，也没找到固定的期限'],
+   ['PubChem 分子量记录：氧化镁、柠檬酸镁、甘氨酸镁','https://pubchem.ncbi.nlm.nih.gov/','记录已读 · 占比是我们自己算的','六成、一成四、将近 1800 毫克'],
+   ['Schuchardt 与 Hahn，镁的吸收综述，2017','https://pmc.ncbi.nlm.nih.gov/articles/PMC5652077/','全文已读（写第二稿时）· 没有点名甘氨酸镁','搭档是哪种，没大家想的那么要紧']],
+  unread:'没读到的：这瓶背面的标签和它自己的提醒；厂家页面、NIH ODS 的镁说明（都拒绝访问）。'
+}};
+var WHY=[['doctor','医生建议'],['family','家人推荐'],['goal','想改善某件事'],['general','日常保养'],['unsure','其实我也不太清楚']];
+/* state per supplement: ans (an answer key, or null), ui: ask | choose | goal | skipped | done */
+var ST={omega:{ans:null,ui:'ask',open:{}},magnesium:{ans:null,ui:'ask',open:{}}};
+var $=function(q,r){return (r||document).querySelector(q)}, $$=function(q,r){return [].slice.call((r||document).querySelectorAll(q))};
+function label(id){var a=ST[id].ans,x=WHY.concat(DATA[id].subs).filter(function(w){return w[0]===a})[0];return x?(x[0]==='other'?'想改善别的事':x[1]):''}
+function first(all,pick){return pick.concat(all.filter(function(x){return pick.indexOf(x)<0}))}
+/* a stable sort by key: same lines, new order */
+function lines(list,keys){
+  if(!keys)return list;
+  var r=function(l){var i=Array.isArray(l)?keys.indexOf(l[0]):-1;return i<0?99:i};
+  return list.map(function(l,i){return [l,i]}).sort(function(a,b){return r(a[0])-r(b[0])||a[1]-b[1]}).map(function(x){return x[0]});
+}
+function txt(l){return Array.isArray(l)?l[1]:l}
+function pn(n){return '<span class="pn" aria-hidden="true">'+n+'</span>'}
+function whyHTML(id){
+  var S=ST[id],D=DATA[id],b=function(k,t,c){return '<button type="button" data-w="'+k+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>'};
+  var h='<div class="why" role="group" aria-label="你当初为什么开始吃它？可以跳过">';
+  if(S.ui==='done')h='<div class="line new" role="group" aria-label="你选的：'+label(id)+'"><span>'+DATA[id].why[S.ans].line+'</span><button type="button" data-w="edit" class="u" aria-label="改，现在选的是'+label(id)+'">改</button>';
+  else if(S.ui==='skipped')h+='<div class="l">'+b('edit','当初为什么吃，想说再点','u soft')+'</div>';
+  else{
+    h+='<div class="l"><b>你当初为什么开始吃它？</b>'+(S.ui==='ask'?b('edit','选一个','u'):'')+b('skip',S.ans?'不选了':'跳过','u soft')+'</div>';
+    if(S.ui==='choose')h+='<div class="chips">'+WHY.map(function(w){return b(w[0],w[1])}).join('')+'</div>';
+    if(S.ui==='goal')h+='<div class="chips"><p class="q2">想改善哪一件？</p>'+D.subs.map(function(w){return b(w[0],w[1])}).join('')+b('edit','返回')+'</div>';
+  }
+  return h+'</div>';
+}
+function sheetHTML(id){
+  var D=DATA[id],W=D.why[ST[id].ans]||{rows:[]},order=first(D.order,W.rows);
+  return '<div class="pad"><div class="bar"><h2 tabindex="-1">'+D.name+'</h2><button type="button" class="u x" data-close>关上</button></div>'+
+  '<div class="ask c"><h3>'+pn(6)+D.askT+'</h3><p>'+D.ask+'</p></div>'+
+  '<p class="lead c'+(ST[id].ans==='unsure'?' hl':'')+'">'+pn(1)+pn(2)+D.lead+'</p><div class="c">'+whyHTML(id)+'</div>'+
+  '<div class="rows c">'+order.map(function(k){var r=D.rows[k],a=Array.isArray(r[2])?lines(r[2],W.keys).map(txt).join(''):r[2];
+    return '<button type="button" data-part="'+r[0]+'" class="'+(W.rows.indexOf(k)>-1?'hl':'')+'"><b>'+pn(r[0])+r[1]+'</b><span>'+a+'</span></button>'}).join('')+'</div>'+
+  '<button type="button" class="go u c" data-art>'+pn(8)+D.go+'</button><p class="src c">'+pn(9)+D.src+'</p>'+
+  '<div class="acts"><span>这一次</span><span class="u">今天不吃</span><span class="u">不确定吃没吃</span></div></div>';
+}
+function srcHTML(D){return '<ol>'+D.sources.map(function(x){return '<li>'+(x[1]?'<a href="'+x[1]+'" target="_blank" rel="noreferrer">'+x[0]+'</a>':'<b>'+x[0]+'</b>')+'<br>'+x[2]+'<br><span class="soft">用在：'+x[3]+'</span></li>'}).join('')+'</ol><p class="no">'+D.unread+'</p>'}
+function artHTML(id){
+  var D=DATA[id],S=ST[id],W=D.why[S.ans]||{parts:[]},order=first([1,2,3,4,5,6,7,8,9],W.parts);
+  return '<div class="pad"><button type="button" class="back u" data-back>‹ 回到'+D.name+'</button><h2 class="t c" tabindex="-1">'+D.title+'</h2>'+
+  '<div class="ask c"><h3>'+pn(6)+D.askT+'</h3><ul>'+D.askA.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'+
+  whyHTML(id)+
+  order.map(function(n){var p=D.parts[n],o=!!S.open[n],hl=W.parts.indexOf(n)>-1,i=id+'-p'+n;
+    return '<section class="sec'+(hl?' hl':'')+'" data-n="'+n+'"><h3 class="c"><button type="button" aria-expanded="'+o+'" aria-controls="'+i+'">'+pn(n)+p[0]+'</button></h3>'+
+    lines(p[1],W.keys).map(function(l){return '<p class="v c">'+txt(l)+'</p>'}).join('')+
+    '<div class="det" id="'+i+'"'+(o?'':' hidden')+'>'+lines(p[2],W.keys).map(function(l){l=txt(l);return l==='FIG'?'<div class="figslot"></div>':l==='SRC'?srcHTML(D):'<p>'+l+'</p>'}).join('')+'</div></section>'}).join('')+'</div>';
+}
+var FIG={
+ omega:function(f){
+  var v={'in':550,mid:640,out:1000,sign:640},g=function(i){return $('#fo-'+i,f)};
+  $$('button',f).forEach(function(b){b.onclick=function(){var n=+b.dataset.n;$$('button',f).forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+   Object.keys(v).forEach(function(k){g(k).textContent=v[k]*n});g('second').style.display=n===2?'':'none';g('ghost').style.display=n===2?'none':'';
+   g('post').setAttribute('d','M208.4 34 V'+(n===2?156:114));
+   g('cap').textContent=n===2?'两粒加起来，木牌上就成了 1280，正是瓶子正面印的那个数。':'一粒：木牌插在 Omega-3 到头的地方，640 毫克。'}})},
+ magnesium:function(f){
+  var d={ox:['氧',415],ci:['柠檬酸',1547],gl:['甘氨酸',1773]},g=function(i){return $('#mg-'+i,f)};
+  function show(k){var r=d[k],w=30*(r[1]-250)/250;g('p').style.width=w.toFixed(1)+'px';g('bed').style.width=(46+w).toFixed(1)+'px';g('wheel').style.cx=(110+w).toFixed(1)+'px';
+   g('pl').setAttribute('x',(124+w/2).toFixed(1));g('pl').textContent=r[0];g('pw').textContent='＋ '+(r[1]-250)+' 毫克'+r[0];
+   g('cap').textContent={ox:'氧化镁：搭档轻，车就短。',ci:'柠檬酸镁：车长了，黄色那块还是那么大。',gl:'甘氨酸镁：搭档最重。你这瓶把这一车分在三粒里。'}[k]}
+  $$('button',f).forEach(function(b){b.onclick=function(){$$('button',f).forEach(function(x){x.setAttribute('aria-pressed',x===b)});show(b.dataset.k)}});show('gl')}};
+var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(id,k){return $('#'+id+'-'+k)}
+function goTo(el,focus){
+  var ph=el.closest('.phone'),full=document.body.classList.contains('full');
+  if(!full&&ph.classList.contains('tall'))ph.scrollTop+=el.getBoundingClientRect().top-ph.getBoundingClientRect().top-12;
+  (full?el:ph).scrollIntoView({behavior:still?'auto':'smooth',block:full?'start':'nearest',inline:'nearest'});
+  if(focus)focus.focus({preventScroll:true});
+}
+function draw(id){
+  frame(id,'sheet').innerHTML=sheetHTML(id); var a=frame(id,'art'); a.innerHTML=artHTML(id);
+  var sl=$('.figslot',a); sl.appendChild($('#fig-'+id).content.cloneNode(true)); FIG[id](sl);
+}
+function toggle(id,n,on){var S=ST[id],b=$('.sec[data-n="'+n+'"] h3 button',frame(id,'art'));on=on===undefined?!S.open[n]:on;S.open[n]=on;b.setAttribute('aria-expanded',on);$('#'+id+'-p'+n).hidden=!on;return b}
+function answer(id,k,where){
+  var S=ST[id],D=DATA[id],ph=frame(id,where),y=ph.scrollTop;
+  if(k==='edit')S.ui='choose';
+  else if(k==='skip'){S.ans=null;S.open={};S.ui='skipped'}
+  else if(k==='goal')S.ui='goal';
+  else{S.ans=k;S.ui='done';S.open={};S.open[D.why[k].parts[0]]=true}
+  draw(id); ph.scrollTop=y;
+  if(S.ui==='done'||S.ui==='skipped'){if(where==='sheet')frame(id,'art').scrollTop=0;
+    $('#live').textContent=S.ui==='done'?D.why[S.ans].line+' 下面的先后换好了。':'跳过了，照原来的顺序。'}
+  var f=$(S.ui==='choose'||S.ui==='goal'?'.chips button':'[data-w]',ph); if(f)f.focus({preventScroll:true});
+}
+$('#main').innerHTML=Object.keys(DATA).map(function(id){var D=DATA[id];
+  return '<section class="supp" aria-label="'+D.name+'"><h2>'+D.name+'　'+D.product+'</h2><div class="row">'+
+  '<div class="col"><p class="cap">1 今天<span>3 秒</span></p><div class="phone today" id="'+id+'-today"><div class="pad"><p class="day">今天</p><div class="trow"><img src="../../public/assets/products/'+D.img+'.png" alt=""><div><button type="button" data-open><h3>'+D.name+'</h3><span class="u c">'+D.today+'</span></button><div class="amt"><span class="num">'+D.dose+'</span><span>粒　随餐</span>'+U+'</div></div><div class="chk" aria-hidden="true"></div></div></div></div><p class="note">点名字或那一行，打开第二屏。粒数和「未核对」是应用现在的样子，没改。</p></div>'+
+  '<div class="col"><p class="cap">2 点开的一页<span>30 秒</span></p><div class="phone tall" id="'+id+'-sheet" tabindex="0" role="region" aria-label="'+D.name+'，点开的一页"></div><p class="note">点任何一条，第三屏就翻到那一段。最下面「这一次」是应用已有的按钮，这里只是摆着。</p></div>'+
+  '<div class="col"><p class="cap">3 整篇<span>2 分钟，想看再展开</span></p><div class="phone tall art" id="'+id+'-art" tabindex="0" role="region" aria-label="'+D.name+'，整篇"></div></div></div></section>'}).join('');
+Object.keys(DATA).forEach(function(id){draw(id);
+  frame(id,'today').addEventListener('click',function(e){if(e.target.closest('[data-open]')){var h=$('h2',frame(id,'sheet'));goTo(h,h)}});
+  ['sheet','art'].forEach(function(w){frame(id,w).addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.closest('.seg'))return;
+    if(b.dataset.w)answer(id,b.dataset.w,w);
+    else if(b.dataset.part){var t=toggle(id,b.dataset.part,true);goTo(t.closest('.sec'),t)}
+    else if('art' in b.dataset){var h=$('h2',frame(id,'art'));goTo($('.back',frame(id,'art')),h)}
+    else if('back' in b.dataset){var h2=$('h2',frame(id,'sheet'));goTo(h2,h2)}
+    else if('close' in b.dataset)goTo($('[data-open]',frame(id,'today')),$('[data-open]',frame(id,'today')));
+    else if(b.hasAttribute('aria-expanded'))toggle(id,+b.closest('.sec').dataset.n)})})});
+function press(b,on){b.setAttribute('aria-pressed',on)}
+$('#t-full').onclick=function(){press(this,document.body.classList.toggle('full'))};
+$('#t-num').onclick=function(){press(this,document.body.classList.toggle('nums'))};
+$('#t-open').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';press(this,on);Object.keys(DATA).forEach(function(id){for(var n=1;n<10;n++)toggle(id,n,on)})};
+/* links for reviewers: #omega=heart&magnesium=sleep&full&open&nums */
+location.hash.slice(1).split('&').forEach(function(x){var p=x.split('=');if(DATA[p[0]]&&DATA[p[0]].why[p[1]])answer(p[0],p[1],'sheet');else if($('#t-'+{full:'full',open:'open',nums:'num'}[x]))$('#t-'+{full:'full',open:'open',nums:'num'}[x]).click()});
+if(document.activeElement)document.activeElement.blur();
+</script>
+</body></html>
