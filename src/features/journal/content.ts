@@ -1,5 +1,4 @@
 // Words and small helpers of the Journal. Nothing here sets a dose or says a combination is safe.
-import type { LiteracyKind } from "@/lib/literacy";
 import type { IntakeMark } from "@/lib/intake";
 import type { Tri } from "@/lib/schedule";
 import type { ItemLifecycle } from "@/lib/profile";
@@ -52,15 +51,6 @@ export const T = {
   reviewOne: "用药的回答或近况已更改，下方“咨询医生或药师”中的内容可能有变化。",
   reviewDone: "已查看",
 } as const;
-
-/** The small label in front of every paragraph of an article. */
-export const KIND_SHORT: Record<LiteracyKind, string> = {
-  body: "生理作用",
-  evidence: "研究依据",
-  label: "标签信息",
-  schedule: "安排依据",
-  uncertain: "尚不确定",
-};
 
 export const MARK_LABEL: Record<IntakeMark, string> = { taken: "吃了", skipped: "没吃", unsure: "不确定" };
 export const MARKS: IntakeMark[] = ["taken", "skipped", "unsure"];
@@ -219,7 +209,6 @@ export const ITEM = {
   historyAll: (n: number) => `查看全部 ${n} 条`,
   historyCalendar: "在月历中补记或修改",
   notReviewed: "内容尚未经药师审阅。",
-  sources: (n: number) => `参考资料 ${n} 份。`,
   noArticle: "暂无此补剂的说明。",
   typed: "自行添加",
   typedLead: "暂无此补剂的资料，因此不提供作用、用量或相互影响的说明。请以瓶身标签和药师意见为准。",

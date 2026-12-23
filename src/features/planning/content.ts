@@ -70,8 +70,6 @@ export const COMBO = {
   sumsNote: "数字来自瓶身照片和公开资料。未对照瓶身核实的，不代表你每天的实际摄入量。",
   others: "其他成分（未作判断）",
   refs: "参考标准",
-  sources: "资料来源",
-  sourceUnread: "原文尚未核对",
   limits: "本次检查范围",
 } as const;
 

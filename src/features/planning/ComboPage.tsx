@@ -4,7 +4,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { Sheep, StatusMark } from "@/components/ui";
-import { Source } from "@/features/journal/parts";
+import { References } from "@/features/secondary/controls";
 import { Icon, Quiet, TYPE } from "@/features/today2/calm";
 import { comboView, named, type Combo, type Finding } from "@/lib/combo";
 import { isSample } from "@/lib/day";
@@ -43,7 +43,6 @@ function Why({ s, f }: { s: State; f: Finding }) {
       {f.circumstances.map((c) => (
         <div key={c.id} className="pt-2 pb-1">
           <p className={TYPE.body}>{c.text}</p>
-          <Source source={c.source} unverified={c.status === "unverified"} />
         </div>
       ))}
       {conditions.map((condition) => {
@@ -77,7 +76,6 @@ function Why({ s, f }: { s: State; f: Finding }) {
       ) : null}
       {f.compared ? <p className={`mt-2 ${TYPE.secondary} text-ink! lining-nums`}>{f.compared}</p> : null}
       {f.caution ? <p className={`mt-2 ${TYPE.secondary} text-ink!`}>{f.caution}</p> : null}
-      {f.source ? <Source source={f.source} /> : null}
     </>
   );
 }
@@ -111,7 +109,15 @@ function FindingBlock({ s, f, no, openAbout, openCheck }: { s: State; f: Finding
 /** Level 3. Everything the page rests on, closed until asked for. */
 function Details({ s, v }: { s: State; v: Combo }) {
   const { review, askTotals, otherTotals, questions } = v.view;
-  const sources = [...new Map(questions.map((q) => [q.url, q])).values()];
+  const sources = [
+    ...questions.map((q) => ({ name: q.source, url: q.url, about: s.items[q.supplementId].name, unverified: !q.sourceRead })),
+    ...v.findings.flatMap((f) => [
+      ...(f.source ? [{ ...f.source, about: f.title }] : []),
+      ...f.circumstances.map((c) => ({ ...c.source, about: f.title, unverified: c.status === "unverified" })),
+    ]),
+    ...review.limits.flatMap((l) => (l.source ? [{ ...l.source, about: C.refs, unverified: !l.verified }] : [])),
+    ...review.reviews.prompts.map((p) => ({ ...p.source, about: C.datesHead })),
+  ];
   const row = `border-t-(length:--hairline) ${LINE}`;
   return (
     <Fold title={C.moreHead} className={`mx-5 border-y-(length:--hairline) ${LINE}`}>
@@ -145,22 +151,11 @@ function Details({ s, v }: { s: State; v: Combo }) {
           {review.limits.map((l) => (
             <div key={l.key} className="pb-3">
               <p className={`${TYPE.secondary} text-ink! lining-nums`}>{l.text}</p>
-              {l.source ? <Source source={l.source} unverified={!l.verified} /> : null}
             </div>
           ))}
         </Fold>
       ) : null}
-      {sources.length > 0 ? (
-        <Fold title={C.sources} className={row}>
-          {sources.map((q) => (
-            <div key={q.url} className="pb-2">
-              <p className={`${TYPE.secondary} text-ink!`}>{[...new Set(questions.filter((x) => x.url === q.url).map((x) => s.items[x.supplementId].name))].join("、")}</p>
-              <Source source={{ name: q.source, url: q.url }} />
-              {q.sourceRead ? null : <StatusMark status="unverified">{C.sourceUnread}</StatusMark>}
-            </div>
-          ))}
-        </Fold>
-      ) : null}
+      <References list={sources} className={row} />
       <Fold title={C.limits} className={row}>
         <ul className={TYPE.secondary}>{v.limits.map((t) => <li key={t} className="mb-2">{t}</li>)}</ul>
         <p className={`${TYPE.secondary} text-ink!`}>{REVIEW_CLOSING}</p>
@@ -230,7 +225,6 @@ export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
                 <Fold title={C.prompts(prompts.length)}>
                   {prompts.map((p) => <p key={p.supplementId} className={`mb-3 ${TYPE.secondary} text-ink!`}>{p.text}</p>)}
                   <p className={TYPE.meta}>{prompts[0].basisNote}</p>
-                  <Source source={prompts[0].source} />
                 </Fold>
               ) : null}
             </section>

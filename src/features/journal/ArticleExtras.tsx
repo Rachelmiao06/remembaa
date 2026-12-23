@@ -1,15 +1,17 @@
 "use client";
 // The parts of a supplement's page that come from this person's routine rather than from the literature.
 import { StatusMark } from "@/components/ui";
-import { Fold, Group, InfoRow, SourceLine, TextLink, TYPE, Unverified } from "@/features/secondary/controls";
+import { Fold, Group, InfoRow, References, TextLink, TYPE, Unverified } from "@/features/secondary/controls";
 import { FOOD_NAME } from "@/features/secondary/labels";
 import { answers, dayOf, included, itemOf, routineItems } from "@/lib/day";
 import { explanationOf } from "@/lib/explain";
 import { withKept } from "@/lib/label";
+import { planView } from "@/lib/planning-view";
 import { isActive, unchecked } from "@/lib/profile";
 import { applicableQuestions, ingredientTotals, worthShowing, type QuestionWhy } from "@/lib/schedule";
 import type { State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
+import { PLAN } from "@/features/planning/content";
 import { ITEM, T } from "./content";
 import { CheckBottle, Moment } from "./Manage";
 
@@ -52,9 +54,26 @@ export function Schedule({ s, id, today, locked }: { s: State; id: string; today
   );
 }
 
-export function Overlaps({ s, id }: { s: State; id: string }) {
+const totalsOf = (s: State, id: string) => {
   const current = included(s).filter((x) => (s.profile.lifecycle[x.id] ?? "active") !== "archived" || x.id === id);
-  const totals = ingredientTotals(current.map((x) => itemOf(s, x)), current).filter((t) => worthShowing(t) && t.parts.some((p) => p.id === id));
+  return ingredientTotals(current.map((x) => itemOf(s, x)), current).filter((t) => worthShowing(t) && t.parts.some((p) => p.id === id));
+};
+
+/** The sources behind the questions and the comparison of this page, once, at its end. */
+export function UseReferences({ s, id, today }: { s: State; id: string; today: string | null }) {
+  const plan = today && routineItems(s).some((x) => x.id === id) ? planView(s, id, today) : null;
+  return (
+    <References className="mt-6" list={[
+      ...applicableQuestions([byId(id)], answers(s)).questions.map((q) => ({ name: q.source, url: q.url, about: ITEM.ask, unverified: !q.sourceRead })),
+      ...totalsOf(s, id).flatMap((t) => (t.limit ? [{ name: t.limit.source, url: t.limit.url, about: t.nameZh, unverified: !t.limit.verified }] : [])),
+      ...(plan?.prompt ? [{ ...plan.prompt.source, about: PLAN.head }] : []),
+      ...(plan?.longTerm ? [{ ...plan.longTerm.source, about: PLAN.sourcesHead, unverified: plan.longTerm.status === "unverified" }] : []),
+    ]} />
+  );
+}
+
+export function Overlaps({ s, id }: { s: State; id: string }) {
+  const totals = totalsOf(s, id);
   /* Typed supplements: nothing is known about what is in them, so the comparison says it left them out. */
   const typed = routineItems(s).filter((x) => !x.known && x.lifecycle !== "archived");
   return (
@@ -66,7 +85,6 @@ export function Overlaps({ s, id }: { s: State; id: string }) {
           const body = (
             <>
               <p className={`${TYPE.secondary} text-ink! lining-nums`}>{t.text} <StatusMark status={t.status} /></p>
-              {t.limit ? <SourceLine source={{ name: t.limit.source, url: t.limit.url }} unverified={!t.limit.verified} /> : null}
             </>
           );
           /* What asks for attention is never folded. */
@@ -98,7 +116,6 @@ export function Questions({ s, id, openHealth }: { s: State; id: string; openHea
           <h3 className={`${TYPE.body} font-medium!`}>如果{q.condition}</h3>
           <p className="mt-0.5">{q.text}</p>
           <p className={`mt-1 ${TYPE.meta}`}>{WHY[q.why]}。{q.status === "confirmed" ? null : <Unverified>成分未与瓶身核对</Unverified>}</p>
-          <SourceLine source={{ name: q.source, url: q.url }} unverified={!q.sourceRead} />
         </div>
       ))}
       {unchecked(a).length && openHealth ? <TextLink onPress={openHealth} className="mt-2">{ITEM.gapNote}</TextLink> : null}

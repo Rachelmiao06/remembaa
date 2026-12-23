@@ -2,7 +2,7 @@
 // The dates the person typed, and what the sources already in the app say for the supplements in use.
 // Nothing is predicted, and nothing here changes a day, a reminder or an amount.
 import { useState } from "react";
-import { Button, FieldRow, SourceLine, TextButton, TYPE } from "@/features/secondary/controls";
+import { Button, FieldRow, References, TextButton, TYPE } from "@/features/secondary/controls";
 import { longDate } from "@/features/secondary/labels";
 import { PERIOD } from "@/features/planning/words";
 import { periodProblem, type Period } from "@/lib/plan";
@@ -45,8 +45,9 @@ export function Periods({ list, today, onChange, clinicianNote, onNote, found }:
       ) : <Button quiet onPress={() => setDraft({ at: null, start: "", end: "" })} className="mt-1">{PERIOD.add}</Button>}
       <div className="mt-4"><FieldRow wide rows={2} max={200} label={PERIOD.clinician} note={PERIOD.clinicianNote} value={clinicianNote} onChange={onNote} /></div>
       <h3 className={`mt-4 ${TYPE.name}`}>{PERIOD.about}</h3>
-      {found.length ? found.map((f) => <div key={f.id} className="mt-1"><p className={TYPE.body}>{f.text}</p><SourceLine source={f.source} unverified={f.status === "unverified"} /></div>)
+      {found.length ? found.map((f) => <p key={f.id} className={`mt-1 ${TYPE.body}`}>{f.text}</p>)
         : <p className={`mt-1 ${TYPE.secondary}`}>{PERIOD.noneFound}</p>}
+      <References list={found.map((f) => ({ ...f.source, about: PERIOD.about, unverified: f.status === "unverified" }))} />
     </div>
   );
 }

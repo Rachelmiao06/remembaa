@@ -1,8 +1,7 @@
 "use client";
 // What is known about a KIND of supplement (鱼油, 镁…), for one the person typed in or picked from a public label.
 // It never speaks about their bottle: no amount, no direction. The questions for a pharmacist stand first and never fold.
-import { useState } from "react";
-import { TYPE } from "@/features/secondary/controls";
+import { References, TYPE } from "@/features/secondary/controls";
 import { answers } from "@/lib/day";
 import { EXPLAIN } from "@/lib/explain";
 import { guideFor, kindOfItem, kindQuestions, type KindGuide as Guide } from "@/lib/kind-guide";
@@ -14,8 +13,6 @@ export const KIND = {
   ask: "先问药师",
   none: "按你目前的回答，没有对上已收录的提醒。这不代表没有需要注意的事项。",
   unread: "尚未查阅它与药物的关系，请携带瓶身咨询药师。",
-  sources: "参考资料",
-  hide: "收起参考资料",
 } as const;
 
 /** The guide of a typed supplement, or null when its kind is not certain or nothing was read about it. */
@@ -27,7 +24,6 @@ export function guideOf(s: State, id: string): Guide | null {
 
 /** `short`: the sheet on Today, with the first rows only. */
 export function KindGuide({ s, id, guide, short = false }: { s: State; id: string; guide: Guide; short?: boolean }) {
-  const [open, setOpen] = useState(false);
   const { questions } = kindQuestions([s.items[id]], answers(s));
   const rows = short ? guide.rows.slice(0, 3) : guide.rows;
   return (
@@ -47,25 +43,13 @@ export function KindGuide({ s, id, guide, short = false }: { s: State; id: strin
             <dt className={TYPE.name}>{r.title}</dt>
             <dd className="mt-0.5">
               {r.text}
-              {!short && r.s ? <sup className="ml-0.5 text-[0.75rem] leading-none text-ink-soft"><span className="sr-only">来源</span>{r.s.join(" ")}</sup> : null}
             </dd>
           </div>
         ))}
       </dl>
       {short ? null : (
         <>
-          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`mt-2 min-h-11 cursor-pointer border-0 bg-transparent p-0 ${TYPE.secondary} underline decoration-1 underline-offset-4`}>
-            {open ? KIND.hide : KIND.sources}
-          </button>
-          {open ? (
-            <ol className={`list-decimal pl-5 ${TYPE.secondary}`}>
-              {guide.sources.map((x) => (
-                <li key={x.name} className="mt-1.5 break-words">
-                  {x.url ? <a href={x.url} target="_blank" rel="noreferrer" className="underline decoration-1 underline-offset-4">{x.name}</a> : x.name}
-                </li>
-              ))}
-            </ol>
-          ) : null}
+          <References list={guide.sources.map((x) => ({ name: x.name, url: x.url ?? "", about: x.usedFor }))} />
           <p className={`mt-1 ${TYPE.secondary}`}>{EXPLAIN.notReviewed}</p>
         </>
       )}
