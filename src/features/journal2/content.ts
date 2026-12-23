@@ -23,8 +23,7 @@ export const J = {
   review: "值得再看一眼",
   archived: "收起来的",
   family: "家人共享",
-  familyOff: "未开启",
-  familyOn: (who: string) => `在和${who}分享`,
+  familySoon: "预览，尚未开放",
   familyNote: "家人留的话",
 } as const;
 

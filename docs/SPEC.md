@@ -30,7 +30,9 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 ### 1. Onboarding
 - Prototype: three stages, then the routine. (A) Add supplements: photo is the primary action; gallery, manual entry and a demo set are offered. (B) Review identified products: confirm identity, rename, remove, add; identity is separate from amounts and safety. (C) Personalize: who it is for, meal times, prescribed medicines with follow-ups only when relevant; optional questions can be skipped. Then the proposed routine in the Today layout, with verification as part of that review.
 - Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
-- Simulated: recognition always returns the five sample products; a demo-mode indicator says so. No personal photo is required.
+- Entry: someone without a routine always starts here, also from Today, the Journal and the reminder page; leaving in the middle resumes at the last screen; someone with a routine goes straight to Today.
+- Demo: a choice on the first screen, never the default. It has storage of its own for one tab, is labelled on every page, and ends when the app is closed or setup begins. Nothing from it enters the person's records.
+- Simulated: a photo is not recognised. No personal photo is required.
 - Production: real identification from a photo, with a person or a verified source checking the result.
 
 ### 2. Today
@@ -68,9 +70,9 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: reliable delivery on iPhone and Android in mainland China (see `docs/REMINDERS.md`).
 
 ### 10. Family sharing and consent
-- Prototype: off until the person turns it on; they choose what is shared; they can stop at any time; medicines, reasons and personal context are never offered for sharing.
-- Simulated: sharing is manual and on-device; nothing is sent.
-- Production: real delivery to a family member, with consent recorded.
+- Prototype: not available, and labelled so (预览，尚未开放). There is no switch, because nothing can be sent. A page shows what a family member would see, built from the records on this phone. A note can be typed on this same phone.
+- Simulated: all of it. The app has no server and no account; nothing leaves the device.
+- Future milestone, not started: invite and connect a family member; sharing across devices by consent; a daily summary of what was recorded; messages, photos and voice notes from family; permission that can be withdrawn at any time, with health information private. Needs a server, accounts and the owner's approval first.
 
 ### 11. Product identification and imagery
 - Prototype: each product appears as a clean cutout with recorded provenance and match level; a picture match never verifies a dose.

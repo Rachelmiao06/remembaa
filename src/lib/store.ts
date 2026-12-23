@@ -9,6 +9,7 @@ import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "
 import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
+import { isSetupStep, type SetupStep } from "./resume.ts";
 import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type Picked, type SavedLabel } from "./label.ts";
 
 export type View =
@@ -90,6 +91,10 @@ export type State = {
   profile: Profile;
   /** True once the first-time flow ended with a confirmed routine. */
   onboarded: boolean;
+  /** The screen of the first-time flow last looked at, so that leaving in the middle picks up there. null: not begun, or saved before this was kept. */
+  setupStep: SetupStep | null;
+  /** True while the sample is being tried out (`enterDemo`). Never part of the saved records. */
+  demo: boolean;
   /** The day the routine began, YYYY-MM-DD. Set once, when the first-time flow ends. Earlier days had nothing scheduled. */
   routineSince: string | null;
   /** Earlier lists, oldest first, one for every day the routine changed. Kept by `update`; read through `slotsOn`. */
@@ -103,6 +108,11 @@ export type State = {
 };
 
 const KEY = "pill-reminder-prototype-v1";
+/**
+ * The demo lives in sessionStorage, under a key of its own: it survives a refresh, belongs to one tab, and is
+ * gone when the app is closed. While it is on, nothing is read from or written to KEY.
+ */
+const DEMO_KEY = "pill-reminder-demo-v1";
 
 function initial(): State {
   return {
@@ -132,6 +142,8 @@ function initial(): State {
     intake: {},
     profile: initialProfile(),
     onboarded: false,
+    setupStep: null,
+    demo: false,
     routineSince: null,
     past: [],
     reminderDay: null,
@@ -148,6 +160,8 @@ export function hydrate(saved: Partial<State>, today: string): State {
   const base = initial();
   const next: State = { ...base, ...saved, items: { ...base.items, ...saved.items }, profile: { ...initialProfile(), ...saved.profile } };
   if (next.photo === "own") next.photo = "sample";
+  if (!isSetupStep(next.setupStep)) next.setupStep = null;
+  next.demo = false;
   if (next.onboarded && !next.routineSince) {
     const first = Object.keys(next.intake).sort()[0];
     next.routineSince = first && first < today ? first : today;
@@ -164,6 +178,8 @@ export function hydrate(saved: Partial<State>, today: string): State {
 const SERVER = initial();
 let state: State = SERVER;
 let loaded = false;
+/** The real state while the demo is on, when this page had read it already. */
+let held: State | null = null;
 const listeners = new Set<() => void>();
 
 /** A photo the person picked. Kept in memory only, so it is gone after a reload. */
@@ -191,8 +207,23 @@ function readSaved(raw: string, today: string): State | null {
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  state = initial();
   watch();
+  state = readDemo() ?? initial();
+  if (!state.demo) readReal();
+}
+
+/** The demo this tab was in before a refresh, or null. */
+function readDemo(): State | null {
+  try {
+    const raw = window.sessionStorage.getItem(DEMO_KEY);
+    const saved = raw ? readSaved(raw, dateKey(new Date())) : null;
+    return saved && { ...saved, demo: true };
+  } catch { return null; }
+}
+
+/** The person's own records, from this device. */
+function readReal() {
+  state = initial();
   try {
     const raw = window.localStorage.getItem(KEY);
     lastRaw = raw;
@@ -214,7 +245,7 @@ function load() {
  * Storage that is empty now is no newer state: this page keeps what it has.
  */
 function sync(): boolean {
-  if (unread !== null) return false;
+  if (state.demo || unread !== null) return false;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw || raw === lastRaw) return false;
@@ -245,13 +276,17 @@ function fresh() {
 
 function save(): boolean {
   try {
+    if (state.demo) {
+      window.sessionStorage.setItem(DEMO_KEY, JSON.stringify({ ...state, saveFailed: undefined, demo: undefined }));
+      return true;
+    }
     if (unread !== null) {
       const key = keepAside(window.localStorage, KEY, unread, dateKey(new Date()));
       if (!key) return false;
       unread = null;
       if (state.recovery) state = { ...state, recovery: { ...state.recovery, key } };
     }
-    const raw = JSON.stringify({ ...state, saveFailed: undefined });
+    const raw = JSON.stringify({ ...state, saveFailed: undefined, demo: undefined });
     window.localStorage.setItem(KEY, raw);
     lastRaw = raw;
     return true;
@@ -272,13 +307,40 @@ export function useStore(): State {
   );
 }
 
+/** False only for the first frame, before this device's records are read: nothing in the state is about the person yet. */
+export const isReady = (s: State): boolean => s !== SERVER;
+
+/** Try the app with the sample supplements. The person's own state is put aside untouched. */
+export function enterDemo() {
+  fresh();
+  if (state.demo) return;
+  held = state;
+  state = { ...initial(), demo: true };
+  emit();
+}
+
+/** Back to the person's own state, exactly as it was. Everything done in the demo is dropped. */
+export function leaveDemo() {
+  fresh();
+  if (!state.demo) return;
+  try { window.sessionStorage.removeItem(DEMO_KEY); } catch { /* blocked: there was nothing kept */ }
+  if (held) { state = held; held = null; sync(); }
+  else readReal();
+  listeners.forEach((l) => l());
+}
+
+/** Of the records made before setup, those of supplements the person added. Ticks on the sample ones were practice. */
+const ownRecords = (s: State): IntakeLog => Object.fromEntries(Object.entries(s.intake)
+  .map(([day, marks]) => [day, Object.fromEntries(Object.entries(marks).filter(([slot]) => s.items[slot.slice(slot.indexOf(":") + 1)]?.custom))] as const)
+  .filter(([, marks]) => Object.keys(marks).length > 0));
+
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
   fresh();
   const today = dateKey(new Date());
   const before = state;
   let merged: State = { ...before, ...(typeof patch === "function" ? patch(before) : patch) };
   /* The routine begins now: what was ticked on the sample day before it was practice, not history. */
-  if (merged.onboarded && !before.onboarded && !before.routineSince && merged.intake === before.intake) merged = { ...merged, intake: {}, log: {}, reminderDay: null };
+  if (merged.onboarded && !before.onboarded && !before.routineSince && merged.intake === before.intake) merged = { ...merged, intake: ownRecords(merged), log: {}, reminderDay: null };
   /* Whatever changed and whoever changed it: earlier days keep their list, and today's records stay with their supplement. */
   state = afterChange(before, merged, today);
   /* However the first-time flow ends, the routine's first day is kept, once. */
@@ -308,7 +370,7 @@ export function go(view: View, extra: Partial<State> = {}) {
 
 export function reset() {
   ownPhotoUrl = null;
-  state = initial();
+  state = { ...initial(), demo: state.demo };
   emit();
 }
 

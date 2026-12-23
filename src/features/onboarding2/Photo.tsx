@@ -1,9 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- the person's own photo, shown on this device, never uploaded */
 import { useEffect, useState } from "react";
-import { getOwnPhoto, setOwnPhoto, update } from "@/lib/store";
+import { enterDemo, getOwnPhoto, setOwnPhoto, update } from "@/lib/store";
 import { COPY, TYPE } from "./content";
-import { openManual, openSamples } from "./model";
+import { openManual } from "./model";
 import { Frame, Primary, Quiet, QuietFile } from "./parts";
 
 const c = COPY.photo;
@@ -16,7 +16,7 @@ export function useOwnPhoto(): [string | null, (file: File) => void] {
 }
 
 /** The person's own photo, next to which the person adds what they read. Nothing is recognised or guessed from it and nothing is added; every way on stays open. */
-export function Photo({ back, next }: { back: () => void; next: () => void }) {
+export function Photo({ back, next, demo }: { back: () => void; next: () => void; demo: () => void }) {
   const [photo, pick] = useOwnPhoto();
   return (
     <Frame stage={2} onBack={back}
@@ -25,7 +25,7 @@ export function Photo({ back, next }: { back: () => void; next: () => void }) {
         <div className="mt-2 grid grid-cols-[1fr_1px_1fr] items-center">
           <QuietFile onPick={pick} className="justify-center text-ink!">{c.again}</QuietFile>
           <span aria-hidden="true" className="h-4 bg-line-soft" />
-          <Quiet className="justify-center text-ink!" onPress={() => { update(openSamples); next(); }}>{c.sample}</Quiet>
+          <Quiet className="justify-center text-ink!" onPress={() => { enterDemo(); demo(); }}>{c.sample}</Quiet>
         </div>
       </>}>
       <h1 className={TYPE.h1}>{photo ? c.title : c.goneTitle}</h1>

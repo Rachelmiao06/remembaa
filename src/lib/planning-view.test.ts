@@ -123,14 +123,13 @@ test("context: saved and read back, private, feeds the questions, changes no sch
   assert.equal(contextOf(again.s()).menstruation, undefined);
 });
 
-test("the family preview is exactly summaryForFamily, on or off, and holds nothing personal", async () => {
+test("the family preview is exactly summaryForFamily, whatever was chosen earlier, and holds nothing personal", async () => {
   const o = await open({ ...mine, extras: ["辅酶Q10"], who: "other", callName: "妈", medsNote: "华法林" });
   o.store.placeItem("extra-1", "morning", T);
   o.store.mark(T, "morning:extra-1", "taken", T);
   o.store.updateProfile({ why: { omega: "doctor" } });
   o.store.updateProfile(contextPatch(o.s(), "newMedication", { text: "左甲状腺素" }, T));
   const off = familyView(o.s(), T);
-  assert.equal(off.on, false);
   o.store.updateProfile({ sharing: { on: true, withName: "小满", dailySummary: true, routineChanges: false } });
   const s = o.s();
   const on = familyView(s, T);
@@ -143,7 +142,7 @@ test("the family preview is exactly summaryForFamily, on or off, and holds nothi
   assert.equal(on.notice, null);
   o.store.updateProfile({ familyNote: "早点睡", sharing: { ...s.profile.sharing, dailySummary: false } });
   const v = familyView(o.s(), T);
-  assert.equal(v.summary, null);
+  assert.deepEqual(v.summary, on.summary);
   assert.equal(v.notice?.title, "小满给你留了一句话");
   assert.ok(!JSON.stringify(v.notice).includes("早点睡"));
 });

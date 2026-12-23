@@ -93,8 +93,10 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   assert.equal(journal.T.family, J.family);
   /* Counts are doses everywhere. */
   assert.equal(today2.C.countAria(1, 6), "6 次里记了 1 次");
-  assert.ok(FAMILY.nothing.includes(journal.T.shareDaily));
-  assert.match(journal.T.shareDaily, /几次/);
+  /* Nothing can be shared yet: every screen about it says so, and none has a switch for it. */
+  const { SHARE } = journal;
+  for (const x of [SHARE.lead, FAMILY.demo, J.familySoon]) assert.match(x, /尚未开放/);
+  assert.doesNotMatch(read("features/journal/Family.tsx") + read("features/planning/FamilyPreview.tsx"), /SwitchRow|sharing: \{/);
   assert.match(today2.C.planned(6, 3), /3 个时段/);
   assert.match(COPY.routine.summary(6, 3), /3 个时段/);
 });

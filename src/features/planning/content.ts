@@ -92,13 +92,10 @@ export const CONTEXT = {
 
 export const FAMILY = {
   title: "家人会看到什么",
-  demo: "预览。演示版不会实际发送。",
-  off: "目前未共享。开启后，家人将看到：",
-  on: (who: string) => `已开启共享，${who}将看到：`,
-  nothing: "未选择“每天记录了几次”，因此没有可共享的内容。",
+  demo: "预览。共享功能尚未开放，以下内容不会发送给任何人。",
+  would: "开放后，经你同意，家人将看到：",
   hiddenHead: "不会共享的内容",
   hidden: ["补剂名称", "当前用药及相关回答", "服用原因", "健康近况", "“我的补剂搭配”中的内容"],
   hiddenMine: (labels: string) => `你填写的“${labels}”仅自己可见。`,
-  noticeHead: "收到家人留言时的提醒",
-  noticeOff: "应用内提醒未开启，因此不会弹出。留言仍会显示在“我的手记”中。",
+  noticeHead: "收到家人留言时的提醒（预览）",
 } as const;

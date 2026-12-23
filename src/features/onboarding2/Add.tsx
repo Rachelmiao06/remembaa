@@ -1,8 +1,8 @@
 "use client";
-import { setOwnPhoto, update } from "@/lib/store";
+import { enterDemo, setOwnPhoto, update } from "@/lib/store";
 import { COPY, TYPE } from "./content";
 import { Demo } from "./Demo";
-import { openManual, openSamples } from "./model";
+import { openManual } from "./model";
 import { Frame, Icon, PrimaryFile, Quiet, QuietFile } from "./parts";
 import { WaitingSheep } from "./Sheeps";
 
@@ -10,9 +10,9 @@ const c = COPY.add;
 
 /**
  * Stage 1. One centred column: the sheep on the wordmark with its tagline, then what will happen.
- * A photo of the person's own goes to a screen that says it was not recognised; the demo set is named as one.
+ * A photo of the person's own goes to a screen that says it was not recognised; the demo is one choice among the others, and is kept apart from the person's own list.
  */
-export function Add({ next, failed }: { next: () => void; failed: () => void }) {
+export function Add({ next, failed, demo }: { next: () => void; failed: () => void; demo: () => void }) {
   const own = (file: File) => { setOwnPhoto(URL.createObjectURL(file)); update(openManual); failed(); };
   return (
     <Frame stage={1}
@@ -24,7 +24,7 @@ export function Add({ next, failed }: { next: () => void; failed: () => void }) 
           <span aria-hidden="true" className="h-4 bg-line-soft" />
           <Quiet onPress={() => { update(openManual); next(); }} className="justify-center text-ink!"><Icon name="pen" className="size-5" />{c.manual}</Quiet>
         </div>
-        <div className="flex justify-center"><Quiet onPress={() => { update(openSamples); next(); }}>{c.sample}<Icon name="arrow" className="size-4" /></Quiet></div>
+        <div className="flex justify-center"><Quiet onPress={() => { enterDemo(); demo(); }}>{c.sample}<Icon name="arrow" className="size-4" /></Quiet></div>
       </>}>
       <div className="flex flex-1 flex-col items-center">
         <div aria-hidden="true" className="flex-[2]" />

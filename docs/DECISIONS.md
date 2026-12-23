@@ -271,3 +271,17 @@
   - Scope: Today header
   - Source: conversation
   - Replaces: "Refine the Today motion: a travelling drop of colour, one highlight for now, a sheep that seems alive" for the sheep resting asleep on top of the date
+
+- 2026-12-23 · Start new users in setup, and keep the demo apart
+  - Decision: Someone without a routine enters setup automatically and resumes at the last screen. Someone with a routine goes to Today. The sample supplements are an explicit optional demo with storage of its own; its records never reach the real ones.
+  - Why: A new user landed on Today with sample supplements, and setup was hidden behind a small link.
+  - Not: Sample supplements as the first thing a new user sees
+  - Scope: Entry to the app, setup, demo
+  - Source: conversation
+
+- 2026-12-23 · Label family sharing as a preview until it is real
+  - Decision: No switch or wording may suggest that a family member receives anything. The page is labelled 尚未开放. Cross-device sharing by consent is a future milestone; no cloud infrastructure is built now.
+  - Why: The feature is entirely local and simulated.
+  - Not: A sharing switch that sends nothing
+  - Scope: Family sharing
+  - Source: conversation

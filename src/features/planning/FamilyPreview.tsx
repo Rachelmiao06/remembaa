@@ -11,14 +11,13 @@ import { FAMILY } from "./content";
 
 export function FamilyPreview({ s, today, onBack }: { s: State; today: string | null; onBack: () => void }) {
   const v = today ? familyView(s, today) : null;
-  const { sharing } = s.profile;
   const mine = CONTEXT_KEYS.filter((k) => contextOf(s)[k] && !v?.context.some((x) => x.key === k)).map((k) => CONTEXT_NAME[k]);
   return (
     <Page title={FAMILY.title} back={BACK} onBack={onBack} lead={FAMILY.demo}>
       {v ? (
         <>
           <Group className="pt-6!">
-            <p>{!v.summary ? FAMILY.nothing : v.on ? FAMILY.on(sharing.withName.trim() || "家人") : FAMILY.off} {isSample(s) ? <StatusMark status="sample" /> : null}</p>
+            <p>{FAMILY.would} {isSample(s) ? <StatusMark status="sample" /> : null}</p>
             {v.summary ? (
               <div className={`mt-3 px-4 py-4 ${css.panel}`}>
                 <h2 className={`${TYPE.name} lining-nums`}>{v.summary.title}</h2>
@@ -37,7 +36,6 @@ export function FamilyPreview({ s, today, onBack }: { s: State; today: string | 
                 <p className={TYPE.name}>{v.notice.title}</p>
                 <p>{v.notice.body}</p>
               </div>
-              {s.profile.remindersOn ? null : <p className={`mt-2 ${TYPE.secondary}`}>{FAMILY.noticeOff}</p>}
             </Group>
           ) : null}
         </>

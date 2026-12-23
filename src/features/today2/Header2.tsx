@@ -2,7 +2,7 @@
 import { StatusMark } from "@/components/ui";
 import { MONTHS, T, WEEKDAYS_ZH } from "@/features/today/content";
 import { C, WEEKDAY_SHORT } from "./content";
-import { Icon, Quiet, QuietLink, TYPE } from "./calm";
+import { Icon, Quiet, TYPE } from "./calm";
 import { DateSheep } from "./DateSheep";
 import type { Motion } from "@/features/sheep/cues";
 
@@ -10,8 +10,6 @@ export type Header2Props = {
   /** YYYY-MM-DD, or "" before the clock is read. */
   date: string;
   isToday: boolean;
-  /** Where setting up starts, or picks up again. null once it is done. */
-  setup: { href: string; label: string } | null;
   /** True while what is on screen is the demo set. */
   sample: boolean;
   greeting: string;
@@ -30,7 +28,7 @@ export type Header2Props = {
 const ARROW = "flex size-(--tap) items-center justify-center rounded-flat border-0 bg-transparent text-ink";
 
 /** The month, weekday and day arrows in one small line; under it the date with the sheep on it, the greeting and the day's progress. */
-export function Header2({ date, isToday, setup, sample, greeting, summary, motion, motionKey, done, word, onShift, onToday }: Header2Props) {
+export function Header2({ date, isToday, sample, greeting, summary, motion, motionKey, done, word, onShift, onToday }: Header2Props) {
   const [y, m, d] = date ? date.split("-").map(Number) : [0, 0, 0];
   const weekday = date ? new Date(y, m - 1, d).getDay() : 0;
   return (
@@ -57,7 +55,6 @@ export function Header2({ date, isToday, setup, sample, greeting, summary, motio
           <p className={`mt-1 min-h-[1.25rem] ${TYPE.meta} lining-nums`}>{summary}</p>
         </div>
       </div>
-      {setup ? <QuietLink href={setup.href} plain className="mt-2 w-full">{setup.label} ›</QuietLink> : null}
     </header>
   );
 }

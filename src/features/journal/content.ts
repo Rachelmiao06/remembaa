@@ -34,7 +34,6 @@ export const T = {
   /** The same names as the rows of the index (src/features/journal2/content.ts). */
   about: "个人资料与作息",
   family: "家人共享",
-  shareDaily: "每天记录了几次",
   paused: "提醒先停着",
   remove: "删除此补剂",
   removeAsk: (name: string) => `确定删除“${name}”？删除后，“今天”和提醒中不再显示。已有的服用记录会保留，可在月历中查看。`,
@@ -107,17 +106,11 @@ export const HEALTH = {
 } as const;
 
 export const SHARE = {
-  lead: "演示版不会自动发送任何内容，需由你出示给家人查看。所有数据仅保存在本机。",
-  on: "与家人共享",
-  consent: "开启即表示同意共享所选内容，可随时关闭。",
-  agreed: (who: string) => `已同意向${who}共享所选内容。`,
-  off: "目前未共享任何内容。",
-  someone: "家人",
-  who: "共享给",
-  whoHint: "例如：女儿",
-  never: "仅包含次数。补剂名称、用药和服用原因不会共享。",
+  lead: "此功能尚未开放。目前不会向任何人发送内容，所有数据仅保存在本机。",
+  preview: "提前看看",
+  previewHint: "开放后，需经你同意才会共享，并可随时停止。",
   note: "家人的留言",
-  noteHint: "显示在“今天”和“我的手记”中。",
+  noteHint: "在这台手机上写下，显示在“今天”和“我的手记”中。目前无法从其他手机发送。",
   noteLabel: "留言内容（最多 80 字）",
 } as const;
 

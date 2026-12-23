@@ -20,15 +20,15 @@ Updated 2026-12-23. Tested commit: `0e9e262` on `iteration-1` (type check, lint 
 - Journeys 1 to 5 in the browser at phone size, including typed supplements.
 - Records follow a supplement when its time changes; past days keep their own list.
 - Unreadable saved data is kept aside and announced.
-- Two open tabs keep each other's records. A tap after the phone wakes goes to the new day. Ticks on the sample day before setup are dropped when setup ends.
+- Two open tabs keep each other's records. A tap after the phone wakes goes to the new day. A first visit opens setup; an interrupted setup resumes at the last screen; the demo is optional and kept apart from real records. Ticks on the sample day from before that change are dropped when setup ends; those of a supplement the person added stay.
 - 手机提醒 in the Journal opens the calendar reminder page.
 - Tried in Chrome at iPhone size: midnight, time zone, interrupted setup, duplicates, medicine answers, pause and corrections, sharing consent, unreadable data.
 - Sheep micro-interactions, with an off switch.
 
 ## Simulated
-- Photo recognition: nothing is recognised; the sample path fills in five bottles.
+- Photo recognition: nothing is recognised.
 - In-app reminders: a band on Today while the app is open. The phone does not ring.
-- Family sharing: nothing is sent.
+- Family sharing: a preview on one phone, labelled 尚未开放. No switch, nothing is sent. Real sharing is a future milestone (`docs/SPEC.md`, section 10).
 
 ## Not finished
 - Journey 6: built, never run on an iPhone.

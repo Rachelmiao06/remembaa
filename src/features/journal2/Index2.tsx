@@ -142,16 +142,15 @@ function ReviewRow({ s, today, open }: Props) {
   );
 }
 
-/** One row while nothing is shared and nothing was left. With sharing on, or a note, the row says so and shows the note. */
+/** One row that says sharing is not available yet. A note that was left stands under it. */
 function FamilyRow({ s, open }: Pick<Props, "s" | "open">) {
   const note = s.profile.familyNote.trim();
-  const { on, withName } = s.profile.sharing;
   return (
     <section>
       <button type="button" onClick={() => open({ name: "family" })} className={ROW}>
         <Icon name="heart" />
         <span className={`flex-1 ${TYPE.body}`}>{J.family}</span>
-        <span className={TYPE.secondary}>{on ? J.familyOn(withName.trim() || "家人") : J.familyOff}</span>
+        <span className={TYPE.secondary}>{J.familySoon}</span>
         <Chevron />
       </button>
       {note ? (

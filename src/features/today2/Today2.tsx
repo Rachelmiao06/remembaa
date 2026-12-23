@@ -26,7 +26,6 @@ import { isSample, openReminders, reminderStateOf } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
-import { resumeOnboardingHref, resumeStep } from "@/lib/resume";
 import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
 
@@ -210,7 +209,6 @@ export function Today2() {
       <Header2
         date={date}
         isToday={mode === "today"}
-        setup={state.onboarded ? null : { href: resumeOnboardingHref(state), label: resumeStep(state) === "add" ? T.setup : C.setupMore }}
         sample={isSample(state)}
         greeting={!now ? "" : mode !== "today" ? greeting2(mode, callName) : allDone ? greeting2("done", callName) : hello.greeting}
         summary={summary}

@@ -24,8 +24,6 @@ export function helloAt(hhmm: string, callName: string | null): { greeting: stri
 
 export const C = {
   sample: "示例",
-  /** Setting up was started and left. The words for "not started" are T.setup. */
-  setupMore: "还没设置完，接着来",
   /* Counts are doses ("次"), the same unit as the Journal's line under the seven days. */
   planned: (n: number, times: number) => `今天 ${n} 次 · ${times} 个时段`,
   progress: (done: number, total: number) => `已记录 ${done} / ${total} 次`,

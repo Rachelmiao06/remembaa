@@ -31,7 +31,7 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - Supplements paused before the history fix have no pause date; their earlier unrecorded days stay missing.
 - The other three supplements, onboarding and the daily tip still use the earlier explanation text.
 - `StatusMark` says 未核对 where screens say 用量待核对.
-- Someone who starts with the demo set and later makes their own list keeps the demo days' records.
+- Someone who set up with the demo set before the demo was kept apart (`enterDemo` in `src/lib/store.ts`) keeps those days' records, marked 示例. New demos never reach the real records.
 - Git: all work is on `iteration-1`. `main` is behind; nothing is merged or pushed. No GitHub repository exists.
 
 ## Product search and barcode

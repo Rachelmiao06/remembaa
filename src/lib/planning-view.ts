@@ -169,8 +169,7 @@ export function routineView(s: State, today: string): RoutineView | null {
 // ---------------------------------------------------------------------------
 
 export type FamilyView = {
-  on: boolean;
-  /** Exactly what `summaryForFamily` returns. With sharing off: what it would return once it is on. null: the daily record is not chosen. */
+  /** Exactly what `summaryForFamily` would return once sharing exists and is agreed to. What was chosen earlier changes nothing here. */
   summary: FamilySummary | null;
   /** Personal context the person opened for sharing. Nothing is, unless they did. */
   context: ShareableContext[];
@@ -194,8 +193,7 @@ export function familyView(s: State, today: string): FamilyView {
     entries: slots.filter((x) => x.momentId === id).map((x) => ({ id: x.id, amount: 0, kind: "flex" as const, reason: "" })),
   }));
   return {
-    on: sharing.on,
-    summary: summaryForFamily({ ...st, moments, lifecycle: {}, sharing: { ...sharing, on: true }, callName }),
+    summary: summaryForFamily({ ...st, moments, lifecycle: {}, sharing: { ...sharing, on: true, dailySummary: true }, callName }),
     context: shareable(contextOf(s)),
     notice: notice ? { title: notice.title, body: notice.body } : null,
   };

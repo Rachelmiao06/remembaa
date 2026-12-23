@@ -162,12 +162,11 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
 
 function FamilyNote({ s, open }: Pick<Props, "s" | "open">) {
   const note = s.profile.familyNote.trim();
-  const { on, withName } = s.profile.sharing;
   return (
     <section className="bg-blue px-5 pt-6 pb-[104px]">
       <div className="flex items-baseline justify-between">
         <span className="type-kicker">{T.familyKicker}</span>
-        <span className="type-status">{on ? `在和${withName.trim() || "家人"}分享` : "没有在分享"}</span>
+        <span className="type-status">尚未开放</span>
       </div>
       {note ? (
         <blockquote className="mt-3 max-w-[330px] font-display text-name leading-[1.5] font-bold">{note}</blockquote>

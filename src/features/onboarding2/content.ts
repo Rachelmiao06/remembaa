@@ -1,9 +1,9 @@
 // Text, steps and type classes of the revised first-time flow (/onboarding).
 import { ALREADY_LISTED } from "@/lib/store";
+import { isSetupStep, type SetupStep } from "@/lib/resume";
 
-export const STEPS = ["add", "photo", "products", "you", "routine"] as const;
-export type StepId = (typeof STEPS)[number];
-export const isStep = (v: string | null): v is StepId => (STEPS as readonly string[]).includes(v ?? "");
+export type StepId = SetupStep;
+export const isStep = isSetupStep;
 
 /**
  * Type scale of this flow, in rem so larger system text scales it.

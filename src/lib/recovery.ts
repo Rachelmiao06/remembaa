@@ -8,11 +8,12 @@ export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export const NOTICE = {
   title: "以前的记录没读出来",
-  body: "存在这台手机上的那份打不开了。原来的内容单独留着，没有删。现在看到的是示例。",
-  bodyInPlace: "存在这台手机上的那份打不开了。原来的内容还在原处，没有动。现在看到的是示例。",
+  body: "存在这台手机上的那份打不开了。原来的内容单独留着，没有删，需要重新设置一次。",
+  bodyInPlace: "存在这台手机上的那份打不开了。原来的内容还在原处，没有动，需要重新设置一次。",
   today: "今天要是已经记过，这里也看不到，以你记得的为准。",
   again: "重新设置",
   keepGoing: "先用示例",
+  seen: "知道了",
   saveFailed: "这会儿存不进手机。你改的先留在这一页，关掉就没了。",
 } as const;
 
