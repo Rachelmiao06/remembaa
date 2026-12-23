@@ -307,4 +307,4 @@
   - Not: The proposal's own header and gradient on Today
   - Scope: Today, Journal
   - Source: conversation
-  - Replaces: groups folded into one line on Today
+  - Replaces: groups folded into one line on Today; the words 没认准 on the rows of 我的手记, now 待确认产品 as in the proposal (Today and the sheets keep their own words)

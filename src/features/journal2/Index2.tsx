@@ -85,7 +85,7 @@ function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
 }
 
 function stateOf(s: State, x: RoutineItem, today: string | null): string | null {
-  if (x.lifecycle === "paused") return REST.held;
+  if (x.lifecycle === "paused") return s.items[x.id].sure ? REST.held : `${REST.held} · ${J.confirm}`;
   if (x.lifecycle === "archived") return null;
   if (!s.items[x.id].sure) return J.confirm;
   if (needsSchedule(s, x.id)) return REST.unconfirmed;
