@@ -1,5 +1,52 @@
 "use client";
-// Placeholder. The Journal builder replaces this file.
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AppShell } from "@/features/shell/AppShell";
+import { useStore } from "@/lib/store";
+import { SUPPLEMENTS } from "@/lib/supplements";
+import type { View } from "./content";
+import { useToday } from "./parts";
+import { Index } from "./Index";
+import { Article } from "./Article";
+import { Calendar } from "./History";
+import { AboutMe } from "./AboutMe";
+import { Family } from "./Family";
+
+/** Reads ?s=<id>. Alone inside Suspense, so the rest of the page can be prerendered. */
+function UrlSupplement({ onId }: { onId: (id: string | null) => void }) {
+  const id = useSearchParams().get("s");
+  useEffect(() => { onId(id); }, [id, onId]);
+  return null;
+}
+
 export function Journal() {
-  return <p className="p-6 text-body">Journal：正在搭建</p>;
+  const s = useStore();
+  const today = useToday();
+  const router = useRouter();
+  const [view, setView] = useState<View>({ name: "index" });
+  /** Where the calendar goes back to. */
+  const [from, setFrom] = useState<View>({ name: "index" });
+
+  const open = useCallback((v: View) => { setView(v); window.scrollTo(0, 0); }, []);
+  const fromUrl = useCallback((id: string | null) => {
+    if (id && SUPPLEMENTS.some((x) => x.id === id)) setView({ name: "article", id, fromUrl: true });
+    else setView((v) => (v.name === "article" && v.fromUrl ? { name: "index" } : v));
+  }, []);
+  const home = () => {
+    open({ name: "index" });
+    if (window.location.search) router.replace("/journal", { scroll: false });
+  };
+
+  return (
+    <AppShell tab="journal" lifted={view.name === "index"}>
+      <Suspense fallback={null}><UrlSupplement onId={fromUrl} /></Suspense>
+      {view.name === "index" ? <Index s={s} today={today} open={(v) => { setFrom({ name: "index" }); open(v); }} /> : null}
+      {view.name === "article" ? (
+        <Article key={view.id} s={s} id={view.id} today={today} onBack={home} openCalendar={() => { setFrom(view); open({ name: "calendar" }); }} />
+      ) : null}
+      {view.name === "calendar" ? <Calendar s={s} today={today} onBack={() => (from.name === "index" ? home() : open(from))} /> : null}
+      {view.name === "about" ? <AboutMe s={s} onBack={home} /> : null}
+      {view.name === "family" ? <Family s={s} onBack={home} /> : null}
+    </AppShell>
+  );
 }
