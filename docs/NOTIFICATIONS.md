@@ -2,7 +2,8 @@
 
 `src/lib/reminders.ts` decides WHAT to say and WHEN, as pure functions (time is passed in; no timers, no storage).
 HOW it reaches the phone (Clock alarm, web push, native) is delivery: see `docs/REMINDERS.md`. Nothing here rings.
-The product name in notifications is 「记得咩？」. No reminder ever shows an amount or a dose.
+The product name in notifications is 「记得咩？」. The texts made here never show an amount or a dose. In the iPhone app
+the person chooses whether checked amounts are shown (`src/native/plan.ts`, see "In the iPhone app" below).
 
 ## Situation → what the person gets
 | Situation | Result |
@@ -50,3 +51,13 @@ Call `nextReminders(state, now)`; show those in `dueNow(...)`; after showing one
 - `src/lib/plan-notices.ts` holds the notices (`pauseStarts` the day before, `review`, `planEnds` on the last day), each with a stable id so it shows once, and the question before resuming a pause made by hand. None of them says to take or stop anything. Menstruation is not read there.
 - `phonePlan(state, now)` lists every dated notification of the coming days for a phone app. After any change the old list is cancelled whole and this one is scheduled. Examples: `docs/phone-plan-examples.json`, checked by a test.
 - The calendar file repeats daily, so what is not planned every day is left out of it and named on the page.
+
+## In the iPhone app
+`src/native/plan.ts` turns the same schedules into a 30-day plan; `ios-app/ios/App/App/Phone/Rules.swift` decides what rings and what a press does.
+- Per moment: the reminder, a snooze of 15 minutes (at most twice, never into the quiet hour) and one follow-up 60 minutes later. Follow-ups are planned 3 days ahead.
+- At most 56 wait at once (iOS keeps about 64). The last one says that the app has not been opened for a while and that opening it brings the reminders back.
+- Buttons: ✓ 都吃好啦, 15 分钟后提醒, 查看并记录. If any supplement left is not identified or its amount is not checked, ✓ 都吃好啦 is left out.
+- Only ✓ 都吃好啦 records. Tapping the notification opens Today and records nothing. All or nothing: if the plan changed since the reminder was made, nothing is recorded and it says so.
+- A reminder can be answered on its own day and until 04:00 the next morning.
+- Lock screen: names with checked amounts, names only, or no supplement content. The person chooses before reminders are first turned on (`profile.reminderLock`), with nothing chosen in advance; without a choice nothing is sent. An unchecked amount never appears.
+- The web store is the only record. Presses wait in an outbox until the store has saved them, and each has an id, so each counts once.

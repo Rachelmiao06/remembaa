@@ -22,6 +22,12 @@ import type { Ack } from "@/features/today/Timeline";
 import { useNow } from "@/features/today/useNow";
 import { motionOf, poseOf } from "@/features/sheep/cues";
 import { useCue } from "@/features/sheep/useCue";
+import { onPhone } from "@/native/bridge";
+import { PHONE } from "@/native/content";
+import { lockOf } from "@/native/plan";
+import { ReminderOffer } from "@/native/ReminderOffer";
+import { ReminderSetup } from "@/native/ReminderSetup";
+import { closeReminderSetup, openReminderSetup, useReminderSetup } from "@/native/setup";
 import { hourPart } from "@/lib/daypart";
 import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
@@ -32,6 +38,8 @@ import type { MomentId } from "@/lib/supplements";
 
 export function Today2() {
   const state = useStore();
+  /** Only inside the iPhone app: the question before reminders are first turned on. */
+  const asking = useReminderSetup();
   const now = useNow();
   const today = now?.today ?? "";
   const hhmm = now?.hhmm ?? "00:00";
@@ -201,6 +209,7 @@ export function Today2() {
 
   const pose = poseOf({ mode, allDone, noted: ack !== null, night: now !== null && hourPart(hhmm) === "night" });
 
+  if (asking) return <Shell2 tab={null}><ReminderSetup s={state} back={PHONE.today} onClose={closeReminderSetup} /></Shell2>;
   return (
     <Shell2 tab="today">
       <SavedNotice2 s={state} />
@@ -217,6 +226,7 @@ export function Today2() {
         onShift={shift}
         onToday={() => shift(-offset)}
       />
+      {live ? <ReminderOffer s={state} today={today} /> : null}
       <ReminderNote reminders={others} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
       {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
@@ -242,7 +252,7 @@ export function Today2() {
         choices={snoozeOptions}
         late={snoozeLate ? state.profile.quietAfter : null}
         onPick={(c) => { if (snoozeFor) snoozeReminder(snoozeFor, c, { date: today, time: hhmm }); setSnoozeFor(null); }}
-        onTurnOn={() => { updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
+        onTurnOn={() => { if (onPhone() && lockOf(state.profile) === null) openReminderSetup(); else updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
         onClose={() => setSnoozeFor(null)}
       />
       <UnsureSheet

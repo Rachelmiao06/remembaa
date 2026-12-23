@@ -21,7 +21,7 @@ export function Page({ title, back, onBack, backHref, lead, aside, children }: {
   const way = `${PLAIN} -ml-1.5 inline-flex min-h-(--tap) min-w-(--tap) items-center no-underline ${TYPE.secondary}`;
   const label = <><Icon name="left" className="size-[1.25rem]" />{back}</>;
   return (
-    <div className={`px-5 pb-14 ${css.root} ${TYPE.body}`}>
+    <div className={`px-5 pt-[env(safe-area-inset-top)] pb-14 ${css.root} ${TYPE.body}`}>
       {backHref ? <Link href={backHref} className={way}>{label}</Link> : <button type="button" onClick={onBack} className={way}>{label}</button>}
       <header className="flex items-start justify-between gap-3 pt-3">
         <div className="min-w-0">

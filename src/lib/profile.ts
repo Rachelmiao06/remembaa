@@ -40,6 +40,8 @@ export type Profile = {
   remindersOn: boolean;
   /** Reminder text carries no supplement names and no health words. */
   reminderPrivacy: boolean;
+  /** iPhone app only: what the locked phone may show, as chosen by the person. Absent: never asked, and then nothing is sent. */
+  reminderLock?: "amounts" | "names" | "nothing";
   /** HH:MM. No reminder at or after this time. */
   quietAfter: string;
   /** Ids of "今天懂一点" tips already shown. */

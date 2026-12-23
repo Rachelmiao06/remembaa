@@ -6,8 +6,15 @@ import { previewReminder } from "@/lib/day";
 import { updateProfile, type State } from "@/lib/store";
 import { REMIND } from "./content";
 import { useClock } from "./parts";
+import { useOnPhone } from "@/native/bridge";
+import { PhoneReminderSettings } from "@/native/PhoneReminderSettings";
 
-export function ReminderSettings({ s, onBack }: { s: State; onBack: () => void }) {
+/** In the iPhone app the phone itself reminds; in a browser only the open page can. */
+export function ReminderSettings(props: { s: State; onBack: () => void }) {
+  return useOnPhone() ? <PhoneReminderSettings {...props} /> : <WebReminderSettings {...props} />;
+}
+
+function WebReminderSettings({ s, onBack }: { s: State; onBack: () => void }) {
   const p = s.profile;
   const now = useClock();
   const next = p.remindersOn && now ? previewReminder(s, now, p.reminderPrivacy) : null;

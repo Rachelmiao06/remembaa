@@ -1,5 +1,6 @@
 // Fetches the reader from this app's own address, once she has agreed to the download, and talks to it.
 // The photo goes to a worker inside this page. Neither the photo nor what is on it is sent anywhere.
+import { onPhone } from "../../../native/bridge.ts";
 import type { Line, Pixels } from "./lines";
 import type { Ask, Tell } from "./worker";
 
@@ -12,13 +13,13 @@ export const MEGABYTES = Math.ceil(TOTAL / 1e6);
 const SHELF = "ocr-pp6-tiny-ort-1.31.1";
 const urlOf = (f: File) => `/ocr/${f}.gz`;
 
-/** Only on https or localhost. On a plain http address the browser's ordinary cache has to do. */
-const shelf = async (): Promise<Cache | null> => { try { return typeof caches === "undefined" ? null : await caches.open(SHELF); } catch { return null; } };
+/** The iPhone app carries the files, so it needs no second copy. Only on https or localhost. On a plain http address the browser's ordinary cache has to do. */
+const shelf = async (): Promise<Cache | null> => { try { return onPhone() || typeof caches === "undefined" ? null : await caches.open(SHELF); } catch { return null; } };
 let had = false;
 
 /** True when nothing has to be downloaded. */
 export async function isReaderHere(): Promise<boolean> {
-  if (had) return true;
+  if (had || onPhone()) return true;
   const s = await shelf();
   if (!s) return false;
   return (await Promise.all((Object.keys(FILES) as File[]).map((f) => s.match(urlOf(f))))).every(Boolean);

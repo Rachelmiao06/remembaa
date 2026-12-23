@@ -1,0 +1,10 @@
+{
+  "name": "jidemie-ios",
+  "private": true,
+  "description": "The iPhone shell. Kept apart from the web app's package.json so the normal install and build do not change.",
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  }
+}

@@ -50,6 +50,18 @@ test("round trip: a new phone gets everything back exactly", async () => {
   assert.deepEqual(contentsOf(got.state), { names: ["钙片", "辅酶Q10"], records: 2, days: 2, first: D(-2), last: T, health: true });
 });
 
+test("what belongs to one phone never travels, and a restore does not lose it", async () => {
+  const a = await phone();
+  begin(a, ["钙片"], 5);
+  a.store.update({ phoneSeen: ["theirs"], phoneOfferOff: true });
+  const text = await makeBackup(a.now(), NOW);
+  assert.ok(!text.includes("phoneSeen") && !text.includes("phoneOfferOff"));
+  const b = await phone();
+  b.store.update({ phoneSeen: ["mine"] });
+  b.store.bringIn((await readOk(text)).state);
+  assert.deepEqual([b.now().phoneSeen, b.now().phoneOfferOff], [["mine"], undefined]);
+});
+
 test("what is not a backup is refused with its own reason, and nothing throws", async () => {
   const good = JSON.parse(await makeBackup((await phone()).now(), NOW));
   const cases: [string, string][] = [

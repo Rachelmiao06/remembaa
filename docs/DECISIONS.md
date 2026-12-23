@@ -359,6 +359,25 @@
   - Scope: Supplement pages, Today's sheet, combination page, health context
   - Source: conversation
 
+- 2026-12-23 · Build the iPhone app around the same web screens, with reminders in Swift
+  - Decision: Capacitor carries the exported web app; Swift plans the notifications and answers their buttons. The web store stays the only record. The web app is unchanged in a browser.
+  - Why: "Integrate the latest stable web application into the native iPhone app." "Connect the native notification actions to the actual Today and Journal records, with one consistent source of truth."
+  - Not: Rewriting the screens in Swift; a paid membership, a server or the App Store for now
+  - Scope: iPhone app
+  - Source: conversation
+
+- 2026-12-23 · Complete a group from the lock screen only when everything in it is checked
+  - Decision: ✓ 都吃好啦 is there only when every supplement left is identified and its amount checked; otherwise 查看并记录. Tapping the notification never records. Before reminders are first turned on the person chooses what the lock screen shows: names and checked amounts, names only, or no supplement content, each with a preview. Nothing is chosen in advance. An unchecked amount never shows.
+  - Why: "[Supplement names and verified amounts]" as the reminder's text. "Allow verified amounts in notifications with explicit user-controlled privacy settings." "Never assume an unverified dose. Never automatically mark an uncertain item as taken. Provide a privacy option for lock-screen content."
+  - Scope: iPhone app, reminders
+  - Source: conversation. The three choices: "let users explicitly choose what appears on the lock screen", as passed on by the release session.
+
+- 2026-12-23 · Offer reminders after setup, then with one quiet line on Today
+  - Decision: In the iPhone app the question opens once when setup ends, if something has confirmed days. Otherwise, and if it was only closed, Today keeps one quiet line, 到时间提醒你？. iOS asks for permission only after 打开提醒. 暂不需要, or turning reminders off later, ends the offer on that phone. If the phone refuses notifications while reminders are on, the line says so until it is solved.
+  - Why: Reminders are off until chosen, and nobody would look for them in the settings.
+  - Scope: iPhone app, Today
+  - Source: delivery owner; reversible
+
 - 2026-12-23 · Let the amount of a supplement the person added be checked too
   - Decision: One 核对用量 form serves every supplement. For one the person added, the fields start empty: they copy the number, the unit and the way of taking it from the bottle and confirm. Only then does the amount show on Today, in the Journal and, if they choose so, in a reminder. A new label, a changed amount, or taking it off the list and adding it again opens the check again.
   - Why: Before, only the five reference products could ever be checked, so an added supplement could never have a confirmed amount.

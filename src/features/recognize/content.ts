@@ -73,6 +73,8 @@ export const PHOTO = {
   fetch: "下载并读取",
   self: "不下载，手动查找",
   fetching: (p: number) => `正在下载，${p}%`,
+  /** In the iPhone app nothing is downloaded. */
+  opening: "正在准备…",
   reading: (p: number) => `正在读取瓶身文字，${p}%`,
   cancel: "取消",
   failed: "没有完成，可能是网络中断或手机空间不足。可以重试，或对照照片手动查找。",

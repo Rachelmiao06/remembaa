@@ -10,6 +10,7 @@ import { allowedStep, resumeOnboardingHref } from "@/lib/resume";
 import { finishOnboarding, isReady, leaveDemo, update, useStore } from "@/lib/store";
 import { RestorePage } from "@/features/backup/BackupPage";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
+import { askAfterSetup } from "@/native/setup";
 import { COPY, isStep, type StepId } from "./content";
 import { Add } from "./Add";
 import { AddMore } from "./AddMore";
@@ -69,7 +70,7 @@ function Flow() {
     case "photo": return <Photo s={s} back={() => back("add")} next={() => go("products")} demo={demo} />;
     case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} failed={() => go("photo")} />;
     case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
-    case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); }} />;
+    case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); askAfterSetup(s, dateKey(new Date())); }} />;
   }
 }
 

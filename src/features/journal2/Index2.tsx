@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import { DayMark, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { MOMENT_LABEL, partsOf, zhDate } from "@/features/journal/content";
+import { ABOUT, MOMENT_LABEL, partsOf, zhDate } from "@/features/journal/content";
 import { COMBO } from "@/features/planning/content";
 import { MARK_KIND, REST, TURN, md } from "@/features/planning/words";
 import { Chevron, css as ui, HEADING, Icon, NavRow, PLAIN, SwitchRow, TITLE, TYPE, Unverified } from "@/features/secondary/controls";
@@ -17,6 +17,8 @@ import { aheadOf } from "@/lib/plan-notices";
 import type { Moment } from "@/lib/schedule";
 import { updateProfile, type State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
+import { useOnPhone } from "@/native/bridge";
+import { phoneRemindersOn } from "@/native/plan";
 import { J } from "./content";
 import type { View2 } from "./view";
 import css from "./index2.module.css";
@@ -142,6 +144,7 @@ function healthSummary(s: State): string {
 }
 
 export function Index2({ s, today, open }: Props) {
+  const onPhone = useOnPhone();
   /* Nothing is planned today: the sheep looks up from its book, once. A planned day with no record gets no such look. */
   const looksUp = useOnce("journal-empty", today !== null && slotsOn(s, today).length === 0);
   const p = s.profile;
@@ -161,8 +164,8 @@ export function Index2({ s, today, open }: Props) {
         <NavRow label={J.health} value={healthSummary(s)} onPress={() => open({ name: "health" })} />
       </Section>
       <Section title={J.settings}>
-        <NavRow label={J.reminders} value={p.remindersOn ? J.inApp : J.off} onPress={() => open({ name: "reminders" })} />
-        <NavRow label={J.phoneReminder} value={J.phoneReminderHow} href="/alarm-poc" />
+        <NavRow label={J.reminders} value={onPhone ? (phoneRemindersOn(p) ? ABOUT.on : J.off) : p.remindersOn ? J.inApp : J.off} onPress={() => open({ name: "reminders" })} />
+        {onPhone ? null : <NavRow label={J.phoneReminder} value={J.phoneReminderHow} href="/alarm-poc" />}
         <NavRow label={J.family} value={J.familyHow} onPress={() => open({ name: "family" })} />
         {note ? <figure className="mb-2 border-l-(length:--bar) border-blue pl-3"><figcaption className={TYPE.meta}>{J.familyNote}</figcaption><blockquote className={TYPE.body}>{note}</blockquote></figure> : null}
         <NavRow label={J.backup} value={s.backedUpOn ? J.backedUp(s.backedUpOn) : J.notBackedUp} onPress={() => open({ name: "backup" })} />

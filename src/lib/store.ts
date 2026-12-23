@@ -109,6 +109,10 @@ export type State = {
   reminderDay: ReminderDay | null;
   /** Set when the saved records could not be read; the raw text was kept. null once the notice is put away. */
   recovery: Recovery | null;
+  /** iPhone app only: the notification answers already in `intake`, by number, so that each counts once (src/native/merge.ts). */
+  phoneSeen?: string[];
+  /** iPhone app only: the offer to turn reminders on was declined on this phone. Not asked again. */
+  phoneOfferOff?: boolean;
   /** True while changes cannot be written to this device. Never saved itself. */
   saveFailed: boolean;
   /** Which defaults the saved data was made with. Absent before 2: the form of address was then "妈" until it was changed. */
@@ -355,7 +359,8 @@ export function bringIn(next: State | ((here: State) => State)): boolean {
   const before = state;
   try { window.localStorage.setItem(BEFORE_KEY, JSON.stringify({ at: new Date().toISOString(), state: { ...before, saveFailed: undefined, demo: undefined } })); }
   catch { return false; }
-  state = { ...(typeof next === "function" ? next(before) : next), demo: false, saveFailed: false, schema: SCHEMA };
+  /* What belongs to this phone and not to the records stays this phone's. */
+  state = { ...(typeof next === "function" ? next(before) : next), phoneSeen: before.phoneSeen, phoneOfferOff: before.phoneOfferOff, demo: false, saveFailed: false, schema: SCHEMA };
   if (!save()) { state = before; return false; }
   listeners.forEach((l) => l());
   return true;

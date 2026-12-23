@@ -5,6 +5,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { TextAction } from "@/components/ui/TextAction";
 import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
 import { T } from "./content";
+import { useOnPhone } from "@/native/bridge";
+import { PHONE } from "@/native/content";
 
 const choiceLabel = (c: SnoozeChoice) => (c.kind === "meal" ? STRINGS.actionMeal : c.minutes === 10 ? STRINGS.actionLater10 : STRINGS.actionLater30);
 const choiceKey = (c: SnoozeChoice) => (c.kind === "meal" ? "meal" : `later-${c.minutes}`);
@@ -52,6 +54,7 @@ export function SnoozeSheet({ open, label, remindersOn, choices, late, onPick, o
   onTurnOn: () => void;
   onClose: () => void;
 }) {
+  const onPhone = useOnPhone();
   return (
     <Sheet open={open} onClose={onClose} title={T.snoozeTitle} closeLabel={T.snoozeCancel}>
       {!remindersOn ? (
@@ -71,7 +74,7 @@ export function SnoozeSheet({ open, label, remindersOn, choices, late, onPick, o
         <>
           <p>{T.snoozeLead(label)}</p>
           <p className="border-t-(length:--hairline) border-ink mt-2 pt-1"><SnoozeActions choices={choices} onPick={onPick} /></p>
-          <p className="mt-1 text-ink-soft">{T.snoozeSim}</p>
+          <p className="mt-1 text-ink-soft">{onPhone ? PHONE.snooze : T.snoozeSim}</p>
         </>
       )}
     </Sheet>

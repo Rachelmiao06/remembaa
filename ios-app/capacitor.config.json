@@ -1,0 +1,7 @@
+{
+  "appId": "dev.jidemie.app",
+  "appName": "记得咩？",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": { "handleApplicationNotifications": false, "contentInset": "never" }
+}

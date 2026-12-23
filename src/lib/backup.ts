@@ -28,8 +28,8 @@ export const fileName = (today: string) => `记得咩备份-${today}.json`;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** What is saved about this page only, and never about the person. */
-const PASSING = ["demo", "saveFailed", "recovery", "reminderDay", "view", "cardId", "momentId", "remindIndex", "log"] as const;
+/** What is saved about this page or this phone only, and never about the person. */
+const PASSING = ["demo", "saveFailed", "recovery", "reminderDay", "view", "cardId", "momentId", "remindIndex", "log", "phoneSeen", "phoneOfferOff"] as const;
 
 function contentOf(s: State, photos: Photos): Content {
   const state: Partial<State> = { ...s };
