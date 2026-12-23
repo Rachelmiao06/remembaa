@@ -32,8 +32,8 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
 - Entry: someone without a routine always starts here, also from Today, the Journal and the reminder page; leaving in the middle resumes at the last screen; someone with a routine goes straight to Today.
 - Demo: a choice on the first screen, never the default. It has storage of its own for one tab, is labelled on every page, and ends when the app is closed or setup begins. Nothing from it enters the person's records.
-- Simulated: a photo is not recognised. No personal photo is required.
-- Production: real identification from a photo, with a person or a verified source checking the result.
+- Working: a photo of one or more bottles is read on the device, after asking before the 9.5 MB reader is loaded. What it finds is a question, never a confirmed product or amount; every bottle tapped keeps a row, read or not. No photo is sent anywhere and none is required.
+- Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
 - Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, a one-line purpose, amount with status, and how to take it.

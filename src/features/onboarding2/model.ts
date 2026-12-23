@@ -7,7 +7,7 @@ import type { State } from "@/lib/store";
 export const MOMENTS: MomentId[] = ["morning", "afternoon", "evening"];
 
 /** The item behind a typed name. The store gives every name in `extras` one (see adoptExtras in lib/day). */
-const typedId = (s: State, name: string): string | undefined =>
+export const typedId = (s: State, name: string): string | undefined =>
   Object.keys(s.items).find((id) => s.items[id].custom && s.items[id].included && s.items[id].name === name);
 
 /** The moment the person chose for a typed supplement. Undefined: not placed, and the app does not place it. */

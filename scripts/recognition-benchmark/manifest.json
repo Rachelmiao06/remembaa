@@ -277,6 +277,11 @@
    "sha256": "d531b01ced3ba838315aabb0adaa0ca4e3760ecee545a289bdaaafb8c6a9bce3",
    "page": "https://dsld.od.nih.gov/label/321716",
    "licence": "Label image offered by NIH DSLD; the artwork belongs to its maker, so it is linked and not stored"
+  },
+  "hers-group": {
+   "file": "docs/reference/mom-supplements.webp",
+   "sha256": "c937af7c7f06d9c8f6ed7c64b62fb5ea2fc651e7ccbcb0984e77345a0366c53c",
+   "licence": "The owner's own photo, already in this repository; not to be published"
   }
  },
  "cases": [
@@ -920,7 +925,11 @@
       252991,
       295321
      ],
-     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)"
+     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+     "tap": [
+      0.103,
+      0.527
+     ]
     },
     {
      "name": "omega",
@@ -939,17 +948,29 @@
       288754,
       321716
      ],
-     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$"
+     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+     "tap": [
+      0.303,
+      0.527
+     ]
     },
     {
      "name": "biosil",
      "accept": [],
-     "product": "biosil"
+     "product": "biosil",
+     "tap": [
+      0.5,
+      0.527
+     ]
     },
     {
      "name": "magnesium",
      "accept": [],
-     "product": ""
+     "product": "",
+     "tap": [
+      0.694,
+      0.527
+     ]
     },
     {
      "name": "theanine",
@@ -963,7 +984,11 @@
       265078,
       307738
      ],
-     "product": "jarrow formulas \\| theanine"
+     "product": "jarrow formulas \\| theanine",
+     "tap": [
+      0.866,
+      0.633
+     ]
     }
    ]
   },
@@ -992,7 +1017,11 @@
       252991,
       295321
      ],
-     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)"
+     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+     "tap": [
+      0.103,
+      0.527
+     ]
     },
     {
      "name": "omega",
@@ -1011,17 +1040,29 @@
       288754,
       321716
      ],
-     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$"
+     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+     "tap": [
+      0.303,
+      0.527
+     ]
     },
     {
      "name": "biosil",
      "accept": [],
-     "product": "biosil"
+     "product": "biosil",
+     "tap": [
+      0.5,
+      0.527
+     ]
     },
     {
      "name": "magnesium",
      "accept": [],
-     "product": ""
+     "product": "",
+     "tap": [
+      0.694,
+      0.527
+     ]
     },
     {
      "name": "theanine",
@@ -1035,7 +1076,11 @@
       265078,
       307738
      ],
-     "product": "jarrow formulas \\| theanine"
+     "product": "jarrow formulas \\| theanine",
+     "tap": [
+      0.866,
+      0.633
+     ]
     }
    ]
   },
@@ -1059,7 +1104,11 @@
       244423,
       313862
      ],
-     "product": "^now \\| nac 1000 mg$"
+     "product": "^now \\| nac 1000 mg$",
+     "tap": [
+      0.875,
+      0.8
+     ]
     },
     {
      "name": "Solaray Vitamin C 1000 mg timed release, 250 capsules",
@@ -1067,7 +1116,11 @@
       255056,
       296239
      ],
-     "product": "solaray.*vitamin c.*1000 mg timed"
+     "product": "solaray.*vitamin c.*1000 mg timed",
+     "tap": [
+      0.134,
+      0.75
+     ]
     },
     {
      "name": "Lake Avenue L-Serine 900 mg, 120",
@@ -1075,63 +1128,107 @@
       272419,
       319372
      ],
-     "product": "lake avenue.*l-serine 900"
+     "product": "lake avenue.*l-serine 900",
+     "tap": [
+      0.884,
+      0.533
+     ]
     },
     {
      "name": "BioGaia Gastrus, 30",
      "accept": [
       311007
      ],
-     "product": "biogaia.*gastrus"
+     "product": "biogaia.*gastrus",
+     "tap": [
+      0.134,
+      0.492
+     ]
     },
     {
      "name": "DoNotAge Ca-AKG, 366",
      "accept": [
       315485
      ],
-     "product": "donotage.*ca-akg"
+     "product": "donotage.*ca-akg",
+     "tap": [
+      0.297,
+      0.517
+     ]
     },
     {
      "name": "DoNotAge Sirt6 Activator, 366",
      "accept": [
       315496
      ],
-     "product": "donotage.*sirt6"
+     "product": "donotage.*sirt6",
+     "tap": [
+      0.753,
+      0.8
+     ]
     },
     {
      "name": "DoNotAge Pure Quercetin, 366 (DSLD has 60 only)",
      "accept": [],
-     "product": "donotage.*pure quercetin"
+     "product": "donotage.*pure quercetin",
+     "tap": [
+      0.456,
+      0.517
+     ]
     },
     {
      "name": "DoNotAge Pure Resveratrol, 366 (DSLD has 60 only)",
      "accept": [],
-     "product": "donotage.*pure resveratrol"
+     "product": "donotage.*pure resveratrol",
+     "tap": [
+      0.606,
+      0.517
+     ]
     },
     {
      "name": "DoNotAge Pure NMN, 366 (DSLD has 60 only)",
      "accept": [],
-     "product": "donotage.*pure nmn"
+     "product": "donotage.*pure nmn",
+     "tap": [
+      0.759,
+      0.517
+     ]
     },
     {
      "name": "DoNotAge Pure TMG, 366 (DSLD has 60 only)",
      "accept": [],
-     "product": "donotage.*pure tmg"
+     "product": "donotage.*pure tmg",
+     "tap": [
+      0.306,
+      0.792
+     ]
     },
     {
      "name": "DoNotAge Pure Fisetin, 366 (DSLD has 60 only)",
      "accept": [],
-     "product": "donotage.*pure fisetin"
+     "product": "donotage.*pure fisetin",
+     "tap": [
+      0.45,
+      0.8
+     ]
     },
     {
      "name": "DoNotAge Spermidine",
      "accept": [],
-     "product": ""
+     "product": "",
+     "tap": [
+      0.6,
+      0.8
+     ]
     },
     {
      "name": "Swisse Hair Skin Nails, mostly hidden",
      "accept": [],
-     "product": ""
+     "product": "",
+     "tap": [
+      0.206,
+      0.475
+     ]
     }
    ]
   },
@@ -1695,6 +1792,91 @@
    "product": "nordic naturals \\| ultimate omega 2x",
    "note": "",
    "query": "ultimate omega 2x 90"
+  },
+  {
+   "id": "group-hers",
+   "type": "group",
+   "category": "difficult photo",
+   "split": "added",
+   "accept": [],
+   "product": "",
+   "note": "Real photo of the five bottles this app was made for: hand-held, tilted labels, one bottle cut off at the edge. Added 2026-12-23, after the first two scorings; not in their tables.",
+   "expect": [
+    {
+     "name": "multi",
+     "accept": [
+      38562,
+      178378,
+      252991,
+      295321
+     ],
+     "product": "new chapter (?=.*40\\+)(?=.*every wom[ae]n)",
+     "tap": [
+      0.487,
+      0.626
+     ]
+    },
+    {
+     "name": "omega",
+     "accept": [
+      26339,
+      42775,
+      42781,
+      59296,
+      59301,
+      187518,
+      187527,
+      214305,
+      223030,
+      223207,
+      288750,
+      288754,
+      321716
+     ],
+     "product": "nordic naturals \\| ultimate omega( 1280 mg)?( lemon)?( flavor)?$",
+     "tap": [
+      0.685,
+      0.699
+     ]
+    },
+    {
+     "name": "biosil",
+     "accept": [],
+     "product": "biosil",
+     "tap": [
+      0.107,
+      0.626
+     ]
+    },
+    {
+     "name": "magnesium",
+     "accept": [],
+     "product": "",
+     "tap": [
+      0.305,
+      0.681
+     ]
+    },
+    {
+     "name": "theanine",
+     "accept": [
+      7614,
+      30163,
+      51403,
+      201846,
+      212233,
+      243576,
+      265078,
+      307738
+     ],
+     "product": "jarrow formulas \\| theanine",
+     "tap": [
+      0.9,
+      0.773
+     ]
+    }
+   ],
+   "image": "hers-group"
   }
  ]
 }

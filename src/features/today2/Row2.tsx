@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import { InfoDot, PenCheckbox, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
-import { NoPicture } from "@/features/journal/parts";
 import { MARK_WORD, T } from "@/features/today/content";
 import { clock, type RowVM } from "@/features/today/model";
 import type { RowActions } from "@/features/today/Row";
@@ -45,7 +44,7 @@ export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today"
     <div className="grid grid-cols-[2.75rem_1fr_3rem] items-center gap-x-3 py-2">
       {/* The same door as the name, for a finger only: a screen reader and the keyboard get it once, at the name. */}
       <button type="button" aria-hidden="true" tabIndex={-1} onClick={open} className="flex h-[3.5rem] w-[2.75rem] items-center justify-center rounded-flat border-0 bg-transparent p-0">
-        {r.known ? <ProductSlot id={r.id} className="h-[3.5rem]! w-[2.75rem]!" /> : <NoPicture className="h-[3.5rem]! w-[2.75rem]!" />}
+        <ProductSlot id={r.id} className="h-[3.5rem]! w-[2.75rem]!" />
       </button>
       <div className="relative min-w-0">
         <div className="flex flex-wrap items-center gap-x-2.5">

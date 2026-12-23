@@ -57,16 +57,18 @@ test("item sheet: a typed supplement offers what a known one offers, and a recor
 /** Every string of a words object, functions left out. */
 const words = (o: unknown): string[] => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.values(o).flatMap(words) : []);
 
-test("photos: nothing promises that a bottle is recognised, and the sample bottles are named as a demonstration", async () => {
+test("photos: nothing promises that every bottle is recognised, and the sample bottles are named as a demonstration", async () => {
   const { COPY } = await import("../features/onboarding2/content.ts");
   const { T } = await import("../features/today/content.ts");
   const said = [...words(COPY.add), ...words(COPY.photo), ...words(COPY.manual), ...words(T)];
   for (const x of said) assert.doesNotMatch(x, /帮你认|认出每|没认出来|识别|从拍一张照片开始/, x);
-  /* Exactly one line on the welcome screen says it cannot, and it says so plainly. */
-  assert.deepEqual(words(COPY.add).filter((x) => /演示版/.test(x)), [COPY.add.demo]);
-  assert.match(COPY.add.demo, /还不会认/);
-  assert.match(COPY.photo.sub, /还不会认/);
-  assert.match(COPY.manual.help, /自己写|照着/);
+  /* The welcome screen says that the photo stays here and that the person, not the app, decides what it is. */
+  assert.match(COPY.add.demo, /不出手机.*你说了算/);
+  assert.match(COPY.photo.sub, /不上传/);
+  const { PHOTO } = await import("../features/recognize/content.ts");
+  assert.match(PHOTO.count(5, 3), /5 瓶.*3 瓶.*2 瓶没认出来/, "bottles that were not read are always counted");
+  assert.match(PHOTO.check, /数一数.*认错/);
+  assert.match(PHOTO.ask(10), /10 MB/);
   assert.match(COPY.add.sample, /示例演示/);
   assert.match(COPY.photo.sample, /示例演示/);
   assert.doesNotMatch(read("lib/schedule.ts"), /拍一下/, "a photo of the back is not read either");

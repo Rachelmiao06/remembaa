@@ -4,10 +4,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { Sheep, StatusMark } from "@/components/ui";
-import { NoPicture, Source } from "@/features/journal/parts";
+import { Source } from "@/features/journal/parts";
 import { Icon, Quiet, TYPE } from "@/features/today2/calm";
 import { comboView, named, type Combo, type Finding } from "@/lib/combo";
-import { isKnown, isSample } from "@/lib/day";
+import { isSample } from "@/lib/day";
 import { REVIEW_CLOSING } from "@/lib/review";
 import type { State } from "@/lib/store";
 import { BACK, COMBO as C } from "./content";
@@ -30,7 +30,7 @@ function Bottles({ s, ids }: { s: State; ids: string[] }) {
   const box = (ids.length > 5 ? "" : "min-w-0 shrink! ") + (ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!");
   return (
     <div className={`flex min-w-0 items-end gap-x-3 gap-y-2 ${ids.length > 5 ? "flex-wrap" : ""}`}>
-      {ids.map((id) => (isKnown(id) ? <ProductSlot key={id} id={id} alt={s.items[id].name} className={box} /> : <NoPicture key={id} className={box} />))}
+      {ids.map((id) => <ProductSlot key={id} id={id} alt={s.items[id].name} className={box} />)}
     </div>
   );
 }

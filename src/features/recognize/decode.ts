@@ -42,7 +42,7 @@ async function openBundled() {
 async function viaBundled(canvas: HTMLCanvasElement): Promise<string[]> {
   const read = await bundled();
   const pixels = canvas.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, canvas.width, canvas.height);
-  const found = await read(pixels, { formats: ["EAN13", "EAN8", "UPCA", "UPCE", "ITF14"], tryHarder: true, tryRotate: true, tryInvert: false, maxNumberOfSymbols: 4 });
+  const found = await read(pixels, { formats: ["EAN13", "EAN8", "UPCA", "UPCE", "ITF14"], tryHarder: true, tryRotate: true, tryInvert: false, maxNumberOfSymbols: 12 });
   return found.flatMap((c) => (c.isValid ? fromScan(c.text, c.format) ?? [] : []));
 }
 
