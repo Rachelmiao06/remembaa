@@ -1,42 +1,94 @@
-# Spec: supplement organizer (working name: pill-reminder)
+# Spec: 记得咩？
 
-Approved 2026-12-22. The name is a placeholder.
+Rewritten 2026-12-22 to match the approved decisions in `docs/DECISIONS.md`. Replaces the iteration-1 spec.
+Tagline: 记得吃，也记得有人惦记你。 Folder name: `pill-reminder`.
 
 ## Who it is for
 - Adults who take several supplements, and family members who help someone else manage theirs.
 - First real user: the owner's mom, on an iPhone 14 in mainland China, reading Simplified Chinese.
 
-## The one thing
-"Show me what you take. I'll help you understand it and organize it into your day."
+## What it does
+Three values: **Understand** what each supplement is and why, **Follow** a personal daily timeline, **Connect** with family, optionally.
+Two permanent destinations: **Today** (今天) and **Journal** (我的手记). Everything else is a flow or a sheet opened from one of them.
 
-## Approach
-A self-service experience. Research, verification and schedule preparation are done by hand behind the scenes at first (a manually assisted backend), and automated only after validation.
+## Limits that always hold
+- The app organizes what the label and authoritative sources say. It never sets a dose, never says supplements are "safe together", never suggests a make-up dose, never tells anyone to start, stop or change a supplement.
+- Every amount carries a status: sample, unverified or confirmed. An unverified amount is never worded as an instruction.
+- Retrieved or researched information is never marked confirmed for the person's actual bottle until they check it against the bottle.
+- An incomplete check is never presented as proof of safety. No overall safety score.
+- A day without a record is "not recorded", never "missed".
+- Data stays on the device. No health information or photo goes to an external service.
 
-## Iteration 1: a working, interactive prototype of the core journey
-1. Photograph or upload supplements.
-2. Identify and confirm products.
-3. Choose "myself" or "someone I care about".
-4. Give relevant medicine and lifestyle information.
-5. Review a personalized proposed routine.
-6. Open a supplement card: timing, purpose, unresolved questions.
-7. Preview the daily reminder.
+## Status words used below
+- **Prototype**: must work in the current prototype, with local data.
+- **Simulated**: the prototype imitates it and says so.
+- **Production**: required before real use; not built yet. Listed so it stays visible.
 
-Sample data: the five supplements in `docs/reference/mom-supplements.webp`.
-Every amount shows its status: sample, unverified or confirmed. An unverified amount is never shown as a medical instruction.
+## Requirements
 
-## Not included in iteration 1
-- Production backend, accounts, paid APIs, public deployment.
-- Sending health information or photos to any external service. Data stays on the device.
-- Real label reading by AI. Recognition is mocked.
-- Working scheduled reminders. Feasibility on iPhone and Android in mainland China is researched in parallel.
+### 1. Onboarding
+- Prototype: three stages, then the routine. (A) Add supplements: photo is the primary action; gallery, manual entry and a demo set are offered. (B) Review identified products: confirm identity, rename, remove, add; identity is separate from amounts and safety. (C) Personalize: who it is for, meal times, prescribed medicines with follow-ups only when relevant; optional questions can be skipped. Then the proposed routine in the Today layout, with verification as part of that review.
+- Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
+- Simulated: recognition always returns the five sample products; a demo-mode indicator says so. No personal photo is required.
+- Production: real identification from a photo, with a person or a verified source checking the result.
+
+### 2. Today
+- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, a one-line purpose, amount with status, and how to take it.
+- Prototype: the item that is due is emphasized; earlier unrecorded items stay visible without blame; previous and next days can be opened.
+- Prototype: only immediately relevant precautions and upcoming review reminders appear here.
+
+### 3. Per-supplement intake tracking
+- Prototype: each supplement has its own record: taken (with time), not taken this time, unsure. One tap never marks a whole group.
+- Prototype: a record can be undone or changed, and "unsure" never leads to advice to take it again.
+
+### 4. History and corrections
+- Prototype: Journal shows the week and a month record; any day's records can be added, corrected, re-timed or cleared.
+- Prototype: days before the routine began show as not scheduled, not as unrecorded.
+- Production: past routines are kept, so old days are judged against the routine of that day.
+
+### 5. Supplement literacy, three depths
+- Prototype: a one-line glance on Today, a 30-second sheet, and a full Journal article for each supplement, each statement with its kind (body, evidence, label, schedule, uncertain), source and status.
+- Prototype: claims follow `docs/research/02-evidence-methodology.md` once approved; repository paths are never shown as links.
+- Production: content for products beyond the five samples.
+
+### 6. Long-term supplement plan (我的补充计划)
+- Prototype: per supplement: reason for starting, start or approximate duration, current schedule, planned duration, review date, end date, status, open questions, history of schedule changes. Plan kinds: ongoing, fixed duration, clinician-directed recurring, as needed.
+- Prototype: a review date is distinct from a stop date. No invented cycling. User-entered plans, verified information and sample data are visibly different.
+
+### 7. Whole-routine review
+- Prototype: duplicate ingredients, cumulative intake from confirmed amounts only, applicable upper limits with their scope and source, documented interactions, relevant personal circumstances, upcoming reviews, and what is missing or unverified, stated first.
+
+### 8. Personal health context
+- Prototype: optional, user-initiated updates: menstruation changes, pregnancy or planning, breastfeeding, a new medicine, upcoming surgery, new symptoms. Only relevant follow-up questions. Never changes a schedule by itself. Private, and excluded from family sharing by default.
+
+### 9. Notifications
+- Prototype: reminder rules (one per moment, caps, snooze, quiet hours, privacy mode, no reminder after "unsure") are connected to the app's state.
+- Simulated: an in-app preview of the reminder that would be sent. No real notification is delivered.
+- Production: reliable delivery on iPhone and Android in mainland China (see `docs/REMINDERS.md`).
+
+### 10. Family sharing and consent
+- Prototype: off until the person turns it on; they choose what is shared; they can stop at any time; medicines, reasons and personal context are never offered for sharing.
+- Simulated: sharing is manual and on-device; nothing is sent.
+- Production: real delivery to a family member, with consent recorded.
+
+### 11. Product identification and imagery
+- Prototype: each product appears as a clean cutout with recorded provenance and match level; a picture match never verifies a dose.
+- Under validation: label data from the NIH Dietary Supplement Label Database, and local background removal of the person's own photo when no verified image exists.
+- Production: rights cleared for any image shown publicly.
+
+### 12. Data persistence and privacy
+- Prototype: selections, edits and records survive a reload; the person's photo stays in memory only; nothing is transmitted.
+- Production: backup or transfer between devices, with the person's consent.
+
+### 13. Mobile usability and accessibility
+- Prototype: every flow works at 390 × 844, 375 × 667 and 430 × 932 without sideways scrolling; tap targets at least 44px; readable contrast; reduced-motion respected; usable with larger text.
+- Production: tested on a real iPhone in Safari as a home-screen app, with a screen reader.
 
 ## Platform
-A mobile-first Progressive Web App for iPhone and Android browsers.
+A mobile-first Progressive Web App. No backend, accounts, paid APIs or deployment without the owner's approval.
 
 ## Look
-Premium, warm, minimal. Near-white background, lilac and blush accents from the English Space palette, real product photos, large type, one primary action per screen.
+Playful Editorial Minimalism: white canvas, pen-line sheep illustrations, selective accent colour, flat surfaces. Serif type for the wordmark and editorial moments; system sans for functional text (decided for onboarding first).
 
-## Done when (iteration 1)
-- The seven steps can be walked from start to end in a browser at phone size.
-- Navigation, editing and selections work, and survive a reload.
-- Each supplement shows sample, unverified or confirmed status.
+## Done when (prototype)
+Each "Prototype" line above was tried on the running app at phone size by someone who did not build it, and each "Simulated" line says on screen that it is simulated.
