@@ -8,7 +8,7 @@ import { Quiet, TYPE } from "./calm";
 export function SavedNotice2({ s }: { s: State }) {
   if (!s.recovery && !s.saveFailed) return null;
   return (
-    <section aria-live="polite" className="border-b-(length:--hairline) border-ink px-5 pt-3 pb-2">
+    <section aria-live="polite" className="border-b-(length:--hairline) border-ink px-5 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-2">
       {s.recovery ? (
         <>
           <h2 className={TYPE.name}>{NOTICE.title}</h2>

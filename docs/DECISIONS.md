@@ -414,3 +414,9 @@
   - Why: Each could go wrong without anyone noticing: reminders nobody confirmed, a missing warfarin question, lost settings.
   - Scope: Schedules, medicine questions, restore
   - Source: independent review of c5afac7; reversible
+
+- 2026-12-23 · Setup never says "nothing to ask" to someone on a medicine
+  - Decision: When a medicine is taken, or may be, and no question is listed, the headline asks to see the pharmacist first.
+  - Why: The app does not know which medicine it is. "目前没有要特别问药师的事" read as an all-clear.
+  - Scope: Last page of setup
+  - Source: final walk-through in the simulator; reversible

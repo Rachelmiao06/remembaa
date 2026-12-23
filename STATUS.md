@@ -2,34 +2,35 @@
 
 Updated 2026-12-23. Nothing is pushed or deployed. There is no GitHub repository.
 
-| | Branch | State |
-|---|---|---|
-| V1 (stable) | `claude/v1-release-usability-testing-87c674` | On the phone preview |
-| V2 | `claude/v2` | V1 plus sharing, backup, facts panel, text size |
-| iPhone app | `claude/ios-app` | In progress |
-| Recognition | `claude/recognition-v2` | In progress |
-| Evidence | `claude/evidence-v2` | In progress |
+One version to continue: branch `claude/v2`. It holds the web app and the iPhone app. V1 stays on `claude/v1-release-usability-testing-87c674`. Points to go back to: tags `checkpoint-v1-2026-12-23` and `checkpoint-v2-2026-12-23`.
 
 ## Test it
-- iPhone on the same Wi-Fi, or this Mac: http://192.168.1.26:3220/ . The Mac must be on. The number can change with the router.
-- Calendar reminder on the iPhone: `docs/design/iphone-reminder-test.md`.
+- iPhone app: `ios-app/IPHONE-TEST.md`.
+- Phone preview in the browser, same Wi-Fi: http://192.168.1.26:3220/ . The Mac must be on. Its records are separate from the app's; a backup file moves them.
 
-## Works, checked in Chrome at phone size
-- Setup from nothing: search, kind, barcode photo or a typed name; interrupted setup resumes; the demo is kept apart from real records.
-- Today: tick, undo, skipped, unsure, corrections, midnight, time zones, two open tabs.
-- Plans: daily, weekdays, fixed time, cycles, when needed, not known. No confirmed days, no reminder.
-- Journal: profile, supplements, month, plans, health context with optional period dates, 我的补剂搭配.
-- V2: family picture, backup and restore with a password, form of address, text size, amounts from the facts panel.
+## Works
+Checked by unit tests, by browser walk-throughs at phone size and, where marked, in the iPhone simulator (iOS 27.3).
+- Setup from nothing and after an interruption: search, kind, photo of several bottles, barcode photo, typed name. Setup by hand in the simulator.
+- Today: tick, undo, corrections, skipped, unsure, past days, midnight.
+- Plans: daily, weekdays, fixed time, cycles, courses, pauses, when needed. No confirmed days, no reminder.
+- Amounts: a number shows on Today only after 核对用量.
+- Journal, explanations with sources, 我的补剂搭配, optional period dates, family picture.
+- Backup and restore with pictures. Simulator: onto a clean installation.
+- Reminders with the app closed. Simulator: 都吃好啦, 15 分钟后提醒, 查看并记录, stale and repeated presses, three lock-screen choices.
 
-## Simulated or limited
-- In the browser, reminders show only while the page is open. The phone rings through the calendar file or, later, the iPhone app.
-- The label database has US labels only. Search confirms no amount.
-- The password for a backup needs a secure address: this Mac's own `localhost`, or the app. On the phone preview the file is saved without one.
+## Limited
+- In a browser, reminders show only while the page is open. The iPhone app is the way to be reminded.
+- The label database has US labels only. Some bottles are not read from a photo; the name can be typed.
+- 15 kinds have an explanation. 锌, 维生素E, B族, 胶原蛋白, 磷虾油, 护肝片 and plain Omega-3 or DHA have none and are shown as not looked up.
+- Interactions between two supplements were not researched. The app says so.
+- Ordinary notifications: Silent Mode and Focus can hide them. At most 30 days are planned ahead; opening the app plans further.
 
 ## Not verified
-- A real iPhone: Safari, camera barcode, reminder sound, VoiceOver.
+- Anything on a real iPhone: sound, screen, Silent Mode, a press while locked with a passcode, restart, camera, storage, VoiceOver.
+- A real midnight from press to history in one run; a change of time zone on this build.
 
-## Before a public release
-- A pharmacist reviews every safety text.
-- Rights to the product pictures.
-- Hosting, and a paid Apple Developer membership for the app.
+## Before anyone relies on it
+- The real-iPhone test passes.
+- A pharmacist reviews `docs/PHARMACIST-REVIEW.md`: 277 statements, seven priorities. None has been reviewed by a professional. Automated checks are not a review.
+- Signing that does not end after 7 days. The free kind stops opening then.
+- For a public release also: rights to the product pictures, and hosting.

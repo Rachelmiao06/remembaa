@@ -160,6 +160,8 @@ export const COPY = {
     // The pharmacist block, directly under the title
     askCount: (n: number) => `有 ${n} 件事建议问药师`,
     askNone: "目前没有要特别问药师的事",
+    /** A medicine is taken, or may be, and the app does not know which: an empty list must not read as "nothing to ask". */
+    askMeds: { yes: "正在用处方药，请先问药师", unsure: "不确定用药情况，请先问药师" },
     overlapCount: (n: number) => `${n} 种成分重叠`,
     /** When some of them are in one product only, and it is the number that wants a look. */
     compareCount: (n: number) => `${n} 种成分要对照`,
