@@ -1,7 +1,6 @@
 // Words around the long-term plan, the whole-routine review, the personal context and the family preview.
 // The findings themselves come from src/lib/plan.ts, review.ts, safety.ts and reminders.ts, word for word.
 import type { ContextKey } from "@/lib/plan";
-import type { CheckId, CheckState } from "@/lib/planning-view";
 
 export const BACK = "‹ 返回";
 
@@ -33,49 +32,45 @@ export const PLAN = {
   recurrence: "医生怎么说的，用你自己的话记",
 } as const;
 
-export const REVIEW = {
-  title: "整体看一看",
-  entry: "整体看一看",
-  entryAsks: (n: number) => `${n} 件可以问`,
-  entryNone: "还有没查到的",
-  lead: "把单子上的几样放在一起对照，挑出值得问的，也写明哪些没查到。",
-  empty: "单子里还没有东西，所以没有可以对照的。",
-  day: (d: { products: number; times: number; units: number; typed: number; paused: number }) =>
-    (d.products ? `每天的安排里有 ${d.products} 样，分 ${d.times} 次${d.units ? `，合起来 ${d.units} 粒（片）` : ""}。` : "现在每天的安排里没有东西。")
-    + (d.typed ? `其中 ${d.typed} 样是你自己加的，不知道几粒，没算进去。` : "")
-    + (d.paused ? `提醒停着的 ${d.paused} 样，也一起对照了。` : ""),
-  checksHead: "对照了什么",
-  check: {
-    duplicates: "几样之间，有没有重复的成分",
-    amounts: "每天加起来多少，和公开的数字比",
-    medicines: "你答的用药情况，和已经写下的提醒",
-    context: "你填的近况，该问医生什么",
-  } satisfies Record<CheckId, string>,
-  state: { ran: "对照过", partial: "只对照了一部分", "not-run": "还没对照" } satisfies Record<CheckState, string>,
-  missingHead: "还没查到的",
-  missingLead: "这些不知道，所以下面的对照都不完整。",
-  missingCount: (n: number) => `${n} 处`,
-  openItem: "去看这一样",
-  someContext: "近况里没选的那几项，我们不知道，也没有对照。",
-  asksHead: "可以带去问的",
-  asksNone: "能对照的那部分里，没有挑出要问的事。上面写着“还没对照”的，就是真的没查，别的也没查。",
-  typed: (names: string) => `你自己加的${names}，成分和用药提醒都还没有人查过，没算进任何一项对照。带着瓶子问药师。`,
-  fromContext: (label: string) => `因为你写了“${label}”`,
-  duplicatesHead: "重复的成分",
-  duplicatesNone: "读到的成分里没有重复的。没读到的不在其中。",
-  totalsHead: "每天加起来",
-  totalsUnchecked: "下面这些还没对着瓶子核对过，所以没有加总，也没有对照。",
+export const COMBO = {
+  title: "我的补剂搭配",
+  entry: "我的补剂搭配",
+  entryAsks: (n: number) => `${n} 件先问问`,
+  entryNone: "还没看全",
+  empty: "单子里还没有东西。加上几样，再来看它们放在一起怎么样。",
+  head: (n: string) => `有${n}件事，值得先问问`,
+  headNone: "这次没挑出要问的事",
+  /** Always under the headline, whatever was found. */
+  partial: "这次没有看全。没提到的，不等于没问题。",
+  unseen: (names: string) => `${names}还没有资料，这次没看进去。带着瓶子问药师。`,
+  next: "下一步",
+  unverified: "数字还没对过瓶身",
+  why: "为什么提这件",
+  addMeds: "说一下在吃什么药",
+  told: "你说在吃这类药",
+  ifSo: (condition: string) => `如果${condition}`,
+  requestHead: "对一对瓶子，少猜一点",
+  request: (n: string) => `还有${n}样没对过。照着瓶子看一眼：是不是这一瓶，一次几粒，怎么吃。`,
+  requestGo: (name: string) => `从${name}开始`,
+  requestAria: (name: string) => `去核对${name}`,
+  context: "最近怀孕、要手术，或者换了新药？想说的话可以写下来，会多看一眼。不写也没关系。",
+  contextGo: "写一句近况",
+  datesHead: "你记下的日子",
   prompts: (n: number) => `吃了有一阵子的 ${n} 样，可以顺口问一句`,
-  totalsNone: "没有读到能加的数字。",
-  limits: "用来对照的公开数字",
-  datesHead: "日子和时长",
-  editMeds: "用药和近况，在“个人资料与作息”里改",
+  moreHead: "想看细一点",
+  sums: "数字怎么算的",
+  sumsNote: "这些数来自瓶身照片和公开资料，没有对过瓶身的，都不能当成你每天实际吃进去的量。",
+  others: "别的成分，没有拿来下结论",
+  refs: "拿来对照的公开数字",
+  sources: "依据和来源",
+  sourceUnread: "原文还没读到",
+  limits: "这次没做到的",
 } as const;
 
 export const CONTEXT = {
   head: "近况有变化（想说再说）",
   private: "只有你自己看得到",
-  lead: "只存在这台手机上，不会分享给家人。填了，“整体看一看”里会多几句该问医生的话。时间、数量和提醒都不会因此改动。",
+  lead: "只存在这台手机上，不会分享给家人。填了，“我的补剂搭配”里会多几句该问医生的话。时间、数量和提醒都不会因此改动。",
   optional: "都可以不填。点一下选上，再点一下就清掉。",
   label: "近况",
   updated: (date: string) => `你写的，${date} 更新`,
@@ -105,7 +100,7 @@ export const FAMILY = {
   nothing: "“每天记了几次”没有选，所以没有东西会给家人看。",
   changes: "“安排有了变化”这一项还没做出来，现在选了也没有内容。",
   hiddenHead: "这些不会分享",
-  hidden: ["每一样叫什么", "在吃的药，和用药的回答", "当初为什么开始吃", "近况：月经、怀孕、哺乳、手术、新的药和不舒服", "“整体看一看”里的内容"],
+  hidden: ["每一样叫什么", "在吃的药，和用药的回答", "当初为什么开始吃", "近况：月经、怀孕、哺乳、手术、新的药和不舒服", "“我的补剂搭配”里的内容"],
   hiddenMine: (labels: string) => `你写过的“${labels}”也在里面，只有你看得到。`,
   noticeHead: "家人留话时，你会看到",
   noticeOff: "提醒现在关着，所以它不会跳出来。留的话在手记里看得到。",

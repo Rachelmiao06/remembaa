@@ -1,0 +1,227 @@
+"use client";
+// 我的补剂搭配: what was found, why it matters, what to do. Three levels: the findings, one explanation under each,
+// and the sums, references and limits at the end. What this app could not do is never written as the person's task.
+import { useEffect, useRef, type ReactNode } from "react";
+import { ProductSlot } from "@/components/ProductSlot";
+import { Sheep, StatusMark } from "@/components/ui";
+import { NoPicture, Source } from "@/features/journal/parts";
+import { Icon, Quiet, TYPE } from "@/features/today2/calm";
+import { comboView, named, zhCount, type Combo, type Finding } from "@/lib/combo";
+import { isKnown, isSample } from "@/lib/day";
+import { REVIEW_CLOSING } from "@/lib/review";
+import type { State } from "@/lib/store";
+import { BACK, COMBO as C } from "./content";
+
+const LINE = "border-line-soft";
+const FOLD = `flex min-h-(--tap) cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden`;
+
+function Fold({ title, open, children, className = "" }: { title: string; open?: boolean; children: ReactNode; className?: string }) {
+  return (
+    <details open={open || undefined} className={`group ${className}`}>
+      <summary className={`${FOLD} ${TYPE.body}`}>{title}<Icon name="down" className="size-[1.125rem] text-ink-soft group-open:rotate-180" /></summary>
+      <div className="pb-4">{children}</div>
+    </details>
+  );
+}
+
+/** The bottles a finding is about, standing on one line. */
+function Bottles({ s, ids, small }: { s: State; ids: string[]; small?: boolean }) {
+  const box = small ? "h-[3.5rem]! w-[2.5rem]!" : ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!";
+  return (
+    <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+      {ids.map((id) => (isKnown(id) ? <ProductSlot key={id} id={id} alt={s.items[id].name} className={box} /> : <NoPicture key={id} className={box} />))}
+    </div>
+  );
+}
+
+/** Level 2: which bottles, and what each one has to do with it. */
+function Why({ s, f }: { s: State; f: Finding }) {
+  const conditions = [...new Set(f.questions.map((q) => q.condition))];
+  return (
+    <>
+      {f.circumstances.map((c) => (
+        <div key={c.id} className="pt-2 pb-1">
+          <p className={TYPE.body}>{c.text}</p>
+          <Source source={c.source} unverified={c.status === "unverified"} />
+        </div>
+      ))}
+      {conditions.map((condition) => {
+        const rows = f.questions.filter((q) => q.condition === condition);
+        return (
+          <div key={condition} className="pt-2 pb-2">
+            <h3 className={`${TYPE.body} font-medium!`}>{C.ifSo(condition)}</h3>
+            {named(rows[0]) ? <p className={TYPE.meta}>{C.told}</p> : null}
+            {rows.map((q) => (
+              <div key={q.id} className="mt-2 flex gap-3">
+                <ProductSlot id={q.supplementId} className="h-[2.75rem]! w-[2rem]!" />
+                <p className={`min-w-0 flex-1 ${TYPE.secondary} text-ink!`}><span className="font-medium">{s.items[q.supplementId].name}：</span>{q.text}</p>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+      {f.amounts.length > 0 ? (
+        <ul>
+          {f.amounts.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 py-1.5">
+              <ProductSlot id={a.id} className="h-[2.75rem]! w-[2rem]!" />
+              <p className="min-w-0 flex-1">
+                <span className={`block ${TYPE.body}`}>{a.name}</span>
+                <span className={`block ${TYPE.secondary} lining-nums`}>{a.text}</span>
+                {a.read && !a.confirmed ? <StatusMark status="unverified">{C.unverified}</StatusMark> : null}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {f.compared ? <p className={`mt-2 ${TYPE.secondary} text-ink! lining-nums`}>{f.compared}</p> : null}
+      {f.caution ? <p className={`mt-2 ${TYPE.secondary} text-ink!`}>{f.caution}</p> : null}
+      {f.source ? <Source source={f.source} /> : null}
+    </>
+  );
+}
+
+function FindingBlock({ s, f, no, openAbout }: { s: State; f: Finding; no: number; openAbout: () => void }) {
+  return (
+    <li className={`border-t-(length:--hairline) ${LINE} pt-6 pb-3`}>
+      <div className="flex items-end justify-between gap-4">
+        <span aria-hidden="true" className="font-numeral text-[2.75rem] leading-none font-medium lining-nums">{no}</span>
+        <Bottles s={s} ids={f.supplementIds} />
+      </div>
+      <h2 className={`mt-4 ${TYPE.section}`}>{f.title}</h2>
+      <p className={`mt-1.5 ${TYPE.body}`}>{f.found}</p>
+      {f.unverified ? <p className="mt-1"><StatusMark status="unverified">{C.unverified}</StatusMark></p> : null}
+      <p className={`mt-2 ${TYPE.body}`}>{f.matters}</p>
+      <p className={`mt-3 bg-butter px-3 py-2.5 ${TYPE.body}`}><span className="font-medium">{C.next}：</span>{f.next}</p>
+      {f.action === "medicines" ? <Quiet onPress={openAbout}>{C.addMeds}</Quiet> : null}
+      <Fold title={C.why} open={f.certain}><Why s={s} f={f} /></Fold>
+    </li>
+  );
+}
+
+/** Level 3. Everything the page rests on, closed until asked for. */
+function Details({ s, v }: { s: State; v: Combo }) {
+  const { review, askTotals, otherTotals, questions } = v.view;
+  const sources = [...new Map(questions.map((q) => [q.url, q])).values()];
+  const row = `border-t-(length:--hairline) ${LINE}`;
+  return (
+    <section className="px-5 pt-10">
+      <h2 className={`pb-2 ${TYPE.section}`}>{C.moreHead}</h2>
+      {review.intake.length > 0 ? (
+        <Fold title={C.sums} className={row}>
+          <p className={TYPE.secondary}>{C.sumsNote}</p>
+          {askTotals.map((r) => (
+            <div key={r.key} className="mt-4">
+              <h3 className={TYPE.name}>{r.nameZh}</h3>
+              <p className={`mt-1 ${TYPE.secondary} text-ink! lining-nums`}>{r.text}</p>
+            </div>
+          ))}
+          {otherTotals.length > 0 ? (
+            <>
+              <h3 className={`mt-5 ${TYPE.name}`}>{C.others}</h3>
+              <ul className={`${TYPE.secondary} lining-nums`}>
+                {otherTotals.map((r) => (
+                  <li key={r.key} className="mt-2">
+                    <span className="text-ink">{r.nameZh}</span>
+                    {r.confirmedTotal !== null ? <span className="block">{r.text}</span> : null}
+                    {r.notCounted.map((n) => <span key={n.supplementId} className="block">{n.text}</span>)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </Fold>
+      ) : null}
+      {review.limits.length > 0 ? (
+        <Fold title={C.refs} className={row}>
+          {review.limits.map((l) => (
+            <div key={l.key} className="pb-3">
+              <p className={`${TYPE.secondary} text-ink! lining-nums`}>{l.text}</p>
+              {l.source ? <Source source={l.source} unverified={!l.verified} /> : null}
+            </div>
+          ))}
+        </Fold>
+      ) : null}
+      {sources.length > 0 ? (
+        <Fold title={C.sources} className={row}>
+          {sources.map((q) => (
+            <div key={q.url} className="pb-2">
+              <p className={`${TYPE.secondary} text-ink!`}>{[...new Set(questions.filter((x) => x.url === q.url).map((x) => s.items[x.supplementId].name))].join("、")}</p>
+              <Source source={{ name: q.source, url: q.url }} />
+              {q.sourceRead ? null : <StatusMark status="unverified">{C.sourceUnread}</StatusMark>}
+            </div>
+          ))}
+        </Fold>
+      ) : null}
+      <Fold title={C.limits} className={`${row} border-b-(length:--hairline)`}>
+        <ul className={TYPE.secondary}>{v.limits.map((t) => <li key={t} className="mb-2">{t}</li>)}</ul>
+        <p className={`${TYPE.secondary} text-ink!`}>{REVIEW_CLOSING}</p>
+      </Fold>
+    </section>
+  );
+}
+
+export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
+  s: State; today: string | null; onBack: () => void; openCheck: (id: string) => void; openAbout: () => void;
+}) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
+  const v = today ? comboView(s, today) : null;
+  const dates = v ? [...v.view.review.reviews.reviews, ...v.view.review.reviews.ends] : [];
+  const prompts = v?.view.review.reviews.prompts ?? [];
+  return (
+    <div className="pb-12">
+      <div className="flex min-h-(--tap) items-center px-5"><Quiet plain onPress={onBack}>{BACK}</Quiet></div>
+      <header className="px-5 pt-2">
+        <div className="flex items-end justify-between">
+          <h1 ref={title} tabIndex={-1} className={`${TYPE.title} outline-none!`}>{C.title}</h1>
+          <Sheep pose="note" className="pointer-events-none h-[4.25rem] w-auto" />
+        </div>
+      </header>
+      {today && !v ? <p className={`px-5 pt-5 ${TYPE.secondary}`}>{C.empty}</p> : null}
+      {v ? (
+        <>
+          <div className={`mx-5 border-t-(length:--rule) border-ink pt-4 pb-6`}>
+            <p className={TYPE.section}>{v.findings.length > 0 ? C.head(zhCount(v.findings.length)) : C.headNone}{isSample(s) ? <StatusMark status="sample" className="ml-2" /> : null}</p>
+            <p className={`mt-1 ${TYPE.secondary} text-ink!`}>{C.partial}</p>
+          </div>
+          <ol className="mx-5">
+            {v.findings.map((f, i) => <FindingBlock key={f.id} s={s} f={f} no={i + 1} openAbout={openAbout} />)}
+          </ol>
+          {v.unseen.length > 0 ? <p className={`mx-5 border-t-(length:--hairline) ${LINE} pt-4 ${TYPE.secondary} text-ink!`}>{C.unseen(v.unseen.join("、"))}</p> : null}
+
+          {v.request ? (
+            <section className="mx-5 mt-8 border-(length:--rule) border-ink px-4 pt-4 pb-4">
+              <h2 className={TYPE.section}>{C.requestHead}</h2>
+              <p className={`mt-1 ${TYPE.secondary} text-ink!`}>{C.request(zhCount(v.request.ids.length))}</p>
+              <div className="mt-3"><Bottles s={s} ids={v.request.ids} small /></div>
+              <button type="button" onClick={() => openCheck(v.request!.first)} aria-label={C.requestAria(s.items[v.request.first].name)}
+                className={`mt-4 min-h-[3rem] w-full rounded-flat border-0 bg-ink px-4 text-surface ${TYPE.body}`}>{C.requestGo(s.items[v.request.first].name)}</button>
+            </section>
+          ) : null}
+          {v.offerContext ? (
+            <div className="px-5 pt-5">
+              <p className={TYPE.secondary}>{C.context}</p>
+              <Quiet onPress={openAbout}>{C.contextGo}</Quiet>
+            </div>
+          ) : null}
+
+          {dates.length > 0 || prompts.length > 0 ? (
+            <section className="px-5 pt-8">
+              <h2 className={TYPE.section}>{C.datesHead}</h2>
+              {dates.map((d) => <p key={d.text} className={`mt-2 ${TYPE.body}`}>{s.items[d.supplementId].name}：{d.text}</p>)}
+              {prompts.length > 0 ? (
+                <Fold title={C.prompts(prompts.length)}>
+                  {prompts.map((p) => <p key={p.supplementId} className={`mb-3 ${TYPE.secondary} text-ink!`}>{p.text}</p>)}
+                  <p className={TYPE.meta}>{prompts[0].basisNote}</p>
+                  <Source source={prompts[0].source} />
+                </Fold>
+              ) : null}
+            </section>
+          ) : null}
+          <Details s={s} v={v} />
+        </>
+      ) : null}
+    </div>
+  );
+}

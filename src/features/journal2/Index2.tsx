@@ -8,8 +8,8 @@ import { slotsFor } from "@/features/journal/History";
 import { NoPicture } from "@/features/journal/parts";
 import { Icon, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
-import { REVIEW } from "@/features/planning/content";
-import { routineView } from "@/lib/planning-view";
+import { COMBO } from "@/features/planning/content";
+import { comboView } from "@/lib/combo";
 import { isSample, routineItems, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import type { State } from "@/lib/store";
@@ -122,13 +122,13 @@ function List({ s, open }: Pick<Props, "s" | "open">) {
 
 /** The way to the whole-routine review: how many things there are to ask, never a verdict. */
 function ReviewRow({ s, today, open }: Props) {
-  const v = today ? routineView(s, today) : null;
+  const v = today ? comboView(s, today) : null;
   return (
     <section className="border-b-(length:--hairline) border-line-soft">
       <button type="button" onClick={() => open({ name: "review" })} className={`${ROW} min-h-[4rem]`}>
         <Icon name="look" />
-        <span className={`flex-1 ${TYPE.body}`}>{REVIEW.entry}</span>
-        <span className={`${TYPE.secondary} lining-nums`}>{v ? (v.asks ? REVIEW.entryAsks(v.asks) : REVIEW.entryNone) : ""}</span>
+        <span className={`flex-1 ${TYPE.body}`}>{COMBO.entry}</span>
+        <span className={`${TYPE.secondary} lining-nums`}>{v ? (v.findings.length ? COMBO.entryAsks(v.findings.length) : COMBO.entryNone) : ""}</span>
         <Chevron />
       </button>
     </section>

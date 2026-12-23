@@ -12,7 +12,7 @@ import { useToday } from "@/features/journal/parts";
 import { ContextSection } from "@/features/planning/ContextSection";
 import { FamilyPreview, FamilyPreviewLink } from "@/features/planning/FamilyPreview";
 import { PlanBlock } from "@/features/planning/PlanBlock";
-import { RoutineReviewPage } from "@/features/planning/RoutineReviewPage";
+import { ComboPage } from "@/features/planning/ComboPage";
 import { BACK_TO_JOURNAL } from "./content";
 import { AddMore } from "@/features/onboarding2/AddMore";
 import { Shell2, TYPE } from "@/features/today2/calm";
@@ -30,6 +30,19 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
   const s = useStore();
   const today = useToday();
   const unsure = view.name === "article" && isKnown(view.id) && s.items[view.id].included && !s.items[view.id].sure;
+  /* Sent here to check the bottle: that part is at the end of a long page, so it is opened and brought up. */
+  const checking = view.name === "article" && !!view.check && !unsure ? view.id : null;
+  useEffect(() => {
+    if (!checking) return;
+    const t = window.setTimeout(() => {
+      const el = Array.from(document.querySelectorAll<HTMLDetailsElement>("details#check-bottle")).find((d) => d.getClientRects().length > 0);
+      if (!el) return;
+      el.open = true;
+      el.scrollIntoView({ block: "start" });
+      el.querySelector("summary")?.focus({ preventScroll: true });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [checking]);
   /* One taken off the list keeps its page for the records, and has no plan any more. */
   const planned = view.name === "article" && today !== null && routineItems(s).some((x) => x.id === view.id);
   return (
@@ -71,7 +84,7 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
         </>
       ) : null}
       {view.name === "family-preview" ? <FamilyPreview s={s} today={today} onBack={back} /> : null}
-      {view.name === "review" ? <RoutineReviewPage s={s} today={today} onBack={back} openItem={(id) => open({ name: "article", id })} openAbout={() => open({ name: "about" })} /> : null}
+      {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={() => open({ name: "about" })} /> : null}
       {view.name === "add" ? <AddMore s={s} done={back} /> : null}
     </Shell2>
   );

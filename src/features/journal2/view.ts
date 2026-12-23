@@ -1,7 +1,7 @@
 // Which view of the Journal an address opens. Pure, so it can be tested without a page.
 export type View2 =
   | { name: "index" }
-  | { name: "article"; id: string }
+  | { name: "article"; id: string; /** Opens at the place where the bottle is checked. */ check?: true }
   | { name: "calendar" | "about" | "family" | "family-preview" | "review" | "add" };
 
 const NAMED = ["calendar", "about", "family", "family-preview", "review", "add"] as const;
@@ -10,10 +10,10 @@ const ID = /^(multivitamin|omega|biosil|magnesium|theanine|extra-\d+)$/;
 
 export function viewOf(params: Pick<URLSearchParams, "get">): View2 {
   const id = params.get("s");
-  if (id && ID.test(id)) return { name: "article", id };
+  if (id && ID.test(id)) return params.get("check") ? { name: "article", id, check: true } : { name: "article", id };
   const v = NAMED.find((x) => x === params.get("v"));
   return v ? { name: v } : { name: "index" };
 }
 
 export const hrefOf = (v: View2): string =>
-  v.name === "index" ? "/journal" : v.name === "article" ? `/journal?s=${encodeURIComponent(v.id)}` : `/journal?v=${v.name}`;
+  v.name === "index" ? "/journal" : v.name === "article" ? `/journal?s=${encodeURIComponent(v.id)}${v.check ? "&check=1" : ""}` : `/journal?v=${v.name}`;

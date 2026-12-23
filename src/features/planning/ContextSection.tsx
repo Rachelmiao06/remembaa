@@ -5,7 +5,7 @@ import { Choice, Choices, Field, INPUT } from "@/features/journal/parts";
 import { CONTEXT_KEYS, CONTEXT_LABEL, type ContextKey } from "@/lib/plan";
 import { contextOf, contextPatch, routineView } from "@/lib/planning-view";
 import { updateProfile, type State } from "@/lib/store";
-import { CONTEXT, REVIEW, WITH_FIELD } from "./content";
+import { CONTEXT, COMBO, WITH_FIELD } from "./content";
 import { FOLD } from "./parts";
 
 export function ContextSection({ s, today, openReview }: { s: State; today: string; openReview: () => void }) {
@@ -69,7 +69,7 @@ export function ContextSection({ s, today, openReview }: { s: State; today: stri
           <div aria-live="polite" className="mt-5">
             {chosen.length ? <p>{CONTEXT.result(found)}</p> : null}
           </div>
-          {chosen.length ? <TextAction onPress={openReview}>{REVIEW.title}</TextAction> : null}
+          {chosen.length ? <TextAction onPress={openReview}>{COMBO.title}</TextAction> : null}
         </div>
       </details>
     </section>

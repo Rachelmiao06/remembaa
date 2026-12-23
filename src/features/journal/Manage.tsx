@@ -138,7 +138,7 @@ export function Manage({ s, id, today, onRemoved, locked }: {
   const known = isKnown(id);
   return (
     <section className="px-5 pt-[30px]">
-      <details open={!known || undefined} className="border-t-(length:--hairline) border-ink">
+      <details id="check-bottle" open={!known || undefined} className="border-t-(length:--hairline) border-ink">
         <summary className="flex min-h-(--tap) cursor-pointer items-center text-ink-soft underline decoration-1 underline-offset-[5px]">管理这一样</summary>
         <div className="pb-4">
           {locked ? (
