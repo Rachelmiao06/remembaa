@@ -22,6 +22,7 @@ import type { Ack } from "@/features/today/Timeline";
 import { useNow } from "@/features/today/useNow";
 import { motionOf, poseOf } from "@/features/sheep/cues";
 import { useCue } from "@/features/sheep/useCue";
+import { ReminderOffer } from "@/native/ReminderOffer";
 import { hourPart } from "@/lib/daypart";
 import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
@@ -217,6 +218,7 @@ export function Today2() {
         onShift={shift}
         onToday={() => shift(-offset)}
       />
+      {live ? <ReminderOffer s={state} today={today} /> : null}
       <ReminderNote reminders={others} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
       {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}

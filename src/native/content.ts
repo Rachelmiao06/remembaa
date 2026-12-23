@@ -11,5 +11,9 @@ export const PHONE = {
   ahead: "提醒会提前排好大约两周。长时间没打开时，会请你点开一次。",
   test: "20 秒后试一次",
   tested: "好，现在可以锁上手机等一等。",
+  offer: "到时间提醒你？",
+  offerOn: "打开提醒",
+  offerOff: "暂不需要",
+  toSettings: "去设置打开",
   snooze: "到点以后，手机会再提醒一次。",
 } as const;

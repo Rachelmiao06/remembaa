@@ -83,3 +83,9 @@ export function planForPhone(s: State, today: string): PhonePlanData {
   });
   return { on, lock: lockOf(s.profile), quietAfter: s.profile.quietAfter, groups, notices };
 }
+
+/** Whether to offer reminders on Today: they are off, nobody declined, and at least one item would be reminded of. */
+export function offersReminders(s: State, today: string): boolean {
+  if (!s.onboarded || s.demo || s.profile.remindersOn || s.phoneOfferOff) return false;
+  return planForPhone({ ...s, profile: { ...s.profile, remindersOn: true } }, today).groups.some((g) => g.day >= today && g.items.some((x) => !x.recorded));
+}

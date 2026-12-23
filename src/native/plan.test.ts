@@ -6,7 +6,7 @@ import { routineItems } from "../lib/day.ts";
 import { confirmPatch } from "../lib/planning-view.ts";
 import { hydrate, type State } from "../lib/store.ts";
 import { withAnswers, type Answer } from "./merge.ts";
-import { planForPhone, titleFor } from "./plan.ts";
+import { offersReminders, planForPhone, titleFor } from "./plan.ts";
 
 const T = "2026-12-23";
 /** As after setup, before anyone said which days. */
@@ -84,4 +84,10 @@ test("a snooze records nothing, and comes back in the plan", () => {
   assert.deepEqual(s.intake, {});
   const g = planForPhone(s, T).groups.find((x) => x.day === T && x.moment === "morning")!;
   assert.deepEqual([g.snooze, g.snoozesUsed, g.followUp], [{ until: "08:56" }, 1, "09:56"]);
+});
+
+test("reminders are offered only while off, not declined, and with something to remind of", () => {
+  const off = (s: State): State => ({ ...s, profile: { ...s.profile, remindersOn: false } });
+  assert.equal(offersReminders(off(base()), T), true);
+  for (const s of [base(), off(unconfirmed()), { ...off(base()), phoneOfferOff: true }, { ...off(base()), demo: true }, { ...off(base()), onboarded: false }]) assert.equal(offersReminders(s, T), false);
 });
