@@ -75,10 +75,27 @@ n = many.notifications(now: at(d, "08:00"), calendar: cal)
 check("never more than \(Rules.maxPlanned), the last one says it ends", n.count == Rules.maxPlanned && n.last?.kind == .end)
 check("three times a day reaches two weeks", n.last!.day >= "2027-01-06")
 print("three reminders a day are planned until \(n.last!.day) \(n.last!.time)")
-check("nothing in the quiet hour", plan([group(d, "evening", "21:30", [item("a")])]).notifications(now: at(d, "08:00"), calendar: cal).allSatisfy { $0.kind == .end })
+check("nothing in the quiet hour", plan([group(d, "evening", "21:30", [item("a")])]).notifications(now: at(d, "08:00"), calendar: cal).isEmpty)
 var q = p; q.groups[1].quiet = true; check("left alone today", q.notifications(now: at(d, "08:00"), calendar: cal).allSatisfy { $0.day != d })
 q = p; q.notices = [PlanNotice(id: "review:omega:\(d)", day: d, time: "08:30")]
 check("a plan notice names nothing", q.notifications(now: at(d, "08:00"), calendar: cal).first { $0.kind == .notice }.map { $0.body == Words.notice && $0.title == Words.app && $0.about.isEmpty } == true)
+
+// The end of the plan
+var course = p; course.more = false
+check("a course that ends: no 'please open' the day after", course.notifications(now: at(d, "08:00"), calendar: cal).allSatisfy { $0.kind != .end })
+course.more = true; check("a plan that goes on: said the day after the last", course.notifications(now: at(d, "08:00"), calendar: cal).last?.kind == .end)
+var long = many; long.more = false
+check("cut at the limit: said, also when the plan itself ends", long.notifications(now: at(d, "08:00"), calendar: cal).last?.kind == .end)
+var exact = plan(dayList.prefix(28).flatMap { x in ["08:30", "15:30"].map { group(x, "m\($0)", $0, [item("a")]) } }); exact.more = false
+n = exact.notifications(now: at(d, "08:00"), calendar: cal)
+check("exactly the limit and nothing after it: every reminder stays", n.count == Rules.maxPlanned && n.allSatisfy { $0.kind == .due })
+
+// A phone that shows another calendar
+var thai = Calendar(identifier: .buddhist); thai.timeZone = Clock.calendar.timeZone
+let noon = Clock.date(d, "12:00", Clock.calendar)!
+check("the app's own days are Gregorian", Clock.calendar.identifier == .gregorian && Clock.day(noon, Clock.calendar) == d && Clock.day(noon, thai) != d)
+check("a phone with a Buddhist calendar rings on the same day", Clock.trigger(d, "12:00", phone: thai).date == noon)
+check("otherwise the time follows the wall clock", Clock.trigger(d, "12:00", phone: Clock.calendar).calendar == nil && Clock.trigger(d, "12:00", phone: thai).timeZone == nil)
 
 // What is already on the lock screen
 func still(_ p: Plan, _ about: [String] = sigs, _ lock: String = "names", _ now: Date = at(d, "09:00")) -> Bool { p.stillTrue(day: d, moment: "morning", about: about, lock: lock, now: now, calendar: cal) }

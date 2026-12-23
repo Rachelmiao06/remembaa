@@ -14,10 +14,13 @@ export type PhoneGroup = {
   day: string; moment: MomentId; time: string; title: string; items: PhoneItem[];
   snooze: { until: string } | null; snoozesUsed: number; followUp: string | null; quiet: boolean;
 };
-export type PhonePlanData = { on: boolean; lock: Lock; quietAfter: string; groups: PhoneGroup[]; notices: { id: string; day: string; time: string }[] };
+export type PhonePlanData = { on: boolean; lock: Lock; quietAfter: string; groups: PhoneGroup[]; notices: { id: string; day: string; time: string }[]; /** Something is planned after the last of these days too. */ more: boolean };
 
 /** Longer than iOS can keep waiting: an answer from the lock screen plans further ahead without the app being opened. */
 export const DAYS = 30;
+
+/** How far past those days to look for more: longer than the longest pause in a cycle. */
+const LOOK_AHEAD = 120;
 
 /** What a locked screen may say, in the order the choices are shown. */
 export const LOCKS: readonly Lock[] = ["amounts", "names", "nothing"];
@@ -90,22 +93,40 @@ export function planForPhone(s: State, today: string): PhonePlanData {
   const days = on ? Array.from({ length: DAYS + 1 }, (_, i) => shiftDate(today, i - 1)) : [];
   const groups = days.flatMap((d) => groupsOn(s, d, today));
   const notices = days.slice(1).flatMap((d) => {
-    const time = groups.find((g) => g.day === d)?.time ?? "09:00";
+    const time = groups.find((g) => g.day === d && g.time < s.profile.quietAfter)?.time ?? "09:00";
     return noticesOn(s, d).filter((n) => !(s.profile.seenNotices ?? []).includes(n.id)).map((n) => ({ id: n.id, day: d, time }));
   });
-  return { on, lock: lockOf(s.profile) ?? "nothing", quietAfter: s.profile.quietAfter, groups, notices };
+  return { on, lock: lockOf(s.profile) ?? "nothing", quietAfter: s.profile.quietAfter, groups, notices, more: on && goesOn(s, today) };
+}
+
+/** Whether anything would still ring after the days that are planned. A course that ends inside them does not go on. */
+function goesOn(s: State, today: string): boolean {
+  for (let i = DAYS; i < DAYS + LOOK_AHEAD; i++) if (groupsOn(s, shiftDate(today, i), today).some((g) => g.time < s.profile.quietAfter)) return true;
+  return false;
+}
+
+/** The next time the phone will really ring, by the same rule as Rules.swift: never from the quiet hour on. */
+export function nextRing(plan: PhonePlanData, now: { date: string; time: string }): { group: PhoneGroup; day: string; time: string } | null {
+  const rings = plan.groups.filter((g) => !g.quiet && g.items.some((x) => !x.recorded)).flatMap((group) =>
+    [group.time, group.snooze?.until, group.followUp].filter((t): t is string => !!t && t < plan.quietAfter && (group.day > now.date || (group.day === now.date && t > now.time))).map((time) => ({ group, day: group.day, time })));
+  return rings.sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1))[0] ?? null;
+}
+
+/** The times that fall in the quiet hour and therefore never ring, for the page to say so. */
+export function silentTimes(s: State, today: string): string[] {
+  return [...new Set(planForPhone(asIfOn(s), today).groups.filter((g) => g.day >= today && g.time >= s.profile.quietAfter).map((g) => g.time))].sort();
 }
 
 const asIfOn = (s: State): State => ({ ...s, profile: { ...s.profile, remindersOn: true, reminderLock: "nothing" } });
 
 /** What the previews show: the next group to be reminded of, or the person's own list while no days are confirmed. */
 export function previewGroup(s: State, today: string, time: string): Pick<PhoneGroup, "title" | "items"> {
-  return planForPhone(asIfOn(s), today).groups.find((g) => (g.day > today || (g.day === today && g.time > time)) && g.items.some((x) => !x.recorded))
+  return nextRing(planForPhone(asIfOn(s), today), { date: today, time })?.group
     ?? { title: titleFor(s, "morning"), items: routineItems(s).filter((x) => x.lifecycle === "active").slice(0, 3).map((x) => itemFor(s, x.id, false)) };
 }
 
 /** Whether to offer reminders on Today: they are off, nobody declined, and at least one item would be reminded of. */
 export function offersReminders(s: State, today: string): boolean {
   if (!s.onboarded || s.demo || phoneRemindersOn(s.profile) || s.phoneOfferOff) return false;
-  return planForPhone(asIfOn(s), today).groups.some((g) => g.day >= today && g.items.some((x) => !x.recorded));
+  return planForPhone(asIfOn(s), today).groups.some((g) => g.day >= today && g.time < s.profile.quietAfter && g.items.some((x) => !x.recorded));
 }

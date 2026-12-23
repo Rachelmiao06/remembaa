@@ -1,5 +1,6 @@
 // Puts made-up records into the app on a booted simulator, by way of the saved copy the app restores from.
-// node ios-app/checks/seed.mjs <device> <minutes until breakfast's group> [unchecked] [names|nothing] [off]
+// node ios-app/checks/seed.mjs <device> <minutes until breakfast's group> [unchecked] [names|nothing] [off] [setup]
+// off: reminders were never set up. setup: the first-time flow is still open, on its last step.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { routineItems } from "../../src/lib/day.ts";
@@ -19,6 +20,8 @@ for (const id of ["omega", "multivitamin", "magnesium", "theanine"]) set(id, { s
 if (flags.includes("unchecked")) set("omega", { verified: false });
 set("biosil", { included: false });
 s = { ...s, profile: { ...s.profile, remindersOn: !flags.includes("off"), ...(flags.includes("off") ? {} : withLock(flags.find((f) => f === "names" || f === "nothing") ?? "amounts")), ...confirmPatch(s, routineItems(s).map((x) => x.id), "daily", today) } };
+
+if (flags.includes("setup")) s = { ...s, onboarded: false, routineSince: null, setupStep: "routine" };
 
 const sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
 try { sim("terminate", device, "dev.jidemie.app"); } catch { /* not running */ }

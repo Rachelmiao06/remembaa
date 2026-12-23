@@ -1,7 +1,7 @@
 "use client";
 // 服用提醒 inside the iPhone app: the same page and controls, for notifications the phone itself delivers.
 import { useEffect, useState } from "react";
-import { FieldRow, Group, NavRow, Page, SwitchRow, TextButton, TYPE } from "@/features/secondary/controls";
+import { Group, NavRow, Page, SwitchRow, TextButton, TYPE } from "@/features/secondary/controls";
 import { BACK } from "@/features/secondary/labels";
 import { REMIND } from "@/features/journal/content";
 import { useClock } from "@/features/journal/parts";
@@ -11,7 +11,8 @@ import { onWake } from "@/lib/wake";
 import { phone, type Permission } from "./bridge";
 import { PHONE } from "./content";
 import { LockChoice } from "./LockChoice";
-import { lockOf, phoneRemindersOn, planForPhone, withLock } from "./plan";
+import { lockOf, nextRing, phoneRemindersOn, planForPhone, withLock } from "./plan";
+import { QuietHour } from "./QuietHour";
 import { ReminderSetup } from "./ReminderSetup";
 
 function useDenied(on: boolean) {
@@ -32,7 +33,7 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
   const denied = useDenied(on);
   const [asking, setAsking] = useState(false);
   const [tested, setTested] = useState(false);
-  const next = on && now ? planForPhone(s, now.date).groups.find((g) => (g.day > now.date || (g.day === now.date && g.time > now.time)) && g.items.some((x) => !x.recorded)) : undefined;
+  const next = on && now ? nextRing(planForPhone(s, now.date), now) : null;
   const lock = lockOf(p);
   const waiting = routineItems(s).filter((x) => x.lifecycle === "active" && needsSchedule(s, x.id)).length;
   if (asking) return <ReminderSetup s={s} back={BACK} onClose={() => setAsking(false)} />;
@@ -46,9 +47,7 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
       {on ? (
         <>
           <Group title={REMIND.how} note={PHONE.note}>
-            <div className="mt-1">
-              <FieldRow type="time" label={REMIND.quietLabel} value={p.quietAfter} onChange={(quietAfter) => updateProfile({ quietAfter })} />
-            </div>
+            <QuietHour s={s} today={now?.date ?? null} always />
           </Group>
           <Group title={PHONE.lockTitle}>
             {now ? <LockChoice s={s} now={now} value={lock} onChange={(v) => updateProfile(withLock(v))} /> : null}

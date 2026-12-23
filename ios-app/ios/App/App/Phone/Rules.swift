@@ -146,13 +146,14 @@ extension Plan {
         }
         guard !out.isEmpty else { return [] }
         out.sort { ($0.day, $0.time, $0.id) < ($1.day, $1.time, $1.id) }
-        /* When the list ends, that is said once, in place of the first reminder that no longer fits. */
+        /* When the list ends before the plan does, that is said once, in place of the first reminder that no longer fits. */
+        let goesOn = more ?? true
         var end: (day: String, time: String)?
-        if out.count >= Rules.maxPlanned {
+        if out.count > Rules.maxPlanned || (out.count == Rules.maxPlanned && goesOn) {
             let cut = out[Rules.maxPlanned - 1]
             end = (cut.day, cut.time)
             out = Array(out.prefix(Rules.maxPlanned - 1))
-        } else if let last = groups.map(\.day).max(), let first = groups.filter({ $0.day == last }).map(\.time).min(),
+        } else if goesOn, let last = out.last?.day, let first = out.first(where: { $0.day == last })?.time,
                   let d = Clock.date(last, first, calendar), let next = calendar.date(byAdding: .day, value: 1, to: d) {
             end = (Clock.day(next, calendar), first)
         }

@@ -13,7 +13,7 @@ Use made-up supplements and times. The phone needs a passcode, with Silent Mode 
 6. If the phone says the developer is not trusted: Settings → General → VPN & Device Management → your account → Trust. Then Run again.
 
 ## Get ready
-Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. Then it asks what the locked phone may show: choose one, press 打开提醒 and allow notifications. Check its amount with 核对用量. Then open 我的手记 → 鱼油 and set 服用时间 to three minutes from now.
+Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. Then it asks what the locked phone may show: choose one, press 打开提醒 and allow notifications. Check its amount with 核对用量. The reminder comes half an hour after breakfast, so to get one in three minutes, open 我的手记 → 个人资料与作息 and set 早饭 to 27 minutes ago. The page shows the time it will come.
 
 ## Test
 | # | Do | Should happen | Result |
@@ -24,7 +24,7 @@ Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. 
 | 4 | Still locked, press ✓ 都吃好啦. | No passcode is asked for, and the reminder disappears | |
 | 5 | Unlock and open the app. | 鱼油 is ticked **once**, at the time of the press | |
 | 6 | Restart the phone, unlock it, open the app. | The same one tick | |
-| 7 | Set 服用时间 three minutes ahead again and untick 鱼油. **Restart the phone and do not open the app.** Unlock it once. | The reminder still comes | |
+| 7 | Set 早饭 to 27 minutes ago again and untick 鱼油. **Restart the phone and do not open the app.** Unlock it once. | The reminder still comes | |
 | 8 | Take a photo of a bottle with 拍下瓶身 and let it be read. Close and reopen the app. | It opens the camera, reads without the internet, and the picture is still there | |
 | 9 | Turn on Airplane Mode and use 今天 and 我的手记. | Everything works | |
 

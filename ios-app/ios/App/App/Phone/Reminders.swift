@@ -51,10 +51,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             let c = content(n.title, n.body, day: n.day, moment: n.moment)
             c.categoryIdentifier = n.about.isEmpty ? "" : (n.listed.isEmpty ? "REVIEW" : "TAKEN") + (n.canSnooze ? "+SNOOZE" : "")
             c.userInfo.merge(["listed": n.listed, "about": n.about, "lock": lock.rawValue]) { $1 }
-            let d = Clock.parts(n.day, "-"), t = Clock.parts(n.time, ":")
-            /* No time zone in it: 08:30 stays 08:30 on the wall wherever the phone is. */
-            let at = DateComponents(year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1])
-            try await center.add(UNNotificationRequest(identifier: n.id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: false)))
+            try await center.add(UNNotificationRequest(identifier: n.id, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: Clock.trigger(n.day, n.time), repeats: false)))
         }
     }
 

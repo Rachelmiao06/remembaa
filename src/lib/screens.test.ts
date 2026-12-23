@@ -138,10 +138,12 @@ test("the family sees the same counts as Today and the Journal, also when one wa
 });
 
 test("a reminder's link: puts its own group on top only while something in it is unrecorded", async () => {
-  const { momentIn, linkedPeriod } = await import("../features/today2/link.ts");
+  const { asksYesterday, momentIn, linkedPeriod } = await import("../features/today2/link.ts");
   assert.equal(momentIn("?moment=evening&now=09:00"), "evening");
   assert.equal(momentIn("?now=09:00"), null);
   assert.equal(momentIn("?moment="), null);
+  assert.equal(asksYesterday("?moment=evening&day=2026-12-22", "2026-12-23"), true); // opened after midnight
+  for (const x of ["2026-12-21", "2026-12-23", ""]) assert.equal(asksYesterday(`?day=${x}`, "2026-12-23"), false);
   const day = [{ id: "morning", rows: [{ record: {} }, {}] }, { id: "evening", rows: [{ record: {} }] }];
   assert.equal(linkedPeriod("morning", day), "morning"); // one of two still open
   assert.equal(linkedPeriod("evening", day), null); // all recorded

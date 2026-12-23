@@ -6,6 +6,7 @@ import { isReady, leaveDemo, update, useStore } from "@/lib/store";
 import { onWake } from "@/lib/wake";
 import { NEWS, phone, useOnPhone } from "./bridge";
 import { withAnswers } from "./merge";
+import { openHref } from "./open";
 import { phoneRemindersOn, planForPhone } from "./plan";
 
 let sent = "";
@@ -17,8 +18,7 @@ async function fetchNews(inDemo: boolean) {
   if (news.answers.length > 0 && (!inDemo || news.open)) update((s) => withAnswers(s, news.answers, dateKey(new Date())));
   if (!news.open) return;
   /* A fresh page, so that whatever sheet was open is gone and the group stands on top. */
-  const { day, moment } = news.open;
-  window.location.assign(moment && day === dateKey(new Date()) ? `/?moment=${encodeURIComponent(moment)}` : "/");
+  window.location.assign(openHref(news.open, dateKey(new Date())));
 }
 
 export function Phone() {

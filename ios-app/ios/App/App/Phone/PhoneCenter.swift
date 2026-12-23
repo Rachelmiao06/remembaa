@@ -12,7 +12,7 @@ final class PhoneCenter {
     private let reminders = Reminders()
     /// nil: the file is there and could not be read (before the first unlock after a restart, for example). It is tried again each time.
     private var state: PhoneState?
-    private var calendar: Calendar { .current }
+    private var calendar: Calendar { Clock.calendar }
 
     func start() {
         reminders.onPress = { [weak self] in await self?.handle($0) }

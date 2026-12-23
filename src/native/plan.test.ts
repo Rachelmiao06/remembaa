@@ -6,7 +6,8 @@ import { routineItems } from "../lib/day.ts";
 import { confirmPatch } from "../lib/planning-view.ts";
 import { hydrate, type State } from "../lib/store.ts";
 import { withAnswers, type Answer } from "./merge.ts";
-import { LOCKS, lockOf, notificationText, offersReminders, planForPhone, previewGroup, titleFor, withLock } from "./plan.ts";
+import { openHref } from "./open.ts";
+import { LOCKS, lockOf, nextRing, notificationText, offersReminders, planForPhone, previewGroup, silentTimes, titleFor, withLock } from "./plan.ts";
 
 const T = "2026-12-23";
 /** As after setup, before anyone said which days. */
@@ -139,4 +140,44 @@ test("an added supplement's amount shows once it was checked, and never before",
 test("a changed amount, a new label or a check taken back gives another signature, so the reminder made before is replaced", () => {
   const sigs = [added({ amountText: "2 粒", verified: true }), added({ amountText: "3 粒", verified: true }), added({ amountText: "2 粒" }), added({ amountText: "2 粒", verified: true, name: "叶黄素 新标签" })].map((s) => morningItem(s).sig);
   assert.equal(new Set(sigs).size, sigs.length);
+});
+
+test("a reminder opened after midnight leads to its own day", () => {
+  assert.equal(openHref({ day: T, moment: "evening" }, T), "/?moment=evening");
+  assert.equal(openHref({ day: T, moment: "evening" }, "2026-12-24"), "/?moment=evening&day=2026-12-23");
+  assert.equal(openHref({ day: T, moment: "evening" }, "2026-12-25"), "/");
+  assert.equal(openHref({ day: T, moment: "" }, T), "/");
+});
+
+/** Dinner at 21:00 puts the evening at 21:30, which is also when the quiet time starts. */
+const lateDinner = (s: State): State => ({ ...s, dinner: "21:00" });
+
+test("a group in the quiet time is not called the next reminder, and the page can say so", () => {
+  const s = lateDinner(base());
+  const evening = planForPhone(s, T).groups.find((g) => g.day === T && g.moment === "evening")!;
+  assert.deepEqual([evening.time, s.profile.quietAfter], ["21:30", "21:30"]);
+  const next = nextRing(planForPhone(s, T), { date: T, time: "20:00" })!;
+  assert.deepEqual([next.day, next.group.moment], ["2026-12-24", "morning"]);
+  assert.notEqual(previewGroup(s, T, "20:00").title, evening.title);
+  assert.deepEqual(silentTimes(s, T), ["21:30"]);
+  assert.deepEqual(silentTimes({ ...s, profile: { ...s.profile, quietAfter: "22:00" } }, T), []);
+  assert.deepEqual(silentTimes(base(), T), []);
+});
+
+test("reminders are not offered when everything falls in the quiet time", () => {
+  const s = { ...base(), profile: { ...base().profile, remindersOn: false } };
+  assert.equal(offersReminders(s, T), true);
+  assert.equal(offersReminders({ ...s, profile: { ...s.profile, quietAfter: "06:00" } }, T), false);
+});
+
+test("a snoozed group rings next at its new time", () => {
+  const s = { ...base(), ...withAnswers(base(), [{ uid: "b", kind: "snooze", day: T, moment: "morning", ids: [], at, until: "08:56", count: 1 }], T) };
+  assert.equal(nextRing(planForPhone(s, T), { date: T, time: "08:42" })!.time, "08:56");
+});
+
+test("the plan says whether it goes on after its last day", () => {
+  assert.equal(planForPhone(base(), T).more, true);
+  const only = (rule: ScheduleRule) => routineItems(base()).reduce((s, x) => withRule(s, x.id, x.id === "theanine" ? rule : { kind: "as-needed" }), base());
+  assert.equal(planForPhone(only({ kind: "cycle", start: T, on: 5, off: 2, cycles: 1 }), T).more, false);
+  assert.equal(planForPhone(only({ kind: "cycle", start: T, on: 5, off: 60, cycles: null }), T).more, true);
 });
