@@ -442,6 +442,10 @@ export function kindsNamed(item: KindItem): string[] {
 /** The kind a general question is about, from its id. */
 export const kindOfQuestion = (id: string): string | null => (id.startsWith("kind:") ? id.split(":")[1] : null);
 
+/** Which of these items have a question about this kind of medicine, whatever was answered. Setup asks about a medicine only then. */
+export const itemsAsking = <T extends KindItem>(items: T[], ask: PharmacistQuestion["ask"]): T[] =>
+  items.filter((x) => kindsNamed(x).some((k) => guideFor(k)?.questions.some((q) => q.ask === ask)));
+
 /**
  * The questions of the kinds of these items, by the same rules as applicableQuestions. An item without a guide, or
  * whose guide has no question, stands in `notResearched`.

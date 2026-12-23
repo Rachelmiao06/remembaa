@@ -27,7 +27,7 @@ export const SAMPLE_PHOTO = "/assets/supplements/group.jpg";
 
 /** "你" or what the person calls the one they care about. */
 export function subject(s: State): string {
-  return s.who === "other" ? s.callName.trim() || "妈" : "你";
+  return s.who === "other" ? s.callName.trim() || "TA" : "你";
 }
 
 export const COPY = {

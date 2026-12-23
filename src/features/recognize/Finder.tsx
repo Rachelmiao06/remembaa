@@ -220,7 +220,7 @@ export function LabelResults({ query, shown = 5, ...pick }: Pick & { query: stri
   const number = without && /\d/.test(without.word);
   return (
     <>
-      <Note>{number ? c.noNumber(found.is === "no-product" ? found.brand : null, without.word) : found.is === "no-brand" ? c.noBrand(found.brand) : found.is === "no-product" ? c.noProduct(found.brand) : c.nothing}</Note>
+      <Note>{number ? c.noNumber(found.is === "no-product" ? found.brand : null, without.word) : found.is === "no-brand" ? c.noBrand(found.brand.length === text.replace(/[\s的]/g, "").length ? text : found.brand) : found.is === "no-product" ? c.noProduct(found.brand) : c.nothing}</Note>
       <div className="flex flex-wrap gap-x-5">
         {without ? <TextAction onPress={() => search(without.query)}>{number ? c.withoutNumber : c.without(without.word)}</TextAction> : null}
         {keep}

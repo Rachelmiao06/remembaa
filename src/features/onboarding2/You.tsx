@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { subject, TRI } from "@/features/onboarding/content";
-import { included } from "@/lib/day";
+import { customIds, included } from "@/lib/day";
+import { itemsAsking } from "@/lib/kind-guide";
 import type { Tri } from "@/lib/schedule";
 import type { Ask } from "@/lib/supplements";
 import { setMedAnswers, update, type State } from "@/lib/store";
@@ -16,7 +17,8 @@ const GAP = "mt-7 [@media(max-height:620px)]:mt-4";
 export function You({ s, back, next }: { s: State; back: () => void; next: () => void }) {
   const who = s.who ?? "self";
   const list = included(s);
-  const namesFor = (ask: Ask) => list.filter((x) => x.questions.some((q) => q.ask === ask)).map((x) => s.items[x.id].name);
+  const typed = customIds(s).map((id) => s.items[id]);
+  const namesFor = (ask: Ask) => [...list.filter((x) => x.questions.some((q) => q.ask === ask)).map((x) => s.items[x.id].name), ...itemsAsking(typed, ask).map((x) => x.name)];
   const more = s.meds === "yes" || s.meds === "unsure";
   const follow: { ask: "thinner" | "bp"; label: string; names: string[] }[] = [
     { ask: "thinner" as const, label: c.thinner, names: namesFor("thinner") },

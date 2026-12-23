@@ -34,6 +34,7 @@ function changedLine(s: State, a: Answers, check: QuestionCheck, all: { ask: Ask
     if (unsure > 0) parts.push(c.changed.unsure(unsure));
   }
   if (s.skipsBreakfast) parts.push(c.changed.noBreakfast);
+  if (parts.length === 0) return "";
   const lead = a.meds === null && !s.skipsBreakfast ? "" : c.changed.lead(who);
   return `${lead}${parts.join("；")}。`;
 }
@@ -87,7 +88,7 @@ function Row({ picture, name, mark, amount, soft, tag, reason, open, toggle, chi
  */
 export function Routine({ s, back, start }: { s: State; back: () => void; start: () => void }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [asks, setAsks] = useState(false);
+  const [folded, setFolded] = useState<boolean | null>(null);
   const a = answers(s);
   const who = subject(s);
   const list = included(s);
@@ -96,9 +97,12 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
   const overlaps = ingredientTotals(items, list).filter(worthShowing);
   const check = applicableQuestions(list, a);
   /* Typed ones: what is known about the ingredients in their names. The rest stays one thing to ask. */
-  const typedCheck = kindQuestions(s.extras.flatMap((name) => { const id = typedId(s, name); return id ? [{ ...s.items[id], id }] : []; }), a);
+  const typedItems = s.extras.flatMap((name) => { const id = typedId(s, name); return id ? [{ ...s.items[id], id }] : []; });
+  const typedCheck = kindQuestions(typedItems, a);
   const { related, others } = sortQuestions(check.questions);
   /* A typed item was checked against nothing, so each one counts as something to ask. */
+  /* Something about a medicine they said they take is never behind a fold until they fold it themselves. */
+  const asks = folded === null ? [...check.questions, ...typedCheck.questions].some((q) => q.why === "answered-yes") : !folded;
   const n = check.questions.length + typedCheck.questions.length + typedCheck.notResearched.length;
   const unplaced = s.extras.filter((name) => !extraMoment(s, name));
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
@@ -125,7 +129,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
 
       <section className="mt-3 border-y-(length:--hairline) border-line-soft">
         {expandable ? (
-          <button type="button" aria-expanded={asks} onClick={() => setAsks(!asks)}
+          <button type="button" aria-expanded={asks} onClick={() => setFolded(asks)}
             className={`flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-flat border-0 bg-transparent p-0 text-left ${TYPE.body} font-medium lining-nums`}>
             <span>{headline}</span>
             <Icon name="down" className={`size-5 ${asks ? "rotate-180" : ""}`} />
@@ -157,7 +161,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
           </div>
         ) : null}
       </section>
-      <p className={`mt-2 ${TYPE.secondary} lining-nums`}>{changedLine(s, a, check, list.flatMap((x) => x.questions), who)}</p>
+      <p className={`mt-2 ${TYPE.secondary} lining-nums`}>{changedLine(s, a, { ...check, questions: [...check.questions, ...typedCheck.questions] }, [...list.flatMap((x) => x.questions), ...kindQuestions(typedItems, { ...a, meds: null }).questions], who)}</p>
 
       {unplaced.length > 0 ? (
         <section className="mt-5">
