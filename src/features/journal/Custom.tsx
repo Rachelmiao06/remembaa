@@ -1,6 +1,7 @@
 "use client";
 // The page of a supplement the person typed in. In every place where the app would explain something it says
-// that nothing was looked up. Tracking is never held back.
+// that nothing was looked up, unless its kind is certain (鱼油): then the general facts of that kind are shown, marked as such. Tracking is never held back.
+import { KindGuide, guideOf } from "@/features/explain/KindGuide";
 import { PlanBlock } from "@/features/planning/PlanBlock";
 import { Group, InfoRow, Notice, Page, TextButton, TYPE, Unverified } from "@/features/secondary/controls";
 import { answers, momentMeta, routineItem, routineItems } from "@/lib/day";
@@ -15,6 +16,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
   if (!item) return <Page title={ITEM.missing} back={T.title} onBack={onBack} lead={ITEM.missingLead}>{null}</Page>;
   /* Deleted from the list: its page stays for the records, with nothing left to arrange. */
   const gone = !routineItems(s).some((x) => x.id === id);
+  const guide = guideOf(s, id);
   const at = item.moment ? momentMeta(answers(s), item.moment) : null;
   return (
     <Page title={item.name} back={T.title} onBack={onBack} lead={ITEM.typed} aside={<NoPicture />}>
@@ -24,7 +26,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
           <TextButton onPress={() => { addCustom(item.name); }}>{T.putBack}</TextButton>
         </Notice>
       ) : null}
-      <p className={`mt-5 ${TYPE.secondary} text-ink!`}>{ITEM.typedLead}</p>
+      {guide ? <KindGuide s={s} id={id} guide={guide} /> : <p className={`mt-5 ${TYPE.secondary} text-ink!`}>{ITEM.typedLead}</p>}
       <Group title={ITEM.schedule}>
         <dl className="mt-1">
           {gone ? null : <InfoRow label={ITEM.time}>{at ? `${at.time} ${at.label}` : ITEM.none}</InfoRow>}
@@ -37,7 +39,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
           </>
         )}
       </Group>
-      <Group title={ITEM.ask}><p className="mt-2">{ITEM.typedAsk}</p></Group>
+      {guide ? null : <Group title={ITEM.ask}><p className="mt-2">{ITEM.typedAsk}</p></Group>}
       <Group title={ITEM.overlap}><p className={`mt-2 ${TYPE.secondary}`}>{ITEM.typedOverlap}</p></Group>
       {gone ? null : (
         <>

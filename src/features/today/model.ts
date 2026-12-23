@@ -1,5 +1,6 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
+import { guideFor, kindOfItem, kindQuestions } from "@/lib/kind-guide";
 import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { glanceFor } from "@/lib/literacy";
@@ -25,6 +26,8 @@ export type RowVM = {
   /** The person asked for later, but later is quiet time: nothing more comes tonight, and no time is shown. */
   silentTonight: boolean;
   questions: number;
+  /** Typed supplements only: general facts of its kind are known, so `questions` counts. */
+  kindRead?: boolean;
   /** False for a supplement the person typed in: `amount`, `unit`, `how` and `questions` mean nothing then. */
   known: boolean;
   /** False while nobody said whether it is this very bottle (the label was hidden when it was added). */
@@ -78,9 +81,12 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           const silentTonight = waits.tonight;
           /* Typed in by the person: nothing is known, so nothing is filled in. */
           if (!isKnown(slot.id)) {
+            const kind = kindOfItem(item);
+            const guide = kind ? guideFor(kind) : null;
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
-              glance: UNKNOWN.purpose, status, record, snoozedUntil, silentTonight, questions: 0,
+              glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
+              questions: guide ? kindQuestions([item], a).questions.length : 0, kindRead: guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }
