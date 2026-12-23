@@ -358,3 +358,22 @@
   - Not: Removing the sources; the numbers and links stay in the data
   - Scope: Supplement pages, Today's sheet, combination page, health context
   - Source: conversation
+
+- 2026-12-23 · Build the iPhone app around the same web screens, with reminders in Swift
+  - Decision: Capacitor carries the exported web app; Swift plans the notifications and answers their buttons. The web store stays the only record. The web app is unchanged in a browser.
+  - Why: "Integrate the latest stable web application into the native iPhone app." "Connect the native notification actions to the actual Today and Journal records, with one consistent source of truth."
+  - Not: Rewriting the screens in Swift; a paid membership, a server or the App Store for now
+  - Scope: iPhone app
+  - Source: conversation
+
+- 2026-12-23 · Complete a group from the lock screen only when everything in it is checked
+  - Decision: ✓ 都吃好啦 is there only when every supplement left is identified and its amount checked; otherwise 查看并记录. Tapping the notification never records. Amounts on the lock screen are off until turned on.
+  - Why: "Never assume an unverified dose. Never automatically mark an uncertain item as taken. Provide a privacy option for lock-screen content."
+  - Scope: iPhone app, reminders
+  - Source: conversation
+
+- 2026-12-23 · Offer reminders once on Today in the iPhone app
+  - Decision: One quiet line, 到时间提醒你？, once something has confirmed days. iOS asks for permission only after 打开提醒. 暂不需要, or turning reminders off later, ends the offer on that phone. If the phone refuses notifications while reminders are on, the line says so until it is solved.
+  - Why: Reminders are off until chosen, and nobody would look for them in the settings.
+  - Scope: iPhone app, Today
+  - Source: delivery owner; reversible
