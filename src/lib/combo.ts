@@ -1,16 +1,19 @@
 // 我的补剂搭配: what routineView found, sorted for a person who has ten seconds. Pure, and no new rule:
-// every finding, amount and source comes from review.ts, schedule.ts and safety.ts.
+// every finding, amount and source comes from review.ts, schedule.ts and safety.ts, and every comparison with a
+// published number from src/evidence/compare.ts: one answer per authority, never one number for all of them.
 // Three things never mix: findings (something about her health to ask), one request (what she can check on
 // the bottles) and limits (what this app did not read or cannot do). Only the first is counted.
 import { CONTEXT_KEYS, CONTEXT_LABEL, type ContextKey } from "./plan.ts";
-import { included, type RoutineItem } from "./day.ts";
+import { included, itemOf, type RoutineItem } from "./day.ts";
 import { contextOf, routineView, type RoutineView } from "./planning-view.ts";
 import type { FollowUp } from "./review.ts";
 import { ASSESSED_INTAKES, type AppliedQuestion } from "./schedule.ts";
 import { SAFETY_SOURCES } from "./safety.ts";
 import type { LiteracySource } from "./literacy.ts";
 import type { State } from "./store.ts";
-import type { Supplement } from "./supplements.ts";
+import { meaningOf, type Supplement } from "./supplements.ts";
+import { worthAsking, type Comparison } from "../evidence/compare.ts";
+import { compareGroup } from "../evidence/routine.ts";
 
 export type Amount = { id: string; name: string; /** What was read, in words. */ text: string; read: boolean; confirmed: boolean };
 
@@ -57,6 +60,31 @@ export type Combo = {
 
 const UNIT = { mg: "毫克", mcg: "微克" } as const;
 const show = (n: number) => String(Math.round(n * 10) / 10);
+
+const PLACE: Record<string, string> = { NASEM: "美国", EFSA: "欧洲", FDA: "美国 FDA" };
+const REF_UNIT: Record<string, string> = { mg: "毫克", mcg: "微克" };
+type Row = NonNullable<Comparison["row"]>;
+/** Says the age when one authority has several rows, because nobody asked for hers. */
+const placeOf = (r: Row, all: Row[]) => `${PLACE[r.authority] ?? r.authority}${all.filter((x) => x.authority === r.authority && x.kind === r.kind).length > 1 ? `（${r.appliesWhen?.zh ?? (r.forms.covered === "all" ? r.population.labelZh : FORM_ZH[r.id] ?? r.population.labelZh)}）` : ""}`;
+const FORM_ZH: Record<string, string> = { "efsa-nicotinic-acid": "烟酸", "efsa-nicotinamide": "烟酰胺" };
+/** What the number is. Only a UL is ever called 上限. */
+const TERM: Record<string, string> = { UL: "每日参考上限", "safe-level": "每日参考水平", "assessed-intake": "评估过的每日摄入量" };
+
+/** The published numbers side by side, and what keeps the comparison open. */
+function sideBySide(all: Comparison[], nameZh: string): string {
+  const rows = all.flatMap((c) => (c.row && c.row.value !== null && c.kind !== "does-not-apply" ? [c.row] : []));
+  const amount = (r: Row) => `${show(r.value!)} ${REF_UNIT[r.unit] ?? r.unit}`;
+  if (rows.every((r) => r.kind === "assessed-intake")) {
+    return `${rows.map((r) => placeOf(r, rows)).join("和")}只评估到每日 ${amount(rows[0])}。这不是上限，也没有评估心律方面的风险。`;
+  }
+  const same = rows.length > 1 && new Set(rows.map(amount)).size === 1;
+  const list = same ? `${rows.map((r) => placeOf(r, rows)).join("和")}的参考值都是 ${amount(rows[0])}。`
+    : `${rows.length > 1 ? "各机构的参考值不同：" : "参考值："}${rows.map((r) => `${placeOf(r, rows)} ${amount(r)}${r.kind === "safe-level" ? "（参考水平，不是上限）" : ""}`).join("，")}。`;
+  const scopes = new Set(rows.map((r) => r.scope)).size > 1 ? "计算范围也不同，均不是个人用量建议。" : "这不是个人用量建议。";
+  const form = all.some((c) => c.kind !== "does-not-apply" && c.open.includes("form")) ? `瓶中这种${nameZh}是否计算在内，部分机构没有写明。` : "";
+  const basis = all.some((c) => c.open.includes("basis")) ? `标签上的数字是${nameZh}本身的重量，还是整个化合物的重量，也需要确认。` : "";
+  return list + scopes + form + basis;
+}
 
 /** What too much of it does, in one line, only where a page that was read says so. */
 const TOO_MUCH: Record<string, { text: string; source: LiteracySource }> = {
@@ -124,19 +152,20 @@ function amounts(s: State, v: RoutineView, profiles: Supplement[]): Finding[] {
     const known = rows.filter((x) => x.read);
     const unread = rows.filter((x) => !x.read);
     const unverified = rows.some((x) => !x.confirmed);
-    const total = known.reduce((sum, x) => sum + x.daily, 0);
-    const limit = v.review.limits.find((l) => l.key === r.key)?.limit;
+    const all = compareGroup(r.key, parts.map((p) => itemOf(s, p)), profiles);
+    const published = all.flatMap((c) => (c.row && c.kind !== "does-not-apply" ? [c.row] : []));
     /* The lowest published value the amounts reach. It is a reason to ask, never "her limit". */
-    const met = [...(limit?.values ?? [])].filter((x) => total >= x.value - 1e-6).sort((a, b) => a.value - b.value)[0];
+    const met = worthAsking(all).flatMap((c) => (c.row && "relation" in c ? [{ row: c.row, above: c.relation === "above" }] : [])).sort((a, b) => a.row.value! - b.row.value!)[0];
     const several = parts.length > 1;
     const who = known.length === 1 ? `仅${known[0].name}一种` : "这几种合计";
     const reach = met
-      ? `${unverified ? "按现有标签信息，" : ""}${who}就${unverified ? "可能" : "已"}${total > met.value + 1e-6 ? "超过" : "达到"}${met.place}的${met.term === "upper-limit" ? "每日参考上限" : "每日参考水平"}。`
+      ? `${unverified ? "按现有标签信息，" : ""}${who}就${unverified ? "可能" : "已"}${met.above ? "超过" : "达到"}${placeOf(met.row, published)}${met.row.kind === "assessed-intake" ? "" : "的"}${TERM[met.row.kind]}。`
       : raised.has(r.key) ? `按现有标签信息，每日摄入量${unverified ? "可能" : ""}需要留意。` : "合计摄入量尚无法计算。";
     const rest = unread.length > 0 && raised.has(r.key) ? `${unread.map((x) => x.name).join("、")}的${r.nameZh}含量尚未确认。` : "";
-    /* What to open: a bottle whose amount is missing, else one the number rests on. Never one she already checked. */
+    /* What to open: the bottle the text names. One whose amount is missing stays until that amount is filled in, also when
+       its number of capsules was checked. Otherwise one the number rests on, and never one she already checked. */
     const unchecked = (x: Amount) => !s.items[x.id].sure || !s.items[x.id].verified;
-    const target = (unread.length > 0 ? unread : known).find(unchecked) ?? null;
+    const target = unread[0] ?? known.find(unchecked) ?? null;
     const bottles = parts.length === 2 ? "两瓶" : `${parts.length} 瓶`;
     const these = several ? `这${parts.length === 2 ? "" : " "}${bottles}补剂` : "这瓶补剂";
     const heart = r.key === "epa-dha";
@@ -148,7 +177,7 @@ function amounts(s: State, v: RoutineView, profiles: Supplement[]): Finding[] {
       matters: TOO_MUCH[r.key]?.text ?? (heart ? "如有心脏或心律问题，请先咨询医生。" : several ? "同一种成分来自多瓶补剂时，需要合并计算。" : "是否合适，因人而异。"),
       next: unread.length > 0 ? `查看${unread.map((x) => x.name).join("、")}背面标签上的${r.nameZh}含量，再带上${these}咨询药师。` : target ? `核对${target.name}的标签，再带上${these}咨询药师。` : `带上${these}咨询药师。`,
       circumstances: [], questions: [], amounts: rows,
-      compared: met && limit ? `各机构的参考值不同：${limit.values.map((x) => `${x.place} ${show(x.value)} ${UNIT[limit.unit]}`).join("，")}。计算范围也不同，均不是个人用量建议。` : null,
+      compared: met ? sideBySide(all, r.nameZh) : all.some((c) => c.open.includes("unit")) && known.length > 0 ? `瓶身上的${r.nameZh}可能按膳食叶酸当量（DFE）标注，与公开参考值的单位不同，因此未作比较。` : null,
       caution: raised.has(r.key) ? "参考值不适用于怀孕、哺乳、未满 19 岁或肾功能不佳的人，请另行咨询医生。" : null,
       source: TOO_MUCH[r.key]?.source ?? null,
     };
@@ -165,7 +194,7 @@ function amountOf(s: State, p: Supplement, key: string): Amount & { daily: numbe
   if (found.length === 0 || !serving || found.some((i) => i.perServing.value === null)) return { id: p.id, name, text: "含量尚未确认", read: false, confirmed: false, daily: 0 };
   const per = found.reduce((sum, i) => sum + (i.perServing.value ?? 0), 0);
   const daily = (per * taken) / serving;
-  const u = UNIT[found[0].unit];
+  const u = meaningOf(p.id, found[0]).labelUnit === "mcg DFE" ? "微克（可能按膳食叶酸当量标注）" : UNIT[found[0].unit];
   const confirmed = s.items[p.id].verified && p.facts.servingUnits.status === "confirmed" && found.every((i) => i.perServing.status === "confirmed");
   return { id: p.id, name, daily, read: true, confirmed, text: `标签：每 ${serving} ${p.unit} ${show(per)} ${u}。按每日 ${taken} ${p.unit}计算，为 ${show(daily)} ${u}` };
 }
