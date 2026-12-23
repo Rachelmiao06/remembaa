@@ -29,9 +29,9 @@ Checked by unit tests, by browser walk-throughs at phone size and, where marked,
 - Ordinary notifications: Silent Mode and Focus can hide them. At most 30 days are planned ahead; opening the app plans further.
 
 ## Not verified
-- A push on an iPhone, through Apple. The simulator cannot do it. From the live address a planned push reached Chrome on the Mac with the app closed, 6.5 seconds after its time.
+- A reminder at its planned time on an iPhone. The owner reported on 2026-12-23 that the 20-second test push from the live address arrived on their iPhone, through Apple. From the live address a planned push reached Chrome on the Mac with the app closed, 6.5 seconds after its time.
 - The site opened from mainland China.
-- Anything on a real iPhone: sound, screen, Silent Mode, a press while locked with a passcode, restart, camera, storage, VoiceOver.
+- Anything else on a real iPhone: sound, screen, Silent Mode, a press while locked with a passcode, restart, camera, storage, VoiceOver.
 - A real midnight from press to history in one run; a change of time zone on this build.
 
 ## Before anyone relies on it
