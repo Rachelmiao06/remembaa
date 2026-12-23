@@ -2,7 +2,7 @@
 // no unchecked number passes as what she takes; an incomplete look never reads as reassurance.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comboView, named, type Combo, type Finding } from "./combo.ts";
+import { comboView, named, toLookUp, type Combo, type Finding } from "./combo.ts";
 import { routineView } from "./planning-view.ts";
 import type { State } from "./store.ts";
 
@@ -27,7 +27,7 @@ test("the five bottles: two findings, one request, and every finding says what, 
   for (const f of v.findings) for (const line of [f.title, f.found, f.matters, f.next]) assert.ok(line.length > 0 && line.length < 60, line);
   assert.deepEqual(v.findings[0].supplementIds, ["multivitamin", "magnesium"]);
   assert.equal(v.request?.ids.length, 5);
-  assert.equal(v.request?.first, "magnesium", "start with the bottle a finding rests on");
+  assert.equal(v.request?.ids[0], "multivitamin", "the bottle a finding is waiting for comes first");
   assert.deepEqual(v.unseen, ["BioSil 胶原"]);
 });
 
@@ -48,7 +48,7 @@ test("a medicine she takes comes before a number nobody checked; an unanswered q
   assert.equal((await view(() => ({ meds: "yes", thinner: "yes" }))).v.findings[0].id, "medicines");
   const { v } = await view();
   const med = v.findings.find((f) => f.id === "medicines")!;
-  assert.match(med.title, /^要是/);
+  assert.match(med.title, /^如果/);
   assert.equal(med.certain, false);
   assert.doesNotMatch(v.findings.map(front).join(""), /没有?回答|没填|缺/);
 });
@@ -65,12 +65,12 @@ test("unchecked amounts are never her confirmed intake, nor a firm comparison", 
     const { v } = await view(patch);
     const mg = v.findings.find((f) => f.id === "amount:magnesium")!;
     assert.equal(mg.unverified, true, "ticking the number of capsules checks no milligrams");
-    assert.match(mg.found, /可能到了欧洲/);
+    assert.match(mg.found, /可能达到欧洲/);
     assert.match(mg.compared!, /美国 350 毫克，欧洲 250 毫克/);
-    assert.match(mg.found, /复合维生素里还有多少，不知道/);
+    assert.match(mg.found, /复合维生素的镁含量尚未确认/);
     assert.ok(mg.amounts.every((a) => !a.confirmed));
     assert.match(v.view.askTotals[0].text, /还没对过瓶身/);
-    assert.match(v.view.askTotals[0].text, /先照这些没核对的数看，正好到了欧洲/);
+    assert.match(v.view.askTotals[0].text, /仅按这些未核对的数字比较，正好到了欧洲/);
   }
 });
 
@@ -78,9 +78,9 @@ test("our own gaps are never her tasks, and stay readable in the details", async
   const { v } = await view();
   const shown = v.findings.map(front).join("");
   assert.doesNotMatch(shown, /原文|没有人查过|还没写计划|参考数字的/);
-  assert.match(v.limits.join(""), /还没有人查过/);
+  assert.match(v.limits.join(""), /尚未查证/);
   assert.match(v.limits.join(""), /背面/);
-  assert.match(v.limits.join(""), /不能说明“没超过”/);
+  assert.match(v.limits.join(""), /不能据此判断“没有超过”/);
 });
 
 test("nothing found, everything ticked, or only unknown bottles: never reassurance", async () => {
@@ -99,4 +99,27 @@ test("the name she gave a bottle is the one shown; a large fish-oil amount is ra
   const f = v.findings.find((x) => x.id === "amount:epa-dha")!;
   assert.match(f.title, /早上那瓶/);
   assert.match(f.matters, /心/);
+});
+
+test("the next step and its button are about the same bottle, and the check form says what to look for", async () => {
+  const { s, v } = await view();
+  const mg = v.findings.find((f) => f.id === "amount:magnesium")!;
+  assert.deepEqual(mg.action, { kind: "check", id: "multivitamin" });
+  assert.match(mg.next, /^查看复合维生素背面标签上的镁含量/);
+  assert.deepEqual(toLookUp(s, T, "multivitamin"), ["镁"]);
+  assert.deepEqual(toLookUp(s, T, "magnesium"), [], "its amount was read");
+  const checked = await view((s) => ({ items: { ...s.items, multivitamin: { ...s.items.multivitamin, sure: true, verified: true } } }));
+  assert.equal(checked.v.findings.find((f) => f.id === "amount:magnesium")!.action, null, "not asked again, and never sent to another bottle than the text names");
+  const med = v.findings.find((f) => f.id === "medicines")!;
+  assert.deepEqual(med.action, { kind: "medicines" });
+  assert.match(med.next, /^先填写用药情况/);
+  assert.equal((await view(() => ({ meds: "yes" }))).v.findings.find((f) => f.id === "medicines")!.action, null);
+});
+
+test("what is not confirmed is titled as possible", async () => {
+  for (const patch of [() => ({}), verified]) {
+    const { v } = await view(patch);
+    for (const f of v.findings.filter((f) => f.unverified)) assert.match(f.title, /可能/);
+    assert.ok(v.findings.flatMap((f) => f.questions).filter((q) => q.id === "multivitamin-thinner").every((q) => q.text.startsWith("可能含维生素 K")));
+  }
 });

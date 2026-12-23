@@ -6,7 +6,7 @@ import { ProductSlot } from "@/components/ProductSlot";
 import { Sheep, StatusMark } from "@/components/ui";
 import { NoPicture, Source } from "@/features/journal/parts";
 import { Icon, Quiet, TYPE } from "@/features/today2/calm";
-import { comboView, named, zhCount, type Combo, type Finding } from "@/lib/combo";
+import { comboView, named, type Combo, type Finding } from "@/lib/combo";
 import { isKnown, isSample } from "@/lib/day";
 import { REVIEW_CLOSING } from "@/lib/review";
 import type { State } from "@/lib/store";
@@ -15,19 +15,19 @@ import { BACK, COMBO as C } from "./content";
 const LINE = "border-line-soft";
 const FOLD = `flex min-h-(--tap) cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden`;
 
-function Fold({ title, open, children, className = "" }: { title: string; open?: boolean; children: ReactNode; className?: string }) {
+function Fold({ title, open, children, className = "" }: { title: ReactNode; open?: boolean; children: ReactNode; className?: string }) {
   return (
-    <details open={open || undefined} className={`group ${className}`}>
-      <summary className={`${FOLD} ${TYPE.body}`}>{title}<Icon name="down" className="size-[1.125rem] text-ink-soft group-open:rotate-180" /></summary>
+    <details open={open || undefined} className={`group/fold ${className}`}>
+      <summary className={`${FOLD} ${TYPE.body}`}>{title}<Icon name="down" className="size-[1.125rem] text-ink-soft [details[open]>summary>&]:rotate-180" /></summary>
       <div className="pb-4">{children}</div>
     </details>
   );
 }
 
 /** The bottles a finding is about, standing on one line. */
-function Bottles({ s, ids, small }: { s: State; ids: string[]; small?: boolean }) {
+function Bottles({ s, ids }: { s: State; ids: string[] }) {
   /* Up to five share one row and shrink together on a narrow phone. */
-  const box = (ids.length > 5 ? "" : "min-w-0 shrink! ") + (small ? "h-[3.5rem]! w-[2.5rem]!" : ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!");
+  const box = (ids.length > 5 ? "" : "min-w-0 shrink! ") + (ids.length > 3 ? "h-[5.5rem]! w-[3.75rem]!" : "h-[6.5rem]! w-[4.75rem]!");
   return (
     <div className={`flex min-w-0 items-end gap-x-3 gap-y-2 ${ids.length > 5 ? "flex-wrap" : ""}`}>
       {ids.map((id) => (isKnown(id) ? <ProductSlot key={id} id={id} alt={s.items[id].name} className={box} /> : <NoPicture key={id} className={box} />))}
@@ -82,7 +82,9 @@ function Why({ s, f }: { s: State; f: Finding }) {
   );
 }
 
-function FindingBlock({ s, f, no, openAbout }: { s: State; f: Finding; no: number; openAbout: () => void }) {
+function FindingBlock({ s, f, no, openAbout, openCheck }: { s: State; f: Finding; no: number; openAbout: (part: "medicines" | "context") => void; openCheck: (id: string) => void }) {
+  const a = f.action;
+  const go = a?.kind === "medicines" ? { label: C.addMeds, press: () => openAbout("medicines") } : a?.kind === "check" ? { label: C.check(s.items[a.id].name), press: () => openCheck(a.id) } : null;
   return (
     <li className={`border-t-(length:--hairline) ${LINE} pt-6 pb-3`}>
       <div className="flex items-end justify-between gap-4">
@@ -93,8 +95,14 @@ function FindingBlock({ s, f, no, openAbout }: { s: State; f: Finding; no: numbe
       <p className={`mt-1.5 ${TYPE.body}`}>{f.found}</p>
       {f.unverified ? <p className="mt-1"><StatusMark status="unverified">{C.unverified}</StatusMark></p> : null}
       <p className={`mt-2 ${TYPE.body}`}>{f.matters}</p>
-      <p className={`mt-3 bg-butter px-3 py-2.5 ${TYPE.body}`}><span className="font-medium">{C.next}：</span>{f.next}</p>
-      {f.action === "medicines" ? <Quiet onPress={openAbout}>{C.addMeds}</Quiet> : null}
+      <div className={`mt-3 bg-butter px-3 pt-2.5 ${f.action ? "pb-1" : "pb-2.5"} ${TYPE.body}`}>
+        <p><span className="font-medium">{C.next}：</span>{f.next}</p>
+        {go ? (
+          <button type="button" onClick={go.press} className={`flex min-h-(--tap) items-center gap-1 rounded-flat border-0 bg-transparent p-0 font-medium! text-ink underline decoration-1 underline-offset-4 ${TYPE.body}`}>
+            {go.label}<Icon name="right" className="size-[1.125rem]" />
+          </button>
+        ) : null}
+      </div>
       <Fold title={C.why} open={f.certain}><Why s={s} f={f} /></Fold>
     </li>
   );
@@ -106,8 +114,7 @@ function Details({ s, v }: { s: State; v: Combo }) {
   const sources = [...new Map(questions.map((q) => [q.url, q])).values()];
   const row = `border-t-(length:--hairline) ${LINE}`;
   return (
-    <section className="px-5 pt-10">
-      <h2 className={`pb-2 ${TYPE.section}`}>{C.moreHead}</h2>
+    <Fold title={C.moreHead} className={`mx-5 border-y-(length:--hairline) ${LINE}`}>
       {review.intake.length > 0 ? (
         <Fold title={C.sums} className={row}>
           <p className={TYPE.secondary}>{C.sumsNote}</p>
@@ -154,16 +161,16 @@ function Details({ s, v }: { s: State; v: Combo }) {
           ))}
         </Fold>
       ) : null}
-      <Fold title={C.limits} className={`${row} border-b-(length:--hairline)`}>
+      <Fold title={C.limits} className={row}>
         <ul className={TYPE.secondary}>{v.limits.map((t) => <li key={t} className="mb-2">{t}</li>)}</ul>
         <p className={`${TYPE.secondary} text-ink!`}>{REVIEW_CLOSING}</p>
       </Fold>
-    </section>
+    </Fold>
   );
 }
 
 export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
-  s: State; today: string | null; onBack: () => void; openCheck: (id: string) => void; openAbout: () => void;
+  s: State; today: string | null; onBack: () => void; openCheck: (id: string) => void; openAbout: (part: "medicines" | "context") => void;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
@@ -183,27 +190,35 @@ export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
       {v ? (
         <>
           <div className={`mx-5 border-t-(length:--rule) border-ink pt-4 pb-6`}>
-            <p className={TYPE.section}>{v.findings.length > 0 ? C.head(zhCount(v.findings.length)) : C.headNone}{isSample(s) ? <StatusMark status="sample" className="ml-2" /> : null}</p>
-            <p className={`mt-1 ${TYPE.secondary} text-ink!`}>{C.partial}</p>
+            <p className={TYPE.section}>{v.findings.length > 0 ? C.head(v.findings.length) : C.headNone}{isSample(s) ? <StatusMark status="sample" className="ml-2" /> : null}</p>
+            <p className={`mt-1 ${TYPE.secondary} text-ink!`}>{v.findings.length > 0 ? C.hint : null}{C.partial}</p>
           </div>
           <ol className="mx-5">
-            {v.findings.map((f, i) => <FindingBlock key={f.id} s={s} f={f} no={i + 1} openAbout={openAbout} />)}
+            {v.findings.map((f, i) => <FindingBlock key={f.id} s={s} f={f} no={i + 1} openAbout={openAbout} openCheck={openCheck} />)}
           </ol>
           {v.unseen.length > 0 ? <p className={`mx-5 border-t-(length:--hairline) ${LINE} pt-4 ${TYPE.secondary} text-ink!`}>{C.unseen(v.unseen.join("、"))}</p> : null}
 
           {v.request ? (
-            <section className="mx-5 mt-8 border-(length:--rule) border-ink px-4 pt-4 pb-4">
-              <h2 className={TYPE.section}>{C.requestHead}</h2>
-              <p className={`mt-1 ${TYPE.secondary} text-ink!`}>{C.request(zhCount(v.request.ids.length))}</p>
-              <div className="mt-3"><Bottles s={s} ids={v.request.ids} small /></div>
-              <button type="button" onClick={() => openCheck(v.request!.first)} aria-label={C.requestAria(s.items[v.request.first].name)}
-                className={`mt-4 min-h-[3rem] w-full rounded-flat border-0 bg-ink px-4 text-surface ${TYPE.body}`}>{C.requestGo(s.items[v.request.first].name)}</button>
-            </section>
+            <Fold title={<span className="flex flex-1 items-baseline justify-between gap-3"><span>{C.requestHead}</span><span className={TYPE.meta}>{C.requestMeta(v.request.ids.length)}</span></span>} className={`mx-5 mt-6 border-t-(length:--hairline) ${LINE}`}>
+              <p className={TYPE.secondary}>{C.request}</p>
+              <ul className="mt-1">
+                {v.request.ids.map((id) => (
+                  <li key={id}>
+                    <button type="button" onClick={() => openCheck(id)} aria-label={C.check(s.items[id].name)} className={`flex min-h-[3.5rem] w-full items-center gap-3 rounded-flat border-0 bg-transparent p-0 text-left text-ink ${TYPE.body}`}>
+                      <ProductSlot id={id} className="h-[2.75rem]! w-[2rem]!" />
+                      <span className="min-w-0 flex-1">{s.items[id].name}</span>
+                      <Icon name="right" className="size-[1.125rem] text-ink-soft" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Fold>
           ) : null}
+          <Details s={s} v={v} />
           {v.offerContext ? (
             <div className="px-5 pt-5">
               <p className={TYPE.secondary}>{C.context}</p>
-              <Quiet onPress={openAbout}>{C.contextGo}</Quiet>
+              <Quiet onPress={() => openAbout("context")}>{C.contextGo}</Quiet>
             </div>
           ) : null}
 
@@ -220,7 +235,6 @@ export function ComboPage({ s, today, onBack, openCheck, openAbout }: {
               ) : null}
             </section>
           ) : null}
-          <Details s={s} v={v} />
         </>
       ) : null}
     </div>

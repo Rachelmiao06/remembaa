@@ -30,19 +30,20 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
   const s = useStore();
   const today = useToday();
   const unsure = view.name === "article" && isKnown(view.id) && s.items[view.id].included && !s.items[view.id].sure;
-  /* Sent here to check the bottle: that part is at the end of a long page, so it is opened and brought up. */
-  const checking = view.name === "article" && !!view.check && !unsure ? view.id : null;
+  /* Sent here for one part of a long page: it is opened and brought up. */
+  const target = view.name === "article" && view.check && !unsure ? "details#check-bottle" : view.name === "about" && view.part ? `[data-part="${view.part}"] details` : null;
+  const place = view.name === "article" ? view.id : view.name;
   useEffect(() => {
-    if (!checking) return;
+    if (!target) return;
     const t = window.setTimeout(() => {
-      const el = Array.from(document.querySelectorAll<HTMLDetailsElement>("details#check-bottle")).find((d) => d.getClientRects().length > 0);
+      const el = Array.from(document.querySelectorAll<HTMLDetailsElement>(target)).find((d) => d.getClientRects().length > 0 && !(target.includes("medicines") && !d.querySelector("summary")?.textContent?.startsWith("在吃的药")));
       if (!el) return;
       el.open = true;
       el.scrollIntoView({ block: "start" });
       el.querySelector("summary")?.focus({ preventScroll: true });
     }, 120);
     return () => window.clearTimeout(t);
-  }, [checking]);
+  }, [target, place]);
   /* One taken off the list keeps its page for the records, and has no plan any more. */
   const planned = view.name === "article" && today !== null && routineItems(s).some((x) => x.id === view.id);
   return (
@@ -72,9 +73,9 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
       {view.name === "calendar" ? <Calendar s={s} today={today} onBack={back} /> : null}
       {view.name === "about" ? (
         <>
-          <div className="*:pb-0!"><AboutMe s={s} onBack={back} /></div>
+          <div data-part="medicines" className="*:pb-0!"><AboutMe s={s} onBack={back} /></div>
           <div className="pb-[30px]"><SheepSetting s={s} /></div>
-          {today ? <ContextSection s={s} today={today} openReview={() => open({ name: "review" })} /> : null}
+          {today ? <div data-part="context"><ContextSection s={s} today={today} openReview={() => open({ name: "review" })} /></div> : null}
         </>
       ) : null}
       {view.name === "family" ? (
@@ -84,7 +85,7 @@ function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; b
         </>
       ) : null}
       {view.name === "family-preview" ? <FamilyPreview s={s} today={today} onBack={back} /> : null}
-      {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={() => open({ name: "about" })} /> : null}
+      {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={(part) => open({ name: "about", part })} /> : null}
       {view.name === "add" ? <AddMore s={s} done={back} /> : null}
     </Shell2>
   );

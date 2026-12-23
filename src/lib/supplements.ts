@@ -226,7 +226,7 @@ export const SUPPLEMENTS: Supplement[] = [
         id: "multivitamin-thinner",
         ask: "thinner",
         condition: "在吃抗凝药（比如华法林）",
-        text: "里面含维生素 K。在吃抗凝药（比如华法林）的话，先问医生或药师。",
+        text: "可能含维生素 K，含量待核对。在吃抗凝药（比如华法林）的话，先问医生或药师。",
         source: "NIH 维生素 K 说明",
         url: REF.vitaminK,
         status: "unverified",

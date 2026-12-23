@@ -27,8 +27,10 @@ export type Finding = {
   unverified: boolean;
   /** She told us something that makes this about her: the explanation starts open. */
   certain: boolean;
-  /** Where she can add what would settle it. */
-  action: "medicines" | null;
+  /** The one thing she can do in the app about this finding. It does what `next` says first. */
+  action: { kind: "medicines" } | { kind: "check"; id: string } | null;
+  /** For an amount: the ingredient, and the bottles whose amount was never read. */
+  ingredient: string | null;
   circumstances: FollowUp[];
   questions: AppliedQuestion[];
   amounts: Amount[];
@@ -43,8 +45,8 @@ export type Finding = {
 export type Combo = {
   view: RoutineView;
   findings: Finding[];
-  /** Bottles whose identity or count she has not checked yet. The first is the one worth starting with. null: nothing to ask of her. */
-  request: { ids: string[]; first: string } | null;
+  /** Bottles whose identity or count she has not checked yet, the ones a finding needs first. null: nothing to ask of her. */
+  request: { ids: string[] } | null;
   /** In the list, but nothing at all is known about them: they were not looked at. */
   unseen: string[];
   /** Asked nowhere as a gap: she may add it if she likes. */
@@ -53,14 +55,12 @@ export type Combo = {
   limits: string[];
 };
 
-const COUNT = ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十"];
-export const zhCount = (n: number) => COUNT[n] ?? String(n);
 const UNIT = { mg: "毫克", mcg: "微克" } as const;
 const show = (n: number) => String(Math.round(n * 10) / 10);
 
 /** What too much of it does, in one line, only where a page that was read says so. */
 const TOO_MUCH: Record<string, { text: string; source: LiteracySource }> = {
-  magnesium: { text: "补剂里的镁多了，可能拉肚子、恶心。肾不太好的话，先问医生。", source: { name: "NIH NCCIH《睡眠问题须知》，镁一节", url: "https://www.nccih.nih.gov/health/sleep-disorders-and-complementary-health-approaches" } },
+  magnesium: { text: "镁补充过量可能引起腹泻、恶心。肾功能不佳时，请先咨询医生。", source: { name: "NIH NCCIH《睡眠问题须知》，镁一节", url: "https://www.nccih.nih.gov/health/sleep-disorders-and-complementary-health-approaches" } },
 };
 
 /** Medicines a question is about, short enough for one line. */
@@ -69,13 +69,13 @@ const MEDICINE: Record<string, string> = {
 };
 
 const CIRCUMSTANCE: Record<ContextKey, string> = {
-  upcomingSurgery: "有些补剂可能增加出血风险，或者影响麻醉。",
-  pregnancy: "孕期有的成分不能过量，有的资料还不够。",
-  planningPregnancy: "怀孕前后，有的成分不能过量，有的资料还不够。",
-  breastfeeding: "哺乳期能不能用，有的资料还不够。",
-  menstruation: "月经量多的人更容易缺铁。要不要查，由医生判断。",
-  newMedication: "补剂可能和药互相影响。",
-  newConcern: "和这几样有没有关系，这里判断不了。",
+  upcomingSurgery: "部分补剂可能增加出血风险，或影响麻醉。",
+  pregnancy: "孕期部分成分不宜过量，部分成分资料不足。",
+  planningPregnancy: "备孕和孕期，部分成分不宜过量，部分成分资料不足。",
+  breastfeeding: "部分成分在哺乳期的资料不足。",
+  menstruation: "月经量多时更容易缺铁，是否需要检查由医生判断。",
+  newMedication: "补剂可能与药物相互影响。",
+  newConcern: "是否与补剂有关，这里无法判断。",
 };
 
 /** She named this very medicine. "I take medicines" alone does not say which. */
@@ -88,9 +88,9 @@ function circumstances(v: RoutineView): Finding[] {
     const rows = v.circumstances.filter((c) => c.about === about);
     const ids = unique(rows.flatMap((c) => c.supplementIds));
     return {
-      id: `context:${about}`, kind: "circumstance", supplementIds: ids, certain: true, unverified: false, action: null,
-      title: `你写了“${CONTEXT_LABEL[about]}”，先跟医生说一声`,
-      found: `${zhCount(ids.length)}样要一起告诉医生。`, matters: CIRCUMSTANCE[about], next: "带上这几瓶，问医生。",
+      id: `context:${about}`, kind: "circumstance", supplementIds: ids, certain: true, unverified: false, action: null, ingredient: null,
+      title: `你填写了“${CONTEXT_LABEL[about]}”，建议先告诉医生`,
+      found: `涉及 ${ids.length} 种补剂。`, matters: CIRCUMSTANCE[about], next: "带上这几瓶补剂，咨询医生。",
       circumstances: rows, questions: [], amounts: [], compared: null, caution: null, source: null,
     };
   });
@@ -102,14 +102,14 @@ function medicines(s: State, v: RoutineView): Finding[] {
   const questions = [...v.questions.filter(named), ...v.questions.filter((q) => !named(q))];
   const ids = unique(questions.map((q) => q.supplementId));
   const kinds = unique(questions.flatMap((q) => MEDICINE[q.id] ?? []));
-  const n = zhCount(ids.length);
+  const n = ids.length;
   return [{
     id: "medicines", kind: "medicine", supplementIds: ids, certain: told.length > 0, unverified: false,
-    title: told.length > 0 ? `你在吃药，这${n}样先问药师` : s.meds === "no" ? `自己买的药，也别漏了这${n}样` : `要是也在吃药，这${n}样先问药师`,
-    found: kinds.length > 0 ? `要留意的有：${kinds.join("、")}。` : `${n}样有和药一起吃的提醒。`,
-    matters: "补剂和有些药会互相影响。",
-    next: "把药名和这几瓶一起给药师看。",
-    action: s.meds === "no" ? null : "medicines",
+    title: told.length > 0 ? `你正在用药，有 ${n} 种补剂需要留意` : s.meds === "no" ? `如果自行购药，有 ${n} 种补剂需要留意` : `如果正在用药，有 ${n} 种补剂需要留意`,
+    found: kinds.length > 0 ? `涉及的药物包括${kinds.join("、")}。` : `这 ${n} 种补剂有用药提醒。`,
+    matters: "部分补剂可能与药物相互影响。",
+    next: `${s.meds ? "" : "先填写用药情况，再"}把药名和这几瓶补剂一起交给药师确认。`,
+    action: s.meds ? null : { kind: "medicines" }, ingredient: null,
     circumstances: [], questions, amounts: [], compared: null, caution: null, source: SAFETY_SOURCES.nccihWisely,
   }];
 }
@@ -129,21 +129,27 @@ function amounts(s: State, v: RoutineView, profiles: Supplement[]): Finding[] {
     /* The lowest published value the amounts reach. It is a reason to ask, never "her limit". */
     const met = [...(limit?.values ?? [])].filter((x) => total >= x.value - 1e-6).sort((a, b) => a.value - b.value)[0];
     const several = parts.length > 1;
-    const who = known.length === 1 ? `光${known[0].name}一样` : "这几样加起来";
+    const who = known.length === 1 ? `仅${known[0].name}一种` : "这几种合计";
     const reach = met
-      ? `${who}，就${unverified ? "可能" : ""}${total > met.value + 1e-6 ? "高过" : "到了"}${met.place}给的${met.term === "upper-limit" ? "每日参考上限" : "参考水平"}。`
-      : raised.has(r.key) ? `照读到的数，每天的量值得问一问。` : "加起来有多少，现在还不知道。";
-    const rest = unread.length > 0 && raised.has(r.key) ? `${unread.map((x) => x.name).join("、")}里还有多少，不知道。` : "";
+      ? `${unverified ? "按现有标签信息，" : ""}${who}就${unverified ? "可能" : "已"}${total > met.value + 1e-6 ? "超过" : "达到"}${met.place}的${met.term === "upper-limit" ? "每日参考上限" : "每日参考水平"}。`
+      : raised.has(r.key) ? `按现有标签信息，每日摄入量${unverified ? "可能" : ""}需要留意。` : "合计摄入量尚无法计算。";
+    const rest = unread.length > 0 && raised.has(r.key) ? `${unread.map((x) => x.name).join("、")}的${r.nameZh}含量尚未确认。` : "";
+    /* What to open: a bottle whose amount is missing, else one the number rests on. Never one she already checked. */
+    const unchecked = (x: Amount) => !s.items[x.id].sure || !s.items[x.id].verified;
+    const target = (unread.length > 0 ? unread : known).find(unchecked) ?? null;
+    const bottles = parts.length === 2 ? "两瓶" : `${parts.length} 瓶`;
+    const these = several ? `这${parts.length === 2 ? "" : " "}${bottles}补剂` : "这瓶补剂";
     const heart = r.key === "epa-dha";
     return {
-      id: `amount:${r.key}`, kind: "amount", supplementIds: parts.map((p) => p.id), certain: false, unverified, action: null,
-      title: several ? `${r.nameZh}，${zhCount(parts.length)}样里都有` : `${name(parts[0].id)}，每天的量问一问`,
+      id: `amount:${r.key}`, kind: "amount", supplementIds: parts.map((p) => p.id), certain: false, unverified, ingredient: r.nameZh,
+      action: target ? { kind: "check", id: target.id } : null,
+      title: several ? `${bottles}补剂${unverified ? "可能" : ""}都含${r.nameZh}` : `${name(parts[0].id)}的每日摄入量${unverified ? "可能" : ""}需要留意`,
       found: reach + rest,
-      matters: TOO_MUCH[r.key]?.text ?? (heart ? "有心脏或心律方面的问题，先问医生。" : several ? "同一种成分，几瓶要加在一起看。" : "量大了合不合适，要看各人的情况。"),
-      next: unread.length > 0 ? `看看${unread.map((x) => x.name).join("、")}背面写的${r.nameZh}有多少，带上${several ? `这${zhCount(parts.length)}瓶` : "瓶子"}问药师。` : `带上${several ? `这${zhCount(parts.length)}瓶` : "瓶子"}问药师。`,
+      matters: TOO_MUCH[r.key]?.text ?? (heart ? "如有心脏或心律问题，请先咨询医生。" : several ? "同一种成分来自多瓶补剂时，需要合并计算。" : "是否合适，因人而异。"),
+      next: unread.length > 0 ? `查看${unread.map((x) => x.name).join("、")}背面标签上的${r.nameZh}含量，再带上${these}咨询药师。` : target ? `核对${target.name}的标签，再带上${these}咨询药师。` : `带上${these}咨询药师。`,
       circumstances: [], questions: [], amounts: rows,
-      compared: met && limit ? `各家给的数字不一样：${limit.values.map((x) => `${x.place} ${show(x.value)} ${UNIT[limit.unit]}`).join("，")}。算法也不同，都不是给你定的量。` : null,
-      caution: raised.has(r.key) ? "怀孕、哺乳、不满 19 岁，或者肾功能不好，参考数字不适用，要另外问医生。" : null,
+      compared: met && limit ? `各机构的参考值不同：${limit.values.map((x) => `${x.place} ${show(x.value)} ${UNIT[limit.unit]}`).join("，")}。计算范围也不同，均不是个人用量建议。` : null,
+      caution: raised.has(r.key) ? "参考值不适用于怀孕、哺乳、未满 19 岁或肾功能不佳的人，请另行咨询医生。" : null,
       source: TOO_MUCH[r.key]?.source ?? null,
     };
   });
@@ -156,12 +162,12 @@ function amountOf(s: State, p: Supplement, key: string): Amount & { daily: numbe
   const serving = p.facts.servingUnits.value;
   const taken = s.items[p.id].amount * p.perDay;
   const name = s.items[p.id].name;
-  if (found.length === 0 || !serving || found.some((i) => i.perServing.value === null)) return { id: p.id, name, text: "含量还没读到", read: false, confirmed: false, daily: 0 };
+  if (found.length === 0 || !serving || found.some((i) => i.perServing.value === null)) return { id: p.id, name, text: "含量尚未确认", read: false, confirmed: false, daily: 0 };
   const per = found.reduce((sum, i) => sum + (i.perServing.value ?? 0), 0);
   const daily = (per * taken) / serving;
   const u = UNIT[found[0].unit];
   const confirmed = s.items[p.id].verified && p.facts.servingUnits.status === "confirmed" && found.every((i) => i.perServing.status === "confirmed");
-  return { id: p.id, name, daily, read: true, confirmed, text: `每 ${serving} ${p.unit}写着 ${show(per)} ${u}。按一天 ${taken} ${p.unit}算，是 ${show(daily)} ${u}` };
+  return { id: p.id, name, daily, read: true, confirmed, text: `标签：每 ${serving} ${p.unit} ${show(per)} ${u}。按每日 ${taken} ${p.unit}计算，为 ${show(daily)} ${u}` };
 }
 
 const seen = (p: Supplement) => p.ingredients.length > 0 || p.questions.length > 0;
@@ -181,9 +187,9 @@ export function comboView(s: State, today: string): Combo | null {
     ...meds.filter((f) => !f.certain),
     ...byAmount.filter((f) => !raised.has(f.id)),
   ];
-  const open = list.filter((x) => !s.items[x.id].sure || !s.items[x.id].verified).map((x) => x.id);
-  /* Start with a bottle whose number a finding rests on. */
-  const first = byAmount.flatMap((f) => f.amounts.filter((a) => a.read).map((a) => a.id)).find((id) => open.includes(id)) ?? open[0];
+  const wanted = findings.flatMap((f) => (f.action?.kind === "check" ? [f.action.id] : []));
+  const unticked = list.filter((x) => !s.items[x.id].sure || !s.items[x.id].verified).map((x) => x.id);
+  const open = [...unticked.filter((id) => wanted.includes(id)), ...unticked.filter((id) => !wanted.includes(id))];
   const names = (ps: Supplement[]) => ps.map((p) => s.items[p.id].name).join("、");
   const typed: RoutineItem[] = view.typed;
   const unseen = [...list.filter((p) => !seen(p)).map((p) => s.items[p.id].name), ...typed.map((x) => x.name)];
@@ -192,14 +198,19 @@ export function comboView(s: State, today: string): Combo | null {
   const unreadRefs = view.review.limits.filter((l) => l.limit && !l.verified);
   const noValue = view.review.limits.filter((l) => !l.limit);
   const limits = [
-    noBack.length > 0 ? `${names(noBack)}：背面的成分表和提醒，我们还没读到，所以成分不全。` : "",
-    noQuestions.length > 0 ? `${names(noQuestions)}：和药物的关系还没有人查过。这不是“查过了，没发现”。` : "",
-    typed.length > 0 ? `${typed.map((x) => x.name).join("、")}：是你自己加的，成分和用药提醒都没有资料。` : "",
-    noValue.length > 0 ? `${noValue.map((l) => l.nameZh).join("、")}：没有可以对照的上限数字，所以没有对照。` : "",
-    unreadRefs.length > 0 ? `${unreadRefs.map((l) => l.nameZh).join("、")}：参考数字的原文还没读全，没有拿来对照。` : "",
-    "只算了补剂。食物、水和药里的没有算进去，所以只能看出“可能多了”，不能说明“没超过”。",
-    "参考数字是给一般成年人的。怀孕、哺乳、不满 19 岁、肾功能不好的情况没有对照。",
-    view.day.paused > 0 ? `提醒停着的 ${view.day.paused} 样，也一起看了。` : "",
+    noBack.length > 0 ? `${names(noBack)}：背面标签尚未读取，成分和注意事项可能不完整。` : "",
+    noQuestions.length > 0 ? `${names(noQuestions)}：尚未查证与药物的相互影响，不代表没有影响。` : "",
+    typed.length > 0 ? `${typed.map((x) => x.name).join("、")}：自行添加，暂无成分和用药资料。` : "",
+    noValue.length > 0 ? `${noValue.map((l) => l.nameZh).join("、")}：没有可用的参考上限，未作比较。` : "",
+    unreadRefs.length > 0 ? `${unreadRefs.map((l) => l.nameZh).join("、")}：参考值的原文尚未完整核对，未用于比较。` : "",
+    "仅计算补剂，不含食物、水和药物中的摄入量，因此不能据此判断“没有超过”。",
+    "参考值针对一般成年人，未涵盖怀孕、哺乳、未满 19 岁或肾功能不佳的情况。",
+    view.day.paused > 0 ? `已暂停提醒的 ${view.day.paused} 种补剂也包括在内。` : "",
   ].filter(Boolean);
-  return { view, findings, request: open.length > 0 ? { ids: open, first } : null, unseen, offerContext: !CONTEXT_KEYS.some((k) => contextOf(s)[k]), limits };
+  return { view, findings, request: open.length > 0 ? { ids: open } : null, unseen, offerContext: !CONTEXT_KEYS.some((k) => contextOf(s)[k]), limits };
+}
+
+/** What to read on this bottle's label besides the serving: ingredients a finding is waiting for. */
+export function toLookUp(s: State, today: string, id: string): string[] {
+  return (comboView(s, today)?.findings ?? []).filter((f) => f.ingredient && f.amounts.some((a) => a.id === id && !a.read)).map((f) => f.ingredient as string);
 }

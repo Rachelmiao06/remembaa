@@ -15,6 +15,6 @@ test("anything else opens the Journal's index", () => {
 });
 
 test("the address of a view opens that view", () => {
-  const views: View2[] = [{ name: "index" }, { name: "article", id: "extra-3" }, { name: "calendar" }, { name: "about" }, { name: "family" }, { name: "family-preview" }, { name: "review" }, { name: "add" }];
+  const views: View2[] = [{ name: "index" }, { name: "article", id: "extra-3" }, { name: "calendar" }, { name: "about" }, { name: "about", part: "medicines" }, { name: "about", part: "context" }, { name: "article", id: "omega", check: true }, { name: "family" }, { name: "family-preview" }, { name: "review" }, { name: "add" }];
   for (const v of views) assert.deepEqual(at(hrefOf(v).split("?")[1] ?? ""), v);
 });

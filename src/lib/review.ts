@@ -43,7 +43,7 @@ export const REVIEW_BASIS_LABEL: Record<ReviewBasis, string> = {
   computed: "按上面的数字算的",
 };
 
-export const REVIEW_CLOSING = "这份回顾只对照了上面列出来的内容，其中还有没核对、没回答的部分。没查完的，和没查到的，都不能当作没问题的证明。拿不准的时候，带着瓶子问医生或药师。";
+export const REVIEW_CLOSING = "本次检查只涵盖以上内容，部分信息尚未核对或填写。未检查和未发现的内容，都不能当作没问题的证明。如有疑问，请带上瓶子咨询医生或药师。";
 
 const UNIT_ZH: Record<AmountUnit, string> = { mg: "毫克", mcg: "微克" };
 const show = (n: number) => String(Math.round(n * 10) / 10);

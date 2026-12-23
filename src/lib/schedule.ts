@@ -594,7 +594,7 @@ export function ingredientTotals(items: Item[], profiles: Supplement[], limits: 
     if (above.length > 0 || at.length > 0) {
       const all = above.length === caps.length;
       /* A number nobody checked is never compared as if it were what she takes. */
-      const guess = b.status === "confirmed" || known === 0 ? "" : "先照这些没核对的数看，";
+      const guess = b.status === "confirmed" || known === 0 ? "" : "仅按这些未核对的数字比较，";
       const where = guess + (all
         ? (caps.length > 1 ? "已经高过这几个数字。" : "已经高过这个数字。")
         : [...above.map((c) => `高过${capText(c)}`), ...at.map((c) => `正好到了${capText(c)}`), ...below.map((c) => `没到${capText(c)}`)].join("，") + "。");

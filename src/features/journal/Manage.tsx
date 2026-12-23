@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
 import { WHY_LABEL, monthsSince, type WhyStarted } from "@/lib/profile";
 import { FOOD_LABEL, byId, type Food } from "@/lib/supplements";
+import { toLookUp } from "@/lib/combo";
 import { isKnown, placementOf, UNKNOWN } from "@/lib/day";
 import { moveItem, removeCustom, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
 import { LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, T, durationText } from "./content";
@@ -13,18 +14,20 @@ const WHYS = Object.keys(WHY_LABEL) as WhyStarted[];
 const SUB = "mt-6 font-display text-lede font-black";
 
 /** Check the bottle: the person copies what the label says. The app never proposes a number. */
-function CheckBottle({ s, id }: { s: State; id: string }) {
+function CheckBottle({ s, id, today }: { s: State; id: string; today: string | null }) {
   const item = s.items[id];
   const unit = byId(id).unit;
   const [amount, setAmount] = useState(String(item.amount));
   const [food, setFood] = useState<Food>(item.food);
   const [saved, setSaved] = useState(false);
+  const look = today ? toLookUp(s, today, id) : [];
   const n = Number(amount);
   const ok = Number.isInteger(n) && n >= 1 && n <= 20;
   return (
     <div>
       <h3 className={SUB}>核对瓶身</h3>
-      <p className="mt-1 text-ink-soft">拿着瓶子，照背面“服用方法”上写的填。这里只是抄下瓶身的话，不是给你定量。</p>
+      <p className="mt-1 text-ink-soft">请对照瓶身背面的“服用方法”填写。这里只记录标签内容，不提供用量建议。</p>
+      {look.length > 0 ? <p className="mt-3 bg-butter px-3 py-2.5">同时查看成分表（Supplement Facts）中的{look.join("、")}含量，咨询药师时一并告知。这里暂时不能填写含量。</p> : null}
       <Field label={`瓶身写每次几${unit}`}>
         <input type="number" inputMode="numeric" min={1} max={20} value={amount} onChange={(e) => { setAmount(e.target.value); setSaved(false); }} className={`${INPUT} w-[120px]!`} />
       </Field>
@@ -146,7 +149,7 @@ export function Manage({ s, id, today, onRemoved, locked }: {
               <h3 className={SUB}>核对瓶身</h3>
               <p className="mt-1 text-ink-soft">先认准是不是这一瓶，再核对用量。</p>
             </>
-          ) : known ? <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} /> : <NameAmount s={s} id={id} />}
+          ) : known ? <CheckBottle key={`${s.items[id].amount}-${s.items[id].food}`} s={s} id={id} today={today} /> : <NameAmount s={s} id={id} />}
 
           {/* A typed supplement has its time picker in the open, on its page, not folded in here. */}
           {known && life === "active" ? <Moment s={s} id={id} today={today} /> : null}
