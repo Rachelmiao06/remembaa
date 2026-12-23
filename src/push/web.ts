@@ -94,13 +94,14 @@ async function tell() {
       await write("rings", rings);
       await write("lock", now.lock);
       await within(4, clearOld(rings)).catch(() => {});
-      if (!now.on) {
+      /* Turned off here, or notifications turned off in the phone's settings: the server forgets this phone. Allowed again, it signs up anew. */
+      if (now.on) await asking;
+      if (!now.on || permission() !== "granted") {
         const key = await read<string>("token");
         if (key) { await api("DELETE", "device", key); await drop("token"); await within(10, unsubscribe()).catch(() => {}); }
         told = "";
         continue;
       }
-      if (permission() !== "granted") { told = ""; continue; }
       const times = timesOf(rings, nowMinute());
       const s = (await within(40, subscription())).toJSON();
       const body = { endpoint: s.endpoint, p256dh: s.keys?.p256dh, auth: s.keys?.auth, times };

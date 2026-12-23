@@ -426,3 +426,17 @@
   - Why: No $99 membership and no weekly reinstall; one address to send.
   - Scope: Delivery, reminders
   - Source: owner, brief of 2026-12-23. Hosting is recommended, not approved
+
+- 2026-12-23 · Put a test release online at mie.rachelmiao.com
+  - Decision: The web app runs on Cloudflare's free plan at a subdomain. It is a testing release: not promoted, hidden from search, and not presented as medically validated.
+  - Why: To receive a real notification on the iPhone with the web app completely closed.
+  - Not: A free pages.dev address
+  - Not: Paid services, or moving the domain's nameservers
+  - Scope: Delivery
+  - Source: conversation
+
+- 2026-12-23 · Publish drawn bottles instead of product photos
+  - Decision: The public web app shows plain drawn bottles with blank labels, called illustrations. The local V2 and the iPhone app keep the recorded product images.
+  - Why: The family's photos must not be public, and the shop pictures have no public usage rights.
+  - Scope: Public web app
+  - Source: conversation

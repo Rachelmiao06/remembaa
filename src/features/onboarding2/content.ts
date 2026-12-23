@@ -1,4 +1,5 @@
 // Text, steps and type classes of the revised first-time flow (/onboarding).
+import { DRAWN } from "@/lib/drawn";
 import { ALREADY_LISTED } from "@/lib/store";
 import { isSetupStep, type SetupStep } from "@/lib/resume";
 
@@ -68,7 +69,7 @@ export const COPY = {
     byTextNote: "已经用相机复制了文字时使用",
     // Results
     kindSub: "先记种类，具体产品以后再补",
-    samples: "有图片，用量待核对",
+    samples: DRAWN ? "图片为示意图，用量待核对" : "有图片，用量待核对",
     labels: "公开标签资料，未与你这一瓶核对",
     count: (n: number | null) => (n ? `${n} 粒装` : ""),
     year: (y: number) => `${y} 年的标签`,
@@ -79,7 +80,7 @@ export const COPY = {
     addOf: (name: string) => `添加${name}`,
     already: "已添加",
     // Confirming the bottle
-    confirmSample: "与你手上这瓶一致吗？",
+    confirmSample: DRAWN ? "图片为示意图。品牌和名称与你手上这瓶一致吗？" : "与你手上这瓶一致吗？",
     confirmLabel: "暂无图片。品牌和名称与你手上这瓶一致吗？",
     yes: "一致，添加",
     unsure: (kind: string) => `不确定，先记为「${kind}」`,

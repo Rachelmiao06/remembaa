@@ -16,7 +16,13 @@ Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/`
 - The push itself says only 该看看今天的安排啦 and its time, encrypted. The phone looks the time up in its own list (IndexedDB `jidemie-push`) and writes the words, by the lock-screen choice.
 - The server can see that a time was taken away, for example after a record. As any website it sees the IP address. Logs are off.
 - The phone proves who it is with a random key of its own. The server stores only the hash of it.
-- Forgotten: at once when reminders are turned off, when the push address no longer exists, and a week after the last time in the list.
+- Forgotten: at once when reminders are turned off in the app; at the next opening when notifications were turned off in the phone's settings; when the push address no longer exists, and a week after the last time in the list.
+
+## What anyone can see
+- Everything in `web-app/www` is public. `build.mjs` stops when a picture is not on its list, or when a trace of this Mac, its owner or a key is in a file.
+- No photos of real bottles and no shop pictures: the build draws plain bottles instead (`web-app/bottles/`, `src/lib/drawn.ts`) and calls them 示意图. The local V2 and the iPhone app keep their pictures.
+- Third-party parts: fonts (SIL Open Font License), photo reading (Apache 2.0, MIT), label index (NIH DSLD). Their licences are beside them.
+- The push server answers only to a phone's own key, only for known push services, at most 60 calls a minute from one address. `guard.mjs` tries the rest.
 
 ## Rules
 - One notification for a group. The same push twice is still one. A group that is recorded, paused or moved is taken off the list at once; if a push is already under way it says 安排已经更新 without a sound.
@@ -34,7 +40,7 @@ Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/`
 - Web Push cannot run in the iPhone simulator: `webpushd` is stopped by code signing (iOS 27.3).
 
 ## Test
-- `node web-app/keys.mjs` once, then `TEST_PUSH_ORIGIN=http://127.0.0.1:3239 node web-app/local.mjs 3231`, then `scripts/browser-checks/run-web.sh http://127.0.0.1:3231`.
+- `node web-app/keys.mjs` once, then `TEST_PUSH_ORIGIN=http://127.0.0.1:3239 node web-app/local.mjs 3231`, then `scripts/browser-checks/run-web.sh http://127.0.0.1:3231`, and after it `BASE=http://127.0.0.1:3231 node scripts/browser-checks/guard.mjs`.
 - `npm test` includes the server, with the published example of RFC 8291.
 
 ## Put it online (needs the owner's yes each time)
@@ -42,5 +48,7 @@ In `web-app/`, signed in to Cloudflare by the owner:
 1. Set `VAPID_SUBJECT` to the final address.
 2. `npx wrangler deploy -c wrangler.push.json`, and the three `VAPID_…` values with `npx wrangler secret put … -c wrangler.push.json`.
 3. `npm run build:web`, then `npx wrangler pages deploy` in `site/`.
-4. Add the web address in the Pages project, then a CNAME at the domain's DNS.
+4. First add `mie.rachelmiao.com` in the Pages project, then one CNAME `mie` → the project's `pages.dev` address at Porkbun. The other order gives error 522. Change no other record and no nameserver.
+5. `BASE=https://mie.rachelmiao.com LIVE=1 node scripts/browser-checks/guard.mjs`.
+Stay on the free plan: over its limit calls fail, nothing is charged.
 Keep the same keys: with new ones each phone signs up again when it is opened.

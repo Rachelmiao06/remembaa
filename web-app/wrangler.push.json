@@ -7,5 +7,6 @@
   "send_metrics": false,
   "durable_objects": { "bindings": [{ "name": "PHONES", "class_name": "Phone" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Phone"] }],
+  "ratelimits": [{ "name": "CALLS", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": false }
 }

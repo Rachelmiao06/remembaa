@@ -1,3 +1,4 @@
+import { DRAWN } from "../../lib/drawn.ts";
 import type { ProductImageId } from "@/lib/product-images";
 
 /**
@@ -8,4 +9,4 @@ import type { ProductImageId } from "@/lib/product-images";
 const SAME_FRONT: Record<number, ProductImageId> = { 307738: "theanine" };
 
 /** A picture for exactly this label, or null. Null is an empty place, never a similar bottle. */
-export const pictureOf = (dsldId: number): ProductImageId | null => SAME_FRONT[dsldId] ?? null;
+export const pictureOf = (dsldId: number): ProductImageId | null => (DRAWN ? null : SAME_FRONT[dsldId] ?? null);

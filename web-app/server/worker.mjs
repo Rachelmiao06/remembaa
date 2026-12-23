@@ -31,7 +31,9 @@ export class Phone extends DurableObject {
   /** The next time to wake. With nothing left to send, this phone is forgotten a week later. */
   async next() {
     const s = this.ctx.storage;
-    const [times, test, retry, forgetAt] = await Promise.all([s.get("times"), s.get("test"), s.get("retry"), s.get("forgetAt")]);
+    const [sub, times, test, retry, forgetAt] = await Promise.all([s.get("sub"), s.get("times"), s.get("test"), s.get("retry"), s.get("forgetAt")]);
+    /* Turned off while a push was under way: nothing of it stays behind. */
+    if (!sub) return this.forget();
     const wakes = [times?.[0] && times[0] * 60000, test, retry?.at].filter(Boolean);
     if (wakes.length) { if (forgetAt) await s.delete("forgetAt"); return s.setAlarm(Math.min(...wakes)); }
     const at = forgetAt ?? Date.now() + 7 * 86400_000;
@@ -87,6 +89,7 @@ async function phoneOf(request, env) {
 }
 
 async function bodyOf(request) {
+  if (Number(request.headers.get("Content-Length") ?? 0) > 16_000) return null;
   const text = await request.text();
   if (text.length > 16_000) return null;
   try { return JSON.parse(text); } catch { return null; }
@@ -109,6 +112,8 @@ const server = {
     if (is("GET", "/api/push/key")) return new Response(env.VAPID_PUBLIC, { headers: NO_STORE });
     const from = request.headers.get("Origin");
     if (from && from !== url.origin) return answer(403);
+    /* One address cannot fill the free plan for everybody. A phone needs a few calls a day. The address is not kept. */
+    if (env.CALLS && !(await env.CALLS.limit({ key: request.headers.get("CF-Connecting-IP") ?? "none" })).success) return answer(429);
     const phone = await phoneOf(request, env);
     if (is("PUT", "/api/push/device")) {
       if (!phone) return answer(401);

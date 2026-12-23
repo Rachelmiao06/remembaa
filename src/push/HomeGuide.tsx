@@ -33,6 +33,7 @@ export function HomeGuide({ place, hasRecords, onBack, onDemo, onStay }: { place
         {onDemo ? <TextButton onPress={onDemo}>{HOME.demo}</TextButton> : null}
         {onStay ? <TextButton onPress={onStay}>{HOME.stay}</TextButton> : null}
       </div>
+      <p className={`mt-6 ${TYPE.secondary}`}>{HOME.trial}</p>
     </>
   );
   if (onBack) return <Page title={title} lead={lead} back={BACK} onBack={onBack}>{body}</Page>;

@@ -2,8 +2,9 @@
 // so the normal `next build` and the iPhone app stay as they are. The result, web-app/www, is plain files plus sw.js.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir, userInfo } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,8 +18,19 @@ mkdirSync(work, { recursive: true });
 for (const f of ["node_modules", "src", "public", "data", "package.json", "tsconfig.json"]) run("cp", ["-Rc", join(root, f), join(work, f)]);
 /* The earlier screens, the tools and old addresses. The calendar file is made by the server (server/worker.mjs). */
 for (const p of ["old", "preview", "draft", "compare", "today-2", "journal-2", "onboarding-2", "alarm-poc/calendar"]) rmSync(join(work, "src/app", p), { recursive: true, force: true });
-/* Research material, not used by any screen. */
-for (const p of ["assets/bg-eval", "assets/dsld-demo"]) rmSync(join(work, "public", p), { recursive: true, force: true });
+/* Research material; the photos of real bottles, and the shop pictures, which nobody gave permission to publish. */
+for (const p of ["assets/bg-eval", "assets/dsld-demo", "assets/supplements", "assets/products"]) rmSync(join(work, "public", p), { recursive: true, force: true });
+
+/* In their place the drawn bottles, and the sheep on the browser tab. */
+const sharp = createRequire(join(root, "package.json"))("sharp");
+mkdirSync(join(work, "public/assets/products"), { recursive: true });
+const BOTTLES = ["multivitamin", "omega", "biosil", "magnesium", "theanine"];
+for (const id of BOTTLES) await sharp(join(here, "bottles", `${id}.svg`)).webp({ quality: 90 }).toFile(join(work, "public/assets/products", `${id}.webp`));
+rmSync(join(work, "src/app/favicon.ico"));
+const tab = await sharp(join(root, "public/assets/icons/icon-192.png")).resize(48).png().toBuffer();
+const head = Buffer.alloc(22);
+head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = head[7] = 48; head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(tab.length, 14); head.writeUInt32LE(22, 18);
+writeFileSync(join(work, "public/favicon.ico"), Buffer.concat([head, tab]));
 
 /* A page made once cannot have a title per step. */
 writeFileSync(join(work, "src/app/onboarding/page.tsx"), `import { Suspense } from "react";
@@ -47,7 +59,7 @@ const config: NextConfig = {
 };
 export default config;
 `);
-run("node_modules/.bin/next", ["build"], work, { NEXT_PUBLIC_WEB_PUSH: "1" });
+run("node_modules/.bin/next", ["build"], work, { NEXT_PUBLIC_WEB_PUSH: "1", NEXT_PUBLIC_DRAWN_BOTTLES: "1" });
 
 const www = join(here, "www");
 rmSync(www, { recursive: true, force: true });
@@ -55,6 +67,18 @@ cpSync(join(work, "out"), www, { recursive: true });
 for (const f of ["index.html", "journal.html", "onboarding.html", "alarm-poc.html", "manifest.webmanifest"]) if (!existsSync(join(www, f))) throw new Error(`${f} is missing from the build`);
 
 const files = readdirSync(www, { recursive: true }).map(String).filter((f) => statSync(join(www, f)).isFile() && !f.endsWith(".DS_Store")).sort();
+/* Everything here can be read by anyone. A picture that is not on this list, or a trace of this Mac or its owner, stops the build. */
+const PICTURES = new Set(["favicon.ico", "assets/app-icon.png", ...[180, 192, 512].map((n) => `assets/icons/icon-${n}.png`), ...BOTTLES.map((id) => `assets/products/${id}.webp`)]);
+const stray = files.filter((f) => /\.(jpe?g|png|webp|gif|svg|ico|heic|avif|bmp|tiff?|mp4|mov|pdf|map|md|csv|json|env)$/i.test(f) && !PICTURES.has(f) && !/^fonts\/.*LICENSE\.md$/.test(f));
+if (stray.length) throw new Error(`Not approved for the public: ${stray.join(", ")}`);
+const git = (key) => { try { return execFileSync("git", ["config", key], { cwd: root, encoding: "utf8" }).trim(); } catch { return ""; } };
+const secret = existsSync(join(here, ".dev.vars")) ? /^VAPID_PRIVATE=(.+)$/m.exec(readFileSync(join(here, ".dev.vars"), "utf8"))?.[1] : "";
+const PRIVATE = [homedir(), work, git("user.name"), git("user.email"), userInfo().username.length > 3 ? userInfo().username : "", secret, "media-amazon", "owner's bottle", "owner's photo"].filter(Boolean).map((x) => x.toLowerCase());
+for (const f of files) {
+  const text = readFileSync(join(www, f)).toString("latin1").toLowerCase();
+  const n = PRIVATE.findIndex((x) => text.includes(x));
+  if (n >= 0) throw new Error(`Private text number ${n} is in ${f}`);
+}
 const hash = (f) => createHash("sha256").update(readFileSync(join(www, f))).digest("hex");
 /** Fetched later: photo reading, the product index, and their code. */
 const isLarge = (f) => f.startsWith("ocr/") || f.startsWith("data/") || f.endsWith(".wasm");

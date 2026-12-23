@@ -22,6 +22,7 @@ export const HOME = {
   backup: "去保存备份",
   offer: "放到主屏幕，才能收到提醒。",
   how: "怎么放",
+  trial: "测试版。内容还没有经过药师审核，不能代替医生或药师的建议。",
 } as const;
 
 export const WEB = {
