@@ -1,0 +1,61 @@
+"use client";
+import { PenCheckbox } from "@/components/ui";
+import { ProductSlot } from "@/components/ProductSlot";
+import { MARK_WORD, T } from "@/features/today/content";
+import { clock, type RowVM } from "@/features/today/model";
+import type { RowActions } from "@/features/today/Row";
+import { C } from "./content";
+import { Icon, Quiet, TYPE } from "./calm";
+
+export type Row2Actions = RowActions & { onVerify: (r: RowVM) => void };
+
+/**
+ * One supplement: the bottle, its name, what the label says, its own checkbox.
+ * Only an amount the person checked against the bottle reads as an instruction. Anything else says
+ * 用量待核对 with the way to check it. A tap on the text opens the sheet with everything else.
+ */
+export function Row2({ r, mode, confirming, actions }: { r: RowVM; mode: "today" | "past" | "future"; confirming: boolean; actions: Row2Actions }) {
+  const rec = r.record;
+  const confirmed = r.amountStatus === "confirmed";
+  const verify = confirmed ? null : (
+    <Quiet tight plain onPress={() => actions.onVerify(r)} className="relative z-[1] font-medium">
+      {C.verify}<span className="sr-only">{r.name}</span><Icon name="right" className="size-[1rem]" />
+    </Quiet>
+  );
+  return (
+    <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-x-3 py-3">
+      <button type="button" aria-label={T.photo(r.name)} onClick={() => actions.onPhoto(r.id)} className="flex h-[4rem] w-[3rem] cursor-zoom-in items-center justify-center rounded-flat border-0 bg-transparent p-0">
+        <ProductSlot id={r.id} className="h-[4rem]! w-[3rem]!" />
+      </button>
+      <div className="relative min-w-0">
+        <h3 className={TYPE.name}>
+          <button type="button" aria-haspopup="dialog" aria-label={C.open(r.name)} onClick={() => actions.onExplain(r)} className="rounded-flat border-0 bg-transparent p-0 text-left after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']">
+            {r.name}
+          </button>
+        </h3>
+        {rec ? (
+          <p className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${TYPE.secondary} lining-nums`}>
+            <span>{rec.mark === "taken" ? (rec.edited ? T.edited : <><time>{clock(rec.at)}</time> {C.recorded}</>) : MARK_WORD[rec.mark]}</span>
+            {verify}
+          </p>
+        ) : confirmed ? (
+          <p className={`mt-0.5 ${TYPE.body} lining-nums`}>{C.amount(r.amount, r.unit, r.how)}</p>
+        ) : (
+          <p className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${TYPE.secondary}`}><span>{C.pending}</span>{verify}</p>
+        )}
+        {r.questions > 0 ? <p className={`mt-0.5 flex items-center ${TYPE.meta}`}>{T.askPharmacist(r.questions)}<Icon name="right" className="size-[0.875rem]" /></p> : null}
+      </div>
+      <PenCheckbox state={rec ? rec.mark : "empty"} label={r.name} disabled={mode === "future"} onPress={() => actions.onCheck(r)} className="justify-self-end" />
+      {confirming && rec ? (
+        <div role="group" aria-label={r.name} className={`col-span-2 col-start-2 mt-1 ${TYPE.secondary}`}>
+          <p>{rec.mark === "taken" && !rec.edited ? T.undoAskAt(MARK_WORD[rec.mark], clock(rec.at)) : T.undoAsk(MARK_WORD[rec.mark])}</p>
+          <Quiet onPress={() => actions.onUndo(r)} className="mr-5">{T.undo}</Quiet>
+          {rec.mark !== "taken" ? <Quiet onPress={() => actions.onToTaken(r)} className="mr-5">{T.toTaken}</Quiet> : null}
+          <Quiet onPress={actions.onKeep}>{T.keep}</Quiet>
+        </div>
+      ) : r.snoozedUntil && !rec ? (
+        <p role="status" className={`col-span-2 col-start-2 ${TYPE.secondary} lining-nums`}>{T.snoozed(r.snoozedUntil)}</p>
+      ) : null}
+    </div>
+  );
+}
