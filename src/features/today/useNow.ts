@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { dateKey } from "@/lib/intake";
+import { onWake } from "@/lib/wake";
 
 export type Now = { today: string; hhmm: string };
 
@@ -19,7 +20,11 @@ const read = (): Now => {
   return { today: dateKey(d), hhmm: heldTime() ?? `${p(d.getHours())}:${p(d.getMinutes())}` };
 };
 
-/** The clock, read after mount so the server and the browser draw the same first frame. null until then. */
+/**
+ * The clock, read after mount so the server and the browser draw the same first frame. null until then.
+ * Read every second and at once when the phone wakes: a tap must never be recorded under a day that is over.
+ * The page is drawn again only when the minute changes.
+ */
 export function useNow(): Now | null {
   const [now, setNow] = useState<Now | null>(null);
   useEffect(() => {
@@ -28,8 +33,9 @@ export function useNow(): Now | null {
       return old && old.today === next.today && old.hhmm === next.hhmm ? old : next;
     });
     const first = window.setTimeout(tick, 0);
-    const id = window.setInterval(tick, 15000);
-    return () => { window.clearTimeout(first); window.clearInterval(id); };
+    const id = window.setInterval(tick, 1000);
+    const stop = onWake(tick);
+    return () => { window.clearTimeout(first); window.clearInterval(id); stop(); };
   }, []);
   return now;
 }

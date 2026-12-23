@@ -9,7 +9,7 @@ About 15 minutes, on your own iPhone. Nobody has run this on an iPhone yet: butt
 - Settings › Apps › Calendar › Notifications: just look whether they are allowed. If not, turning them on is your choice; without them nothing can appear.
 
 ## The test
-1. In Safari open `http://192.168.1.26:3210/alarm-poc` (if that fails: `http://keyans-MacBook-Pro.local:3210/alarm-poc`).
+1. In Safari open the preview, then 「我的手记」 › 「手机提醒」. (The address in STATUS.md, plus `/alarm-poc`, opens it directly.)
 2. Tap 「两三分钟后提醒我」. Safari may ask to allow a calendar invitation (?): allow it. Then tap Add / Add All 「添加 / 全部添加」(?). If it asks which calendar, pick any and note it. If nothing happens: 「别的选项」 › 「存成文件」, then open the saved file.
 3. Lock the phone at once. Within 3 minutes you should see 「记得咩？· 试一下 hh:mm」. (Slow adding it? Tap again for a new one.)
 4. Tap the notification. Expected (?): Calendar opens the event. Tap the link in it: Today should open.

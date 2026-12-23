@@ -349,3 +349,98 @@ test("checked against the bottle: a changed amount is unchecked again", async ()
   o.store.updateItem("omega", { sure: true, amount: 1 });
   assert.equal(o.saved().items.omega.verified, true);
 });
+
+// ---------------------------------------------------------------------------
+// Two tabs, a phone that wakes on another day, and ticks made before setup
+// ---------------------------------------------------------------------------
+
+/** A window that can be told things, as Safari tells a page about other tabs and about waking up. */
+async function openTab(storage: FakeStorage) {
+  const heard = new Map<string, ((e?: unknown) => void)[]>();
+  const listen = { addEventListener: (k: string, f: () => void) => { heard.set(k, [...(heard.get(k) ?? []), f]); }, removeEventListener: () => {} };
+  const g = globalThis as { window?: unknown; document?: unknown };
+  g.window = { localStorage: storage, ...listen };
+  g.document = { visibilityState: "visible", ...listen };
+  const store = (await import(`./store.ts?copy=${++copies}`)) as Store;
+  store.dismissReminder({ momentId: null }, T);
+  return { store, tell: (k: string, e?: unknown) => (heard.get(k) ?? []).forEach((f) => f(e)) };
+}
+const savedIn = (st: FakeStorage) => JSON.parse(st.data.get(KEY) as string) as State;
+
+test("two tabs: an older tab adds to what a newer one recorded, and never writes over it", async () => {
+  const st = new FakeStorage();
+  const old = await openTab(st);
+  old.store.update({ onboarded: true, routineSince: shiftDate(T, -3) });
+  const later = await openTab(st);
+  later.store.mark(T, "morning:omega", "taken", T);
+  old.store.mark(T, "morning:multivitamin", "taken", T);
+  assert.deepEqual(Object.keys(savedIn(st).intake[T]).sort(), ["morning:multivitamin", "morning:omega"]);
+  later.store.unmark(T, "morning:omega");
+  assert.deepEqual(Object.keys(savedIn(st).intake[T]), ["morning:multivitamin"], "an undo keeps the other tab's record too");
+});
+
+test("two tabs: a tab left open from before setup cannot undo the setup", async () => {
+  const st = new FakeStorage();
+  const old = await openTab(st);
+  old.store.updateProfile({ tipsOn: true });
+  const setup = await openTab(st);
+  setup.store.addCustom("妈妈的钙片");
+  setup.store.finishOnboarding(T);
+  old.store.mark(T, "morning:omega", "taken", T);
+  const s = savedIn(st);
+  assert.equal(s.onboarded, true);
+  assert.deepEqual(s.extras, ["妈妈的钙片"]);
+  assert.equal(old.store.addCustom("妈妈的钙片").status, "exists");
+});
+
+test("two tabs: a save the page cannot read is set aside before anything is written over it", async () => {
+  const st = new FakeStorage();
+  const tab = await openTab(st);
+  tab.store.update({ onboarded: true });
+  st.data.set(KEY, '{"items":');
+  tab.store.mark(T, "morning:omega", "taken", T);
+  assert.ok([...st.data].some(([k, v]) => k !== KEY && v === '{"items":'), "the unreadable text is kept");
+  assert.equal(savedIn(st).onboarded, true);
+});
+
+test("two tabs: storage that was emptied does not empty the page that is open", async () => {
+  const st = new FakeStorage();
+  const tab = await openTab(st);
+  tab.store.update({ onboarded: true });
+  st.data.clear();
+  tab.store.mark(T, "morning:omega", "taken", T);
+  assert.equal(savedIn(st).onboarded, true);
+});
+
+test("setup: ticks made on the sample day are practice and do not become history; later setups keep every record", async () => {
+  const o = await open();
+  o.store.mark(T, "morning:omega", "taken", T);
+  o.store.mark(shiftDate(T, -1), "morning:omega", "taken", T);
+  assert.equal(Object.keys(o.saved().intake).length, 2);
+  o.store.finishOnboarding(T);
+  assert.deepEqual(o.saved().intake, {});
+  o.store.mark(T, "morning:omega", "taken", T);
+  o.store.finishOnboarding(T);
+  o.store.update({ onboarded: true });
+  assert.equal(Object.keys(o.saved().intake[T]).length, 1, "going through setup again loses nothing");
+});
+
+test("waking up: the page is told once per kind of waking, not while hidden, and not after it has stopped listening", async () => {
+  const { onWake } = await import("./wake.ts");
+  const g = globalThis as { window?: unknown; document?: unknown };
+  const win = new EventTarget();
+  const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
+  g.window = win; g.document = doc;
+  let n = 0;
+  const stop = onWake(() => { n += 1; });
+  doc.dispatchEvent(new Event("visibilitychange"));
+  win.dispatchEvent(new Event("pageshow"));
+  win.dispatchEvent(new Event("focus"));
+  assert.equal(n, 3);
+  doc.visibilityState = "hidden";
+  doc.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(n, 3);
+  stop();
+  win.dispatchEvent(new Event("focus"));
+  assert.equal(n, 3);
+});

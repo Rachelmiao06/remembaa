@@ -8,6 +8,7 @@ import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
 import { adoptExtras, afterChange, closeReminder, deliverDue, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment } from "./day.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
+import { onWake } from "./wake.ts";
 
 export type View =
   | "capture" | "confirm" | "who" | "context" | "preparing"
@@ -166,6 +167,9 @@ export function getOwnPhoto() { return ownPhotoUrl; }
 /** Saved text that could not be read and could not be copied either. While it is set, nothing is written over it. */
 let unread: string | null = null;
 
+/** The saved text as this page last read or wrote it. Anything else in storage was written by another tab. */
+let lastRaw: string | null = null;
+
 /** The state in the saved text, or null when it cannot be read or cannot be turned into a day. */
 function readSaved(raw: string, today: string): State | null {
   try {
@@ -181,8 +185,10 @@ function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   state = initial();
+  watch();
   try {
     const raw = window.localStorage.getItem(KEY);
+    lastRaw = raw;
     if (!raw) return;
     const today = dateKey(new Date());
     const saved = readSaved(raw, today);
@@ -195,6 +201,41 @@ function load() {
   }
 }
 
+/**
+ * Takes over what another tab saved since this page last looked. A calendar reminder opens Today in a tab of
+ * its own, so the older tab must never write its old copy over the newer records. True when something changed.
+ * Storage that is empty now is no newer state: this page keeps what it has.
+ */
+function sync(): boolean {
+  if (unread !== null) return false;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw || raw === lastRaw) return false;
+    lastRaw = raw;
+    const today = dateKey(new Date());
+    const saved = readSaved(raw, today);
+    if (saved) { state = saved; return true; }
+    /* Not readable: set aside before this page's own state is written over it. */
+    if (!keepAside(window.localStorage, KEY, raw, today)) unread = raw;
+    return false;
+  } catch { return false; }
+}
+
+const syncAndShow = () => { if (sync()) listeners.forEach((l) => l()); };
+
+/** Follows the other tabs from the first read on, for as long as the page lives. */
+function watch() {
+  if (typeof window.addEventListener !== "function") return;
+  window.addEventListener("storage", (e) => { if (e.key === KEY) syncAndShow(); });
+  onWake(syncAndShow);
+}
+
+/** The state to change: loaded, and including whatever another tab saved. */
+function fresh() {
+  load();
+  sync();
+}
+
 function save(): boolean {
   try {
     if (unread !== null) {
@@ -203,7 +244,9 @@ function save(): boolean {
       unread = null;
       if (state.recovery) state = { ...state, recovery: { ...state.recovery, key } };
     }
-    window.localStorage.setItem(KEY, JSON.stringify({ ...state, saveFailed: undefined }));
+    const raw = JSON.stringify({ ...state, saveFailed: undefined });
+    window.localStorage.setItem(KEY, raw);
+    lastRaw = raw;
     return true;
   } catch { return false; /* storage full or blocked: keep working in memory, and say so */ }
 }
@@ -223,10 +266,14 @@ export function useStore(): State {
 }
 
 export function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
-  load();
+  fresh();
   const today = dateKey(new Date());
+  const before = state;
+  let merged: State = { ...before, ...(typeof patch === "function" ? patch(before) : patch) };
+  /* The routine begins now: what was ticked on the sample day before it was practice, not history. */
+  if (merged.onboarded && !before.onboarded && !before.routineSince && merged.intake === before.intake) merged = { ...merged, intake: {}, log: {}, reminderDay: null };
   /* Whatever changed and whoever changed it: earlier days keep their list, and today's records stay with their supplement. */
-  state = afterChange(state, { ...state, ...(typeof patch === "function" ? patch(state) : patch) }, today);
+  state = afterChange(before, merged, today);
   /* However the first-time flow ends, the routine's first day is kept, once. */
   if (state.onboarded && !state.routineSince) state = { ...state, routineSince: today };
   emit();
@@ -293,7 +340,7 @@ export const ALREADY_LISTED = "已经有这一样了。";
  * until the person picks one. A name already in the list, typed or sample, adds nothing and says so.
  */
 export function addCustom(name: string): AddResult {
-  load();
+  fresh();
   const clean = name.trim();
   if (!clean) return { status: "empty", id: null };
   const there = routineItems(state).find((x) => x.name.trim() === clean);
@@ -325,7 +372,7 @@ export function removeCustom(id: string) {
 
 /** Simulated delivery: note every reminder that is due at `now` as shown. Safe to call again and again. */
 export function deliverReminders(now: Now) {
-  load();
+  fresh();
   const patch = deliverDue(state, now);
   if (patch) update(patch);
 }

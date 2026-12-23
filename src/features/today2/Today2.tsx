@@ -77,6 +77,23 @@ export function Today2() {
   );
   const snoozeLate = snoozeFor !== null && today !== "" && tooLateToSnooze(reminderStateOf(state, today), snoozeFor, { date: today, time: hhmm });
   const total = day.rows.length;
+
+  /* A new day while the page was open: back to today, and nothing half-done from yesterday can be recorded under it. */
+  const [seenDay, setSeenDay] = useState(today);
+  if (today !== seenDay) {
+    setSeenDay(today);
+    if (seenDay) {
+      setOffset(0);
+      setConfirmKey(null);
+      setAck(null);
+      setExplainKey(null);
+      setUnsure(null);
+      setSnoozeFor(null);
+      setOpenIds([]);
+      setStayId(null);
+      setFamilyShown(false);
+    }
+  }
   const allDone = mode === "today" && total > 0 && day.recorded === total;
 
   /* Which group is on top: the one a reminder linked to, else the one with something due now, else the one just ticked in, else the first with anything open. */

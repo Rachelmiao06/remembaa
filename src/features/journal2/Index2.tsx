@@ -1,5 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { DayMark, DAY_MARK_LABELS, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { partsOf, zhDate } from "@/features/journal/content";
@@ -174,6 +175,12 @@ export function Index2({ s, today, open }: Props) {
         <span className={`flex-1 ${TYPE.body}`}>{J.about}</span>
         <Chevron />
       </button>
+      <Link href="/alarm-poc" className={`${ROW} border-b-(length:--hairline)! border-line-soft no-underline`}>
+        <Icon name="bell" />
+        <span className={`flex-1 ${TYPE.body}`}>{J.phoneReminder}</span>
+        <span className={TYPE.secondary}>{J.phoneReminderHow}</span>
+        <Chevron />
+      </Link>
       <Week s={s} today={today} open={open} />
       <List s={s} open={open} />
       <ReviewRow s={s} today={today} open={open} />

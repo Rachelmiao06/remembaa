@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StatusMark, TextAction } from "@/components/ui";
 import { dateKey } from "@/lib/intake";
+import { onWake } from "@/lib/wake";
 import { T } from "./content";
 
 /** Today's date, read after the first frame so server and browser render the same thing. */
@@ -11,8 +12,9 @@ export function useToday(): string | null {
   useEffect(() => {
     const tick = () => setToday(dateKey(new Date()));
     const first = window.setTimeout(tick, 0);
-    const timer = window.setInterval(tick, 60_000);
-    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+    const timer = window.setInterval(tick, 1000);
+    const stop = onWake(tick);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); stop(); };
   }, []);
   return today;
 }
@@ -28,8 +30,9 @@ export function useClock(): { date: string; time: string } | null {
       return old && old.date === date && old.time === time ? old : { date, time };
     });
     const first = window.setTimeout(tick, 0);
-    const timer = window.setInterval(tick, 30_000);
-    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+    const timer = window.setInterval(tick, 1000);
+    const stop = onWake(tick);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); stop(); };
   }, []);
   return now;
 }

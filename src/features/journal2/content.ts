@@ -3,6 +3,8 @@ export const J = {
   title: "我的手记",
   sample: "示例",
   about: "个人资料与作息",
+  phoneReminder: "手机提醒",
+  phoneReminderHow: "用日历",
   record: "服用记录",
   month: (m: number) => `${m}月`,
   monthAria: (m: number) => `看 ${m} 月的整月记录，补记或改正`,

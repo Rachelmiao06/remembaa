@@ -71,8 +71,10 @@ export const MOMENT_LABEL: Record<string, string> = { morning: "早上", afterno
 
 /** Words of the reminder settings and the reminder preview. Title and body of a reminder come from src/lib/reminders.ts. */
 export const REMIND = {
-  honest: "说句实话：真的通知还没做出来，手机不会响。开着的时候，到点打开“今天”，页面里会有一条模拟提醒。",
-  off: "关着的时候，什么提醒都没有。",
+  honest: "这里的提醒只在“今天”那一页里，手机不会响。",
+  phone: "让手机日历来提醒",
+  phoneNote: "想让手机到点提醒，就把时间加进日历。还在试，先试一次看看。",
+  off: "现在关着，页面里也不提醒。",
   privacyHead: "提醒上写什么",
   privacyOff: "写上名字",
   privacyOn: "不写名字",

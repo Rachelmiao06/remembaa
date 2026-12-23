@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Sheet, TextAction } from "@/components/ui";
 import { answers, previewReminder } from "@/lib/day";
 import { unchecked } from "@/lib/profile";
@@ -60,6 +61,8 @@ function Reminders({ s }: { s: State }) {
         <Choice on={!p.remindersOn} onPress={() => updateProfile({ remindersOn: false })}>先不用</Choice>
       </Choices>
       <p className="mt-2 text-ink-soft">{REMIND.honest}{p.remindersOn ? null : REMIND.off}</p>
+      <p className="mt-3"><Link href="/alarm-poc" className="inline-flex min-h-(--tap) items-center font-medium text-ink underline decoration-1 underline-offset-[4px]">{REMIND.phone}</Link></p>
+      <p className="text-ink-soft">{REMIND.phoneNote}</p>
       {p.remindersOn ? (
         <>
           <p className="mt-5 font-medium">{REMIND.privacyHead}</p>
