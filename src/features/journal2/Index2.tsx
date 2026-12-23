@@ -77,9 +77,8 @@ function Week({ s, today, open }: Props) {
 function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
   const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${at[0].time}`;
-  const amount = !x.known ? (s.items[x.id].amountText?.trim() || UNKNOWN.amount)
-    : !x.verified ? J.pending : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
-  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.known && x.verified ? amount : <Unverified>{amount}{x.known ? null : <span className="sr-only">，未核对</span>}</Unverified>}</span>;
+  const amount = !x.verified ? J.pending : !x.known ? `每次 ${s.items[x.id].amountText}` : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
+  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.verified ? amount : <Unverified>{amount}</Unverified>}</span>;
 }
 
 function stateOf(s: State, x: RoutineItem, today: string | null): string | null {

@@ -34,7 +34,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
       <Group title={ITEM.schedule}>
         <dl className="mt-1">
           {gone ? null : <InfoRow label={ITEM.time}>{at ? `${at.time} ${at.label}` : ITEM.none}</InfoRow>}
-          <InfoRow label={ITEM.amount}><Unverified>{item.amountText || ITEM.typedAmount}</Unverified></InfoRow>
+          <InfoRow label={ITEM.amount}>{item.verified ? item.amountText : <Unverified>{T.unverifiedAmount}</Unverified>}</InfoRow>
         </dl>
         {gone ? null : (
           <>

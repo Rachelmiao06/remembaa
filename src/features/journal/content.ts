@@ -216,7 +216,7 @@ export const ITEM = {
   typedAmountNote: "由你填写，未经核对。",
   typedAsk: "尚未查阅此补剂与药物的关系，请携带瓶身咨询药师。未列出问题不代表没有需要注意的事项。",
   typedOverlap: "暂无成分资料，无法与其他补剂对照。",
-  edit: "编辑名称和用量",
+  rename: "修改名称",
   name: "名称",
   nameNote: "修改名称不影响已有记录。",
   nameSave: "保存名称",

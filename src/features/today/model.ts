@@ -89,7 +89,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             const kind = kindOfItem(item);
             const guide = kind ? guideFor(kind) : null;
             return {
-              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: "", amountStatus: "unverified",
+              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified && item.food !== "any" ? FOOD_LABEL[item.food] : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
               glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
               questions: asked.length, told, kindRead: guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,

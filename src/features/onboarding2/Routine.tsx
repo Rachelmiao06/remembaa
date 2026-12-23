@@ -5,6 +5,7 @@ import { ProductSlot } from "@/components/ProductSlot";
 import { DaysAsk } from "@/features/planning/DaysAsk";
 import { subject } from "@/features/onboarding/content";
 import { answers, dayOf, included, isKnown, itemOf, routineItems } from "@/lib/day";
+import { BottleCheck } from "@/features/today2/BottleCheck";
 import { kindQuestions } from "@/lib/kind-guide";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type Answers, type AppliedQuestion, type QuestionCheck } from "@/lib/schedule";
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
@@ -226,7 +227,7 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
               return (
                 <Row key={key} open={openId === key} toggle={() => toggle(key)}
                   picture={<ProductSlot id={typedId(s, name) ?? ""} className="h-[56px]! w-[40px]!" />}
-                  name={name} soft amount={<>{c.typedAmount}<StatusMark status="unverified" className="ml-2" /></>}
+                  name={name} soft={!s.items[typedId(s, name) ?? ""]?.verified} amount={s.items[typedId(s, name) ?? ""]?.verified ? <>{s.items[typedId(s, name)!].amountText}<StatusMark status="confirmed" className="ml-2" /></> : c.pending}
                   tag={c.flex} reason={c.typedReason}>
                   {openId === key ? (
                     <div className="pt-3">
@@ -234,7 +235,9 @@ export function Routine({ s, back, start }: { s: State; back: () => void; start:
                       <div className="mt-2"><Segments<MomentId> label={c.pick(name)} value={m.id} options={picks}
                         onPick={(v) => { update((st) => placeExtra(st, name, v)); setOpenId(`${v}:extra:${name}`); }}
                         onClear={() => update((st) => placeExtra(st, name, null))} /></div>
-                      <Quiet underline onPress={() => update((st) => removeExtra(st, name))}>{COPY.products.remove}<span className="sr-only">{name}</span></Quiet>
+                      <h4 className={`mt-5 mb-1 ${TYPE.question}`}>{c.checkHead}</h4>
+                      <BottleCheck id={typedId(s, name)!} state={s} />
+                      <Quiet underline className="mt-2" onPress={() => update((st) => removeExtra(st, name))}>{COPY.products.remove}<span className="sr-only">{name}</span></Quiet>
                     </div>
                   ) : null}
                 </Row>

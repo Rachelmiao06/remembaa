@@ -185,7 +185,7 @@ export const COPY = {
     unplaced: "未安排时间",
     unplacedSub: "暂无这几种的服用资料，请按瓶身或医嘱选择时间。",
     pick: (name: string) => `${name}放在什么时候`,
-    typedAmount: "吃多少照瓶身",
+    checkHead: "核对用量（可以以后再做）",
     typedReason: "时间是你选的。",
     pending: "用量待核对",
     unsure: "没认准",

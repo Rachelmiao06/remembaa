@@ -1,5 +1,6 @@
 "use client";
 // What the person can change about one supplement. Every write goes through the same store calls as before.
+import { BottleCheck } from "@/features/today2/BottleCheck";
 import { NOTES } from "@/features/planning/words";
 import { askOnPatch } from "@/lib/plan-notices";
 import { useState } from "react";
@@ -106,12 +107,14 @@ export function NameAmount({ s, id }: { s: State; id: string }) {
     setNote(ITEM.nameSaved);
   };
   return (
-    <Fold id="check-bottle" title={ITEM.edit}>
+    <>
+    <Fold id="check-bottle" title={ITEM.check} summary={item.verified ? ITEM.checked : ITEM.checkOpen}><BottleCheck id={id} state={s} /></Fold>
+    <Fold title={ITEM.rename}>
       <FieldRow wide label={ITEM.name} note={ITEM.nameNote} max={24} value={name} onChange={(v) => { setName(v); setNote(null); }} />
       <p aria-live="polite" className={TYPE.secondary}>{note}</p>
       <Button quiet disabled={name.trim() === item.name} onPress={save} className="mt-1">{ITEM.nameSave}</Button>
-      <div className="mt-4"><FieldRow wide label={ITEM.amountLabel} note={ITEM.typedAmountNote} max={24} placeholder={ITEM.amountHint} value={item.amountText ?? ""} onChange={(amountText) => updateItem(id, { amountText })} /></div>
     </Fold>
+    </>
   );
 }
 
