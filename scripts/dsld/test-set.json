@@ -1,0 +1,20 @@
+[
+ {"key":"multi","set":"existing","brand":"New Chapter","name":"Every Woman's One Daily 40+","strength":"","count":96,"form":"tablet"},
+ {"key":"omega","set":"existing","brand":"Nordic Naturals","name":"Ultimate Omega","strength":"1280 mg","count":60,"form":"softgel","flavor":"lemon"},
+ {"key":"biosil","set":"existing","brand":"BioSil","name":"Advanced Collagen Generator","strength":"","count":90,"form":"capsule"},
+ {"key":"mag","set":"existing","brand":"Nordic Naturals","name":"Magnesium Glycinate","strength":"250 mg","count":90,"form":"capsule"},
+ {"key":"theanine","set":"existing","brand":"Jarrow Formulas","name":"Theanine 200","strength":"200 mg","count":60,"form":"capsule"},
+ {"key":"nm-d3","set":"unseen","brand":"Nature Made","name":"Vitamin D3","strength":"2000 IU (50 mcg)","count":90,"form":"softgel"},
+ {"key":"kirkland","set":"unseen","brand":"Kirkland Signature","name":"Fish Oil","strength":"1000 mg","count":400,"form":"softgel"},
+ {"key":"centrum","set":"unseen","brand":"Centrum","name":"Silver Adults 50+","strength":"","count":125,"form":"tablet"},
+ {"key":"thorne","set":"unseen","brand":"Thorne","name":"Basic Nutrients 2/Day","strength":"","count":60,"form":"capsule"},
+ {"key":"gol","set":"unseen","brand":"Garden of Life","name":"Vitamin Code Raw B-12","strength":"1000 mcg","count":30,"form":"capsule"},
+ {"key":"swisse","set":"unseen","brand":"Swisse","name":"Ultiboost Liver Detox","strength":"","count":120,"form":"tablet"},
+ {"key":"blackmores","set":"unseen","brand":"Blackmores","name":"Odourless Fish Oil","strength":"1000 mg","count":400,"form":"capsule"},
+ {"key":"movefree","set":"unseen","brand":"Schiff","name":"Move Free Advanced","strength":"","count":200,"form":"tablet"},
+ {"key":"cvs","set":"unseen","brand":"CVS Health","name":"Vitamin C","strength":"500 mg","count":100,"form":"tablet"},
+ {"key":"probiotic","set":"unseen","brand":"Garden of Life","name":"Dr. Formulated Probiotics Once Daily Women's","strength":"50 billion CFU","count":30,"form":"capsule"},
+ {"key":"obscure","set":"unseen","brand":"Wiley's Finest","name":"Wild Alaskan Fish Oil Peak EPA","strength":"1250 mg","count":60,"form":"softgel"},
+ {"key":"byhealth","set":"unseen","brand":"By-Health","name":"Calcium Vitamin D","strength":"","count":100,"form":"tablet"},
+ {"key":"fake","set":"unseen","brand":"Zorvanta","name":"Moonleaf Complex 900","strength":"900 mg","count":60,"form":"capsule"}
+]

@@ -1,0 +1,1037 @@
+{
+ "note": "Real DSLD responses, cut down by scripts/dsld/build_demo.py. Not checked against any bottle.",
+ "retrievedOn": "2026-12-22",
+ "source": "NIH Dietary Supplement Label Database (DSLD), https://dsld.od.nih.gov/",
+ "api": {
+  "version": "9.6.0",
+  "index": "dsldnxt_labels-2025-09-25p_upc1244 and dsldnxt_ing_groups-2025-09-25p"
+ },
+ "omega": {
+  "input": {
+   "key": "omega",
+   "set": "existing",
+   "brand": "Nordic Naturals",
+   "name": "Ultimate Omega",
+   "strength": "1280 mg",
+   "count": 60,
+   "form": "softgel",
+   "flavor": "lemon"
+  },
+  "queries": [
+   {
+    "query": "name+brand",
+    "http": 200,
+    "total": 432,
+    "returned": 100
+   },
+   {
+    "query": "name+brand on-market",
+    "http": 200,
+    "total": 134,
+    "returned": 100
+   },
+   {
+    "query": "quoted+brand",
+    "http": 200,
+    "total": 116,
+    "returned": 100
+   }
+  ],
+  "levelCounts": {
+   "exact-label": 1,
+   "different-version": 12,
+   "different-count": 17,
+   "same-brand": 142
+  },
+  "candidates": [
+   {
+    "id": 321716,
+    "name": "Ultimate Omega 1280 mg Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2024-11-22",
+    "level": "exact-label",
+    "why": []
+   },
+   {
+    "id": 288754,
+    "name": "Ultimate Omega Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "different-version",
+    "why": []
+   },
+   {
+    "id": 288750,
+    "name": "Ultimate Omega Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2023-07-18",
+    "level": "different-version",
+    "why": []
+   },
+   {
+    "id": 223207,
+    "name": "Ultimate Omega Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": true,
+    "entryDate": "2020-06-24",
+    "level": "different-version",
+    "why": []
+   },
+   {
+    "id": 223030,
+    "name": "Ultimate Omega Lemon Flavor",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": true,
+    "entryDate": "2020-06-24",
+    "level": "different-version",
+    "why": []
+   },
+   {
+    "id": 313197,
+    "name": "Ultimate Omega Lemon",
+    "net": "90 Softgel(s)",
+    "count": 90,
+    "offMarket": false,
+    "entryDate": "2024-04-23",
+    "level": "different-count",
+    "why": []
+   },
+   {
+    "id": 288764,
+    "name": "Ultimate Omega Lemon",
+    "net": "90 Softgel(s)",
+    "count": 90,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "different-count",
+    "why": []
+   },
+   {
+    "id": 288769,
+    "name": "Ultimate Omega Lemon",
+    "net": "210 Softgel(s)",
+    "count": 210,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "different-count",
+    "why": []
+   },
+   {
+    "id": 288753,
+    "name": "Ultimate Omega Lemon",
+    "net": "180 Softgel(s)",
+    "count": 180,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "different-count",
+    "why": []
+   },
+   {
+    "id": 288751,
+    "name": "Ultimate Omega Lemon",
+    "net": "90 Softgel(s)",
+    "count": 90,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "different-count",
+    "why": []
+   },
+   {
+    "id": 288771,
+    "name": "Ultimate Omega-D3 Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "same-brand",
+    "why": [
+     "name differs"
+    ]
+   },
+   {
+    "id": 288742,
+    "name": "Ultimate Omega 2X Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "same-brand",
+    "why": [
+     "name differs"
+    ]
+   },
+   {
+    "id": 288740,
+    "name": "Ultimate Omega + CoQ10 Lemon",
+    "net": "60 Softgel(s)",
+    "count": 60,
+    "offMarket": false,
+    "entryDate": "2023-08-24",
+    "level": "same-brand",
+    "why": [
+     "name differs"
+    ]
+   }
+  ],
+  "countsOffered": [
+   90,
+   120,
+   180,
+   210
+  ],
+  "label": {
+   "id": 321716,
+   "brand": "Nordic Naturals",
+   "name": "Ultimate Omega 1280 mg Lemon",
+   "net": [
+    "60 Softgel(s)"
+   ],
+   "form": "Softgel Capsule",
+   "upc": "7 68990 01790 2",
+   "versionCode": "Rev.E-02",
+   "entryDate": "2024-11-22",
+   "offMarket": false,
+   "offMarketDate": null,
+   "serving": {
+    "minQuantity": 2,
+    "maxQuantity": 2,
+    "unit": "Softgel(s)",
+    "minDailyServings": 1,
+    "maxDailyServings": 2,
+    "notes": ""
+   },
+   "servingsPerContainer": "30",
+   "rows": [
+    {
+     "name": "Total Omega-3 Fatty Acids",
+     "depth": 0,
+     "quantity": 1280,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Eicosapentaenoic Acid",
+     "depth": 1,
+     "quantity": 650,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Docosahexaenoic Acid",
+     "depth": 1,
+     "quantity": 450,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Other Omega-3 Fatty Acids",
+     "depth": 1,
+     "quantity": 180,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    }
+   ],
+   "directions": [
+    "Suggested Use: Two soft gels daily, with food, or as directed by your health care professional or pharmacist. For ultimate support, take two soft gels with food twice daily."
+   ],
+   "warnings": [
+    "Do not take it tamper-evident seal is broken or missing",
+    "Keep out of the reach of children",
+    "Warning: Consult with your physician before using this product if you are allergic to iodine, use blood thinners, or anticipate surgery."
+   ],
+   "page": "https://dsld.od.nih.gov/label/321716",
+   "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/321716.pdf"
+  }
+ },
+ "multi": {
+  "input": {
+   "key": "multi",
+   "set": "existing",
+   "brand": "New Chapter",
+   "name": "Every Woman's One Daily 40+",
+   "strength": "",
+   "count": 96,
+   "form": "tablet"
+  },
+  "levelCounts": {
+   "exact-label": 1,
+   "different-version": 3,
+   "different-count": 14,
+   "same-brand": 141
+  },
+  "versions": [
+   {
+    "id": 295321,
+    "brand": "New Chapter",
+    "name": "Every Woman's One Daily Multivitamin 40+",
+    "net": [
+     "96 Vegetarian Tablet(s)"
+    ],
+    "form": "Tablet or Pill",
+    "upc": "",
+    "versionCode": "0364-J01",
+    "entryDate": "2023-10-24",
+    "offMarket": false,
+    "offMarketDate": null,
+    "serving": {
+     "minQuantity": 1,
+     "maxQuantity": 1,
+     "unit": "Tablet(s)",
+     "minDailyServings": 1,
+     "maxDailyServings": 1,
+     "notes": ""
+    },
+    "servingsPerContainer": "96",
+    "rows": [
+     {
+      "name": "Vitamin K",
+      "depth": 0,
+      "quantity": 121,
+      "unit": "mcg",
+      "dvPercent": 100,
+      "forms": [
+       "Menaquinone-7",
+       "Phylloquinone"
+      ]
+     },
+     {
+      "name": "Folate",
+      "depth": 0,
+      "quantity": 200,
+      "unit": "mcg DFE",
+      "dvPercent": 50,
+      "forms": [
+       "Folic Acid",
+       "Methylfolate"
+      ]
+     },
+     {
+      "name": "Vitamin B12",
+      "depth": 0,
+      "quantity": 10,
+      "unit": "mcg",
+      "dvPercent": 417,
+      "forms": [
+       "Cyanocobalamin"
+      ]
+     },
+     {
+      "name": "Biotin",
+      "depth": 0,
+      "quantity": 15,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": []
+     },
+     {
+      "name": "Magnesium",
+      "depth": 0,
+      "quantity": 8.4,
+      "unit": "mg",
+      "dvPercent": 2,
+      "forms": [
+       "from algae Lithothamnion",
+       "as Magnesium Bisglycinate Chelate",
+       "and as Magnesium Oxide"
+      ]
+     }
+    ],
+    "directions": [
+     "Suggested use: One table daily. Can be taken anytime, even on an empty stomach."
+    ],
+    "warnings": [
+     "Caution: As with any dietary supplement, advise your healthcare professional of the use of this product if you have a medical condition or are taking medication. If you are nursing, pregnant, or considering pregnancy, consult your healthcare professional prior to using this product. If you are taking blood thinning medicines, consult your healthcare professional prior to using this product.",
+     "Keep out of reach of children.",
+     "Contains: Fermented soy."
+    ],
+    "page": "https://dsld.od.nih.gov/label/295321",
+    "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/295321.pdf",
+    "level": "exact-label"
+   },
+   {
+    "id": 252991,
+    "brand": "New Chapter",
+    "name": "40+ Every Woman's One Daily Whole Food Multivitamin",
+    "net": [
+     "96 Vegetarian Tablet(s)"
+    ],
+    "form": "Tablet or Pill",
+    "upc": "",
+    "versionCode": "0364-I20",
+    "entryDate": "2021-08-23",
+    "offMarket": false,
+    "offMarketDate": null,
+    "serving": {
+     "minQuantity": 1,
+     "maxQuantity": 1,
+     "unit": "Tablet(s)",
+     "minDailyServings": 1,
+     "maxDailyServings": 1,
+     "notes": ""
+    },
+    "servingsPerContainer": "96",
+    "rows": [
+     {
+      "name": "Vitamin K",
+      "depth": 0,
+      "quantity": 120,
+      "unit": "mcg",
+      "dvPercent": 98,
+      "forms": [
+       "and as Menaquinone-7",
+       "as Phylloquinone"
+      ]
+     },
+     {
+      "name": "Folate",
+      "depth": 0,
+      "quantity": 200,
+      "unit": "mcg DFE",
+      "dvPercent": 50,
+      "forms": [
+       "as Methylfolate"
+      ]
+     },
+     {
+      "name": "Vitamin B12",
+      "depth": 0,
+      "quantity": 10,
+      "unit": "mcg",
+      "dvPercent": 417,
+      "forms": [
+       "Cyanocobalamin"
+      ]
+     },
+     {
+      "name": "Biotin",
+      "depth": 0,
+      "quantity": 15,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": []
+     },
+     {
+      "name": "Magnesium",
+      "depth": 0,
+      "quantity": 8.4,
+      "unit": "mg",
+      "dvPercent": 2,
+      "forms": [
+       "and from Lithothamnion calcareum",
+       "and Lithothamnion corallioides",
+       "as Magnesium Oxide"
+      ]
+     }
+    ],
+    "directions": [
+     "Suggested Use: One tablet daily. Can be taken anytime, even on an empty stomach."
+    ],
+    "warnings": [
+     "Caution: As with any dietary supplement, you should advise your healthcare professional of the use of this product if you have a medical condition or are taking medication. If you are nursing, pregnant, or considering pregnancy, consult your healthcare professional prior to using this product.",
+     "Keep out of reach of children.",
+     "Contains: Fermented soy."
+    ],
+    "page": "https://dsld.od.nih.gov/label/252991",
+    "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/252991.pdf",
+    "level": "different-version"
+   },
+   {
+    "id": 178378,
+    "brand": "New Chapter",
+    "name": "40+ Every Woman's One Daily Multi",
+    "net": [
+     "96 Tablet(s)"
+    ],
+    "form": "Tablet or Pill",
+    "upc": "",
+    "versionCode": "0364-E01",
+    "entryDate": "2018-06-25",
+    "offMarket": true,
+    "offMarketDate": "2021-06-03",
+    "serving": {
+     "minQuantity": 1,
+     "maxQuantity": 1,
+     "unit": "Tablet(s)",
+     "minDailyServings": 1,
+     "maxDailyServings": 1,
+     "notes": null
+    },
+    "servingsPerContainer": null,
+    "rows": [
+     {
+      "name": "Vitamin K",
+      "depth": 0,
+      "quantity": 80,
+      "unit": "mcg",
+      "dvPercent": 100,
+      "forms": [
+       "and as Menaquinone-7",
+       "as Phylloquinone"
+      ]
+     },
+     {
+      "name": "Folate",
+      "depth": 0,
+      "quantity": 200,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": [
+       "Folic Acid"
+      ]
+     },
+     {
+      "name": "Vitamin B12",
+      "depth": 0,
+      "quantity": 25,
+      "unit": "mcg",
+      "dvPercent": 417,
+      "forms": [
+       "Cyanocobalamin"
+      ]
+     },
+     {
+      "name": "Biotin",
+      "depth": 0,
+      "quantity": 150,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": []
+     },
+     {
+      "name": "Magnesium",
+      "depth": 0,
+      "quantity": 6,
+      "unit": "mg",
+      "dvPercent": 2,
+      "forms": [
+       "and Lithothamnion",
+       "as Magnesium Oxide"
+      ]
+     }
+    ],
+    "directions": [
+     "Suggested Usage: One tablet daily. Can be taken anytime, even on an empty stomach.",
+     "Can be taken on an empty stomach"
+    ],
+    "warnings": [
+     "Caution: As with any dietary or herbal supplement, you should advise your healthcare practitioner of the use of this product.",
+     "If you are nursing, pregnant, or considering pregnancy, you should consult your healthcare practitioner prior to using this product.",
+     "Contains: Fermented soy and fermented wheat (as food source for Saccharomyces cerevisiae)."
+    ],
+    "page": "https://dsld.od.nih.gov/label/178378",
+    "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/178378.pdf",
+    "level": "different-version"
+   },
+   {
+    "id": 38562,
+    "brand": "New Chapter",
+    "name": "40+ Every Woman's One Daily Multi",
+    "net": [
+     "96 Tablet(s)"
+    ],
+    "form": "Tablet or Pill",
+    "upc": "",
+    "versionCode": "0364-C04",
+    "entryDate": "2014-10-27",
+    "offMarket": true,
+    "offMarketDate": "2018-01-23",
+    "serving": {
+     "minQuantity": 1,
+     "maxQuantity": 1,
+     "unit": "Tablet(s)",
+     "minDailyServings": 1,
+     "maxDailyServings": 1,
+     "notes": null
+    },
+    "servingsPerContainer": "96",
+    "rows": [
+     {
+      "name": "Vitamin K",
+      "depth": 0,
+      "quantity": 80,
+      "unit": "mcg",
+      "dvPercent": 100,
+      "forms": [
+       "K1 and K2 Blend"
+      ]
+     },
+     {
+      "name": "Folate",
+      "depth": 0,
+      "quantity": 200,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": []
+     },
+     {
+      "name": "Vitamin B12",
+      "depth": 0,
+      "quantity": 25,
+      "unit": "mcg",
+      "dvPercent": 417,
+      "forms": []
+     },
+     {
+      "name": "Biotin",
+      "depth": 0,
+      "quantity": 150,
+      "unit": "mcg",
+      "dvPercent": 50,
+      "forms": []
+     },
+     {
+      "name": "Magnesium",
+      "depth": 0,
+      "quantity": 6,
+      "unit": "mg",
+      "dvPercent": 2,
+      "forms": [
+       "Algae",
+       "Magnesium"
+      ]
+     }
+    ],
+    "directions": [
+     "Suggested use: One tablet daily. can be taken anytime, even on an empty stomach."
+    ],
+    "warnings": [
+     "Contains: Fermented soy and fermented wheat (as food source for Saccharomyces cerevisiae).",
+     "Caution: As with any dietary or herbal supplement, you should advise your healthcare practitioner of the use of this product.",
+     "If you are nursing, pregnant, or considering pregnancy, you should consult your healthcare practitioner prior to using this product."
+    ],
+    "page": "https://dsld.od.nih.gov/label/38562",
+    "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/38562.pdf",
+    "level": "different-version"
+   }
+  ]
+ },
+ "kirkland": {
+  "input": {
+   "key": "kirkland",
+   "set": "unseen",
+   "brand": "Kirkland Signature",
+   "name": "Fish Oil",
+   "strength": "1000 mg",
+   "count": 400,
+   "form": "softgel"
+  },
+  "levelCounts": {
+   "exact-label": 1,
+   "same-brand": 21
+  },
+  "queries": [
+   {
+    "query": "name+brand",
+    "http": 200,
+    "total": 22,
+    "returned": 22
+   },
+   {
+    "query": "name+brand on-market",
+    "http": 200,
+    "total": 10,
+    "returned": 10
+   },
+   {
+    "query": "quoted+brand",
+    "http": 200,
+    "total": 8,
+    "returned": 8
+   }
+  ],
+  "label": {
+   "id": 239474,
+   "brand": "Kirkland Signature",
+   "name": "Fish Oil 1000 mg",
+   "net": [
+    "400 Softgel(s)"
+   ],
+   "form": "Softgel Capsule",
+   "upc": "0 96619 92662 6",
+   "versionCode": "Prod. No. 35318 11E B31314 14-10378ZCS ITM./Art. 926628 17V0440a",
+   "entryDate": "2020-11-21",
+   "offMarket": true,
+   "offMarketDate": "2025-02-27",
+   "serving": {
+    "minQuantity": 1,
+    "maxQuantity": 1,
+    "unit": "Softgel(s)",
+    "minDailyServings": 2,
+    "maxDailyServings": 2,
+    "notes": null
+   },
+   "servingsPerContainer": null,
+   "rows": [
+    {
+     "name": "natural Fish Oil",
+     "depth": 0,
+     "quantity": 1000,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Total Omega-3 Fatty Acids",
+     "depth": 1,
+     "quantity": 300,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Eicosapentaenoic Acid",
+     "depth": 2,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Docosahexaenoic Acid",
+     "depth": 2,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    }
+   ],
+   "directions": [
+    "Suggested Use: Take one (1) softgel two times daily with a full glass of water, preferably with a meal."
+   ],
+   "warnings": [
+    "Contains: Fish (anchovy, herring, mackerel, sardine).",
+    "Caution: If you are pregnant, nursing, taking any medications, including blood thinners, planning any medical or surgical procedure or have any medical condition, consult your doctor before use.",
+    "Discontinue use and consult your doctor if any adverse reactions occur.",
+    "Keep out of reach of children.",
+    "Important: Tamper-evident seal under cap. Do not use if printed seal is broken or missing."
+   ],
+   "page": "https://dsld.od.nih.gov/label/239474",
+   "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/239474.pdf"
+  }
+ },
+ "mag": {
+  "input": {
+   "key": "mag",
+   "set": "existing",
+   "brand": "Nordic Naturals",
+   "name": "Magnesium Glycinate",
+   "strength": "250 mg",
+   "count": 90,
+   "form": "capsule"
+  },
+  "queries": [
+   {
+    "query": "name+brand",
+    "http": 200,
+    "total": 14,
+    "returned": 14
+   },
+   {
+    "query": "name+brand on-market",
+    "http": 200,
+    "total": 5,
+    "returned": 5
+   },
+   {
+    "query": "quoted+brand",
+    "http": 200,
+    "total": 0,
+    "returned": 0
+   }
+  ],
+  "levelCounts": {
+   "same-brand": 14
+  },
+  "sameBrand": [
+   {
+    "id": 224618,
+    "name": "Nordic Berries Original Flavor",
+    "net": "200 Gummy Berrie(s)",
+    "count": 200,
+    "offMarket": false,
+    "entryDate": "2020-06-24",
+    "level": "same-brand",
+    "why": [
+     "name differs",
+     "form differs (Gummy or Jelly)"
+    ]
+   },
+   {
+    "id": 224619,
+    "name": "Nordic Berries Cherry Berry",
+    "net": "120 Gummy Berrie(s)",
+    "count": 120,
+    "offMarket": false,
+    "entryDate": "2020-06-24",
+    "level": "same-brand",
+    "why": [
+     "name differs",
+     "form differs (Gummy or Jelly)"
+    ]
+   },
+   {
+    "id": 221659,
+    "name": "Nordic Berries Original Flavor",
+    "net": "120 Gummy Berrie(s)",
+    "count": 120,
+    "offMarket": false,
+    "entryDate": "2020-06-24",
+    "level": "same-brand",
+    "why": [
+     "name differs",
+     "form differs (Gummy or Jelly)"
+    ]
+   }
+  ]
+ },
+ "probiotic": {
+  "input": {
+   "key": "probiotic",
+   "set": "unseen",
+   "brand": "Garden of Life",
+   "name": "Dr. Formulated Probiotics Once Daily Women's",
+   "strength": "50 billion CFU",
+   "count": 30,
+   "form": "capsule"
+  },
+  "label": {
+   "id": 83155,
+   "brand": "Garden of Life Dr. Formulated Probiotics",
+   "name": "Once Daily Women's",
+   "net": [
+    "30 Vegetarian Capsule(s)"
+   ],
+   "form": "Capsule",
+   "upc": "6 58010 11832 3",
+   "versionCode": "DFWDSS30L-063017",
+   "entryDate": "2018-02-23",
+   "offMarket": false,
+   "offMarketDate": null,
+   "serving": {
+    "minQuantity": 1,
+    "maxQuantity": 1,
+    "unit": "Capsule(s)",
+    "minDailyServings": 1,
+    "maxDailyServings": 1,
+    "notes": null
+   },
+   "servingsPerContainer": "30",
+   "rows": [
+    {
+     "name": "Women's Probiotic Blend",
+     "depth": 0,
+     "quantity": 248,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus acidophilus",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus plantarum",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus casei",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus paracasei",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus bulgaricus",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus brevis",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus reuteri",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus salivarius",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus fermentum",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus gasseri",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Lactobacillus rhamnosus",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Bifidobacterium animalis lactis",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Bifidobacterium bifidum",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Bifidobacterium breve",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Bifidobacterium infantis",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Bifidobacterium longum",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Organic Prebiotic Fiber Blend",
+     "depth": 0,
+     "quantity": 377,
+     "unit": "mg",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "organic Potato",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    },
+    {
+     "name": "Acacia Fiber",
+     "depth": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "dvPercent": null,
+     "forms": []
+    }
+   ],
+   "directions": [
+    "Suggested Use: Adults take 1 capsule daily. May be taken with or without food. Capsules can be opened. Contents can be taken directly with water or juice."
+   ],
+   "warnings": [
+    "Not intended for children.",
+    "Caution: As with any dietary supplement, consult your healthcare practitioner before using this product, especially if you are pregnant, nursing, anticipate surgery, take medication on a regular basis or are otherwise under medical supervision.",
+    "Keep out of reach of children.",
+    "Do not use if safety seal is broken or missing."
+   ],
+   "page": "https://dsld.od.nih.gov/label/83155",
+   "pdf": "https://api.ods.od.nih.gov/dsld/s3/pdf/83155.pdf"
+  }
+ },
+ "fake": {
+  "input": {
+   "key": "fake",
+   "set": "unseen",
+   "brand": "Zorvanta",
+   "name": "Moonleaf Complex 900",
+   "strength": "900 mg",
+   "count": 60,
+   "form": "capsule"
+  },
+  "queries": [
+   {
+    "query": "name+brand",
+    "http": 200,
+    "total": 0,
+    "returned": 0
+   },
+   {
+    "query": "name+brand on-market",
+    "http": 200,
+    "total": 0,
+    "returned": 0
+   },
+   {
+    "query": "quoted+brand",
+    "http": 200,
+    "total": 0,
+    "returned": 0
+   }
+  ]
+ }
+}
