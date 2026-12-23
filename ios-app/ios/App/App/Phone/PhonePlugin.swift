@@ -40,7 +40,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func openSettings(_ call: CAPPluginCall) {
         Task { @MainActor in
-            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { await UIApplication.shared.open(url) }
+            if let url = URL(string: UIApplication.openSettingsURLString) { await UIApplication.shared.open(url) }
             call.resolve()
         }
     }

@@ -10,12 +10,17 @@ import { offersReminders } from "./plan";
 
 export function ReminderOffer({ s, today }: { s: State; today: string }) {
   const on = useOnPhone();
-  /* Refused just now. Later the same is said in the reminder settings. */
+  const wanted = on && s.onboarded && !s.demo && s.profile.remindersOn;
+  /* Said for as long as it is true: reminders that are on and cannot arrive must not look fine. Asking twice shows nothing. */
   const [refused, setRefused] = useState(false);
-  const read = () => { phone.ask().then((r) => setRefused(r.permission === "denied")).catch(() => {}); };
-  useEffect(() => (refused ? onWake(read) : undefined), [refused]);
+  useEffect(() => {
+    if (!wanted) return;
+    const read = () => { phone.ask().then((r) => setRefused(r.permission === "denied")).catch(() => {}); };
+    read();
+    return onWake(read);
+  }, [wanted]);
   if (!on) return null;
-  if (refused && s.profile.remindersOn) {
+  if (wanted && refused) {
     return (
       <div role="status" className="mx-5 mt-3 flex flex-wrap items-center gap-x-4">
         <p className={TYPE.secondary}>{PHONE.denied}</p>
@@ -27,7 +32,7 @@ export function ReminderOffer({ s, today }: { s: State; today: string }) {
   return (
     <div className="mx-5 mt-3 flex flex-wrap items-center gap-x-4">
       <p className={TYPE.body}>{PHONE.offer}</p>
-      <Quiet onPress={() => { updateProfile({ remindersOn: true }); read(); }}>{PHONE.offerOn}</Quiet>
+      <Quiet onPress={() => updateProfile({ remindersOn: true })}>{PHONE.offerOn}</Quiet>
       <Quiet onPress={() => update({ phoneOfferOff: true })}>{PHONE.offerOff}</Quiet>
     </div>
   );
