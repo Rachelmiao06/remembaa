@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编辑提案 03 · 鱼油和甘氨酸镁 · 记得咩？</title>
+<style>
+:root{
+  /* copied from src/app/globals.css (tokens only) */
+  --color-paper:#f6f4ef;--color-surface:#ffffff;--color-ink:#141414;--color-ink-soft:#55534e;--color-line-soft:#d8d5cd;
+  --color-pink:#f7a8ce;--color-blue:#7c9ceb;--color-butter:#f6dc6a;--color-sage:#a9bf9b;
+  --font-display:"Iowan Old Style","Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
+  --font-ui:-apple-system,"PingFang SC","Helvetica Neue","Noto Sans CJK SC",sans-serif;
+  --text-meta:14px;--text-small:15px;--text-body:17px;--text-lede:20px;--text-name:25px;--text-head:30px;--text-amount:36px;
+  --tracking-kicker:.2em;--tracking-label:.12em;--tracking-status:.08em;
+  --rule:1.5px;--hairline:1px;--pen:1.6px;--bar:5px;--radius-flat:0px;--tap:44px;
+}
+*{box-sizing:border-box}
+html{background:var(--color-paper)}
+body{margin:0;padding:28px 28px 80px;font-family:var(--font-ui);font-size:var(--text-body);line-height:1.5;color:var(--color-ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure{margin:0}
+button{font:inherit;color:inherit}
+.top{max-width:1100px;margin:0 0 28px}
+.top .k{font-size:var(--text-meta);letter-spacing:var(--tracking-kicker);font-weight:600}
+.top h1{font-size:var(--text-head);line-height:1.2;font-weight:800;margin:6px 0 8px}
+.top p{color:var(--color-ink-soft);font-size:var(--text-small);max-width:70ch}
+.supp{margin:44px 0 0}
+.supp>h2{font-size:var(--text-name);font-weight:800;border-top:var(--rule) solid var(--color-ink);padding-top:12px}
+.supp>p.model{font-size:var(--text-small);color:var(--color-ink-soft);margin:4px 0 16px;max-width:80ch}
+.rowwrap{overflow-x:auto;padding-bottom:16px}
+.row{display:flex;gap:22px;align-items:flex-start;width:max-content}
+.grp{display:flex;gap:22px;align-items:flex-start;padding:14px 14px 18px}
+.grp.now{background:transparent;border:var(--hairline) dashed var(--color-ink-soft)}
+.grp.new{border:var(--rule) solid var(--color-ink)}
+.col{width:390px;flex:none}
+.cap{font-size:var(--text-meta);letter-spacing:var(--tracking-label);font-weight:600;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.cap span{font-weight:400;letter-spacing:0;color:var(--color-ink-soft)}
+.badge{display:inline-block;padding:0 8px;border:var(--rule) solid var(--color-ink);margin-right:8px;font-weight:700}
+.grp.new .badge{background:var(--color-ink);color:var(--color-surface)}
+.phone{width:390px;background:var(--color-surface);border:var(--hairline) solid var(--color-line-soft);overflow:hidden}
+.pad{padding:20px}
+.note{font-size:var(--text-meta);color:var(--color-ink-soft);margin-top:8px;max-width:390px}
+
+/* shared small parts */
+.kick{font-size:var(--text-meta);letter-spacing:var(--tracking-kicker);font-weight:500}
+.soft{color:var(--color-ink-soft)}
+.meta{font-size:var(--text-meta);color:var(--color-ink-soft)}
+.u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tag{font-size:var(--text-meta);letter-spacing:var(--tracking-status);border-bottom:1.5px dotted var(--color-ink);padding-bottom:1px;white-space:nowrap}
+.hr{border:0;border-top:var(--rule) solid var(--color-ink);margin:14px 0}
+.hr.s{border-top:var(--hairline) solid var(--color-line-soft)}
+.num{font-size:var(--text-amount);line-height:1;font-weight:300}
+.box{width:28px;height:28px;border:var(--rule) solid var(--color-ink);flex:none}
+
+/* Today row */
+.trow{display:grid;grid-template-columns:56px 1fr 30px;gap:12px;align-items:start}
+.trow img{width:48px;height:64px;object-fit:contain}
+.trow h3{font-size:var(--text-name);line-height:1.2;font-weight:800;margin:2px 0}
+.trow .amt{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+
+/* sheet */
+.sheet h2{font-size:var(--text-head);line-height:1.2;font-weight:800}
+.sheet .bar{display:flex;justify-content:space-between;align-items:baseline}
+.sheet h3{font-size:var(--text-lede);font-weight:800;line-height:1.3;margin-bottom:4px}
+.sheet .acts{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.sheet p+p{margin-top:8px}
+.ask{border:var(--rule) solid var(--color-ink);padding:12px 14px;margin:14px 0;background:var(--color-surface)}
+.ask h4{font-size:var(--text-body);font-weight:800;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.ask h4::before{content:"";width:10px;height:10px;background:var(--color-ink);display:inline-block}
+.ask li{margin:6px 0 0 0}
+.ask ul{margin:0;padding:0 0 0 18px}
+.more{display:block;margin-top:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.src{margin-top:14px;font-size:var(--text-meta);color:var(--color-ink-soft)}
+.q{font-size:22px;line-height:1.3;font-weight:800;margin:14px 0 6px}
+
+/* article */
+.art .back{display:flex;justify-content:space-between;font-size:var(--text-small)}
+.art .k{text-align:center;margin-top:26px}
+.art h1{font-family:var(--font-display);font-weight:900;text-align:center;line-height:1.12;margin:8px 0 10px}
+.art.now h1{font-size:54px}
+.art.new h1{font-size:34px;text-align:left;line-height:1.25;margin-top:18px}
+.art .lead{font-size:21px;line-height:1.6;text-align:center;margin-top:14px}
+.panel{background:var(--color-pink);display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:end;padding:20px 20px 0;margin-top:22px}
+.panel img{width:150px;display:block}
+.panel .t{padding-bottom:18px}
+.sec{display:flex;align-items:baseline;gap:22px;border-bottom:var(--rule) solid var(--color-ink);padding-bottom:6px;margin:26px 0 12px}
+.sec b{font-size:62px;line-height:.85;font-weight:300}
+.sec span{font-size:var(--text-head);font-weight:800}
+.sec i{margin-left:auto;font-style:italic;color:var(--color-ink-soft);font-size:var(--text-small)}
+.blk{margin:14px 0}
+.blk .kick{color:var(--color-ink-soft)}
+.blk h4{font-size:var(--text-lede);font-weight:800}
+.blk p{line-height:1.75}
+.h2x{font-size:var(--text-name);font-weight:800;border-top:var(--rule) solid var(--color-ink);padding-top:10px;margin-top:14px}
+.art.new p{line-height:1.75;margin-top:14px}
+.art.new .dek{font-size:var(--text-small);color:var(--color-ink-soft);margin-top:0}
+sup{font-size:11px;line-height:0;margin-left:1px;color:var(--color-ink-soft);font-weight:600}
+.fig{margin:20px 0 6px;border-top:var(--rule) solid var(--color-ink);border-bottom:var(--rule) solid var(--color-ink);padding:12px 0 12px}
+.fig .t{font-size:var(--text-small);font-weight:700;margin-bottom:8px}
+.seg{display:inline-flex;border:var(--rule) solid var(--color-ink)}
+.seg button{background:var(--color-surface);border:0;border-right:var(--rule) solid var(--color-ink);min-height:var(--tap);padding:0 14px;font-size:var(--text-small);cursor:pointer;border-radius:var(--radius-flat)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--color-ink);color:var(--color-surface);font-weight:700}
+.fig .capn{font-size:var(--text-small);margin-top:6px}
+.fig svg{display:block;width:100%;height:auto}
+.srcs{margin-top:22px;border-top:var(--rule) solid var(--color-ink);padding-top:10px;font-size:var(--text-meta);color:var(--color-ink-soft)}
+.srcs h4{font-size:var(--text-small);color:var(--color-ink);font-weight:800;margin-bottom:6px}
+.srcs ol{margin:0;padding-left:20px}
+.srcs li{margin:4px 0}
+.srcs b{color:var(--color-ink);font-weight:600}
+.keep{background:var(--color-butter);padding:12px 14px;margin-top:18px;font-weight:600}
+/* pen classes, as in globals.css */
+.pen-d{fill:none;stroke:var(--color-ink);stroke-width:var(--pen);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pen-w{fill:var(--color-surface)}
+.pen-k{fill:var(--color-ink);stroke:none}
+.pen-bar{fill:none;stroke:var(--color-ink);stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pen-butter{fill:var(--color-butter)}
+.pen-sage{fill:var(--color-sage)}
+.sv{font-family:var(--font-ui);fill:var(--color-ink);font-size:12.5px}
+.sv.b{font-weight:700}
+.sv.s{fill:var(--color-ink-soft);font-size:11.5px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="sheep-walk">
+  <path class="pen-d" d="M25 46 q-8 -3 -7 4 q1 5 6 2"/>
+  <path class="pen-d" d="M40 66 l-2 22 l5 0 M51 68 l0 21 l5 0 M74 68 l1 21 l5 0 M84 66 l3 22 l5 0"/>
+  <path class="pen-d pen-w" d="M30 50 q-8 -10 4 -16 q2 -12 16 -9 q8 -10 20 -3 q12 -6 18 5 q12 1 9 13 q8 9 -2 16 q1 11 -12 10 q-8 8 -18 2 q-10 7 -19 -1 q-13 2 -13 -9 q-9 -3 -3 -8 z"/>
+  <g transform="translate(93 37) rotate(4)">
+    <path class="pen-d pen-w" d="M-9 -4 q-11 -2 -14 5 q7 4 14 -1"/>
+    <path class="pen-d pen-w" d="M9 -4 q11 -2 14 5 q-7 4 -14 -1"/>
+    <path class="pen-d pen-w" d="M0 -13 q10 0 11 11 q1 13 -10 15 q-12 1 -12 -13 q0 -12 11 -13 z"/>
+    <path class="pen-d pen-w" d="M-7 -10 q-3 -6 3 -7 q3 -5 8 -1 q6 0 3 7"/>
+    <circle class="pen-k" cx="-4.2" cy="-1" r="1.35"/><circle class="pen-k" cx="5" cy="-1.2" r="1.35"/>
+    <path class="pen-d" d="M-1 6 h3.6"/>
+  </g>
+</g>
+</defs></svg>
+
+<header class="top">
+<p class="k">记得咩？ · 编辑提案 03</p>
+<h1>鱼油和甘氨酸镁：现在的写法，和改写的样子</h1>
+<p><b>这是一份编辑提案，内容的准确性还没有人审过，2026-12-22 制作。</b>没有替换应用里的任何东西。「现在」三栏照 2026-12-22 23:59 已提交版本（b3938a6）的原文抄录，版式照内容审计的截图，字号层级照原样，字体统一用无衬线；「改写」三栏是提案。全文、依据和删掉的说法见 docs/editorial/03-fish-oil-and-magnesium.md。向右滑动看完六栏。</p>
+<p style="margin-top:6px">Editorial proposal, not yet reviewed for accuracy. Built 2026-12-22. Nothing in the app was changed.</p>
+</header>
+<section class="supp"><h2>鱼油　Nordic Naturals Ultimate Omega</h2><p class="model">这一组想让读的人带走的一句话：看鱼油先找 EPA 和 DHA 那两行，再看那是几粒的量。</p>
+<div class="rowwrap"><div class="row">
+<div class="grp now"><div class="col"><p class="cap"><span><b class="badge">现在</b></span> Today 一行<span>3 秒</span></p><div class="phone"><div class="pad"><div class="trow"><img src="../../public/assets/products/omega.png" alt=""><div><p class="kick">稍早的，还没记</p><h3>鱼油</h3><p>细胞膜里的一类脂肪，多数人从鱼里得到</p>
+        <p class="soft">资料上写的，还没对过瓶身</p>
+        <div class="amt"><span class="num">2</span><span>粒</span><span>随餐吃</span><span class="tag">未核对</span></div></div><div class="box" aria-hidden="true"></div></div></div></div><p class="note">17 字的说明，加两处「没核对」。</p></div><div class="col"><p class="cap"><span><b class="badge">现在</b></span> 点开的一页<span>标着「三十秒」</span></p><div class="phone sheet"><div class="pad">
+    <div class="bar"><h2>鱼油</h2><span class="u">关上</span></div><hr class="hr">
+    <div class="acts"><span class="kick">这一次</span><span class="u">今天不吃</span><span class="u">不确定吃没吃</span></div><hr class="hr">
+    <h3>带去问药师的事</h3><p class="soft">还没回答用药的问题，所以这里什么都没核对。下面每一条都可能和你有关。</p><hr class="hr s">
+    <p>在吃抗凝药（比如华法林）的话，先问医生或药师。</p><p class="meta">来源：<span class="u">NIH Omega-3 说明</span>　来源原文还没读到</p><hr class="hr">
+    <p class="kick">三十秒看懂</p><div style="margin:14px 0"><h3>身体为什么需要它？</h3><p>Omega-3 是一类脂肪。身体用它搭建脑细胞，还有别的重要用途，可是自己只能造一点点，主要靠吃进来，比如鱼。</p><p class="meta">它在身体里做什么<br>来源：<span class="u">MedlinePlus 医学百科：Omega-3 脂肪</span><br><span class="u">读过来源</span></p></div><hr class="hr s"><div style="margin:14px 0"><h3>为什么跟着早饭？</h3><p>商品页面写随餐吃，所以跟着一顿饭。放在早饭还是晚饭都可以，选早饭只是为了和别的一起。</p><p class="meta">这份安排的选择　来源：商品页面（还没对着瓶子核对）<br><span class="tag">还没核对</span></p></div><hr class="hr s"><div style="margin:14px 0"><h3>时间真的要紧吗？</h3><p>跟哪一餐，我们没读到说它要紧的资料，选早饭是图方便。至于为什么要随餐，读到的资料也没有解释；这是商品页面的写法，还没对着瓶子核对。</p><p class="meta">还不确定的　来源：商品页面（还没对着瓶子核对）<br><span class="tag">还没核对</span></p></div><hr class="hr s">
+    <p style="margin-top:14px"><span class="u" style="font-size:var(--text-lede)">读完整的一篇</span></p>
+    </div></div><p class="note">审计（修正前）量到：全页 335 字，读到第一句解释之前先过 117 字。结构没变。</p></div><div class="col"><p class="cap"><span><b class="badge">现在</b></span> 文章开头<span>手记</span></p><div class="phone art now"><div class="pad">
+    <div class="back"><span>‹ 我的手记</span><span class="soft"><i>02 / 05</i></span></div>
+    <p class="kick k">我的补剂 · 第二篇</p>
+    <h1>鱼油，<br>到底在<br>补什么？</h1>
+    <p class="soft" style="text-align:center">来源 5 条 · 待药师看过</p>
+    <p class="lead">细胞膜里的一类脂肪，多数人从鱼里得到。有没有用、适不适合你，这篇陪你弄明白，再带着问题去问药师。</p></div>
+    <div class="panel"><div class="t"><span class="num">2</span> 粒，每次<br>一天 1 次<br>随餐吃<br>资料上写的，还没对过瓶身<br><span class="tag">未核对</span></div><img src="../../public/assets/products/omega.png" alt=""></div>
+    <div class="pad"><p class="meta" style="font-size:var(--text-small)">每段前面的小字，说的是这段话的来路：身体里的作用、研究怎么说、瓶身写的、这份安排选的，还是还不确定。</p>
+    <div class="sec"><b>1</b><span>认识它</span></div><div class="blk"><p class="kick">身体里的作用</p><p>Omega-3 是食物和人体里都有的一类脂肪。研究得最多的是 EPA 和 DHA，主要在海鱼、贝类和鱼油里；另一种叫 ALA，在亚麻籽、核桃这些植物里。</p><p class="meta">来源：<span class="u">NIH NCCIH：Omega-3 补充剂须知</span></p></div><div class="blk"><p class="kick">瓶身写的</p><p>瓶身正面写：每 2 粒含 1280 毫克 Omega-3，支持心脏、大脑和免疫健康。这是厂家的说法，这里只是照抄。</p><p class="meta">来源：瓶身正面照片 <span class="tag">还没核对</span></p></div><div class="sec"><b>2</b><span>能期待什么</span></div><div class="blk"><p class="kick">身体里的作用</p><h4>它在身体里做什么</h4><p>身体用 Omega-3 搭建脑细胞，也用在别的重要地方。身体只能自己造一点点，主要靠吃进来。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：Omega-3 脂肪</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>本来就吃够的人，再补有没有用</h4><p>对一些健康问题，吃海鲜带来好处的证据，比吃 Omega-3 补充剂的证据更强。海鲜里别的营养也可能在起作用。</p><p class="meta">来源：<span class="u">NIH NCCIH：Omega-3 补充剂须知</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>有证据支持的</h4><p>研究里比较确定的一点：EPA 和 DHA 能让血液里的甘油三酯降低大约 15%。试验里用的量多半比一般保健品高；这一瓶的量能降多少，说不准。对已经有心脏病或甘油三酯偏高的人，有一些证据显示补充剂可能有帮助；这属于和医生商量的事。</p><p class="meta">来源：<span class="u">NIH NCCIH：Omega-3 补充剂须知</span></p></div><div class="blk"><p class="kick">还不确定</p><h4>还不确定，或者主要是宣传</h4><p>预防中风：一项汇总 31 个试验的分析发现，多吃 Omega-3 补充剂几乎没有作用。抑郁：就算有效果，也可能小到没有实际意义。对大脑和记忆，研究结果并不一致。</p><p class="meta">来源：<span class="u">NIH NCCIH：Omega-3 补充剂须知</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>会不会有感觉</h4><p>资料没有提到吃了会有什么能感觉到的好处。提到的是一些轻微的不适：嘴里有腥味、口气、烧心、恶心或拉肚子。</p><p class="meta">来源：<span class="u">NIH NCCIH：Omega-3 补充剂须知</span></p></div><div class="sec"><b>3</b><span>怎么吃、为什么</span><i>open</i></div><div class="sec"><b>4</b><span>要留意的</span><i>open</i></div><div class="sec"><b>5</b><span>食物里也有</span><i>open</i></div>
+    <p class="meta" style="margin-top:18px">再往下（一直展开着）：为什么排在这个时间 · 成分对照 · 带去问药师 · 要不要继续吃 · 记过的 · 管理这一样</p>
+    <p class="meta" style="margin-top:8px">内容审计（当天稍早、修正之前）量到：正文 585 字，全部展开 1,693 字，40 处来源和状态小字，7,052 px，约 8.4 屏。之后的修正又加了几段。</p>
+    </div></div></div></div>
+<div class="grp new"><div class="col"><p class="cap"><span><b class="badge">改写</b></span> Today 一行<span>3 秒</span></p><div class="phone"><div class="pad"><div class="trow"><img src="../../public/assets/products/omega.png" alt=""><div><p class="kick">稍早的，还没记</p><h3>鱼油</h3><p>鱼油不全是 Omega-3，瓶上要找 EPA 和 DHA 两行</p>
+        <div class="amt"><span class="num">2</span><span>粒</span><span>随餐</span><span class="tag">未核对</span></div>
+        <p style="margin-top:8px"><span class="u">这一粒里有什么</span></p></div><div class="box" aria-hidden="true"></div></div></div></div><p class="note">12 个汉字。不带数字：这一瓶的量还没核对。</p></div><div class="col"><p class="cap"><span><b class="badge">改写</b></span> 点开的一页<span>30 秒</span></p><div class="phone sheet"><div class="pad">
+<div class="bar"><h2>鱼油</h2><span class="u">关上</span></div><hr class="hr">
+<p class="q">这一粒里，Omega-3 占多少？</p>
+<p>一粒装着 1000 毫克的油，其中 Omega-3 是 640 毫克；Omega-3 里研究得最多的两种，EPA 和 DHA，加起来 550。瓶身正面的 1280，是两粒的 Omega-3。</p>
+<div class="ask"><h4>带去问医生</h4><p>瓶身自己写着：在吃抗凝药（比如华法林）、准备做手术、或者对碘过敏，先问医生。心律不齐过，也把「每天两粒，EPA 加 DHA 1100 毫克」这个数带上。</p></div>
+<p>1000 毫克像毛重，是整粒油的分量；油里有好几种脂肪，Omega-3 只是一部分。常见的「1000 毫克鱼油」一粒只有 300 毫克 Omega-3，这一瓶浓缩过，所以多。浓不等于更好，只是同样的量少吞几粒。</p>
+<svg viewBox="0 0 330 96" role="img" aria-label="这一瓶的一粒：整粒油 1000 毫克，其中 Omega-3 640，其中 EPA 加 DHA 550" style="display:block;width:100%;margin:12px 0 4px"><clipPath id="fom"><rect x="10" y="4" width="310" height="34" rx="17.0"/></clipPath><g clip-path="url(#fom)"><rect class="pen-butter" x="10.0" y="4" width="170.5" height="34"/><rect class="pen-sage" x="180.5" y="4" width="27.9" height="34"/></g><path class="pen-d" d="M180.5 4 v34"/><path class="pen-d" d="M208.4 4 v34"/><rect class="pen-d" x="10" y="4" width="310" height="34" rx="17.0"/><path class="pen-d" d="M10.0 45 v5 H180.5 v-5"/><text class="sv b" x="10.0" y="65" text-anchor="start">EPA 加 DHA 550</text><path class="pen-d" d="M10.0 69 v5 H208.4 v-5"/><text class="sv b" x="10.0" y="89" text-anchor="start"></text><text class="sv b" x="214.4" y="78">Omega-3 640</text><text class="sv" x="318" y="26" text-anchor="end">整粒 1000</text></svg>
+<p style="margin-top:10px">瓶身写：一天两粒，随餐。</p>
+<span class="more">读下去：一粒 1000 毫克，为什么只有三百是 Omega-3</span>
+<p class="src">依据：NIH 膳食补充剂标签库，同名产品 321716 号（2024 年录入）· 记录读过 · <span class="tag">还没和你这瓶对过</span></p>
+<hr class="hr"><div class="acts"><span class="kick">这一次</span><span class="u">今天不吃</span><span class="u">不确定吃没吃</span></div>
+</div></div><p class="note">正文 107 字，提醒 50 字。第一句就是答案。</p></div><div class="col"><p class="cap"><span><b class="badge">改写</b></span> 文章<span>2 分钟</span></p><div class="phone art new"><div class="pad">
+<div class="back"><span>‹ 我的手记</span><span class="soft"><i>02 / 05</i></span></div>
+<h1>一粒 1000 毫克的鱼油，Omega-3 为什么只有三百？</h1>
+<p class="dek">看懂鱼油标签上的三层数字 · 读完约两分钟</p>
+<div class="ask"><h4>带去问医生</h4><ul>
+<li>瓶身自己写着：在吃抗凝药（比如华法林）、准备做手术、或者对碘过敏，先问医生。<sup>3</sup></li>
+<li>心脏或心律有过问题：带上「每天 EPA 加 DHA 1100 毫克」这个数。</li>
+<li>标签上还印着一种一天四粒的吃法，那是 2200 毫克。要不要那样吃，标签说了不算，问医生。<sup>3</sup></li></ul></div>
+<p>超市里最常见的那种鱼油，瓶身上印着「1000 毫克」。翻到背面的成分表，Omega-3 那一行写的是 300。我们在美国 NIH 的标签库里调出 11 瓶名字就叫「鱼油 1000 毫克」的，11 瓶都是这个数。<sup>1</sup></p><p>没有谁少装。1000 毫克是整粒油的分量，像称东西时的毛重。一粒鱼油从头到尾都是脂肪，Omega-3 只是其中一种；而 Omega-3 里面，研究做得最多的又只有两样，EPA 和 DHA。<sup>2</sup> 那 11 瓶里有两瓶把这两样单独列了出来：一粒 250 和 260 毫克。<sup>1</sup></p><p>所以一粒鱼油有三层数字：整粒油，油里的 Omega-3，Omega-3 里的 EPA 加 DHA。越往里，数越小。</p><figure class="fig" id="fo-fig">
+<p class="t">三层数字，画成一粒</p>
+<div class="seg" role="group" aria-label="按一粒看，还是按标签上的一份看">
+<button type="button" aria-pressed="true" data-n="1">按一粒</button><button type="button" aria-pressed="false" data-n="2">按两粒（标签上的一份）</button></div>
+<svg viewBox="0 0 330 292" role="img" aria-labelledby="fo-t fo-d">
+<title id="fo-t">一粒鱼油里的三层数字</title>
+<desc id="fo-d">上面一条是常见的 1000 毫克鱼油：Omega-3 300 毫克，其余 700 毫克是别的脂肪。下面一条是这一瓶：一粒 1000 毫克的油里 EPA 325、DHA 225、别的 Omega-3 90、别的脂肪 360 毫克。小羊站在 EPA 加 DHA 和其余部分的分界上。</desc>
+<text class="sv b" x="10" y="14">常见的「1000 毫克鱼油」，一粒</text>
+<clipPath id="foa"><rect x="10" y="26" width="310" height="34" rx="17.0"/></clipPath><g clip-path="url(#foa)"><rect class="pen-butter" x="10.0" y="26" width="79.0" height="34"/><rect class="pen-sage" x="89.0" y="26" width="13.9" height="34"/></g><path class="pen-d" d="M89.0 26 v34"/><path class="pen-d" d="M103.0 26 v34"/><rect class="pen-d" x="10" y="26" width="310" height="34" rx="17.0"/>
+<text class="sv" x="12" y="76">Omega-3 300</text><text class="sv s" x="12" y="91">两瓶写明 EPA 加 DHA：250、260</text>
+<text class="sv" x="318" y="76" text-anchor="end">别的脂肪 700</text>
+<text class="sv b" x="10" y="124" id="fo-h">你这一瓶，一粒</text>
+<g id="fo-second" style="display:none"><rect class="pen-d pen-w" x="18" y="160" width="310" height="34" rx="17"/></g>
+<g><rect class="pen-w" x="10" y="152" width="310" height="34" rx="17" stroke="none"/><clipPath id="fob"><rect x="10" y="152" width="310" height="34" rx="17.0"/></clipPath><g clip-path="url(#fob)"><rect class="pen-butter" x="10.0" y="152" width="100.8" height="34"/><rect class="pen-butter" x="110.8" y="152" width="69.8" height="34"/><rect class="pen-sage" x="180.5" y="152" width="27.9" height="34"/></g><path class="pen-d" d="M110.8 152 v34"/><path class="pen-d" d="M180.5 152 v34"/><path class="pen-d" d="M208.4 152 v34"/><rect class="pen-d" x="10" y="152" width="310" height="34" rx="17.0"/></g>
+<text class="sv b" x="60.4" y="174" text-anchor="middle">EPA <tspan id="fo-epa">325</tspan></text>
+<text class="sv b" x="145.6" y="174" text-anchor="middle">DHA <tspan id="fo-dha">225</tspan></text>
+<text class="sv" x="264.2" y="174" text-anchor="middle">别的脂肪 <tspan id="fo-fat">360</tspan></text>
+<use href="#sheep-walk" transform="translate(106.5 98.5) scale(.6)"/>
+<path class="pen-d" d="M166.5 126 q8 4 14 -3"/>
+<path class="pen-bar" d="M180.5 112 V198"/>
+<path class="pen-d" d="M10.0 201 v5 H180.5 v-5"/><text class="sv b" x="10.0" y="221" text-anchor="start">EPA 加 DHA <tspan id="fo-in">550</tspan></text>
+<path class="pen-d" d="M10.0 227 v5 H208.4 v-5"/><text class="sv b" x="10.0" y="247" text-anchor="start">Omega-3 <tspan id="fo-mid">640</tspan>（多出的 <tspan id="fo-oth">90</tspan> 是别的 Omega-3）</text>
+<path class="pen-d" d="M10.0 253 v5 H320.0 v-5"/><text class="sv b" x="10.0" y="273" text-anchor="start"><tspan id="fo-outl">整粒油 </tspan><tspan id="fo-out">1000</tspan> 毫克</text>
+</svg>
+<p class="capn" id="fo-cap">一粒里的数，是把标签上的数除以二。小羊站的地方，是 EPA 加 DHA 和其余部分的分界。</p>
+</figure><p>你这一瓶浓缩过。照标签库里同名产品的记录，一粒也是 1000 毫克的油，里面 Omega-3 有 640，其中 EPA 325、DHA 225。<sup>3</sup> <span class="tag">未核对</span> <span class="soft" style="font-size:var(--text-small)">这组数还没和你手里的瓶子对过。</span></p><p>这瓶有两处容易看岔。瓶身正面的 1280 是两粒加起来的，不是一粒的。它也是 Omega-3 的总数，EPA 加 DHA 是 1100。另外，「浓缩」两个字不能当数字用：那 11 瓶里有两瓶的成分表也写着浓缩鱼油，Omega-3 照样是 300。<sup>1</sup></p><p>毛重和净重这个比法有一处不贴切：称东西时去掉的是包装，鱼油里 EPA、DHA 以外的那部分也是油，一样吃进肚子。净重高，说的是同样的量少吞几粒，没有说更好。</p><p>这一点有研究可以对照。试验里说的「每天多少」，数的都是 EPA 加 DHA。一项把七个大型试验合起来的分析看到，吃鱼油的人里房颤（一种心律不齐）略多，每天超过 1 克的试验里更明显。<sup>4</sup> 另一项试验请两万五千多位没有心血管病的中老年人每天吃 840 毫克，五年多下来，每一千人里出现房颤的是 37 个，吃安慰剂的是 34 个，这点差别分不清是不是碰巧。<sup>5</sup> 两项我们都只读到摘要。你这瓶照标签吃，每天是 1100 毫克。心脏或心律有过问题的话，把这个数带给医生看。</p>
+<div class="srcs"><h4>这篇依据什么</h4><ol><li><b>NIH 膳食补充剂标签库（DSLD），11 瓶名为 Fish Oil 1000 mg 的标签记录：239474、206583、210614、211710、212324、239401、239467、239916、240777、294083、318762</b><br>记录全文已读 · 是搜索结果里靠前的 11 瓶，不是抽样<br>用在：一粒 300 毫克 Omega-3；两瓶列出 EPA 加 DHA；两瓶自称浓缩</li><li><b>NIH NCCIH《Omega-3 补充剂须知》，2024 年 11 月更新</b><br>全文已读<br>用在：研究做得最多的是 EPA 和 DHA</li><li><b>NIH 标签库 321716 号：Nordic Naturals Ultimate Omega 1280 mg Lemon，60 粒，2024-11-22 录入</b><br>记录全文已读 · 还没和瓶身核对<br>用在：这一瓶的每一个数，随餐，瓶身的提醒</li><li><b>Gencer 等，七项试验的汇总分析，Circulation 2021</b><br>只读了摘要<br>用在：房颤略多，每天超过 1 克更明显</li><li><b>Albert 等，VITAL Rhythm 试验，JAMA 2021</b><br>只读了摘要<br>用在：每天 840 毫克，五年多，3.7% 对 3.4%</li></ol><p style="margin-top:8px">没读到的：NIH ODS 的鱼油说明（网站拒绝访问），所以「一般鱼油一粒含 180 毫克 EPA、120 毫克 DHA」这句常见的话，这里没有用。</p><p style="margin-top:8px">查对日期：2026-12-22</p></div>
+</div></div><p class="note">正文 516 字。图里的按钮可以点。</p></div></div>
+</div></div></section>
+<section class="supp"><h2>甘氨酸镁　Nordic Naturals Magnesium Glycinate</h2><p class="model">这一组想让读的人带走的一句话：名字前半截是搭档。看镁，找成分表里「镁」那一行，再看那是几粒的量。</p>
+<div class="rowwrap"><div class="row">
+<div class="grp now"><div class="col"><p class="cap"><span><b class="badge">现在</b></span> Today 一行<span>3 秒</span></p><div class="phone"><div class="pad"><div class="trow"><img src="../../public/assets/products/magnesium.png" alt=""><div><p class="kick">稍早的，还没记</p><h3>甘氨酸镁</h3><p>帮肌肉和神经正常工作</p>
+        <p class="soft">资料上写的，还没对过瓶身</p>
+        <div class="amt"><span class="num">3</span><span>粒</span><span>随餐吃</span><span class="tag">未核对</span></div></div><div class="box" aria-hidden="true"></div></div></div></div><p class="note">10 字的说明，加两处「没核对」。</p></div><div class="col"><p class="cap"><span><b class="badge">现在</b></span> 点开的一页<span>标着「三十秒」</span></p><div class="phone sheet"><div class="pad">
+    <div class="bar"><h2>甘氨酸镁</h2><span class="u">关上</span></div><hr class="hr">
+    <div class="acts"><span class="kick">这一次</span><span class="u">今天不吃</span><span class="u">不确定吃没吃</span></div><hr class="hr">
+    <h3>带去问药师的事</h3><p class="soft">还没回答用药的问题，所以这里什么都没核对。下面每一条都可能和你有关。</p><hr class="hr s">
+    <p>在吃抗生素或治骨质疏松的药的话，问药师要不要和镁错开时间。</p><p class="meta">来源：<span class="u">NIH 镁说明</span>　来源原文还没读到</p><hr class="hr s"><p>MedlinePlus 写的是：镁过多，多半出在补充剂或含镁的泻药吃得太多的时候。在用含镁的胃药或泻药的话，带着瓶子问药师。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span>　这条依据的瓶身信息还没核对</p><hr class="hr">
+    <p class="kick">三十秒看懂</p><div style="margin:14px 0"><h3>身体为什么需要它？</h3><p>镁参与身体里 300 多种化学反应。可以把它想成很多道工序都要用到的帮手：肌肉和神经正常工作、心跳平稳、骨头结实，都有它的份。</p><p class="meta">它在身体里做什么<br>来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span>　<span class="u">读过来源</span></p></div><hr class="hr s"><div style="margin:14px 0"><h3>为什么跟着晚饭？</h3><p>商品页面写随餐吃，所以跟着一顿饭。放在晚饭是图方便，可以换到早饭。</p><p class="meta">这份安排的选择　来源：商品页面（还没对着瓶子核对）<br><span class="tag">还没核对</span></p></div><hr class="hr s"><div style="margin:14px 0"><h3>时间真的要紧吗？</h3><p>跟哪一餐，资料没有说。如果是冲着助眠才想放在晚上：NIH 的资料说，镁对失眠的研究很少，质量不高，结论也不一致。所以放在晚上只是方便。</p><p class="meta">研究支持的　来源：<span class="u">NIH NCCIH：睡眠问题须知</span><br><span class="u">读过来源</span></p></div><hr class="hr s">
+    <p style="margin-top:14px"><span class="u" style="font-size:var(--text-lede)">读完整的一篇</span></p>
+    </div></div><p class="note">审计（修正前）量到：全页 343 字，读到第一句解释之前先过 123 字。修正后又多了一条提醒。</p></div><div class="col"><p class="cap"><span><b class="badge">现在</b></span> 文章开头<span>手记</span></p><div class="phone art now"><div class="pad">
+    <div class="back"><span>‹ 我的手记</span><span class="soft"><i>04 / 05</i></span></div>
+    <p class="kick k">我的补剂 · 第四篇</p>
+    <h1>甘氨酸镁，<br>到底在<br>补什么？</h1>
+    <p class="soft" style="text-align:center">来源 6 条 · 待药师看过</p>
+    <p class="lead">帮肌肉和神经正常工作。有没有用、适不适合你，这篇陪你弄明白，再带着问题去问药师。</p></div>
+    <div class="panel"><div class="t"><span class="num">3</span> 粒，每次<br>一天 1 次<br>随餐吃<br>资料上写的，还没对过瓶身<br><span class="tag">未核对</span></div><img src="../../public/assets/products/magnesium.png" alt=""></div>
+    <div class="pad"><p class="meta" style="font-size:var(--text-small)">每段前面的小字，说的是这段话的来路：身体里的作用、研究怎么说、瓶身写的、这份安排选的，还是还不确定。</p>
+    <div class="sec"><b>1</b><span>认识它</span></div><div class="blk"><p class="kick">身体里的作用</p><p>镁是一种矿物质，身体里 300 多种化学反应都要用到它。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span></p></div><div class="blk"><p class="kick">瓶身写的</p><p>瓶身正面写：每 3 粒含 250 毫克镁；支持肌肉功能和放松、心血管健康和健康的压力反应。这是厂家的说法，这里只是照抄。</p><p class="meta">来源：瓶身正面照片 <span class="tag">还没核对</span></p></div><div class="sec"><b>2</b><span>能期待什么</span></div><div class="blk"><p class="kick">身体里的作用</p><h4>它在身体里做什么</h4><p>它帮肌肉和神经正常工作，让心跳平稳，让骨头结实，还参与调节血糖、产生能量和蛋白质。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>本来就吃够的人，再补有没有用</h4><p>MedlinePlus 写道：从饮食里吃到的镁可能不太够，但真正缺镁是少见的。它还写道，镁对高血压、心脏病和糖尿病的作用还在研究，目前并不建议为此吃镁补充剂。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>有证据支持的</h4><p>比较明确的是缺镁的情况。肠胃吸收不好的人、年纪大的人、有 2 型糖尿病的人更容易缺；缺得明显时会没胃口、恶心、乏力。是不是缺，要医生来判断。</p><p class="meta">来源：<span class="u">MedlinePlus 医学百科：饮食中的镁</span></p></div><div class="blk"><p class="kick">还不确定</p><h4>还不确定，或者主要是宣传</h4><p>助眠：NIH 的资料说，研究很少，质量不高，结论不一致，还需要更大、更久的研究。瓶身写的「放松」如果指的是睡得好，这方面的证据还不扎实。</p><p class="meta">来源：<span class="u">NIH NCCIH：睡眠问题须知</span></p></div><div class="blk"><p class="kick">研究怎么说</p><h4>会不会有感觉</h4><p>资料提到，从补充剂和药里吃进的镁多了，可能拉肚子、恶心、肚子绞痛，这是最可能感觉到的。别的能感觉到的变化，资料没有提。</p><p class="meta">来源：<span class="u">NIH NCCIH：睡眠问题须知</span></p></div><div class="sec"><b>3</b><span>怎么吃、为什么</span><i>open</i></div><div class="sec"><b>4</b><span>要留意的</span><i>open</i></div><div class="sec"><b>5</b><span>食物里也有</span><i>open</i></div>
+    <p class="meta" style="margin-top:18px">再往下（一直展开着）：为什么排在这个时间 · 成分对照 · 带去问药师 · 要不要继续吃 · 记过的 · 管理这一样</p>
+    <p class="meta" style="margin-top:8px">内容审计（当天稍早、修正之前）量到：正文 626 字，全部展开 1,808 字，42 处来源和状态小字，7,251 px，约 8.6 屏。</p>
+    </div></div></div></div>
+<div class="grp new"><div class="col"><p class="cap"><span><b class="badge">改写</b></span> Today 一行<span>3 秒</span></p><div class="phone"><div class="pad"><div class="trow"><img src="../../public/assets/products/magnesium.png" alt=""><div><p class="kick">稍早的，还没记</p><h3>甘氨酸镁</h3><p>甘氨酸是镁的搭档，胶囊里大半是它</p>
+        <div class="amt"><span class="num">3</span><span>粒</span><span>随餐</span><span class="tag">未核对</span></div>
+        <p style="margin-top:8px"><span class="u">为什么是三粒</span></p></div><div class="box" aria-hidden="true"></div></div></div></div><p class="note">15 个汉字。</p></div><div class="col"><p class="cap"><span><b class="badge">改写</b></span> 点开的一页<span>30 秒</span></p><div class="phone sheet"><div class="pad">
+<div class="bar"><h2>甘氨酸镁</h2><span class="u">关上</span></div><hr class="hr">
+<p class="q">为什么三粒才 250 毫克？</p>
+<p>因为胶囊里大半是镁的搭档。镁不单独待着，总和另一样东西结在一起；这一瓶结的是甘氨酸，一种氨基酸。算下来，粉里的镁只占一成四，250 毫克镁要带将近 1.8 克粉，就分成了三粒。</p>
+<div class="ask"><h4>带去问药师</h4><p>肾功能明显下降的人，镁吃多了更容易出问题，先问医生。在吃环丙沙星这类抗生素，或治骨质疏松的药：问药师要不要和镁错开时间。还在用含镁的胃药或泻药，也说一声，镁是加在一起算的。</p></div>
+<p>换个搭档，账就不一样：氧化镁的搭档轻，同样 250 毫克镁只要 0.4 克粉。搭档轻重只决定一粒装得下多少镁，说明不了哪种更好。</p>
+<svg viewBox="0 0 330 62" role="img" aria-label="一份甘氨酸镁的粉：镁占一成四，其余是甘氨酸" style="display:block;width:100%;margin:12px 0 4px">
+<rect class="pen-d pen-butter" x="10" y="6" width="43.7" height="28"/><rect class="pen-d pen-w" x="53.7" y="6" width="266.3" height="28"/>
+<text class="sv b" x="32" y="25" text-anchor="middle">镁</text><text class="sv" x="186" y="25" text-anchor="middle">甘氨酸（搭档）</text>
+<text class="sv b" x="10" y="52">250 毫克</text><text class="sv" x="318" y="52" text-anchor="end">约 1523 毫克　合起来约 1.8 克，分三粒</text></svg>
+<p style="margin-top:10px">商品页面写：一天一次，随餐。瓶子背面还没读到。</p>
+<span class="more">读下去：氧化镁、柠檬酸镁、甘氨酸镁差在哪，搭档管什么、不管什么</span>
+<p class="src">依据：瓶身正面照片；PubChem 的分子量（读过）· <span class="tag">背面成分表没读到</span>，1.8 克是按全是甘氨酸镁算的</p>
+<hr class="hr"><div class="acts"><span class="kick">这一次</span><span class="u">今天不吃</span><span class="u">不确定吃没吃</span></div>
+</div></div><p class="note">正文 137 字，提醒 77 字。</p></div><div class="col"><p class="cap"><span><b class="badge">改写</b></span> 文章<span>2 分钟</span></p><div class="phone art new"><div class="pad">
+<div class="back"><span>‹ 我的手记</span><span class="soft"><i>04 / 05</i></span></div>
+<h1>氧化镁、柠檬酸镁、甘氨酸镁，差在哪？</h1>
+<p class="dek">名字的前半截是搭档 · 读完约两分钟</p>
+<div class="ask"><h4>带去问药师</h4><ul>
+<li>肾功能明显下降：MedlinePlus 写，镁吃多了的不适并不常见，这类人除外。先问医生。<sup>6</sup></li>
+<li>在吃环丙沙星这类抗生素，或阿仑膦酸钠这类治骨质疏松的药：两种药的说明都要求和别的药、含镁的胃药隔开时间。补的镁要不要隔开、隔多久，问药师。<sup>7</sup></li>
+<li>加起来的数：这瓶 250 毫克，复合维生素里还有 8.4 毫克，一共 258。补充剂里的镁，美国给的成人上限是 350 毫克，欧洲是 250；两个都不算饭菜里的镁，欧洲那张表也没写甘氨酸镁算不算在内。<sup>8</sup> 258 对你合不合适，带着两个瓶子去问。<span class="tag">未核对</span></li></ul></div>
+<p>你这瓶的正面有一行小字：三粒，250 毫克镁。三粒胶囊加起来才四分之一克的镁，其余的地方装的是什么？</p><p>装的是镁的搭档。补充剂里的镁从不单独出现，总和另一样东西结成一体：和氧结在一起叫氧化镁，和柠檬酸叫柠檬酸镁，你这瓶结的是甘氨酸，一种氨基酸。<sup>1</sup> 名字的前半截是搭档，最后那个「镁」字才是要补的。</p><p>搭档有轻有重。氧的个头小，氧化镁的粉里六成是镁。甘氨酸大得多，一个镁还要带两个，粉里的镁只占一成四。<sup>1</sup> 同样 250 毫克镁，氧化镁大约 0.4 克粉就够，甘氨酸镁要将近 1.8 克，所以分成三粒。有一项试验用的也是甘氨酸镁，每粒 893 毫克粉，含镁 125 毫克，比例对得上。<sup>2</sup></p><figure class="fig" id="mg-fig">
+<p class="t">车上的镁一样多，换一个搭档看看</p>
+<div class="seg" role="group" aria-label="换一种镁"><button type="button" aria-pressed="false" data-k="ox">氧化镁</button><button type="button" aria-pressed="false" data-k="ci">柠檬酸镁</button><button type="button" aria-pressed="true" data-k="gl">甘氨酸镁</button></div>
+<svg viewBox="0 0 330 178" role="img" aria-labelledby="mg-t mg-d">
+<title id="mg-t">同样 250 毫克镁，搭档不同，一车粉的分量不同</title>
+<desc id="mg-d">小羊推着一辆车。车上黄色的一小块是 250 毫克镁，三种情况下一样大；旁边白色的一块是搭档：氧化镁里是 165 毫克的氧，柠檬酸镁里约 1297 毫克柠檬酸，甘氨酸镁里约 1523 毫克甘氨酸。</desc>
+<use href="#sheep-walk" transform="translate(2 62) scale(.62)"/>
+<path class="pen-d" d="M62 96 q10 6 22 2 M84 98 v8"/>
+<path class="pen-d" d="M84 106 H312"/>
+<circle class="pen-d pen-w" cx="104" cy="112" r="6"/><circle class="pen-d pen-w" id="mg-wheel" cx="292.8" cy="112" r="6"/>
+<rect class="pen-d pen-butter" x="94" y="74" width="30" height="30"/>
+<text class="sv b" x="109" y="94" text-anchor="middle">镁</text>
+<rect class="pen-d pen-w" id="mg-p" x="124" y="74" width="182.8" height="30"/>
+<text class="sv" id="mg-pl" x="215.4" y="94" text-anchor="middle">甘氨酸</text>
+<text class="sv b" x="94" y="62">250 毫克镁</text>
+<text class="sv" id="mg-pw" x="168" y="62">＋ 1523 毫克甘氨酸</text>
+<path class="pen-d" d="M4 118 H326"/>
+<text class="sv b" x="10" y="142" id="mg-sum">这一车甘氨酸镁：约 1773 毫克粉，镁占 14%</text>
+<text class="sv s" x="10" y="160" id="mg-note">你这瓶把它分成三粒，每粒约 0.6 克（按全是甘氨酸镁算）</text>
+</svg>
+<p class="capn">黄色那块始终是 250 毫克镁。车长车短只是搭档的分量，说明不了哪种更好。</p>
+</figure><p>看标签最容易岔的也在这里：毫克数数的是镁，还是连搭档一起？标签库里有两瓶都叫「甘氨酸镁 400 毫克」。一瓶是四粒共 400 毫克镁；另一瓶是一粒 400 毫克甘氨酸镁，里面的镁是 60 毫克。<sup>3</sup> 你这瓶正面的 250 写明了是镁。</p><p>搭档的轻重，只决定一粒装得下多少镁。它还管别的吗？能说准的不多。</p><p>氧化镁和柠檬酸镁本身就当泻药用，柠檬酸镁的办法是把水留在肠道里。<sup>4</sup> 常听说甘氨酸镁对肠胃温和，可我们读到的资料里，没有把它和别的镁放在一起比过的，这句话目前没有依据。</p><p>瓶身印着「高吸收」。比过几种镁的研究不多，结果不一：有的看到柠檬酸镁和氨基酸搭档的镁比氧化镁多吸收一些，有的没看到差别，各家的量法也不统一。一篇把它们放在一起看的综述说，搭档是哪种，没有通常以为的那么要紧，一次吃进多少影响更大。<sup>5</sup></p><p>至于助眠，专门用甘氨酸镁做的试验我们只读到一项：155 人，四周，失眠评分比安慰剂多降 1.6 分，作者自己说效果小。<sup>2</sup> 一项试验，还下不了结论。</p><p>下回在货架前看到一排名字不同的镁，先找成分表里「镁」那一行，再看它是几粒的量。</p>
+<div class="srcs"><h4>这篇依据什么</h4><ol><li><b>PubChem（美国国家医学图书馆）：氧化镁 40.305、甘氨酸镁 C4H8MgN2O4 172.42、柠檬酸镁（无水）451.12 的分子量；甘氨酸的条目</b><br>数据库记录已读 · 占比和克数是我们自己算的<br>用在：镁占六成、一成四；0.4 克和 1.8 克</li><li><b>Schuster 等，甘氨酸镁与睡眠的随机对照试验，Nature and Science of Sleep 2025</b><br>全文已读 · 一位作者经营的研究公司接受保健品企业经费<br>用在：每粒 893 毫克含镁 125 毫克；155 人、四周、多降 1.6 分、效果小</li><li><b>NIH 标签库 218289 号（The Vitamin Shoppe）和 315678 号（Double Wood），都叫 Magnesium Glycinate 400 mg</b><br>记录全文已读<br>用在：同一个「400 毫克」，一个数镁，一个数整份粉</li><li><b>MedlinePlus 药物信息：氧化镁（2024-06-20 修订）、柠檬酸镁（2019-04-15 修订）</b><br>全文已读<br>用在：当泻药用；把水留在大便里</li><li><b>Schuchardt 与 Hahn，《镁的肠道吸收和影响因素》综述，Current Nutrition &amp; Food Science 2017</b><br>全文已读 · 里面提到的各项原始研究没有逐篇读<br>用在：几种镁吸收的比较结果不一；量法不统一；搭档没那么要紧</li><li><b>MedlinePlus 医学百科《饮食中的镁》，2025-01-21 审阅</b><br>全文已读<br>用在：肾功能明显下降的人除外</li><li><b>MedlinePlus 药物信息：环丙沙星（2026-08-15 修订）、阿仑膦酸钠（2026-05-15 修订）</b><br>相关段落已读 · 两页都没有点名「镁补充剂」<br>用在：隔开时间的要求</li><li><b>美国国家科学院 DRI 上限表；欧洲 EFSA 上限汇总表第 11 版（2025-08）；NIH 标签库 295321 号（复合维生素）</b><br>三份都全文已读 · 这瓶和复合维生素的量还没和瓶身核对<br>用在：350、250、8.4</li></ol><p style="margin-top:8px">没读到的：NIH ODS 的镁说明、厂家的产品页（都拒绝访问）；NIH 标签库里没有这一瓶的记录，所以背面成分表没读到。</p><p style="margin-top:8px">查对日期：2026-12-22</p></div>
+</div></div><p class="note">正文 596 字。图里的按钮可以点。</p></div></div>
+</div></div></section>
+<script>
+(function(){
+  // fish oil: per softgel / per labelled serving (2 softgels)
+  var f=document.getElementById('fo-fig'); if(f){
+    var v={epa:325,dha:225,fat:360,'in':550,mid:640,oth:90,out:1000};
+    f.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+      var n=+b.dataset.n; f.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      Object.keys(v).forEach(function(k){document.getElementById('fo-'+k).textContent=v[k]*n});
+      document.getElementById('fo-second').style.display=n===2?'':'none';
+      document.getElementById('fo-h').textContent=n===2?'你这一瓶，两粒':'你这一瓶，一粒';
+      document.getElementById('fo-outl').textContent=n===2?'两粒的油 ':'整粒油 ';
+      document.getElementById('fo-cap').textContent=n===2?'标签上印的就是这一组。正面那个 1280 在中间一层：它是两粒的 Omega-3，不是 EPA 加 DHA。':'一粒里的数，是把标签上的数除以二。小羊站的地方，是 EPA 加 DHA 和其余部分的分界。';
+    })});
+  }
+  // magnesium: same 250 mg of magnesium, three partners
+  var m=document.getElementById('mg-fig'); if(m){
+    var d={ox:['氧化镁','氧',415,60,'搭档很轻，一小撮粉就够'],ci:['柠檬酸镁','柠檬酸',1547,16,'按不含结晶水的柠檬酸镁算'],gl:['甘氨酸镁','甘氨酸',1773,14,'你这瓶把它分成三粒，每粒约 0.6 克（按全是甘氨酸镁算）']};
+    m.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+      var r=d[b.dataset.k], pw=30*(r[2]-250)/250; m.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+      var p=document.getElementById('mg-p'); p.setAttribute('width',pw.toFixed(1));
+      var pl=document.getElementById('mg-pl'); pl.setAttribute('x',(124+pw/2).toFixed(1)); pl.textContent=r[1];
+      document.getElementById('mg-wheel').setAttribute('cx',Math.max(124+pw-14,136).toFixed(1));
+      document.getElementById('mg-pw').textContent='＋ '+(r[2]-250)+' 毫克'+r[1];
+      document.getElementById('mg-sum').textContent='这一车'+r[0]+'：约 '+r[2]+' 毫克粉，镁占 '+r[3]+'%';
+      document.getElementById('mg-note').textContent=r[4];
+    })});
+  }
+  // #fo2 and #mg-ox / #mg-ci open the page in that state (for screenshots and links)
+  var h=location.hash;
+  if(h.indexOf('fo2')>-1&&f) f.querySelector('[data-n="2"]').click();
+  ['ox','ci'].forEach(function(k){ if(h.indexOf('mg-'+k)>-1&&m) m.querySelector('[data-k="'+k+'"]').click(); });
+})();
+</script>
+</body></html>
