@@ -165,9 +165,25 @@ test("every upper limit has a number or an explicit null, a scope and a source",
   for (const l of UPPER_LIMITS) {
     assert.ok(l.limit === null || l.limit > 0);
     assert.ok(l.appliesTo.length > 0 && l.source.length > 0);
-    assert.ok(l.url.startsWith("https://ods.od.nih.gov/factsheets/"));
+    assert.ok(l.url.startsWith("https://"));
   }
   assert.equal(UPPER_LIMITS.find((l) => l.key === "magnesium")!.limit, 350);
+});
+
+test("every upper limit says whether its number was read on a page, which page, and when", () => {
+  for (const l of UPPER_LIMITS) {
+    assert.equal(typeof l.verified, "boolean", l.key);
+    if (l.verified) {
+      assert.ok(l.readUrl !== null && l.readUrl.startsWith("https://"), `${l.key} needs the page that was read`);
+      assert.match(l.checkedOn ?? "", /^\d{4}-\d{2}-\d{2}$/, l.key);
+    } else {
+      // Not read means not read: no page and no date may be claimed.
+      assert.equal(l.readUrl, null, l.key);
+      assert.equal(l.checkedOn, null, l.key);
+    }
+  }
+  // ods.od.nih.gov refused automated reading, so it can never be the page that was read.
+  assert.ok(UPPER_LIMITS.every((l) => l.readUrl === null || !l.readUrl.includes("ods.od.nih.gov")));
 });
 
 test("hard constraints, soft preferences and unresolved issues are told apart", () => {

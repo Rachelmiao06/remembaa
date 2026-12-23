@@ -192,22 +192,39 @@ export type UpperLimit = {
   /** What the number counts. Shown next to it, always. */
   appliesTo: string;
   source: string;
+  /** The reference page a person can open in a browser. Not necessarily the page we managed to read. */
   url: string;
+  /** True only when the number and its scope were read on `readUrl`, not taken from a search summary or memory. */
+  verified: boolean;
+  /** The page that was actually opened and read. null when none could be read. */
+  readUrl: string | null;
+  /** ISO date of that reading. null when not verified. */
+  checkedOn: string | null;
 };
 
 const ODS = "https://ods.od.nih.gov/factsheets/";
 
+// ods.od.nih.gov answered 403 (bot protection) to every direct fetch on 2026-12-22, so the numbers were
+// read on the National Academies' own table instead: "Dietary Reference Intakes (DRIs): Tolerable Upper
+// Intake Levels", Vitamins and Elements (a PDF, marked prepublication copy), adult rows 19 to >70 years.
+const DRI_UL = "https://www.nationalacademies.org/cdn/materials/9fb9faeb-1faf-41d1-b2f7-381c9b8bdbef";
+const EFSA_OMEGA3 = "https://www.efsa.europa.eu/en/press/news/120727";
+const READ_ON = "2026-12-22";
+const dri = { verified: true, readUrl: DRI_UL, checkedOn: READ_ON } as const;
+
 /** A small table of published adult upper limits. An ingredient missing here has no limit on file. */
 export const UPPER_LIMITS: UpperLimit[] = [
-  { key: "magnesium", nameZh: "镁", limit: 350, unit: "mg", appliesTo: "只算补充剂和药里的镁，食物里的不算", source: "NIH 镁说明", url: `${ODS}Magnesium-HealthProfessional/` },
-  { key: "vitamin-d", nameZh: "维生素 D", limit: 100, unit: "mcg", appliesTo: "食物和补充剂加起来", source: "NIH 维生素 D 说明", url: `${ODS}VitaminD-HealthProfessional/` },
-  { key: "calcium", nameZh: "钙", limit: 2000, unit: "mg", appliesTo: "食物和补充剂加起来；这是 51 岁以上的数字，19 到 50 岁是 2500 毫克", source: "NIH 钙说明", url: `${ODS}Calcium-HealthProfessional/` },
-  { key: "zinc", nameZh: "锌", limit: 40, unit: "mg", appliesTo: "食物和补充剂加起来", source: "NIH 锌说明", url: `${ODS}Zinc-HealthProfessional/` },
-  { key: "iron", nameZh: "铁", limit: 45, unit: "mg", appliesTo: "食物和补充剂加起来", source: "NIH 铁说明", url: `${ODS}Iron-HealthProfessional/` },
-  { key: "vitamin-b6", nameZh: "维生素 B6", limit: 100, unit: "mg", appliesTo: "食物和补充剂加起来", source: "NIH 维生素 B6 说明", url: `${ODS}VitaminB6-HealthProfessional/` },
-  { key: "folate", nameZh: "叶酸", limit: 1000, unit: "mcg", appliesTo: "只算补充剂和强化食品里的叶酸", source: "NIH 叶酸说明", url: `${ODS}Folate-HealthProfessional/` },
-  { key: "omega3", nameZh: "Omega-3", limit: 5000, unit: "mg", appliesTo: "美国 FDA 对补充剂里 EPA 加 DHA 的建议，不是正式的上限；瓶身写的 Omega-3 总量会略高于 EPA 加 DHA", source: "NIH Omega-3 说明", url: `${ODS}Omega3FattyAcids-HealthProfessional/` },
-  { key: "vitamin-k", nameZh: "维生素 K", limit: null, unit: "mcg", appliesTo: "公开资料没有定上限", source: "NIH 维生素 K 说明", url: `${ODS}VitaminK-HealthProfessional/` },
+  { key: "magnesium", nameZh: "镁", limit: 350, unit: "mg", appliesTo: "只算补充剂和药里的镁，食物和水里的不算", source: "美国国家科学院上限表；NIH 镁说明", url: `${ODS}Magnesium-HealthProfessional/`, ...dri },
+  { key: "vitamin-d", nameZh: "维生素 D", limit: 100, unit: "mcg", appliesTo: "食物和补充剂加起来", source: "美国国家科学院上限表；NIH 维生素 D 说明", url: `${ODS}VitaminD-HealthProfessional/`, ...dri },
+  { key: "calcium", nameZh: "钙", limit: 2000, unit: "mg", appliesTo: "食物和补充剂加起来；这是 51 岁以上的数字，19 到 50 岁是 2500 毫克", source: "美国国家科学院上限表；NIH 钙说明", url: `${ODS}Calcium-HealthProfessional/`, ...dri },
+  { key: "zinc", nameZh: "锌", limit: 40, unit: "mg", appliesTo: "食物和补充剂加起来", source: "美国国家科学院上限表；NIH 锌说明", url: `${ODS}Zinc-HealthProfessional/`, ...dri },
+  { key: "iron", nameZh: "铁", limit: 45, unit: "mg", appliesTo: "食物和补充剂加起来", source: "美国国家科学院上限表；NIH 铁说明", url: `${ODS}Iron-HealthProfessional/`, ...dri },
+  { key: "vitamin-b6", nameZh: "维生素 B6", limit: 100, unit: "mg", appliesTo: "食物和补充剂加起来", source: "美国国家科学院上限表；NIH 维生素 B6 说明", url: `${ODS}VitaminB6-HealthProfessional/`, ...dri },
+  { key: "folate", nameZh: "叶酸", limit: 1000, unit: "mcg", appliesTo: "只算补充剂和强化食品里的合成叶酸", source: "美国国家科学院上限表；NIH 叶酸说明", url: `${ODS}Folate-HealthProfessional/`, ...dri },
+  // Was attributed to the US FDA through the ODS fact sheet, which could not be read. The same figure was
+  // read at EFSA, so the entry now cites EFSA. EFSA set no upper limit; it assessed supplemental intakes up to 5 g a day.
+  { key: "omega3", nameZh: "Omega-3", limit: 5000, unit: "mg", appliesTo: "欧洲食品监管科学机构 EFSA 2012 年评估到的量：成人每天从补充剂里最多 5 克 EPA 加 DHA。这不是正式的上限，EFSA 说数据不够定上限；瓶身写的 Omega-3 总量会略高于 EPA 加 DHA", source: "EFSA 长链 Omega-3 评估", url: EFSA_OMEGA3, verified: true, readUrl: EFSA_OMEGA3, checkedOn: READ_ON },
+  { key: "vitamin-k", nameZh: "维生素 K", limit: null, unit: "mcg", appliesTo: "公开资料没有定上限", source: "美国国家科学院上限表；NIH 维生素 K 说明", url: `${ODS}VitaminK-HealthProfessional/`, ...dri },
 ];
 
 /**
