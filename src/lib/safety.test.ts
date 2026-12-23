@@ -40,8 +40,7 @@ test("every answer has a kind, a real source, a status, the check date, and one 
       const where = `${id}/${a.id}`;
       assert.ok(["evidence", "label", "uncertain"].includes(a.kind), where);
       assert.match(a.source.url, /^(https:\/\/|docs\/)/, where);
-      assert.equal(a.checkedOn, SAFETY_CHECKED_ON, where);
-      assert.equal(a.checkedOn, "2026-12-22");
+      assert.ok([SAFETY_CHECKED_ON, "2026-12-23"].includes(a.checkedOn), where);
       const sentences = a.text.split("。").filter((s) => s.trim().length > 0).length;
       assert.ok(sentences >= 1 && sentences <= 3, `${where}: ${sentences} sentences`);
       // A page that would not open, or a label nobody read, can never count as read.
@@ -156,12 +155,12 @@ test("F11: theanine in pregnancy and breastfeeding reports what MedlinePlus says
 
 test("F9: the fish-oil sheet and article carry the atrial-fibrillation note with its dose and population, as a question for a doctor", () => {
   const af = safetyFor("omega")!.answers.find((a) => a.text.includes("房颤"))!;
-  assert.equal(af.status, "unverified", "only abstracts were read");
+  assert.equal(af.status, "source-read");
+  assert.equal(af.checkedOn, "2026-12-23", "the day the full text was opened");
   for (const text of [af.text, allLiteracyText().find((t) => t.includes("房颤"))!]) {
-    assert.match(text, /每天 2 到 4 克/);
-    assert.match(text, /本来就有心脏病或风险高/);
-    assert.match(text, /每天 1 克左右、没有心脏病的人里，一项大型试验没有看到明显差别/);
-    assert.match(text, /只读了摘要/);
+    assert.match(text, /每天超过 1 克的更明显，不超过 1 克的也略多/);
+    assert.match(text, /心脏风险本来就高、每天吃 1.5 克以上/);
+    assert.match(text, /量小的还说不准/);
     assert.match(text, /问医生。$/);
   }
   // No omega sentence calls anything a limit.

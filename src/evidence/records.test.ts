@@ -21,7 +21,7 @@ test("the data on file passes every traceability check", () => {
 
 test("a verified claim needs a source read beyond its abstract, and all five descriptions", () => {
   assert.deepEqual(validateRecords([claim], SOURCES), []);
-  fails([{ ...claim, sourceIds: ["cochrane-magnesium-cramps-2020"], supportsUserFacing: false, userFacing: false }], /verified, but no source was read/);
+  fails([{ ...claim, sourceIds: ["cochrane-omega3-2020"], supportsUserFacing: false, userFacing: false }], /verified, but no source was read/);
   for (const field of ["population", "formulation", "dose", "duration", "outcome"] as const) fails([{ ...claim, [field]: "" }], /is empty/);
   fails([{ ...claim, sourceIds: ["nobody-wrote-this"] }], /does not exist/);
 });

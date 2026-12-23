@@ -163,8 +163,8 @@ test("no wording tells the person to continue, stop, make up a dose, or that any
 test("claims the audit found overstated carry their qualifier (docs/research/06, issue 6)", () => {
   const texts = allLiteracyText();
   const omega = [glanceFor("omega")!.text, ...sheetFor("omega")!.items.map((i) => i.text), ...articleFor("omega")!.sections.flatMap((s) => s.items.map((i) => i.text)), ...TIPS.filter((t) => t.supplementId === "omega").map((t) => t.answer)];
-  // F9 / O6, O11: every triglyceride sentence says the trial doses were higher.
-  for (const t of omega.filter((x) => x.includes("15%"))) assert.match(t, /量多半比一般保健品高/, t);
+  // F9 / O6, O11: every triglyceride sentence says that this bottle's effect is unknown.
+  for (const t of omega.filter((x) => x.includes("15%"))) assert.match(t, /这一瓶能降多少，?说不准/, t);
   // F1: no omega sentence calls a figure a limit; O2: "cannot make it" is qualified.
   for (const t of omega) {
     assert.ok(!t.includes("上限"), t);
@@ -179,7 +179,9 @@ test("claims the audit found overstated carry their qualifier (docs/research/06,
   for (const t of texts.filter((x) => x.includes("没有好的科学证据"))) assert.match(t, /小型、短期的试验/, t);
   // F12 / B4, B5, B7: the two small trials are named for what they are.
   assert.ok(!texts.some((t) => t.includes("说不出它们的规模和质量")));
-  assert.match(TIPS.find((t) => t.id === "biosil-evidence")!.answer, /两项小型试验的摘要/);
+  assert.match(TIPS.find((t) => t.id === "biosil-evidence")!.answer, /两项小型试验.*只读到摘要.*先不下结论/);
+  // An abstract may be stored, but its result is not told.
+  assert.ok(!texts.some((t) => /皮肤和头发的一些指标/.test(t)));
   assert.equal(TIPS.find((t) => t.id === "biosil-evidence")!.status, "unverified");
   // G9: magnesium names both published values instead of "the adult limit".
   for (const t of texts.filter((x) => x.includes("镁") && x.includes("350 毫克"))) assert.match(t, /250 毫克/, t);
