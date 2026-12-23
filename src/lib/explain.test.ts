@@ -72,7 +72,7 @@ test("an answer changes the order only: the same sentences are there for every a
     }
     assert.deepEqual(sentences(id, "no-such-answer"), plain);
   }
-  assert.match(arrange("omega", "memory")!.parts[0].more.filter(isText).map(lineText)[0], /记性/);
+  assert.match(arrange("omega", "memory")!.parts[0].more.filter(isText).map(lineText)[0], /记忆力/);
 });
 
 test("the answer comes from what the supplement's page already keeps", () => {
@@ -100,10 +100,10 @@ test("the precautions come before everything else at both depths, and cannot be 
 });
 
 test("the status of the text stays visible, and what was not verified is not stated", () => {
-  assert.match(EXPLAIN.compiled, /资料整理于 2026-12-23，药师还没看过/);
-  assert.match(EXPLAIN.notReviewed, /还没有药师看过/);
-  assert.match(sheetText("omega", null), /公开标签资料.*没对过你这一瓶/);
-  assert.match(lineText(explanationOf("omega")!.parts[4].open[0]), /公开标签资料，没对过你这一瓶/);
+  assert.match(EXPLAIN.compiled, /整理于 2026-12-23，未经药师审阅/);
+  assert.match(EXPLAIN.notReviewed, /尚未经药师审阅/);
+  assert.match(sheetText("omega", null), /公开标签资料.*未与你这瓶核对/);
+  assert.match(lineText(explanationOf("omega")!.parts[4].open[0]), /公开标签资料，尚未与你这一瓶核对/);
   // The magnesium directions stood on a page that does not open, and what is in this bottle on its unread back.
   const mg = allText("magnesium").join("\n");
   assert.doesNotMatch(mg, /一天一次|商品页面|随餐|1800/);

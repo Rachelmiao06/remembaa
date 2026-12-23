@@ -27,7 +27,7 @@ export function ExplainSheet({ id, state, confirmed }: { id: string; state: Stat
           </li>
         ))}
       </ul>
-      <QuietLink href={href} className="mt-1 font-medium!">{EXPLAIN.readAll}</QuietLink>
+      <QuietLink href={`${href}&t=learn`} className="mt-1 font-medium!">{EXPLAIN.readAll}</QuietLink>
       <p className={`pb-3 ${TYPE.meta}`}>{EXPLAIN.compiled}</p>
     </>
   );

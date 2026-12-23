@@ -6,86 +6,64 @@ import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AboutMe } from "@/features/journal/AboutMe";
 import { Article } from "@/features/journal/Article";
+import { Health } from "@/features/journal/Health";
+import { ReminderSettings } from "@/features/journal/ReminderSettings";
 import { Family } from "@/features/journal/Family";
 import { Calendar } from "@/features/journal/History";
 import { useToday } from "@/features/journal/parts";
-import { ContextSection } from "@/features/planning/ContextSection";
-import { FamilyPreview, FamilyPreviewLink } from "@/features/planning/FamilyPreview";
-import { PlanBlock } from "@/features/planning/PlanBlock";
+import { FamilyPreview } from "@/features/planning/FamilyPreview";
 import { ComboPage } from "@/features/planning/ComboPage";
-import { BACK_TO_JOURNAL } from "./content";
 import { AddMore } from "@/features/onboarding2/AddMore";
 import { Shell2, TYPE } from "@/features/today2/calm";
 import { C } from "@/features/today2/content";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
 import { IdentityAsk } from "@/features/today2/Sheets2";
-import { SheepSetting } from "@/features/sheep/SheepSetting";
-import { TextAction } from "@/components/ui";
-import { isKnown, routineItems } from "@/lib/day";
+import { isKnown } from "@/lib/day";
 import { useStore } from "@/lib/store";
 import { Index2 } from "./Index2";
 import { hrefOf, viewOf, type View2 } from "./view";
 
-function Screen({ view, open, back }: { view: View2; open: (v: View2) => void; back: () => void }) {
+function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => void; swap: (v: View2) => void; back: () => void }) {
   const s = useStore();
   const today = useToday();
   const unsure = view.name === "article" && isKnown(view.id) && s.items[view.id].included && !s.items[view.id].sure;
-  /* Sent here for one part of a long page: it is opened and brought up. */
-  const target = view.name === "article" && view.check && !unsure ? "details#check-bottle" : view.name === "about" && view.part ? `[data-part="${view.part}"] details` : null;
+  /* Sent here to check the bottle: that part is opened and brought up. */
+  const check = view.name === "article" && !!view.check && !unsure;
   const place = view.name === "article" ? view.id : view.name;
   useEffect(() => {
-    if (!target) return;
+    if (!check) return;
     const t = window.setTimeout(() => {
-      const el = Array.from(document.querySelectorAll<HTMLDetailsElement>(target)).find((d) => d.getClientRects().length > 0 && !(target.includes("medicines") && !d.querySelector("summary")?.textContent?.startsWith("在吃的药")));
+      const el = document.querySelector<HTMLDetailsElement>("details#check-bottle");
       if (!el) return;
       el.open = true;
       el.scrollIntoView({ block: "start" });
       el.querySelector("summary")?.focus({ preventScroll: true });
     }, 120);
     return () => window.clearTimeout(t);
-  }, [target, place]);
-  /* One taken off the list keeps its page for the records, and has no plan any more. */
-  const planned = view.name === "article" && today !== null && routineItems(s).some((x) => x.id === view.id);
+  }, [check, place]);
+  const openItem = (id: string) => open({ name: "article", id });
   return (
     <Shell2 tab={view.name === "add" ? null : "journal"}>
       <SavedNotice2 s={s} />
       {view.name === "index" ? <Index2 s={s} today={today} open={open} /> : null}
       {view.name === "article" ? (
-        <>
-        {/* The shared page ends with its own way back. The plan follows it here, so that line is drawn after the plan instead. */}
-        <div className={planned ? "*:pb-0! [&_article>div:last-child]:hidden" : undefined}>
         <Article key={view.id} s={s} id={view.id} today={today} onBack={back} openCalendar={() => open({ name: "calendar" })}
+          tab={view.tab ?? "use"} onTab={(t) => swap(t === "learn" ? { name: "article", id: view.id, tab: "learn" } : { name: "article", id: view.id })}
+          openHealth={() => open({ name: "health", part: "medicines" })}
           identity={unsure ? (
-            <section aria-label={C.unsure} className="bg-butter px-5 pt-3 pb-3">
+            <section aria-label={C.unsure} className="-mx-5 mt-5 bg-butter px-5 pt-3 pb-3">
               <h2 className={TYPE.name}>{C.unsure}</h2>
               <IdentityAsk id={view.id} onGone={back} />
             </section>
           ) : undefined} />
-        </div>
-        {planned && today ? (
-          <div className="pb-10">
-            <PlanBlock key={view.id} s={s} id={view.id} today={today} />
-            <div className="mt-[30px] border-t-(length:--rule) border-ink px-5 pt-2"><TextAction onPress={back} underline={false}>{BACK_TO_JOURNAL}</TextAction></div>
-          </div>
-        ) : null}
-        </>
       ) : null}
       {view.name === "calendar" ? <Calendar s={s} today={today} onBack={back} /> : null}
-      {view.name === "about" ? (
-        <>
-          <div data-part="medicines" className="*:pb-0!"><AboutMe s={s} onBack={back} /></div>
-          <div className="pb-[30px]"><SheepSetting s={s} /></div>
-          {today ? <div data-part="context"><ContextSection s={s} today={today} openReview={() => open({ name: "review" })} /></div> : null}
-        </>
-      ) : null}
-      {view.name === "family" ? (
-        <>
-          <div className="*:pb-0!"><Family s={s} onBack={back} /></div>
-          <FamilyPreviewLink s={s} open={() => open({ name: "family-preview" })} />
-        </>
-      ) : null}
+      {view.name === "about" && !view.part ? <AboutMe s={s} onBack={back} open={(name) => open({ name })} openItem={openItem} /> : null}
+      {view.name === "health" || (view.name === "about" && view.part) ? <Health s={s} today={today} part={view.part} onBack={back} openReview={() => open({ name: "review" })} openItem={openItem} /> : null}
+      {view.name === "reminders" ? <ReminderSettings s={s} onBack={back} /> : null}
+      {view.name === "family" ? <Family s={s} onBack={back} openPreview={() => open({ name: "family-preview" })} /> : null}
       {view.name === "family-preview" ? <FamilyPreview s={s} today={today} onBack={back} /> : null}
-      {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={(part) => open({ name: "about", part })} /> : null}
+      {view.name === "review" ? <ComboPage s={s} today={today} onBack={back} openCheck={(id) => open({ name: "article", id, check: true })} openAbout={(part) => open({ name: "health", part })} /> : null}
       {view.name === "add" ? <AddMore s={s} done={back} /> : null}
     </Shell2>
   );
@@ -105,12 +83,14 @@ function Views() {
     return () => window.removeEventListener("popstate", left);
   }, []);
   const open = (v: View2) => { depth.current += 1; router.push(hrefOf(v)); };
+  /** The other half of the page already open: not a step to go back over. */
+  const swap = (v: View2) => router.replace(hrefOf(v), { scroll: false });
   const back = () => { if (depth.current > 0) router.back(); else router.replace("/journal"); };
-  return <Screen view={view} open={open} back={back} />;
+  return <Screen view={view} open={open} swap={swap} back={back} />;
 }
 
 const nothing = () => {};
 
 export function Journal2() {
-  return <Suspense fallback={<Screen view={{ name: "index" }} open={nothing} back={nothing} />}><Views /></Suspense>;
+  return <Suspense fallback={<Screen view={{ name: "index" }} open={nothing} swap={nothing} back={nothing} />}><Views /></Suspense>;
 }
