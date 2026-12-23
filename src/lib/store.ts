@@ -515,11 +515,12 @@ export function removeCustom(id: string) {
   update((s) => {
     if (!s.items[id]?.custom) return {};
     // What was written about it (its long-term plan) goes with it, so a later supplement can never inherit it.
-    // Only which days it was planned stays, for the days that are over; from today on nothing of it is left.
+    // Only which days it was planned stays, for the days that are over; from today on nothing of it is left,
+    // and nothing is confirmed: added again, it is asked about again.
     const plans = { ...s.profile.plans };
     delete plans[id];
     const versions = versionsOf(s, id);
-    if (versions.length) plans[id] = { schedule: withVersion(versions, { rule: { kind: "daily" }, source: "me" }, dateKey(new Date())) };
+    if (versions.length) plans[id] = { schedule: withVersion(versions, { rule: { kind: "unknown" }, source: "me" }, dateKey(new Date())) };
     return { extras: s.extras.filter((n) => n !== s.items[id].name), profile: { ...s.profile, plans } };
   });
 }

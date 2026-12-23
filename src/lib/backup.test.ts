@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { changesFrom, contentsOf, makeBackup, mergeStates, readBackup } from "./backup.ts";
-import { slotsOn } from "./day.ts";
+import { scheduleState, slotsOn } from "./day.ts";
 import { dateKey, shiftDate, slotKey } from "./intake.ts";
 import type { State } from "./store.ts";
 
@@ -161,4 +161,38 @@ test("form of address: the old default 妈 becomes 妈妈 once, and what is type
   a.store.update({ callName: "妈" });
   assert.equal((await phone(disk)).now().callName, "妈");
   assert.equal((await phone()).now().callName, "妈妈");
+});
+
+test("a phone still in setup takes the settings of the file, and keeps what it already added", async () => {
+  const a = await phone();
+  const [oil] = begin(a, ["鱼油"], 5);
+  a.store.updateItem(oil, { amountText: "1 粒", verified: true });
+  take(a, oil, D(-1));
+  a.store.update({ breakfast: "06:30", dinner: "20:00", who: "other", callName: "妈咪" });
+  a.store.updateProfile({ remindersOn: true });
+  const got = await readOk(await makeBackup(a.now(), NOW));
+  const b = await phone();
+  b.store.update((s) => ({ photo: "none", items: Object.fromEntries(Object.entries(s.items).map(([id, it]) => [id, { ...it, included: false }])) }));
+  b.store.addCustom("鱼油"); b.store.addCustom("钙片");
+  assert.equal(b.store.bringIn((now) => mergeStates(now, got.state)), true);
+  const s = b.now();
+  assert.deepEqual([s.onboarded, s.breakfast, s.dinner, s.who, s.callName, s.profile.remindersOn], [true, "06:30", "20:00", "other", "妈咪", true]);
+  assert.deepEqual(contentsOf(s).names.sort(), ["鱼油", "钙片"].sort());
+  const mine = Object.values(s.items).find((x) => x.included && x.name === "鱼油")!;
+  assert.deepEqual([mine.verified, mine.amountText, mine.moment], [true, "1 粒", "morning"]);
+  assert.equal(contentsOf(s).records, 1);
+  assert.equal(b.store.takeBack(), true);
+  assert.equal(b.now().onboarded, false);
+});
+
+test("deleted and added again: its days are open, never daily", async () => {
+  const a = await phone();
+  const [d] = begin(a, ["维生素D"], 5);
+  a.store.updateProfile({ plans: { [d]: { schedule: [{ from: D(-5), rule: { kind: "weekdays", days: [1] }, source: "clinician" }] } } as unknown as State["profile"]["plans"] });
+  take(a, d, D(-1));
+  assert.notEqual(scheduleState(a.now(), d, T), "unconfirmed", "it was confirmed before");
+  a.store.removeCustom(d);
+  const again = a.store.addCustom("维生素D").id as string;
+  a.store.placeItem(again, "morning", T);
+  assert.equal(scheduleState(a.now(), again, T), "unconfirmed");
 });

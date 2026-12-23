@@ -4,7 +4,8 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 
 ## Run
 - `npm run dev -- --port 3210` (in the Claude app: the `pill-reminder` entry in `.claude/launch.json`)
-- Checks: `npm run typecheck`, `npm run lint`, `npm test`
+- Checks: `npm run typecheck`, `npm run lint`, `npm test`. Browser walk-throughs against a built copy: `scripts/browser-checks/run.sh http://127.0.0.1:3221`.
+- iPhone app: `ios-app/README.md` to build, `ios-app/IPHONE-TEST.md` for a real phone.
 - The owner's phone preview is http://192.168.1.26:3220/, served from a copy of the last tested commit. Never clear its storage, and test on another port.
 - Dev clock: add `?now=HH:MM`. It changes the displayed time only; records keep the real time.
 
@@ -23,15 +24,16 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 - A change against an entry in `docs/DECISIONS.md` needs the owner's yes first.
 
 ## Branches
-V1 is `claude/v1-release-usability-testing-87c674`, V2 is `claude/v2` (contains V1). `iteration-1` and `main` are behind. Nothing is pushed.
+V1 is `claude/v1-release-usability-testing-87c674`, V2 is `claude/v2` (contains V1, recognition, evidence and the iPhone app) and is the one to continue. `iteration-1` and `main` are behind. Nothing is pushed.
 
 ## Open work
 See `STATUS.md`. A real iPhone session with the owner is the one thing that cannot be done here.
 
 ## Known limits
 - Supplements paused before the history fix have no pause date; their earlier unrecorded days stay missing.
-- The other three supplements, onboarding and the daily tip still use the earlier explanation text.
 - `StatusMark` says 未核对 where screens say 用量待核对.
+- 15 kinds have a guide. 锌, 维生素E, B族, 胶原蛋白, 磷虾油, 护肝片 and plain Omega-3 or DHA have none and are shown as not looked up. Nothing was looked up between two supplements.
+- An added supplement whose name states a kind asks that kind's medicine questions (`kindsNamed` in `kind-guide.ts`); its amount is text (`amountText`) and is checked with `BottleCheck.tsx`.
 - Someone who set up with the demo set before the demo was kept apart (`enterDemo` in `src/lib/store.ts`) keeps those days' records, marked 示例. New demos never reach the real records.
 
 ## Product search, photo and barcode

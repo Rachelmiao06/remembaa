@@ -9,7 +9,7 @@ import { contextOf, routineView, type RoutineView } from "./planning-view.ts";
 import type { FollowUp } from "./review.ts";
 import { ASSESSED_INTAKES, type AppliedQuestion } from "./schedule.ts";
 import { SAFETY_SOURCES } from "./safety.ts";
-import { KIND_MEDICINE, guideFor, kindOfItem, kindOfQuestion, kindQuestions, kindsNamed } from "./kind-guide.ts";
+import { KIND_MEDICINE, guideFor, kindOfItem, kindOfQuestion, kindQuestions, questionsNamed } from "./kind-guide.ts";
 import type { LiteracySource } from "./literacy.ts";
 import type { State } from "./store.ts";
 import { meaningOf, type Supplement } from "./supplements.ts";
@@ -210,7 +210,7 @@ export function comboView(s: State, today: string): Combo | null {
   /* A typed bottle was never looked up, but its kind may have been: those questions join, and say that they are general. */
   const guided = base.typed.filter((x) => guideFor(kindOfItem(s.items[x.id]) ?? ""));
   /* A mixture has no guide of its own; what is known about its ingredients and medicines is asked all the same. */
-  const mixed = base.typed.filter((x) => !guided.includes(x) && kindsNamed(s.items[x.id]).length > 0);
+  const mixed = base.typed.filter((x) => !guided.includes(x) && questionsNamed(s.items[x.id]).length > 0);
   const general = kindQuestions([...guided, ...mixed].map((x) => ({ ...s.items[x.id], id: x.id })), answers(s)).questions
     .map((q) => ({ ...q, text: `${q.text}这是${kindOfQuestion(q.id)}的一般情况，这一瓶尚未核对。` }));
   const view: RoutineView = { ...base, questions: [...base.questions, ...general] };

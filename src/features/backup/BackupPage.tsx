@@ -149,7 +149,7 @@ function Restore({ s, bare }: { s: State; bare?: boolean }) {
               <h3 className={`mt-5 ${TYPE.name}`}>{B.how}</h3>
               <div className="mt-3"><Segments label={B.how} options={[{ id: "merge", label: B.merge }, { id: "replace", label: B.replace }]} value={way} onChange={setWay} /></div>
               <Notice className="mt-3">
-                <p>{way === "merge" ? B.mergeWill : B.replaceWill}</p>
+                <p>{way === "merge" ? (s.onboarded ? B.mergeWill : B.mergeSetup) : B.replaceWill}</p>
                 {lines.map((l) => <p key={l} className="mt-1 lining-nums">{l}</p>)}
                 {way === "merge" && !change.newNames.length && !change.newRecords ? <p className="mt-1">{B.change.none}</p> : null}
               </Notice>

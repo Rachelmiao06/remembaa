@@ -1,0 +1,6 @@
+import {start,B,OUT,txt} from './lib.mjs';
+const {b,c,errs}=await start({viewport:{width:375,height:667}}); const p=await c.newPage(); let n=0;
+const snap=async m=>{await p.waitForTimeout(600);await p.screenshot({path:OUT+`n${n}.png`});const btn=await p.evaluate(()=>[...document.querySelectorAll('main button, main a, main summary, main input, main [role=radio]')].filter(e=>e.offsetParent).map(e=>(e.innerText||e.getAttribute('aria-label')||e.placeholder||e.type).trim().replace(/\s+/g,' ').slice(0,30)));console.log(`\n#${n++} ${m} ${p.url().slice(B.length)}\n`+(await txt(p)).replace(/\n+/g,' | ').slice(0,900)+'\nCONTROLS '+btn.join(' ; '))};
+await p.goto(B+'/'); await p.waitForTimeout(800); await snap('open');
+for(const a of (process.env.STEPS||'').split('>').filter(Boolean)){ try{ if(a.startsWith('=')){const [i,v]=a.slice(1).split(':');await p.locator('main input:visible').nth(+i).fill(v)} else {const l=p.locator('main').getByRole('button',{name:a,exact:true}).or(p.locator('main').getByRole('radio',{name:a,exact:true})).or(p.locator('main').getByText(a,{exact:true})).first();await l.click({force:true})} }catch(e){console.log('!! '+a+' '+String(e).slice(0,160))} await snap(a)}
+console.log('errors',errs); await b.close();

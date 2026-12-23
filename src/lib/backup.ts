@@ -6,6 +6,7 @@ import { slotsOf } from "./day.ts";
 import { slotId, type IntakeLog, type IntakeRecord, type Slot } from "./intake.ts";
 import { labelOf, sameLabel } from "./label.ts";
 import { parseSaved } from "./recovery.ts";
+import { isUntouched } from "./resume.ts";
 import { hydrate, type ItemState, type State } from "./store.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 
@@ -201,8 +202,15 @@ function pastWith(here: State, file: State, to: Map<string, string>): Pick<State
   return { past: [...earlier, { until: began, slots: move(last) }, ...here.past], routineSince: file.routineSince };
 }
 
-/** Everything of this phone, plus what only the file has. */
+/**
+ * Everything of this phone, plus what only the file has. A phone that is still in setup has no settings of its own yet:
+ * the file is the start there, and what was already added in setup comes along.
+ */
 export function mergeStates(here: State, file: State): State {
+  if (!here.onboarded && file.onboarded) {
+    const items = isUntouched(here) ? {} : Object.fromEntries(Object.entries(here.items).filter(([, x]) => x.included));
+    return { ...mergeStates(file, { ...here, items, intake: {}, past: [], routineSince: null }), backedUpOn: here.backedUpOn ?? file.backedUpOn };
+  }
   const { to, fresh } = idsFor(here, file);
   const items: Record<string, ItemState> = { ...here.items };
   const extras = [...here.extras];
