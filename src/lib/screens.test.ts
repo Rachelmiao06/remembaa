@@ -85,7 +85,7 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   assert.ok(COPY.manual.samples.includes(J.pending));
   assert.equal(T.familyNote, J.familyNote);
   assert.ok(STRINGS.familyTitleAnon.startsWith("家人"));
-  assert.equal(PLAN_STATUS_LABEL.paused, J.paused);
+  assert.equal(PLAN_STATUS_LABEL.paused, journal.T.paused);
   assert.equal(journal.MARK_LABEL.skipped, "没吃");
   assert.match(read("features/journal/AboutMe.tsx"), /J\.about|T\.about/);
   assert.match(read("features/journal/Family.tsx"), /T\.family\}/);

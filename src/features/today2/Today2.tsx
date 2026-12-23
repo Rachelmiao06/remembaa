@@ -47,7 +47,6 @@ export function Today2() {
   const [photoId, setPhotoId] = useState<string | null>(null);
   const [snoozeFor, setSnoozeFor] = useState<MomentId | null>(null);
   const [verifyId, setVerifyId] = useState<string | null>(null);
-  const [openIds, setOpenIds] = useState<string[]>([]);
   /** The group last ticked in while it was on top. It stays on top until something else falls due. */
   const [stayId, setStayId] = useState<string | null>(null);
 
@@ -90,7 +89,6 @@ export function Today2() {
       setExplainKey(null);
       setUnsure(null);
       setSnoozeFor(null);
-      setOpenIds([]);
       setStayId(null);
       setFamilyShown(false);
     }
@@ -116,7 +114,6 @@ export function Today2() {
     setConfirmKey(null);
     setAck(null);
     setExplainKey(null);
-    setOpenIds([]);
     setStayId(null);
   }
 
@@ -228,8 +225,6 @@ export function Today2() {
         day={day}
         mode={mode}
         topId={topId}
-        openIds={openIds}
-        onToggle={(id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))}
         confirmKey={confirmKey}
         ack={mode === "today" ? ack : null}
         topNote={<ReminderNote reminders={inTop} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="my-2" />}
