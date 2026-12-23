@@ -20,6 +20,9 @@ Updated 2026-12-23. Tested commit: `0e9e262` on `iteration-1` (type check, lint 
 - Journeys 1 to 5 in the browser at phone size, including typed supplements.
 - Records follow a supplement when its time changes; past days keep their own list.
 - Unreadable saved data is kept aside and announced.
+- Two open tabs keep each other's records. A tap after the phone wakes goes to the new day. Ticks on the sample day before setup are dropped when setup ends.
+- 手机提醒 in the Journal opens the calendar reminder page.
+- Tried in Chrome at iPhone size: midnight, time zone, interrupted setup, duplicates, medicine answers, pause and corrections, sharing consent, unreadable data.
 - Sheep micro-interactions, with an off switch.
 
 ## Simulated
@@ -38,4 +41,4 @@ Updated 2026-12-23. Tested commit: `0e9e262` on `iteration-1` (type check, lint 
 - Chinese-market products are not in the label database.
 
 ## Not verified
-- Safari on a real iPhone, crossing midnight with the app open, time zone change, sharing switched on.
+- Safari on a real iPhone.

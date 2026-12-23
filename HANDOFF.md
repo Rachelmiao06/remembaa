@@ -24,12 +24,12 @@ For whoever continues this work. Read `CLAUDE.md`, `docs/SPEC.md` and `docs/DECI
 
 ## Open work, in order
 1. Mount search and barcode reading in the add screen (`onboarding2/AddPanel.tsx`), keeping candidates apart from confirmed matches.
-2. Run the remaining end-to-end tests: midnight, time zone, interrupted setup, duplicates, medicine answers, sharing consent, data recovery.
-3. iPhone session with the owner: reminder test, Safari, camera barcode.
-4. Evidence layer steps 5 to 12, after the owner's yes.
+2. iPhone session with the owner: reminder test, Safari, camera barcode.
+3. Evidence layer steps 5 to 12, after the owner's yes.
 
 ## Known limits
 - Supplements paused before the history fix have no pause date; their earlier unrecorded days stay missing.
 - The other three supplements, onboarding and the daily tip still use the earlier explanation text.
 - `StatusMark` says 未核对 where screens say 用量待核对.
+- Someone who starts with the demo set and later makes their own list keeps the demo days' records.
 - Git: all work is on `iteration-1`. `main` is behind; nothing is merged or pushed. No GitHub repository exists.
