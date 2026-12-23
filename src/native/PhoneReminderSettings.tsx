@@ -46,7 +46,7 @@ export function PhoneReminderSettings({ s, onBack }: { s: State; onBack: () => v
             <div className="mt-1">
               <FieldRow type="time" label={REMIND.quietLabel} value={p.quietAfter} onChange={(quietAfter) => updateProfile({ quietAfter })} />
               <SwitchRow label={REMIND.privacy} note={REMIND.privacyNote} on={p.reminderPrivacy} onChange={(reminderPrivacy) => updateProfile({ reminderPrivacy })} />
-              {p.reminderPrivacy ? null : <SwitchRow label={PHONE.amounts} note={PHONE.amountsNote} on={!!p.reminderAmounts} onChange={(reminderAmounts) => updateProfile({ reminderAmounts })} />}
+              {p.reminderPrivacy ? null : <SwitchRow label={PHONE.amounts} note={PHONE.amountsNote} on={p.reminderAmounts !== false} onChange={(reminderAmounts) => updateProfile({ reminderAmounts })} />}
             </div>
           </Group>
           <Group title={REMIND.previewTitle}>

@@ -40,7 +40,7 @@ export type Profile = {
   remindersOn: boolean;
   /** Reminder text carries no supplement names and no health words. */
   reminderPrivacy: boolean;
-  /** iPhone app only: checked amounts may stand in a notification. Absent: no. */
+  /** iPhone app only: checked amounts may stand in a notification. Absent: yes. */
   reminderAmounts?: boolean;
   /** HH:MM. No reminder at or after this time. */
   quietAfter: string;

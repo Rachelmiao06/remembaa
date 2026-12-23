@@ -19,8 +19,8 @@ export type PhonePlanData = { on: boolean; lock: Lock; quietAfter: string; group
 /** Longer than iOS can keep waiting: an answer from the lock screen plans further ahead without the app being opened. */
 export const DAYS = 30;
 
-/** What a locked screen may say. Amounts only when the person turned them on. */
-export const lockOf = (p: State["profile"]): Lock => (p.reminderPrivacy ? "nothing" : p.reminderAmounts ? "amounts" : "names");
+/** What a locked screen may say. Checked amounts unless the person turned them off; hiding the names hides everything. */
+export const lockOf = (p: State["profile"]): Lock => (p.reminderPrivacy ? "nothing" : p.reminderAmounts === false ? "names" : "amounts");
 
 /** "妈妈，早饭吃好了吗？" No form of address when the person set it up for themselves. */
 export function titleFor(s: State, moment: MomentId): string {

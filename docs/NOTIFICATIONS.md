@@ -2,8 +2,8 @@
 
 `src/lib/reminders.ts` decides WHAT to say and WHEN, as pure functions (time is passed in; no timers, no storage).
 HOW it reaches the phone (Clock alarm, web push, native) is delivery: see `docs/REMINDERS.md`. Nothing here rings.
-The product name in notifications is 「记得咩？」. The texts made here never show an amount or a dose. In the iPhone app a person can
-turn amounts on, and then only checked ones appear (`src/native/plan.ts`, see "In the iPhone app" below).
+The product name in notifications is 「记得咩？」. The texts made here never show an amount or a dose. In the iPhone app
+amounts are shown, only checked ones, and a person can turn them off (`src/native/plan.ts`, see "In the iPhone app" below).
 
 ## Situation → what the person gets
 | Situation | Result |
@@ -59,5 +59,5 @@ Call `nextReminders(state, now)`; show those in `dueNow(...)`; after showing one
 - Buttons: ✓ 都吃好啦, 15 分钟后提醒, 只吃了一部分. If any supplement left is not identified or its amount is not checked: 查看并记录 and 15 分钟后提醒.
 - Only ✓ 都吃好啦 records. Tapping the notification opens Today and records nothing. All or nothing: if the plan changed since the reminder was made, nothing is recorded and it says so.
 - A reminder can be answered on its own day and until 04:00 the next morning.
-- Lock screen: nothing (隐藏补剂名称), names (default), or names with checked amounts (显示已核对的用量).
+- Lock screen: names with checked amounts (default), names only (显示已核对的用量 off), or nothing (隐藏补剂名称). An unchecked amount never appears.
 - The web store is the only record. Presses wait in an outbox until the store has saved them, and each has an id, so each counts once.

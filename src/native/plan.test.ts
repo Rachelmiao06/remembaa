@@ -6,7 +6,7 @@ import { routineItems } from "../lib/day.ts";
 import { confirmPatch } from "../lib/planning-view.ts";
 import { hydrate, type State } from "../lib/store.ts";
 import { withAnswers, type Answer } from "./merge.ts";
-import { offersReminders, planForPhone, titleFor } from "./plan.ts";
+import { lockOf, offersReminders, planForPhone, titleFor } from "./plan.ts";
 
 const T = "2026-12-23";
 /** As after setup, before anyone said which days. */
@@ -90,4 +90,12 @@ test("reminders are offered only while off, not declined, and with something to 
   const off = (s: State): State => ({ ...s, profile: { ...s.profile, remindersOn: false } });
   assert.equal(offersReminders(off(base()), T), true);
   for (const s of [base(), off(unconfirmed()), { ...off(base()), phoneOfferOff: true }, { ...off(base()), demo: true }, { ...off(base()), onboarded: false }]) assert.equal(offersReminders(s, T), false);
+});
+
+test("the lock screen shows checked amounts until they are turned off, and hiding the names hides everything", () => {
+  const p = base().profile;
+  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: undefined }), "amounts");
+  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: true }), "amounts");
+  assert.equal(lockOf({ ...p, reminderPrivacy: false, reminderAmounts: false }), "names");
+  assert.equal(lockOf({ ...p, reminderPrivacy: true, reminderAmounts: true }), "nothing");
 });
