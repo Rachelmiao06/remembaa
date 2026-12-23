@@ -134,3 +134,12 @@
   - Why: The heavy serif was overused.
   - Scope: Onboarding first; other screens when you ask
   - Source: conversation
+
+- 2026-12-22 · Calm the visual hierarchy of Today and Journal, in a separate preview
+  - Decision: An alternative Today and Journal run beside the current ones with all functions kept. Today: one compact date row, a short greeting with progress, one small sheep, the current group actionable at once, a small timeline accent in place of the full-width yellow band, later groups compact and expandable. Journal: a small masthead, a compact profile entry, a simple seven-day strip, equal rows for every supplement, family sharing as one row while inactive. Functional text uses the system sans-serif (page title 28–32px, section heading 19–22px, timeline time 22–24px, product name 17–18px, body 16–17px, secondary 14–15px); serif only in selective expressive moments. The current design is not discarded.
+  - Why: The interface was visually exhausting: too many elements competed for attention and the primary tasks sat below decorative content.
+  - Not: Removing any existing function
+  - Not: Presenting an unverified amount as an instruction
+  - Scope: Today and Journal previews; onboarding already follows the type rule
+  - Source: conversation
+  - Replaces: the "Onboarding first" scope of "Keep serif type for the wordmark and editorial moments only"
