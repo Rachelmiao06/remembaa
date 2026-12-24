@@ -23,7 +23,7 @@ enum Completion: Equatable {
     case recorded
     /// Everything was answered before. Nothing changed.
     case already
-    /// The notification no longer matches the plan, or something is unconfirmed. Nothing was recorded.
+    /// The notification no longer matches the plan, or it is not known which bottle something is. Nothing was recorded.
     case needsLook
 }
 
@@ -38,7 +38,7 @@ enum Snoozing: Equatable {
 extension PhoneState {
     private func index(_ day: String, _ moment: String) -> Int? { plan.groups.firstIndex { $0.day == day && $0.moment == moment } }
 
-    /// ✓ 都吃好啦. All or nothing. `listed`: the signatures the notification was made with, checked again now.
+    /// ✓ 都吃了. All or nothing. `listed`: the signatures the notification was made with, checked again now.
     mutating func complete(day: String, moment: String, listed: [String], uid: String, now: Date, calendar: Calendar) -> Completion {
         guard Rules.answerable(day, now, calendar), let i = index(day, moment) else { return .needsLook }
         let g = plan.groups[i]
@@ -105,7 +105,7 @@ struct Planned: Equatable {
     var body: String
     /// Everything it speaks about.
     var about: [String] = []
-    /// What ✓ 都吃好啦 would record. Empty: the button is not there, 查看并记录 is.
+    /// What ✓ 都吃了 would record. Empty: the button is not there, 查看并记录 is.
     var listed: [String] = []
     var canSnooze = false
 
@@ -167,7 +167,7 @@ extension Plan {
         switch lock {
         case .nothing: body = Words.neutral
         case .names: body = left.map(\.name).joined(separator: "、")
-        case .amounts: body = left.map { i in i.confirmed ? i.amount.map { "\(i.name) \($0)" } ?? i.name : i.name }.joined(separator: "、")
+        case .amounts: body = left.map { i in i.amount.map { "\(i.name) \($0)" } ?? i.name }.joined(separator: " · ")
         }
         let t = Clock.parts(time, ":"), q = Clock.parts(quietAfter, ":")
         let fits = t.count == 2 && q.count == 2 && t[0] * 60 + t[1] + Rules.snoozeMinutes < q[0] * 60 + q[1]

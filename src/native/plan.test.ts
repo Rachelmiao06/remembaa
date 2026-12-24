@@ -45,13 +45,14 @@ test("off, in the sample, or before setup: nothing", () => {
   for (const x of [{ ...s, demo: true }, { ...s, onboarded: false }, { ...s, profile: { ...s.profile, remindersOn: false } }]) assert.deepEqual(planForPhone(x, T).groups, []);
 });
 
-test("an amount goes over only when checked, and only then can it be completed in one press", () => {
+test("an amount goes over only when checked; one press can record it either way, unless the bottle is not known", () => {
   const item = (s: State) => planForPhone(s, T).groups.flatMap((g) => g.items).find((x) => x.id === "theanine")!;
-  assert.deepEqual([item(base()).amount, item(base()).confirmed], [null, false]);
+  assert.deepEqual([item(base()).amount, item(base()).confirmed], [null, true]);
   const ok = item(checked(base(), "theanine"));
   assert.ok(ok.confirmed && ok.amount);
   const s = checked(base(), "theanine");
-  assert.equal(item({ ...s, items: { ...s.items, theanine: { ...s.items.theanine, sure: false } } }).confirmed, false);
+  const unsure = item({ ...s, items: { ...s.items, theanine: { ...s.items.theanine, sure: false } } });
+  assert.deepEqual([unsure.amount, unsure.confirmed], [null, false]);
 });
 
 test("forms of address: never 妈, none for oneself", () => {
@@ -105,12 +106,12 @@ test("nothing is sent before the person chose what the locked phone may show", (
 test("the three texts, and an unchecked amount in none of them", () => {
   const s = checked(base(), "multivitamin");
   const g = previewGroup(s, T, "00:00");
-  assert.ok(g.items.some((x) => x.confirmed) && g.items.some((x) => !x.confirmed));
+  assert.ok(g.items.some((x) => x.amount) && g.items.some((x) => !x.amount));
   const names = g.items.map((x) => x.name).join("、");
   assert.deepEqual(notificationText("names", g), { title: g.title, body: names });
   assert.deepEqual(notificationText("nothing", g), { title: "记得咩？", body: "该看看今天的安排啦" });
   const full = notificationText("amounts", g).body;
-  assert.equal(full, names.replace("复合维生素", "复合维生素 1 片"));
+  assert.equal(full, g.items.map((x) => x.name).join(" · ").replace("复合维生素", "复合维生素 1 片"));
   assert.equal((full.match(/\d/g) ?? []).length, 1);
 });
 
@@ -131,7 +132,7 @@ const morningItem = (s: State) => planForPhone(s, T).groups.find((g) => g.day ==
 
 test("an added supplement's amount shows once it was checked, and never before", () => {
   const before = morningItem(added({ amountText: "2 粒" })), after = morningItem(added({ amountText: "2 粒", verified: true }));
-  assert.deepEqual([before.amount, before.confirmed], [null, false]);
+  assert.deepEqual([before.amount, before.confirmed], [null, true]);
   assert.deepEqual([after.amount, after.confirmed], ["2 粒", true]);
   assert.equal(notificationText("amounts", { title: "", items: [before] }).body, "叶黄素");
   assert.equal(notificationText("amounts", { title: "", items: [after] }).body, "叶黄素 2 粒");

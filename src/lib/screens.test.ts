@@ -72,7 +72,7 @@ test("photos: nothing promises that every bottle is recognised, and the sample b
   assert.match(COPY.add.sample, /示例演示/);
   assert.match(COPY.add.first(10), /10 MB/, "the download is said before the photo that starts it");
   assert.match(COPY.photo.missed, /漏了哪瓶/, "a bottle that was missed has a way in");
-  assert.doesNotMatch(read("lib/schedule.ts"), /拍一下/, "a photo of the back is not read either");
+  assert.doesNotMatch(read("lib/schedule.ts"), /拍一下/, "the old line about a photo of the back stays out of the schedule");
 });
 
 test("one name for one thing on Today, in the Journal and in the first-time flow", async () => {
@@ -82,7 +82,7 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   const journal = await import("../features/journal/content.ts");
   const { STRINGS } = await import("./reminders.ts");
   const { PLAN_STATUS_LABEL } = await import("./plan.ts");
-  assert.equal(today2.C.pending, J.pending);
+  assert.notEqual(today2.C.seeLabel, today2.C.addAmount);
   assert.equal(journal.T.unverifiedAmount, J.pending);
   assert.ok(COPY.manual.samples.includes(J.pending));
   assert.equal(T.familyNote, J.familyNote);

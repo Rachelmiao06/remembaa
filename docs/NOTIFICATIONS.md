@@ -59,8 +59,8 @@ See `docs/WEB-PUSH.md`. `src/push/rings.ts` turns the same plan into times and w
 `src/native/plan.ts` turns the same schedules into a 30-day plan; `ios-app/ios/App/App/Phone/Rules.swift` decides what rings and what a press does.
 - Per moment: the reminder, a snooze of 15 minutes (at most twice, never into the quiet hour) and one follow-up 60 minutes later. Follow-ups are planned 3 days ahead.
 - At most 56 wait at once (iOS keeps about 64). The last one says that the app has not been opened for a while and that opening it brings the reminders back.
-- Buttons: ✓ 都吃好啦, 15 分钟后提醒, 查看并记录. If any supplement left is not identified or its amount is not checked, ✓ 都吃好啦 is left out.
-- Only ✓ 都吃好啦 records. Tapping the notification opens Today and records nothing. All or nothing: if the plan changed since the reminder was made, nothing is recorded and it says so.
+- Buttons: ✓ 都吃了, 15 分钟后提醒, 查看并记录. If any supplement left is not identified, ✓ 都吃了 is left out.
+- Only ✓ 都吃了 records. Tapping the notification opens Today and records nothing. All or nothing: if the plan changed since the reminder was made, nothing is recorded and it says so.
 - A reminder can be answered on its own day and until 04:00 the next morning.
 - Lock screen: names with checked amounts, names only, or no supplement content. The person chooses before reminders are first turned on (`profile.reminderLock`), with nothing chosen in advance; without a choice nothing is sent. An unchecked amount never appears.
 - The web store is the only record. Presses wait in an outbox until the store has saved them, and each has an id, so each counts once.

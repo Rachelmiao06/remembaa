@@ -1,46 +1,28 @@
 "use client";
 // What the person can change about one supplement. Every write goes through the same store calls as before.
-import { BottleCheck } from "@/features/today2/BottleCheck";
+import { DoseCheck } from "@/features/dose/DoseCheck";
 import { NOTES } from "@/features/planning/words";
 import { askOnPatch } from "@/lib/plan-notices";
 import { useState } from "react";
-import { StatusMark } from "@/components/ui";
-import { Button, FieldRow, Fold, Group, Notice, Picks, Segments, TextButton, TYPE, Unverified, css } from "@/features/secondary/controls";
-import { FOOD_NAME, WHY_NAME } from "@/features/secondary/labels";
+import { Button, FieldRow, Fold, Group, Notice, Picks, Segments, TextButton, TYPE, css } from "@/features/secondary/controls";
+import { WHY_NAME } from "@/features/secondary/labels";
 import { toLookUp } from "@/lib/combo";
 import { isKnown, placementOf } from "@/lib/day";
 import { panelOf } from "@/lib/label";
 import type { WhyStarted } from "@/lib/profile";
 import { moveItem, removeCustom, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
-import { byId, type Food } from "@/lib/supplements";
+import { byId } from "@/lib/supplements";
 import { ITEM, LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, T } from "./content";
 
-const FOODS: Food[] = ["with", "empty", "any"];
 const WHYS = Object.keys(WHY_NAME) as WhyStarted[];
 
-/** The person copies what the label says. The app never proposes a number. "Checked" covers the count and the directions, never an ingredient. */
+/** What the label says and what the person takes. "Checked" covers the count and the directions, never an ingredient. */
 function CheckForm({ s, id, today }: { s: State; id: string; today: string | null }) {
-  const item = s.items[id];
-  const [amount, setAmount] = useState(String(item.amount));
-  const [food, setFood] = useState<Food>(item.food);
-  const [touched, setTouched] = useState(false);
   const look = today ? toLookUp(s, today, id) : [];
-  const n = Number(amount);
-  const ok = Number.isInteger(n) && n >= 1 && n <= 20;
   return (
     <>
-      <p className={TYPE.secondary}>{ITEM.checkLead}</p>
+      <DoseCheck id={id} state={s} />
       {look.length > 0 ? <Notice className="mt-3">{ITEM.look(look.join("、"))}</Notice> : null}
-      <label className="mt-4 flex min-h-(--tap) items-center justify-between gap-4">
-        <span>{ITEM.labelAmount(byId(id).unit)}</span>
-        <input type="number" inputMode="numeric" min={1} max={20} value={amount} onChange={(e) => { setAmount(e.target.value); setTouched(true); }} className={`${css.field} w-[6rem] shrink-0 text-center lining-nums`} />
-      </label>
-      <p className="mt-4">{ITEM.labelFood}</p>
-      <Picks single label={ITEM.labelFood} options={FOODS.map((f) => ({ id: f, label: FOOD_NAME[f] }))} value={[food]} onToggle={(f) => { setFood(f); setTouched(true); }} />
-      <p aria-live="polite" className={`mt-4 ${TYPE.secondary}`}>
-        {!ok ? ITEM.checkBad : item.verified && !touched ? <StatusMark status="confirmed">{ITEM.checkSaved}</StatusMark> : <Unverified>{T.unverifiedAmount}</Unverified>}
-      </p>
-      <Button disabled={!ok} onPress={() => { updateItem(id, { amount: n, food, verified: true }); setTouched(false); }} className="mt-3 w-full">{ITEM.checkSave}</Button>
     </>
   );
 }
@@ -108,7 +90,7 @@ export function NameAmount({ s, id }: { s: State; id: string }) {
   };
   return (
     <>
-    <Fold id="check-bottle" title={ITEM.check} summary={item.verified ? ITEM.checked : ITEM.checkOpen}><BottleCheck id={id} state={s} /></Fold>
+    <Fold id="check-bottle" title={ITEM.check} summary={item.verified ? ITEM.checked : ITEM.checkOpen}><DoseCheck id={id} state={s} /></Fold>
     <Fold title={ITEM.rename}>
       <FieldRow wide label={ITEM.name} note={ITEM.nameNote} max={24} value={name} onChange={(v) => { setName(v); setNote(null); }} />
       <p aria-live="polite" className={TYPE.secondary}>{note}</p>

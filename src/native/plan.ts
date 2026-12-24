@@ -9,6 +9,7 @@ import type { State } from "../lib/store.ts";
 import { byId, type MomentId } from "../lib/supplements.ts";
 
 export type Lock = "nothing" | "names" | "amounts";
+/** `confirmed`: it is known which bottle this is, so it can be recorded in one press. The amount is a matter of its own: null until the person confirmed it. */
 export type PhoneItem = { id: string; name: string; amount: string | null; confirmed: boolean; recorded: boolean; sig: string };
 export type PhoneGroup = {
   day: string; moment: MomentId; time: string; title: string; items: PhoneItem[];
@@ -34,7 +35,7 @@ export const phoneRemindersOn = (p: State["profile"]) => p.remindersOn && lockOf
 export function notificationText(lock: Lock, g: Pick<PhoneGroup, "title" | "items">): { title: string; body: string } {
   if (lock === "nothing") return { title: STRINGS.appName, body: STRINGS.privacyBody };
   const left = g.items.filter((x) => !x.recorded);
-  return { title: g.title, body: left.map((x) => (lock === "amounts" && x.confirmed ? `${x.name} ${x.amount}` : x.name)).join(STRINGS.joiner) };
+  return { title: g.title, body: lock === "amounts" ? left.map((x) => (x.amount ? `${x.name} ${x.amount}` : x.name)).join(" · ") : left.map((x) => x.name).join(STRINGS.joiner) };
 }
 
 /** "妈妈，早饭吃好了吗？" No form of address when it is for themselves, or when none was given: it is never guessed. */
@@ -61,8 +62,9 @@ function amountOf(s: State, id: string): string | null {
 
 function itemFor(s: State, id: string, recorded: boolean): PhoneItem {
   const it = s.items[id];
-  const amount = amountOf(s, id);
-  return { id, name: it.name, amount, confirmed: it.sure && amount !== null, recorded, sig: [id, it.name, it.amount, it.amountText ?? "", amount ?? ""].join("|") };
+  /* Of a bottle nobody is sure about, no amount either. */
+  const amount = it.sure ? amountOf(s, id) : null;
+  return { id, name: it.name, amount, confirmed: it.sure, recorded, sig: [id, it.name, it.amount, it.amountText ?? "", amount ?? ""].join("|") };
 }
 
 function groupsOn(s: State, day: string, today: string): PhoneGroup[] {

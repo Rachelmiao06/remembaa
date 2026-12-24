@@ -13,15 +13,15 @@ Use made-up supplements and times. The phone needs a passcode, with Silent Mode 
 6. If the phone says the developer is not trusted: Settings → General → VPN & Device Management → your account → Trust. Then Run again.
 
 ## Get ready
-Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. Then it asks what the locked phone may show: choose one, press 打开提醒 and allow notifications. Check its amount with 核对用量. The reminder comes half an hour after breakfast, so to get one in three minutes, open 我的手记 → 个人资料与作息 and set 早饭 to 27 minutes ago. The page shows the time it will come.
+Finish the setup with 鱼油 only, and choose 每天 when it asks for the days. Then it asks what the locked phone may show: choose one, press 打开提醒 and allow notifications. Check its amount with 查看瓶身用量. The reminder comes half an hour after breakfast, so to get one in three minutes, open 我的手记 → 个人资料与作息 and set 早饭 to 27 minutes ago. The page shows the time it will come.
 
 ## Test
 | # | Do | Should happen | Result |
 |---|---|---|---|
 | 1 | Swipe the app away in the app switcher. Lock the phone and wait. | At that time: **sound**, and the **screen lights up** | |
-| 2 | Without unlocking, find the buttons. No hints: note what you try first and how long it takes. | ✓ 都吃好啦, 15 分钟后提醒, 查看并记录 | |
+| 2 | Without unlocking, find the buttons. No hints: note what you try first and how long it takes. | ✓ 都吃了, 15 分钟后提醒, 查看并记录 | |
 | 3 | Press 15 分钟后提醒. Leave the phone locked. | It goes away and **comes back after 15 minutes** | |
-| 4 | Still locked, press ✓ 都吃好啦. | No passcode is asked for, and the reminder disappears | |
+| 4 | Still locked, press ✓ 都吃了. | No passcode is asked for, and the reminder disappears | |
 | 5 | Unlock and open the app. | 鱼油 is ticked **once**, at the time of the press | |
 | 6 | Restart the phone, unlock it, open the app. | The same one tick | |
 | 7 | Set 早饭 to 27 minutes ago again and untick 鱼油. **Restart the phone and do not open the app.** Unlock it once. | The reminder still comes | |

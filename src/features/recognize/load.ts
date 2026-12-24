@@ -6,20 +6,20 @@ import { parseIndex, type LabelIndex } from "@/lib/product-search";
 const FILE = "/data/dsld-index.tsv.gz";
 let opening: Promise<LabelIndex> | null = null;
 
-async function open(): Promise<LabelIndex> {
-  const res = await fetch(FILE);
-  if (!res.ok) throw new Error(`label index: ${res.status}`);
+/** The text of a bundled .gz file, from this app's own address. */
+export async function openText(file: string): Promise<string> {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error(`${file}: ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   /* Some servers unpack .gz on the way. The first two bytes say whether this one did. */
   const packed = bytes[0] === 0x1f && bytes[1] === 0x8b;
-  const text = packed
+  return packed
     ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
     : new TextDecoder().decode(bytes);
-  return parseIndex(text);
 }
 
 export function openIndex(): Promise<LabelIndex> {
-  opening ??= open().catch((e) => { opening = null; throw e; });
+  opening ??= openText(FILE).then(parseIndex).catch((e) => { opening = null; throw e; });
   return opening;
 }
 

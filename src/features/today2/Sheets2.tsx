@@ -10,12 +10,11 @@ import { ExplainSheet } from "@/features/explain/ExplainSheet";
 import { KindGuide, MixedQuestions, guideOf } from "@/features/explain/KindGuide";
 import { EXPLAIN, explanationOf } from "@/lib/explain";
 import { sheetFor } from "@/lib/literacy";
-import { STRINGS, type Reminder, type SnoozeChoice } from "@/lib/reminders";
+import type { Reminder } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { updateItem, type State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
-import { BottleCheck } from "./BottleCheck";
-import { useOnPhone } from "@/native/bridge";
+import { DoseCheck } from "@/features/dose/DoseCheck";
 import { PHONE } from "@/native/content";
 import { C } from "./content";
 import { ThisTime } from "./ThisTime";
@@ -38,8 +37,8 @@ export function showAsk() {
  * then the 30-second explanation. A supplement in src/lib/explain.ts starts with its explanation instead,
  * because its precautions stand first.
  */
-export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
-  row: RowVM | null; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onPhoto: (id: string) => void; onClose: () => void;
+export function ItemSheet2({ row, state, record, labelled, onVerify, onPhoto, onClose }: {
+  row: RowVM | null; /** There is a label to look at for it. */ labelled: boolean; state: State; record: SheetRecord | null; onVerify: (r: RowVM) => void; onPhoto: (id: string) => void; onClose: () => void;
 }) {
   const id = row?.id ?? null;
   const known = id !== null && isKnown(id);
@@ -64,7 +63,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
           <section className={PART}>
             <h3 className={TYPE.secondary}>{T.unknownAmount}</h3>
             {confirmed ? <p className="break-words lining-nums">{C.eachTime(row.amountText ?? "", row.how)} <StatusMark status="confirmed" className="ml-1">{C.labelConfirmed}</StatusMark></p>
-              : <TextAction onPress={() => onVerify(row)}>{C.verify}</TextAction>}
+              : <TextAction onPress={() => onVerify(row)}>{labelled ? C.seeLabel : C.addAmount}</TextAction>}
           </section>
           {guide ? null : (
             <section data-ask tabIndex={-1} className={`${PART} outline-none!`}>
@@ -92,7 +91,7 @@ export function ItemSheet2({ row, state, record, onVerify, onPhoto, onClose }: {
             {row.sure ? null : <StatusMark status="unverified" className="ml-3">{C.unsure}</StatusMark>}
             <StatusMark status={confirmed ? "confirmed" : "unverified"} className="ml-3">{confirmed ? C.labelConfirmed : undefined}</StatusMark>
           </p>
-          {confirmed ? null : <TextAction onPress={() => onVerify(row)}>{C.verifyBottle}</TextAction>}
+          {confirmed ? null : <TextAction onPress={() => onVerify(row)}>{labelled ? C.seeLabel : C.addAmount}</TextAction>}
         </section>
       ) : null}
       {check ? (
@@ -144,17 +143,14 @@ export function IdentityAsk({ id, onGone }: { id: string; onGone: () => void }) 
   );
 }
 
-/**
- * 核对: the person copies what the bottle says, exactly as 核对瓶身 in the Journal does, and with the
- * same store call. The app never proposes a number of its own.
- */
+/** How much each time: what the label says to compare with the bottle, or the person's own way. The same as in setup and in the Journal. */
 export function VerifySheet({ id, state, onClose }: { id: string | null; state: State; onClose: () => void }) {
   return (
-    <CalmSheet open={id !== null} onClose={onClose} title={id ? `${state.items[id].sure ? C.verifyBottle : C.unsureHead} · ${state.items[id].name}` : ""} closeLabel={C.verifyClose}>
+    <CalmSheet open={id !== null} onClose={onClose} title={id ? (state.items[id].sure ? state.items[id].name : `${C.unsureHead} · ${state.items[id].name}`) : ""} closeLabel={C.verifyClose}>
       {id && !state.items[id].sure ? <IdentityAsk id={id} onGone={onClose} /> : null}
       {id && state.items[id].sure ? (
         <>
-          <BottleCheck key={id} id={id} state={state} onDone={onClose} />
+          <DoseCheck key={id} id={id} state={state} onDone={onClose} />
           <QuietLink href={`/journal?s=${encodeURIComponent(id)}`} className="text-ink-soft!">{C.manage}</QuietLink>
         </>
       ) : null}
@@ -162,29 +158,18 @@ export function VerifySheet({ id, state, onClose }: { id: string | null; state: 
   );
 }
 
-const choiceLabel = (c: SnoozeChoice) => (c.kind === "meal" ? STRINGS.actionMeal : c.minutes === 10 ? STRINGS.actionLater10 : STRINGS.actionLater30);
-const choiceKey = (c: SnoozeChoice) => (c.kind === "meal" ? "meal" : `later-${c.minutes}`);
-
-/** The simulated reminder as a quiet note. Title and body are the reminder's own words; it says it is not a real notification. */
-export function ReminderNote({ reminders, onSnooze, onClose, className = "" }: {
-  reminders: Reminder[];
-  onSnooze: (r: Reminder, c: SnoozeChoice) => void;
-  onClose: (r: Reminder) => void;
-  className?: string;
+/** A reminder for a group further down the page: one line, and what can be done about it. The group itself lists what is in it. */
+export function ReminderNote({ reminders, onLater, onClose, className = "" }: {
+  reminders: Reminder[]; onLater: (r: Reminder) => void; onClose: (r: Reminder) => void; className?: string;
 }) {
-  const onPhone = useOnPhone();
   if (reminders.length === 0) return null;
   return (
-    <section aria-label={onPhone ? PHONE.on : T.simAria} className={`border-l-(length:--bar) border-butter py-1 pl-3 ${className}`}>
-      <p className={`flex items-center gap-1.5 ${TYPE.meta}`}><Icon name="bell" className="size-[1rem]" />{onPhone ? PHONE.on : `${T.simKicker} · ${T.simNote}`}</p>
+    <section aria-label={PHONE.on} className={className}>
       {reminders.map((r) => (
-        <div key={r.momentId ?? r.id} role="status" className="mt-1">
-          <p className={`${TYPE.body} font-medium`}>{r.title}</p>
-          <p className={TYPE.secondary}>{r.body}</p>
-          <p>
-            {r.snoozes.map((c) => <Quiet key={choiceKey(c)} onPress={() => onSnooze(r, c)} className="mr-5">{choiceLabel(c)}</Quiet>)}
-            <Quiet onPress={() => onClose(r)}>{T.simClose}</Quiet>
-          </p>
+        <div key={r.momentId ?? r.id} role="status" className="flex flex-wrap items-center gap-x-5 border-l-(length:--bar) border-butter pl-3">
+          <p className={TYPE.body}>{r.momentId ? r.title : `${r.title} ${r.body}`}</p>
+          {r.momentId && r.snoozes.length > 0 ? <Quiet onPress={() => onLater(r)}>{C.later}</Quiet> : null}
+          <Quiet onPress={() => onClose(r)}>{T.simClose}</Quiet>
         </div>
       ))}
     </section>

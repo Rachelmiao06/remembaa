@@ -480,3 +480,37 @@
   - Scope: Setup
   - Source: conversation, sketch of 2026-12-23
   - Replaces: the preview of Today in "Set up in three steps that decide as little as possible", and the three answers side by side in "Ask once in setup whether everything is taken daily"
+
+- 2026-12-23 · Look up the label's directions and ask for a confirmation
+  - Decision: The app looks up what the maker's label says for an identified product and shows it. The person confirms it in one tap, corrects it, or leaves it for later.
+  - Why: "The app should do the research and preparation. The user should primarily confirm or correct the result." "我每次到底吃几粒？"
+  - Not: An empty form to copy the bottle into
+  - Not: Confirming an amount without the person, or making them confirm before they can go on
+  - Scope: Setup, Today, Journal
+  - Source: conversation
+  - Details: `public/data/dsld-directions.tsv.gz` is built from the NIH label database by `scripts/dsld/`; the whole file is loaded, so a request never tells what somebody takes. Magnesium comes from the maker's page. Serving size, the number for a day, the number each time, and strength are kept apart. A day's number becomes one time only when it equals one serving, and the screen says so. Labels that disagree, or a maker that was not read, lead to a question about the bottle first. What the person takes and what the label says are saved apart (`fromLabel`).
+  - Replaces: 2026-12-23 · Let the amount of a supplement the person added be checked too
+
+- 2026-12-23 · Read the directions from a photo of the back
+  - Decision: A photo of the back label is read on the device. Its words are shown beside the result, and nothing is saved until the person confirms.
+  - Why: "If back-label recognition is not currently functional, investigate and implement a practical solution or clearly report its limitations. Do not simulate recognition."
+  - Scope: Setup, Today, Journal
+  - Source: conversation
+  - Details: `src/lib/back-label.ts`. The photo is not kept. A number that was hardly legible is never turned into an amount.
+
+- 2026-12-23 · Show how many on Today, or the way to find out
+  - Decision: Under each name stands the confirmed amount, or 查看瓶身用量 › when there is a label to look at, or 补充用量 › when there is none. Unconfirmed numbers stay on the confirmation screen.
+  - Why: "The dosage should be immediately visible once confirmed." "Remove unnecessary educational paragraphs from the Today list."
+  - Not: More cards, explanations or confirmation screens
+  - Scope: Today
+  - Source: conversation
+  - Details: The button counts what is left (这 4 样都吃了). The reminder's paragraph is gone; 稍后提醒 stands under the button where a later reminder can come. Safety lines stay.
+  - Replaces: 2026-12-23 · Show an unchecked amount only where it is checked
+
+- 2026-12-23 · Record what was taken without a confirmed amount
+  - Decision: A supplement or a whole group can be recorded, also from the lock screen, when its amount is not confirmed. That confirms no amount.
+  - Why: "Even if dosage information has not been verified. Recording an item as taken does not confirm its dosage."
+  - Scope: Today, reminders, iPhone app
+  - Source: conversation
+  - Details: A bottle nobody is sure about still has no one-press record on the lock screen. Names and confirmed amounts are joined with " · ". Totals use confirmed amounts only.
+  - Replaces: 2026-12-23 · Complete a group from the lock screen only when everything in it is checked

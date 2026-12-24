@@ -28,7 +28,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 ## Requirements
 
 ### 1. Onboarding
-- Working: three steps, one task each, headed by a marked line and a sheep. (1) 对照一下瓶子: a photo is read as soon as it is chosen. Every bottle is a row with the person's own picture, a Chinese name, the maker and a pen (name, package, remove). A bottle without a name has a filled field; 没认出的先跳过 keeps it unnamed. The photo is closed after reading and opens again to touch a bottle that was missed. (2) X的一天: one line per time with its bottles; a tap opens it to move one. Then who it is for and meal times, the medicine question, what to ask a pharmacist, and last 这些都是每天吃的吗？ as two radio options with nothing chosen. 还没定，稍后再选 leaves the days open: no reminder. (3) 到点提醒你？: the notification as it will come, what the locked phone shows (nothing chosen in advance), 开启提醒 or 暂时不用, then Today. When nothing can be reminded of, the step says why and only opens Today. Nothing found or proposed counts as confirmed.
+- Working: three steps, one task each, headed by a marked line and a sheep. (1) 对照一下瓶子: a photo is read as soon as it is chosen. Every bottle is a row with the person's own picture, a Chinese name, the maker and a pen (name, package, remove). A bottle without a name has a filled field; 没认出的先跳过 keeps it unnamed. The photo is closed after reading and opens again to touch a bottle that was missed. (2) X的一天: one line per time with its bottles; a tap opens it to move one. Then 每次吃几粒: what the label says for each, to confirm, correct or leave for later. Then who it is for and meal times, the medicine question, what to ask a pharmacist, and last 这些都是每天吃的吗？ as two radio options with nothing chosen. 还没定，稍后再选 leaves the days open: no reminder. (3) 到点提醒你？: the notification as it will come, what the locked phone shows (nothing chosen in advance), 开启提醒 or 暂时不用, then Today. When nothing can be reminded of, the step says why and only opens Today. Nothing found or proposed counts as confirmed.
 - Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
 - Entry: someone without a routine always starts here, also from Today, the Journal and the reminder page; leaving in the middle resumes at the last screen; someone with a routine goes straight to Today.
 - Demo: a choice on the first screen, never the default. It has storage of its own for one tab, is labelled on every page, and ends when the app is closed or setup begins. Nothing from it enters the person's records.
@@ -36,12 +36,12 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
-- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, a one-line purpose, amount with status, and how to take it.
+- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, and the confirmed amount with how to take it, or the way to find it out (查看瓶身用量, 补充用量). A row has no text about what the supplement does; that is in its sheet.
 - Prototype: the item that is due is emphasized; earlier unrecorded items stay visible without blame; previous and next days can be opened.
 - Prototype: only immediately relevant precautions and upcoming review reminders appear here.
 
 ### 3. Per-supplement intake tracking
-- Prototype: each supplement has its own record: taken (with time), not taken this time, unsure. One tap never marks a whole group.
+- Prototype: each supplement has its own record: taken (with time), not taken this time, unsure. A group can be recorded with one press (这 4 样都吃了). Recording never confirms an amount.
 - Prototype: a record can be undone or changed, and "unsure" never leads to advice to take it again.
 
 ### 4. History and corrections
@@ -49,8 +49,8 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Prototype: days before the routine began show as not scheduled, not as unrecorded.
 - Production: past routines are kept, so old days are judged against the routine of that day.
 
-### 5. Supplement literacy, three depths
-- Prototype: a one-line glance on Today, a 30-second sheet, and a full Journal article for each supplement, each statement with its kind (body, evidence, label, schedule, uncertain), source and status.
+### 5. Supplement literacy, two depths
+- Prototype: a 30-second sheet, and a full Journal article for each supplement, each statement with its kind (body, evidence, label, schedule, uncertain), source and status.
 - Prototype: claims follow `docs/research/02-evidence-methodology.md` once approved; repository paths are never shown as links.
 - Production: content for products beyond the five samples.
 

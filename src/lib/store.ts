@@ -13,6 +13,7 @@ import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
 import { clearPhotos } from "./photos.ts";
 import { setupStepOf, type SetupStep } from "./resume.ts";
+import type { FromLabel } from "./label-directions.ts";
 import type { SeenOnPhoto } from "./find-bottles.ts";
 import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type PanelRead, type Picked, type SavedLabel } from "./label.ts";
 
@@ -54,6 +55,8 @@ export type ItemState = {
   photoId?: string;
   /** Typed supplement only: what was read of the bottle on a photo. It names no package and confirms nothing. */
   seen?: SeenOnPhoto;
+  /** What the label said when the amount was checked. The amount above is the person's own, and may be another. */
+  fromLabel?: FromLabel;
   /** Typed supplement only: the app proposed `moment`, and this is why. Gone as soon as the person moves it. */
   proposed?: string;
   /** Sample only: the label facts as they were when it joined the routine. */
@@ -421,6 +424,8 @@ export function updateItem(id: string, patch: Partial<ItemState>) {
     const old = s.items[id];
     const next = { ...old, ...patch };
     if (patch.verified === undefined && (next.amount !== old.amount || next.food !== old.food || next.amountText !== old.amountText)) next.verified = false;
+    /* What the label said belongs to the check it was made with. */
+    if (!("fromLabel" in patch) && (patch.verified !== undefined || next.verified !== old.verified)) delete next.fromLabel;
     return { items: { ...s.items, [id]: next } };
   });
 }
@@ -533,6 +538,7 @@ export function relabelItem(id: string, picked: Picked, why: "wrong" | "new-bott
     const old = s.items[id];
     if (!old?.custom) return {};
     const next: ItemState = { ...old, ...frozen({ identified: picked.identified, label: picked.label }), verified: false, backPhoto: false };
+    delete next.fromLabel;
     if (picked.bottle) next.bottle = frozen(picked.bottle); else delete next.bottle;
     if (why === "new-bottle") delete next.photoId;
     return { items: { ...s.items, [id]: next } };

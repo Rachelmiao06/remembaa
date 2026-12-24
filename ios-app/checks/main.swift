@@ -23,11 +23,12 @@ func press(_ s: inout PhoneState, _ day: String = d, _ moment: String = "morning
     s.complete(day: day, moment: moment, listed: listed, uid: uid, now: now, calendar: cal)
 }
 
-// ✓ 都吃好啦
+// ✓ 都吃了
 var s = fresh()
 check("all confirmed: recorded", press(&s) == .recorded && s.outbox.first?.ids == ["a", "b"] && s.outbox.first?.at == "2026-12-23T00:41:00.000Z")
 check("second press adds nothing", press(&s, uid: "2") == .already && s.outbox.count == 1)
-s = fresh([item("a"), item("b", nil)]); check("one unconfirmed: nothing recorded", press(&s) == .needsLook && s.outbox.isEmpty)
+s = fresh([item("a"), item("b", nil, confirmed: false)]); check("one bottle not known: nothing recorded", press(&s) == .needsLook && s.outbox.isEmpty)
+s = fresh([item("a"), item("b", nil, confirmed: true)]); check("an amount nobody confirmed does not stop the record", press(&s, d, "morning", ["a|1 粒", "b|"]) == .recorded && s.outbox.first?.ids == ["a", "b"])
 s = fresh([item("a"), item("b", "2 粒")]); check("amount changed since: nothing", press(&s) == .needsLook && s.outbox.isEmpty)
 s = fresh([item("a")]); check("one left the plan since: nothing", press(&s) == .needsLook)
 s = fresh([item("a"), item("b"), item("c")]); check("one joined since: nothing", press(&s) == .needsLook)
@@ -65,10 +66,10 @@ check("due and follow-up for each day, then the end notice", n.map(\.id) == ["jd
 check("ids are unique", Set(n.map(\.id)).count == n.count)
 check("nothing when off", plan(p.groups, on: false).notifications(now: at(d, "08:00"), calendar: cal).isEmpty)
 check("names only by default", n[0].body == "示例a、示例b" && n[0].title.hasPrefix("妈妈"))
-check("amounts when asked for, never an unchecked one", plan([group(d, "morning", "08:30", [item("a", "2 粒"), item("b", nil)])], lock: .amounts).notifications(now: at(d, "08:00"), calendar: cal)[0].body == "示例a 2 粒、示例b")
+check("amounts when asked for, never an unchecked one", plan([group(d, "morning", "08:30", [item("a", "2 粒"), item("b", nil)])], lock: .amounts).notifications(now: at(d, "08:00"), calendar: cal)[0].body == "示例a 2 粒 · 示例b")
 let hidden = plan(p.groups, lock: .nothing).notifications(now: at(d, "08:00"), calendar: cal)[0]
 check("hidden: no name, no form of address", hidden.title == Words.app && hidden.body == Words.neutral)
-check("unconfirmed: no completion button", plan([group(d, "morning", "08:30", [item("a"), item("b", nil)])]).notifications(now: at(d, "08:00"), calendar: cal)[0].listed.isEmpty)
+check("bottle not known: no completion button", plan([group(d, "morning", "08:30", [item("a"), item("b", nil, confirmed: false)])]).notifications(now: at(d, "08:00"), calendar: cal)[0].listed.isEmpty)
 let dayList = (0..<30).map { Clock.day(cal.date(byAdding: .day, value: $0, to: at(d, "12:00"))!, cal) }
 let many = plan(dayList.flatMap { x in ["08:30", "15:30", "19:00"].map { group(x, "m\($0)", $0, [item("a")], followUp: "20:00") } })
 n = many.notifications(now: at(d, "08:00"), calendar: cal)

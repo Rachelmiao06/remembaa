@@ -8,9 +8,9 @@ import Foundation
 struct PlanItem: Codable, Equatable {
     var id: String
     var name: String
-    /// Only an amount checked against the bottle. nil: never shown, and the group cannot be completed in one press.
+    /// Only an amount checked against the bottle. nil: never shown. The group can still be recorded: that something was taken says nothing about how much.
     var amount: String?
-    /// Identity known, amount checked.
+    /// Known which bottle it is. Without that the group cannot be recorded in one press.
     var confirmed: Bool
     /// Taken, skipped or unsure: any answer counts, so it is not asked about again.
     var recorded: Bool

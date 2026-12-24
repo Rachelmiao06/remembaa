@@ -68,19 +68,27 @@ function AckLine({ label, ack }: { label: string; ack: Ack }) {
   );
 }
 
-function Rows({ p, mode, confirmKey, note, actions }: { p: PeriodVM; mode: Timeline2Props["mode"]; confirmKey: string | null; note?: ReactNode; actions: Row2Actions }) {
+function Rows({ p, mode, confirmKey, note, quiet, actions }: { quiet: boolean; p: PeriodVM; mode: Timeline2Props["mode"]; confirmKey: string | null; note?: ReactNode; actions: Row2Actions }) {
   return (
     <div className="pr-4 pl-[58px]">
       <ul>
         {p.rows.map((r) => (
           <li key={r.key}>
-            <Row2 r={r} mode={mode} confirming={confirmKey === r.key} actions={actions} />
+            <Row2 r={r} mode={mode} confirming={confirmKey === r.key} quiet={quiet} actions={actions} />
           </li>
         ))}
       </ul>
       {note}
     </div>
   );
+}
+
+/** When everything still open in a group waits for the same reminder, that is said once. */
+function waitOf(p: PeriodVM): string | null {
+  const open = p.rows.filter((r) => !r.record);
+  const [a] = open;
+  if (!a || !(a.snoozedUntil || a.silentTonight) || open.some((r) => r.snoozedUntil !== a.snoozedUntil || r.silentTonight !== a.silentTonight)) return null;
+  return a.snoozedUntil ? T.snoozed(a.snoozedUntil) : T.snoozedTonight;
 }
 
 const countOf = (p: PeriodVM) => (
@@ -120,7 +128,10 @@ export function Timeline2({ day, mode, topId, confirmKey, ack, topNote, end, fin
   const moves = useMoves();
   if (day.periods.length === 0) return <p className={`px-5 py-8 ${TYPE.body} text-ink-soft`}>{nothing ?? (day.scheduled ? T.empty : T.notScheduled)}</p>;
   const finishOf = (p: PeriodVM) => { const open = p.rows.length - p.recorded; return finish?.id === p.id && open > 0 ? <Button className="mt-2 mb-1 w-full" onPress={finish.press}>{C.allTaken(open)}</Button> : null; };
-  const rows = (p: PeriodVM, note?: ReactNode) => <Rows p={p} mode={mode} confirmKey={confirmKey} note={<>{finishOf(p)}{note}</>} actions={actions} />;
+  const rows = (p: PeriodVM, note?: ReactNode) => {
+    const waits = waitOf(p);
+    return <Rows p={p} mode={mode} confirmKey={confirmKey} quiet={waits !== null} note={<>{finishOf(p)}{waits ? <p role="status" className={`mt-1 ${TYPE.secondary} lining-nums`}>{waits}</p> : note}</>} actions={actions} />;
+  };
   const done = (p: PeriodVM) => (ack?.periodId === p.id ? <AckLine label={p.label} ack={ack} /> : null);
   const group = (p: PeriodVM) => <OpenGroup key={p.id} p={p} after={done(p)}>{rows(p)}</OpenGroup>;
   const at = topId ? day.periods.findIndex((p) => p.id === topId) : -1;

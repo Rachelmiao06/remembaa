@@ -3,15 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { ProductSlot } from "@/components/ProductSlot";
 import { subject, TRI } from "@/features/onboarding/content";
 import { WEEK_ORDER, weekName } from "@/features/planning/words";
+import { DoseRows } from "@/features/dose/DoseRows";
+import { lineNow } from "@/features/dose/view";
 import { InkLine } from "@/features/today2/InkLine";
 import { toneOf } from "@/features/today2/slot";
-import { answers, customIds, included, isKnown, itemOf, routineItems } from "@/lib/day";
+import { answers, customIds, included, itemOf, routineItems } from "@/lib/day";
 import { acceptDay, daysAnswer, daysOpen, daysPatch, proposeDay, type DaysAnswer } from "@/lib/first-day";
 import { dateKey } from "@/lib/intake";
 import { itemsAsking, kindQuestions, sharedNamed } from "@/lib/kind-guide";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type AppliedQuestion, type Tri } from "@/lib/schedule";
 import { moveItem, setMedAnswers, update, updateProfile, type State } from "@/lib/store";
-import { byId, type Ask, type MomentId } from "@/lib/supplements";
+import { type Ask, type MomentId } from "@/lib/supplements";
 import { COPY, TYPE } from "./content";
 import { momentMeta, MOMENTS } from "./model";
 import { CHIP, CHIP_OFF, CHIP_ON, Frame, Head, Icon, Primary, Quiet, Segments, Tick, TimeField } from "./parts";
@@ -188,7 +190,8 @@ function Day({ s }: { s: State }) {
             {open ? (
               <ul className="pr-5 pl-[58px]">
                 {m.entries.map((e) => {
-                  const { name, verified } = s.items[e.id];
+                  const { name } = s.items[e.id];
+                  const dose = lineNow(s, e.id);
                   const allowed = choices(e.id);
                   return (
                     <li key={e.id} className="py-2">
@@ -196,7 +199,7 @@ function Day({ s }: { s: State }) {
                         <ProductSlot id={e.id} className="h-[3.5rem]! w-[2.75rem]!" />
                         <div className="min-w-0">
                           <p className={`break-words ${TYPE.name}`}>{name}</p>
-                          {verified && isKnown(e.id) ? <p className={`${TYPE.meta} lining-nums`}>{e.amount} {byId(e.id).unit}</p> : null}
+                          {dose ? <p className={`${TYPE.meta} lining-nums`}>{dose}</p> : null}
                           <p className={TYPE.meta}>{e.reason}</p>
                         </div>
                       </div>
@@ -208,7 +211,6 @@ function Day({ s }: { s: State }) {
                     </li>
                   );
                 })}
-                <li className={`pt-1 ${TYPE.meta}`}>{c.amount}</li>
               </ul>
             ) : (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pr-5 pl-[58px]">
@@ -310,6 +312,7 @@ export function Routine({ s, back, next }: { s: State; back: () => void; next: (
     </>}>
       <Head title={c.title(subject(s))} sub={c.sub} sheep={<WaitingSheep className="h-[6.25rem] w-[5.875rem]" />} />
       <Day s={s} />
+      <div className="mt-3 mb-6"><DoseRows s={s} ids={ids} momentOf={(id) => proposeDay(s).find((m) => m.entries.some((e) => e.id === id))?.id ?? null} /></div>
       <div className="mt-2 border-t-(length:--hairline) border-line-soft">
         <About s={s} />
         <Medicines s={s} />

@@ -20,6 +20,8 @@ export type SeenOnPhoto = {
   inside: string[];
   /** One of the app's reference products, when its maker and its whole name were read. Only its listed way of taking is used, for a first proposal. */
   like?: string;
+  /** The person said which of the products it is, so `ids` holds only that one. With no ids: none of them. */
+  chosen?: true;
   /** The name it was given from the photo, whatever it is called now. */
   named?: string;
   /** No name could be read: the one it has is only a stand-in until the person writes one. */

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { greeting2, helloAt, C } from "./content";
 import { sheetOptions } from "./options";
 import { NotToday, PlanNotes } from "@/features/planning/PlanNotes";
-import { Shell2 } from "./calm";
+import { Quiet, Shell2 } from "./calm";
 import { Header2 } from "./Header2";
 import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
 import { asksYesterday, linkedPeriod, momentIn } from "./link";
@@ -31,6 +31,8 @@ import { closeReminderSetup, openReminderSetup, useReminderSetup } from "@/nativ
 import { hourPart } from "@/lib/daypart";
 import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
+import { useDirections } from "@/features/dose/load";
+import { findFor, mayFind } from "@/lib/label-directions";
 import { tipsFor } from "@/lib/literacy";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
 import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
@@ -186,6 +188,10 @@ export function Today2() {
     setAck({ periodId: period.id, extra });
   }
 
+  /* Which way an unconfirmed amount leads. Until the small file with the directions is here, what was found of the bottle decides. */
+  const { x: directions } = useDirections(live && day.rows.some((r) => r.amountStatus !== "confirmed"));
+  const labelled = (id: string) => (directions ? findFor(directions, id, state.items[id]).is !== "none" : mayFind(id, state.items[id]));
+
   const actions: Row2Actions = {
     /* A tick is taken off by tapping it again, without a question. Only "skipped" and "unsure" still ask, because they can also become "taken". */
     onCheck: (r) => {
@@ -207,6 +213,7 @@ export function Today2() {
     onToTaken: (r) => record(r, "taken"),
     onKeep: () => setConfirmKey(null),
     onVerify: (r) => setVerifyId(r.id),
+    labelled,
   };
 
   /* The sheet of one row: the explanation, and what else can be recorded for this occurrence. */
@@ -233,9 +240,10 @@ export function Today2() {
     : C.planned(total, day.periods.length);
   const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone && first ? T.endDone(first) : T.endToday;
 
-  const snooze = (r: { momentId: MomentId | null }, c: Parameters<typeof snoozeReminder>[1]) => { if (r.momentId) snoozeReminder(r.momentId, c, { date: today, time: hhmm }); };
-  const inTop = reminders.filter((r) => r.momentId !== null && r.momentId === topId);
-  const others = reminders.filter((r) => !inTop.includes(r));
+  /* The group on top is on the screen with everything in it: its reminder needs no words of its own, only 稍后提醒. */
+  const others = reminders.filter((r) => r.momentId === null || r.momentId !== topId);
+  /* Only where a later reminder can really come: a day nobody confirmed does not ring, and neither does a group that was put off twice already. */
+  const canWait = live && remindersOn && finishId !== null && finishId === topId && snoozeChoices(reminderStateOf(state, today), finishId as MomentId, { date: today, time: hhmm }).length > 0;
 
   const pose = poseOf({ mode, allDone, noted: ack !== null, night: now !== null && hourPart(hhmm) === "night" });
 
@@ -257,7 +265,7 @@ export function Today2() {
         onToday={() => shift(-offset)}
       />
       {live ? <ReminderOffer s={state} today={today} /> : null}
-      <ReminderNote reminders={others} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
+      <ReminderNote reminders={others} onLater={(r) => setSnoozeFor(r.momentId)} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
       {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
       {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
@@ -267,14 +275,14 @@ export function Today2() {
         topId={topId}
         confirmKey={confirmKey}
         ack={mode === "today" ? ack : null}
-        topNote={<ReminderNote reminders={inTop} onSnooze={snooze} onClose={(r) => dismissReminder(r, today)} className="my-2" />}
+        topNote={canWait ? <Quiet onPress={() => setSnoozeFor(topId as MomentId)}>{C.later}</Quiet> : null}
         end={end}
         finish={finishId ? { id: finishId, press: () => finishGroup(finishId) } : null}
         actions={actions}
         nothing={day.scheduled && notPlannedOn(state, date).length > 0 ? C.nothingPlanned : null}
       /> : null}
       {today ? <NotToday s={state} date={date} today={today} canRecord={mode === "today"} /> : null}
-      <ItemSheet2 row={explain} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
+      <ItemSheet2 row={explain} labelled={explain !== null && labelled(explain.id)} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet
         open={snoozeFor !== null}

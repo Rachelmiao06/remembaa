@@ -17,7 +17,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
 
     /// Must run before the app finishes launching: iOS may have started it only to deliver a press.
     func start() {
-        let taken = UNNotificationAction(identifier: "TAKEN", title: "✓ 都吃好啦", options: [])
+        let taken = UNNotificationAction(identifier: "TAKEN", title: "✓ 都吃了", options: [])
         let snooze = UNNotificationAction(identifier: "SNOOZE", title: "\(Rules.snoozeMinutes) 分钟后提醒", options: [])
         let partly = UNNotificationAction(identifier: "PARTLY", title: "查看并记录", options: [.foreground])
         let review = UNNotificationAction(identifier: "REVIEW", title: "查看并记录", options: [.foreground])

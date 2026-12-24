@@ -4,11 +4,11 @@ const p=await c.newPage(); await p.goto(B+'/onboarding'); const it=(name,moment)
 await p.evaluate(([k,v])=>{const s=JSON.parse(localStorage.getItem(k)||'{}');for(const i of Object.values(s.items||{}))i.included=false;localStorage.setItem(k,JSON.stringify({...s,...v,items:{...s.items,...v.items}}))},[KEY,{onboarded:true,routineSince:'2026-12-20',photo:'none',who:'other',callName:'妈妈',meds:'no',extras:['护肝片'],items:{'extra-1':it('护肝片','morning')}}]);
 const st=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)).items['extra-1'],KEY);
 await p.goto(B+'/'); await p.waitForTimeout(900);
-const row=p.locator('div.grid',{has:p.getByRole('button',{name:/护肝片/})}).filter({hasText:'核对用量'}).last(); await row.getByText('核对用量').click(); await p.waitForTimeout(600);
+const row=p.locator('div.grid',{has:p.getByRole('button',{name:/护肝片/})}).filter({hasText:'补充用量'}).last(); await row.getByText('补充用量').click(); await p.waitForTimeout(600); ok(/没有查到/.test(await txt(p))&&await p.locator('dialog[open]').getByText('拍一下瓶身背面').isVisible(),'nothing found: said so, with three ways on'); await p.locator('dialog[open]').getByRole('button',{name:'手动填写'}).click(); await p.waitForTimeout(300);
 ok(await p.locator('dialog[open] input[type=text]').inputValue()==='','no number is proposed');
-await p.getByText('已对照瓶身，确认').click(); ok(/请填写数量，并选择单位/.test(await txt(p)),'asks for what is missing'); ok(!(await st()).verified,'nothing saved');
+await p.getByText('就这样记').click(); ok(/请填写数量，并选择单位/.test(await txt(p)),'asks for what is missing'); ok(!(await st()).verified,'nothing saved');
 await p.locator('dialog[open] input[type=text]').fill('2'); await p.locator('dialog[open]').getByRole('radio',{name:'粒',exact:true}).check(); await p.locator('dialog[open]').getByRole('radio',{name:'随餐',exact:true}).check(); await p.screenshot({path:OUT+'a-form.png'});
-await p.getByText('已对照瓶身，确认').click(); await p.waitForTimeout(600); let s=await st(); ok(s.verified&&s.amountText==='2 粒'&&s.food==='with','saved as checked');
+await p.getByText('就这样记').click(); await p.waitForTimeout(600); let s=await st(); ok(s.verified&&s.amountText==='2 粒'&&s.food==='with','saved as checked');
 let t=await txt(p); ok(/2 粒/.test(t)&&await row.count()===0,'Today shows the checked amount'); await p.screenshot({path:OUT+'a-today.png'});
 await p.goto(B+'/journal'); await p.waitForTimeout(700); ok(/每次 2 粒/.test(await txt(p)),'Journal list shows it');
 await p.goto(B+'/journal?s=extra-1&check=1'); await p.waitForTimeout(900); t=await txt(p); ok(/2 粒/.test(t),'page shows it'); await p.screenshot({path:OUT+'a-page.png',fullPage:true});

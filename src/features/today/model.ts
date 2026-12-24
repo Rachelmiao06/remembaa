@@ -4,6 +4,8 @@ import { named } from "@/lib/combo";
 import { guideFor, kindOfItem, kindQuestions } from "@/lib/kind-guide";
 import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
+import { howOf } from "@/features/dose/content";
+import { fromLabelOf } from "@/lib/label-directions";
 import { glanceFor } from "@/lib/literacy";
 import { waitingFor } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
@@ -89,7 +91,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             const kind = kindOfItem(item);
             const guide = kind ? guideFor(kind) : null;
             return {
-              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified && item.food !== "any" ? FOOD_LABEL[item.food] : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
+              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified ? howOf(item.food, fromLabelOf(item)) : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
               glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
               questions: asked.length, told, kindRead: guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
@@ -101,7 +103,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             name: item.name,
             unit: profile.unit,
             amount: item.amount,
-            how: FOOD_LABEL[item.food],
+            how: (item.verified && howOf(item.food, fromLabelOf(item), true)) || FOOD_LABEL[item.food],
             amountStatus: item.verified ? "confirmed" : directionStatus(profile),
             glance: glanceFor(slot.id)?.text ?? profile.claim,
             status, record, snoozedUntil, silentTonight,

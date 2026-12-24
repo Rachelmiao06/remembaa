@@ -121,3 +121,7 @@ Three depths per supplement: `glanceFor` (one line, at most 22 characters), `she
 - 要留意的 references pharmacist questions (`questionIds`) and ingredient totals (`overlapKeys`). It does not repeat them.
 - "Should I continue" is only ever a question to take to a doctor, with when it is worth raising.
 - A test fails on wording that tells the person to continue, stop, make up a dose, or that anything is safe.
+
+## Directions from labels
+
+`src/lib/directions.ts` reads "Suggested use" text into an amount each time, how often, an amount for the day and with or without food, each on its own; what it cannot read whole gives nothing. `scripts/dsld/directions_text.py [zip] | node scripts/dsld/build_directions.mjs` applies it to the NIH label database and writes `public/data/dsld-directions.tsv.gz`; rebuild it after every change to the parser. The reading is done by a program and was sampled, not checked label by label: it is a suggestion to compare with the bottle.

@@ -44,7 +44,7 @@ export type Explanation = {
   goals: { id: string; label: string }[];
   answers: Record<string, Lens>;
   title: string;
-  /** No amount is shown until the person checked the bottle. True for every product: a screen shows 核对用量 instead. */
+  /** No amount is shown until the person checked the bottle. True for every product: a screen shows the way to the label instead. */
   directionsUnread: true;
   parts: Part[];
   sources: ExplainSource[];

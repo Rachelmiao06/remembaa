@@ -38,8 +38,9 @@ export const C = {
   countAria: (done: number, total: number) => `${total} 次里记了 ${done} 次`,
   expand: (label: string) => `展开${label}`,
   collapse: (label: string) => `收起${label}`,
-  pending: "用量待核对",
-  verify: "核对用量",
+  /** An amount nobody confirmed shows no number on Today, only the way to it: to the label when there is one, else to filling it in. */
+  seeLabel: "查看瓶身用量",
+  addAmount: "补充用量",
   dose: (n: number, unit: string) => `每次 ${n} ${unit}`,
   confirmBottle: "先确认瓶身信息",
   /** On the group whose time it is, by the clock and not by where the page is scrolled to. */
@@ -47,7 +48,8 @@ export const C = {
   ask: (name: string, what: string) => `${name}，${what}`,
   recorded: "已记录",
   /** Records everything still open in the group whose time it is. */
-  allTaken: (n: number) => (n === 1 ? "吃好啦" : "都吃好啦"),
+  allTaken: (n: number) => (n === 1 ? "这 1 样吃了" : `这 ${n} 样都吃了`),
+  later: "稍后提醒",
   amount: (n: number, unit: string, how: string) => `每次 ${n} ${unit} · ${how}`,
   open: (name: string) => `${name}，看说明和更多记法`,
   // Item sheet
@@ -55,7 +57,6 @@ export const C = {
   labelHead: "瓶身怎么写",
   labelConfirmed: "你对着瓶身核对过",
   labelUnverified: "资料上写的，还没对过瓶身",
-  verifyBottle: "核对瓶身",
   // A bottle whose label was hidden when it was added. "没认准" is the word of the first-time flow.
   unsure: "没认准",
   unsureHead: "先认一认瓶子",
@@ -63,21 +64,8 @@ export const C = {
   unsureYes: "是这一瓶",
   unsureNo: "不是，从单子里拿掉",
   unsureNote: "拿掉以后，以前记过的都还在。是别的补剂，到「我的手记」里再加。",
-  unsureFirst: "先认准是不是这一瓶，再核对用量。",
   reviewAll: "和别的几样放在一起看",
-  // Verify sheet. The same words as 核对瓶身 in the Journal (src/features/journal/Manage.tsx).
-  verifyLead: "请照瓶身“服用方法”填写。这里只记录瓶身的说明，不提供用量建议。",
-  verifyAmount: (unit: string) => `瓶身写每次几${unit}`,
-  verifyBefore: (words: string) => `你之前写的是：${words}`,
-  verifyCount: "瓶身写每次多少",
-  verifyUnit: "单位",
-  verifyFoods: { with: "随餐", empty: "空腹", any: "没有写" },
-  verifyBadTyped: "请填写数量，并选择单位。",
-  verifySaved: "已核对",
   eachTime: (amount: string, how: string) => `每次 ${amount}${how ? ` · ${how}` : ""}`,
-  verifyFood: "瓶身写怎么吃",
-  verifyConfirm: "已对照瓶身，确认",
-  verifyBad: "数量请填整数。",
-  verifyClose: "先不核对",
+  verifyClose: "以后再说",
   manage: "到手记里管理这一样",
 } as const;

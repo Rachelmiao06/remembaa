@@ -161,7 +161,6 @@ export const COPY = {
   routine: {
     title: (who: string) => `${who}的一天`,
     sub: "看看时间合不合适",
-    amount: "吃多少以瓶身为准。",
     summary: (n: number, times: number) => `${n} 样，${times} 个时段`,
     // What to ask a pharmacist
     askCount: (n: number) => `有 ${n} 件事建议问药师`,
