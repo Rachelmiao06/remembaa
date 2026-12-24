@@ -53,6 +53,8 @@ export type ItemState = {
   bottle?: ConfirmedBottle;
   /** Typed supplement only: the person's own picture of it, a key in lib/photos.ts. The photo itself stays in this browser's IndexedDB. */
   photoId?: string;
+  /** The piece of the photo that picture was cut from, also a key in lib/photos.ts. */
+  originalId?: string;
   /** Typed supplement only: what was read of the bottle on a photo. It names no package and confirms nothing. */
   seen?: SeenOnPhoto;
   /** What the label said when the amount was checked. The amount above is the person's own, and may be another. */
@@ -389,9 +391,12 @@ function keptBefore(): { at: string; state: State } | null {
 /** When a backup was last brought in, if that can still be taken back. */
 export const broughtInAt = (): string | null => keptBefore()?.at ?? null;
 
+/** What an item points at in lib/photos.ts. */
+export const picturesOfItem = (x: Pick<ItemState, "photoId" | "originalId">): string[] => [x.photoId, x.originalId].filter((id) => id !== undefined);
+
 /** Pictures the list points at, and those of the copy kept from before the last restore, so taking it back loses none. */
 export const picturesInUse = (): Set<string> =>
-  new Set([state, keptBefore()?.state].flatMap((s) => Object.values(s?.items ?? {}).flatMap((x) => x.photoId ?? [])));
+  new Set([state, keptBefore()?.state].flatMap((s) => Object.values(s?.items ?? {}).flatMap(picturesOfItem)));
 
 /** Takes the last restore back. The state left now is kept in turn, so this can be undone as well. */
 export function takeBack(): boolean {
@@ -540,7 +545,7 @@ export function relabelItem(id: string, picked: Picked, why: "wrong" | "new-bott
     const next: ItemState = { ...old, ...frozen({ identified: picked.identified, label: picked.label }), verified: false, backPhoto: false };
     delete next.fromLabel;
     if (picked.bottle) next.bottle = frozen(picked.bottle); else delete next.bottle;
-    if (why === "new-bottle") delete next.photoId;
+    if (why === "new-bottle") { delete next.photoId; delete next.originalId; }
     return { items: { ...s.items, [id]: next } };
   });
 }

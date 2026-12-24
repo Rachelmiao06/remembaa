@@ -68,7 +68,7 @@ function Row({ n, seen, index, img, s, say, keep, onAdded }: { n: number; seen: 
       setMine(a);
       if (a.fresh) { say(c.added(a.name)); onAdded?.(a.id); }
       /* She said it is a bottle already in the list: this is its picture too, unless it has one. */
-      if (keep && (a.fresh || !s.items[a.id]?.photoId) && !shown.current) void keepPicture(s, a.id, img, seen.frame).then((photoId) => { if (photoId) cutLater(img, [{ id: a.id, photoId, frame: seen.frame, words: seen.at, others: seen.others }]); else say(PICTURE.failed); });
+      if (keep && (a.fresh || !s.items[a.id]?.photoId) && !shown.current) { const b = { frame: seen.frame, words: seen.at, others: seen.others }; void keepPicture(s, a.id, img, b).then((photoId) => { if (photoId) void cutLater(img, [{ id: a.id, photoId, ...b }]); else say(PICTURE.failed); }); }
     },
   });
   const item = mine ? s.items[mine.id] : undefined;

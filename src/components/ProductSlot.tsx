@@ -27,12 +27,15 @@ function urlOf(photoId: string): Promise<string | null> {
   return url;
 }
 
-/** Once in the life of a page, when it has come to rest: pictures that are still rectangles get their background taken away. */
+/** When the page has come to rest, and each time she comes back to it: pictures that are still rectangles get their background taken away. */
 let looked = false;
 function tidyLater() {
   if (looked) return;
   looked = true;
-  window.setTimeout(() => { void import("@/features/recognize/sticker").then((m) => m.cutLeftOver()).catch(() => {}); }, 3000);
+  const tidy = () => window.setTimeout(() => { void import("@/features/recognize/sticker").then((m) => m.cutLeftOver()).catch(() => {}); }, 3000);
+  tidy();
+  /* An app on the home screen stays open for days. */
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tidy(); });
 }
 
 /** undefined: still being read. null: there is none. */

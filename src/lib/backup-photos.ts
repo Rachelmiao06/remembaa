@@ -1,9 +1,9 @@
 // The person's own pictures on their way into a backup file and out of it. Browser only: the pictures live in IndexedDB.
 import { getPhoto, putPhoto, type OwnPhoto } from "./photos.ts";
 import type { Photos } from "./backup.ts";
-import type { State } from "./store.ts";
+import { picturesOfItem, type State } from "./store.ts";
 
-const idsOf = (s: State) => [...new Set(Object.values(s.items).flatMap((x) => x.photoId ?? []))];
+const idsOf = (s: State) => [...new Set(Object.values(s.items).flatMap(picturesOfItem))];
 
 const asDataUrl = (p: OwnPhoto) => new Promise<string>((ok, no) => {
   const r = new FileReader();

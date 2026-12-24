@@ -54,13 +54,14 @@ async function keep(found: Found[], taken: { x: number; y: number }[]): Promise<
     /* Photographed again, the newer picture counts: she was not content with the one before. */
     if (pictured.has(ids[i])) continue;
     const r = frameOf(size, f.at, f.lines, spots.filter((s) => s !== f.at));
-    const frame = { ...up(r), w: r.w * scale, h: r.h * scale }, photoId = await keepPicture(here(), ids[i], photo, frame);
+    const others = [...found.filter((o) => o !== f).map((o) => threeOf(o.lines)[1] ?? o.at), ...taken];
+    const b = { frame: { ...up(r), w: r.w * scale, h: r.h * scale }, words: (f.lines.length > 0 ? threeOf(f.lines) : [f.at]).map(up), others: others.map(up) };
+    const photoId = await keepPicture(here(), ids[i], photo, b);
     if (!photoId) { set({ lost: true }); continue; }
     pictured.add(ids[i]);
-    const others = [...found.filter((o) => o !== f).map((o) => threeOf(o.lines)[1] ?? o.at), ...taken];
-    cuts.push({ id: ids[i], photoId, frame, words: (f.lines.length > 0 ? threeOf(f.lines) : [f.at]).map(up), others: others.map(up) });
+    cuts.push({ id: ids[i], photoId, ...b });
   }
-  cutLater(photo, cuts);
+  void cutLater(photo, cuts);
   return ids;
 }
 

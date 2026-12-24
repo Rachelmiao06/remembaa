@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { TextAction } from "@/components/ui";
 import { isKnown } from "@/lib/day";
 import { labelOf } from "@/lib/label";
-import { frameAt } from "@/lib/photos";
+import { frameAt, getPhoto, type OwnPhoto } from "@/lib/photos";
 import type { State } from "@/lib/store";
 import { PICTURE as c } from "./content";
-import { dropPicture, keepPicture, openPhoto } from "./crop";
+import { dropPicture, keepPicture, openPhoto, type Frame } from "./crop";
 import { alone, cutLater } from "./sticker";
 import { BODY, META } from "./Finder";
 import { pictureOf } from "./picture";
@@ -23,11 +23,11 @@ function Pick({ capture, onPick, children }: { capture?: boolean; onPick: (f: Fi
 }
 
 /** The photo with a movable frame of a bottle's proportions. */
-function Cropper({ img, onSave, onCancel }: { img: HTMLImageElement; onSave: (f: { x: number; y: number; w: number; h: number }) => void; onCancel: () => void }) {
+function Cropper({ img, start, saying, onSave, onCancel }: { img: HTMLImageElement; /** Where the bottle was the last time. */ start?: Frame; saying: string; onSave: (f: { x: number; y: number; w: number; h: number }) => void; onCancel: () => void }) {
   const size = { width: img.naturalWidth, height: img.naturalHeight };
-  const [at, setAt] = useState({ x: size.width / 2, y: size.height / 2 });
+  const [at, setAt] = useState(start ? { x: start.x + start.w / 2, y: start.y + start.h / 2 } : { x: size.width / 2, y: size.height / 2 });
   const most = Math.min(size.height, size.width * (72 / 52));
-  const [part, setPart] = useState(0.8);
+  const [part, setPart] = useState(start ? Math.min(1, Math.max(0.15, start.h / most)) : 0.8);
   const f = frameAt(size, at, most * part);
   const pc = (v: number, of: number) => `${(v / of) * 100}%`;
   const move = (dx: number, dy: number) => setAt({ x: f.x + f.w / 2 + dx * f.w * 0.1, y: f.y + f.h / 2 + dy * f.h * 0.1 });
@@ -47,7 +47,7 @@ function Cropper({ img, onSave, onCancel }: { img: HTMLImageElement; onSave: (f:
         <TextAction onPress={() => setPart(Math.min(1, part / 0.82))}>{c.farther}</TextAction>
       </div>
       <div className="flex flex-wrap gap-x-5">
-        <TextAction className="font-medium" onPress={() => onSave(f)}>{c.save}</TextAction>
+        <TextAction className="font-medium" onPress={() => onSave(f)}>{saying}</TextAction>
         <TextAction onPress={onCancel}>{c.cancel}</TextAction>
       </div>
     </div>
@@ -59,25 +59,38 @@ export function OwnPicture({ s, id }: { s: State; id: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [note, setNote] = useState("");
+  /** Her own photo of this bottle, kept from before, to cut again. */
+  const [kept, setKept] = useState<OwnPhoto | null>(null);
+  const [recut, setRecut] = useState(false);
+  const { photoId, originalId } = item;
+  useEffect(() => {
+    let live = true;
+    const shown = photoId ? getPhoto(photoId) : Promise.resolve(null);
+    void (originalId ? getPhoto(originalId).then((p) => p ?? shown) : shown).catch(() => null).then((p) => { if (live) setKept(p?.type === "image/jpeg" ? p : null); });
+    return () => { live = false; };
+  }, [photoId, originalId]);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   const label = useMemo(() => labelOf(item), [item]);
   const packshot = label ? pictureOf(label.labelId) : null;
   if (s.demo) return <p className={META}>{c.demo}</p>;
-  const close = () => { setImg(null); setUrl(null); };
-  const open = async (file: File) => {
+  const close = () => { setImg(null); setUrl(null); setRecut(false); };
+  const open = async (file: Blob) => {
     setNote("");
     const next = URL.createObjectURL(file);
     try { const got = await openPhoto(next); setUrl(next); setImg(got); } catch { URL.revokeObjectURL(next); setNote(c.unopened); }
   };
-  if (img) return <Cropper img={img} onCancel={close} onSave={(f) => { void keepPicture(s, id, img, f).then((photoId) => { setNote(photoId ? "" : c.failed); if (photoId) cutLater(img, [{ id, photoId, ...alone(f) }]); close(); }); }} />;
+  const cut = (from: HTMLImageElement, shown: string, f: Frame) => { setNote(c.cutting); void cutLater(from, [{ id, photoId: shown, ...alone(f) }]).then((n) => setNote(n > 0 ? c.cutDone : c.notCut)); };
+  if (img && recut) return <Cropper img={img} start={kept?.at?.frame} saying={c.recut} onCancel={close} onSave={(f) => { if (photoId) cut(img, photoId, f); close(); }} />;
+  if (img) return <Cropper img={img} saying={c.save} onCancel={close} onSave={(f) => { void keepPicture(s, id, img, alone(f)).then((now) => { if (now) cut(img, now, f); else setNote(c.failed); close(); }); }} />;
   return (
     <div>
       <p className={META}>{item.photoId ? c.own : packshot ? c.packshot : isKnown(id) ? c.drawn : c.none}</p>
-      {item.photoId ? <p className={META}>{c.better}</p> : null}
+      {item.photoId ? <p className={META}>{kept ? c.betterKept : c.better}</p> : null}
       <div className="flex flex-wrap gap-x-5">
         <Pick capture onPick={(f) => void open(f)}>{item.photoId ? c.again : c.take}</Pick>
         <Pick onPick={(f) => void open(f)}>{c.album}</Pick>
-        {item.photoId ? <TextAction onPress={() => dropPicture(id, item.photoId!)}>{c.remove}</TextAction> : null}
+        {kept ? <TextAction onPress={() => { setRecut(true); void open(new Blob([kept.bytes], { type: kept.type })); }}>{c.recut}</TextAction> : null}
+        {item.photoId ? <TextAction onPress={() => dropPicture(id, item)}>{c.remove}</TextAction> : null}
       </div>
       <p role="status" className={META}>{note}</p>
     </div>

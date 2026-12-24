@@ -123,6 +123,11 @@ export const PICTURE = {
   own: "这是你拍的照片，仅保存在本机。",
   /** The cutout may miss a cap or keep a bit of the table. What helps is a straight, single shot. */
   better: "没抠好？把瓶子摆正，正面单独重拍一张，会重新抠图。",
+  betterKept: "没抠好？可以用原来的照片重新抠图，或者把瓶子摆正，正面单独重拍一张。",
+  recut: "重新抠图",
+  cutting: "正在抠图，请稍等。",
+  cutDone: "抠好了。",
+  notCut: "这次没抠干净，照片没有变。可以移动选框再试，或者重拍一张。",
   packshot: "这是标签资料里同一款的商品图。",
   drawn: "现在是示意图。拍一张，换成你手上这一瓶。",
   take: "拍一张",

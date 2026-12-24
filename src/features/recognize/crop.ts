@@ -1,7 +1,7 @@
 // Cuts one bottle out of a photo as a small upright picture, and keeps it on this device. Nothing is repainted: it is a piece of her own photo. sticker.ts takes the background away afterwards.
 import { dateKey } from "@/lib/intake";
-import { KEPT_EDGE, deletePhoto, frameAt, putPhoto, tidyPhotos } from "@/lib/photos";
-import { picturesInUse, updateItem, type State } from "@/lib/store";
+import { KEPT_EDGE, ORIGINAL_EDGE, around, deletePhoto, frameAt, putPhoto, standingIn, tidyPhotos, type Standing } from "@/lib/photos";
+import { picturesInUse, picturesOfItem, updateItem, type State } from "@/lib/store";
 import type { SeenLine, Spot } from "@/lib/bottle-text";
 import type { Pixels } from "./reader/lines";
 
@@ -43,24 +43,29 @@ export function frameOf(img: { width: number; height: number }, spot: Spot, line
   return frameAt(img, { x: mid(mid(left, right), spot.x), y: mid(top, foot) - (foot - top) * 0.12 }, others.length > 0 ? Math.min(high, gap * 1.9) : high);
 }
 
-/** Saves the cut as the picture of this item, in place of the one before, and gives its id. Null: this device would not keep it. */
-export async function keepPicture(s: State, id: string, img: HTMLImageElement, f: Frame): Promise<string | null> {
-  const c = draw(img, f, KEPT_EDGE);
+async function save(c: HTMLCanvasElement, on: string, at?: Standing): Promise<string> {
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.85));
-  if (!blob) return null;
+  if (!blob) throw new Error("no picture");
+  return putPhoto({ type: blob.type, bytes: await blob.arrayBuffer(), width: c.width, height: c.height, on, ...(at ? { at } : {}) });
+}
+
+/** Saves the cut as the picture of this item, in place of the one before, and the piece around it as its original. Gives the picture's id. Null: this device would not keep it. */
+export async function keepPicture(s: State, id: string, img: HTMLImageElement, b: Standing): Promise<string | null> {
   const on = dateKey(new Date());
   try {
-    const photoId = await putPhoto({ type: blob.type, bytes: await blob.arrayBuffer(), width: c.width, height: c.height, on });
-    updateItem(id, { photoId });
-    const old = s.items[id]?.photoId;
-    if (old) void deletePhoto(old).catch(() => {});
+    const photoId = await save(draw(img, b.frame, KEPT_EDGE), on);
+    const piece = around({ width: img.naturalWidth, height: img.naturalHeight }, b.frame), c = draw(img, piece, ORIGINAL_EDGE);
+    /* No room for both: the picture itself goes first. */
+    const originalId = await save(c, on, standingIn(b, piece, c.width / piece.w)).catch(() => undefined);
+    updateItem(id, { photoId, originalId });
+    for (const old of picturesOfItem(s.items[id] ?? {})) void deletePhoto(old).catch(() => {});
     /* Damaged records leave the list empty for now; their pictures have to wait for them. */
     if (!s.recovery && !s.demo) void tidyPhotos(picturesInUse().add(photoId), on).catch(() => {});
     return photoId;
   } catch { return null; }
 }
 
-export function dropPicture(id: string, photoId: string) {
-  updateItem(id, { photoId: undefined });
-  void deletePhoto(photoId).catch(() => {});
+export function dropPicture(id: string, item: { photoId?: string; originalId?: string }) {
+  updateItem(id, { photoId: undefined, originalId: undefined });
+  for (const old of picturesOfItem(item)) void deletePhoto(old).catch(() => {});
 }
