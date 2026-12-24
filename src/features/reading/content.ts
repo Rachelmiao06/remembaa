@@ -8,6 +8,8 @@ export const R = {
   recorded: "已记录",
   undo: "撤销",
   does: "主要作用",
+  is: "这是什么",
+  uses: "有什么用",
   study: "查看研究详情",
   studyOf: (ask: string) => `${ask}查看研究详情`,
   how: "研究怎么做的",

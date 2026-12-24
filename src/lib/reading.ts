@@ -30,8 +30,15 @@ export type Benefit = { id: string; ask: string; /** One sentence. */ answer: st
 /** `ask`: the medicine question that makes this line about the person. `covers`: the pharmacist questions elsewhere in the app that it says in full. */
 export type Care = { when: string; then: string; ask?: "thinner" | "bp" | "meds"; covers?: string[] };
 export type Source = { name: string; url: string; about: string };
+/**
+ * What it is, what it does and how that works, in the words of a conversation. No number and no study stands in it: those are for
+ * the closed list of sources. A use that is known to be small says so in the same breath.
+ */
+export type Plain = { is: string; uses: { name: string; text: string }[]; tip?: { name: string; text: string } };
 export type Reading = {
   kind: string;
+  /** Where it is there, it is the page, and `benefits` is empty. */
+  plain?: Plain;
   /** For the row on Today, only where src/lib/kind-guide.ts has none. */
   today?: string;
   /** One sentence: what it is and what it does in the body. */

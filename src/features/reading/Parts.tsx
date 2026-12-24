@@ -3,7 +3,7 @@
 import { penFilter } from "@/components/ui/PenFilterDefs";
 import { css, TYPE } from "@/features/secondary/controls";
 import { Icon } from "@/features/today2/calm";
-import { careFor, type Benefit, type Care, type Figure, type Reading, type Study, type Tone } from "@/lib/reading";
+import { careFor, type Benefit, type Care, type Figure, type Plain, type Reading, type Study, type Tone } from "@/lib/reading";
 import type { Answers } from "@/lib/schedule";
 import { LensSheep } from "./Art";
 import { R } from "./content";
@@ -82,8 +82,27 @@ function Answer({ b, onOpen }: { b: Benefit; onOpen: (id: string) => void }) {
   );
 }
 
+/** What it is, what it does and how. */
+function PlainText({ plain, className }: { plain: Plain; className: string }) {
+  return (
+    <div className={className}>
+      <h3 className={HEAD}>{R.is}</h3>
+      <p className="mt-1.5">{plain.is}</p>
+      <h3 className={`mt-7 ${HEAD}`}>{R.uses}</h3>
+      {plain.uses.map((u) => (
+        <div key={u.name} className="mt-3">
+          <h4 className="font-medium">{u.name}</h4>
+          <p className="mt-1">{u.text}</p>
+        </div>
+      ))}
+      {plain.tip ? <><h3 className={`mt-7 ${HEAD}`}>{plain.tip.name}</h3><p className="mt-1.5">{plain.tip.text}</p></> : null}
+    </div>
+  );
+}
+
 /** What it does in the body, then what taking it did in people. All of it is there without a press. */
 export function AnswerList({ reading, onOpen, className = "" }: { reading: Reading; onOpen: (id: string) => void; className?: string }) {
+  if (reading.plain) return <PlainText plain={reading.plain} className={className} />;
   return (
     <div className={className}>
       <section>

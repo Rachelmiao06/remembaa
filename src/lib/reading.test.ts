@@ -8,7 +8,8 @@ import { SUPPLEMENTS } from "./supplements.ts";
 
 const studyText = ({ study: s }: Benefit) => [s.who, s.how, s.size, ...s.limits, s.single?.title, s.single?.value, s.single?.text, s.result?.title, s.result?.note, s.result?.worked].filter(Boolean).join("\n");
 const firstScreen = (r: Reading) => [r.does, ...r.benefits.flatMap((b) => [b.ask, b.answer]), ...r.care.map((c) => c.when + c.then)].join("\n");
-const textOf = (r: Reading) => [r.today ?? "", firstScreen(r), ...r.benefits.map(studyText)].join("\n");
+const plainText = (r: Reading) => (r.plain ? [r.plain.is, ...[...r.plain.uses, ...(r.plain.tip ? [r.plain.tip] : [])].flatMap((u) => [u.name, u.text])].join("\n") : "");
+const textOf = (r: Reading) => [r.today ?? "", plainText(r), firstScreen(r), ...r.benefits.map(studyText)].join("\n");
 const custom = (name: string) => ({ name, included: true, custom: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "" }) as never;
 const of = (kind: string) => READINGS.find((r) => r.kind === kind)!;
 const benefit = (kind: string, id: string) => of(kind).benefits.find((b) => b.id === id)!;
@@ -24,13 +25,24 @@ test("every supplement the app can name has a reading: all samples, all kinds", 
 test("the answer is there at once: one sentence for what it does, one for each benefit", () => {
   for (const r of READINGS) {
     assert.ok(isSentence(r.does) && r.does.length <= 60, r.does);
-    assert.ok(r.benefits.length >= 1 && r.benefits.length <= 3, r.kind);
+    assert.ok(r.plain ? r.benefits.length === 0 : r.benefits.length >= 1 && r.benefits.length <= 3, r.kind);
     assert.equal(new Set(r.benefits.map((b) => b.id)).size, r.benefits.length);
     for (const b of r.benefits) {
       assert.ok(b.ask.endsWith("？") && b.ask.length <= 22, b.ask);
       assert.ok(isSentence(b.answer) && b.answer.length <= 78, `${b.answer.length} ${b.answer}`);
       assert.match(b.answer, /\d|多项试验/, `${b.answer}: says nothing about the people studied`);
     }
+  }
+});
+
+test("the plain ones say what it is and what it does, without a number or a study", () => {
+  assert.deepEqual(READINGS.filter((r) => r.plain).map((r) => r.kind), ["镁", "鱼油"]);
+  for (const r of READINGS.filter((x) => x.plain)) {
+    const said = [plainText(r), ...r.care.map((c) => c.when + c.then)].join("\n").replaceAll("Omega-3", "");
+    assert.doesNotMatch(said, /\d|%|研究|试验|安慰剂|汇总|临床|差别|患者/, r.kind);
+    assert.ok(r.plain!.uses.length >= 2 && r.plain!.uses.length <= 3);
+    for (const u of r.plain!.uses) assert.ok(u.text.length <= 60, u.text);
+    assert.ok(r.sources.length > 0);
   }
 });
 
@@ -71,10 +83,8 @@ test("a bar is as long as the number printed beside it says", () => {
 });
 
 test("the differences and shares worked out from a source are right", () => {
-  const [mg, placebo] = benefit("镁", "sleep").study.result!.bars;
-  assert.equal((mg.value - placebo.value).toFixed(1), "1.6");
   const counts = (b: Benefit) => b.study.result!.worked!.replaceAll(",", "").match(/\d+/g)!.map(Number);
-  for (const [kind, id, per] of [["鱼油", "heart", 1000], ["维生素D", "fracture", 1000], ["维生素E", "cancer", 1000], ["益生菌", "constipation", 100]] as const) {
+  for (const [kind, id, per] of [["维生素D", "fracture", 1000], ["维生素E", "cancer", 1000], ["益生菌", "constipation", 100]] as const) {
     const b = benefit(kind, id), n = counts(b);
     b.study.result!.bars.forEach((x, i) => assert.ok(Math.abs((n[i * 2 + 1] / n[i * 2]) * per - x.value) < (per === 100 ? 0.6 : 0.06), `${kind} ${id}`));
   }

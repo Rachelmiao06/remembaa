@@ -533,3 +533,12 @@
   - Source: conversation
   - Details: `src/lib/readings.ts` (texts, studies), `src/lib/reading.ts` (rules), `src/features/reading/`. A line about a medicine you said you take, or are not sure about, stands above the answers; the others stand open below them. A professional review stays a requirement before any release.
   - Replaces: 2026-12-23 · Explain supplements as an illustrated science magazine
+
+- 2026-12-23 · Explain fish oil and magnesium in plain words, without studies or numbers
+  - Decision: The page says what it is, what it generally does and how that works, then what to watch for and why. No study, number or placebo comparison stands in the text. The sources are in the closed 参考资料.
+  - Why: "The goal is to help the user to understand what, in general, this is, in a very intuitive way." "The current writing is scientifically cautious but educationally unhelpful." "They don't care about any fucking research with the numbers."
+  - Not: Study summaries on the page; a list of what has not been proven; a benefit made larger than it is
+  - Scope: Fish oil and magnesium. The other supplements keep the earlier texts until you have approved these two.
+  - Source: conversation
+  - Details: `plain` in `src/lib/reading.ts` and `src/lib/readings.ts`. Warnings stay open, with the reason for each.
+  - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen (fish oil and magnesium only)
