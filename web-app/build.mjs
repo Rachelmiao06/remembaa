@@ -27,6 +27,8 @@ mkdirSync(join(work, "public/assets/products"), { recursive: true });
 const BOTTLES = ["multivitamin", "omega", "biosil", "magnesium", "theanine"];
 for (const id of BOTTLES) await sharp(join(here, "bottles", `${id}.svg`)).webp({ quality: 90 }).toFile(join(work, "public/assets/products", `${id}.webp`));
 rmSync(join(work, "src/app/favicon.ico"));
+/* An iPhone that could not get the icon named in the page looks here, and else shows the first letter of the name. */
+for (const n of ["", "-precomposed"]) cpSync(join(root, "public/assets/icons/icon-180.png"), join(work, `public/apple-touch-icon${n}.png`));
 const tab = await sharp(join(root, "public/assets/icons/icon-192.png")).resize(48).png().toBuffer();
 const head = Buffer.alloc(22);
 head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = head[7] = 48; head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(tab.length, 14); head.writeUInt32LE(22, 18);
@@ -68,7 +70,7 @@ for (const f of ["index.html", "journal.html", "onboarding.html", "alarm-poc.htm
 
 const files = readdirSync(www, { recursive: true }).map(String).filter((f) => statSync(join(www, f)).isFile() && !f.endsWith(".DS_Store")).sort();
 /* Everything here can be read by anyone. A picture that is not on this list, or a trace of this Mac or its owner, stops the build. */
-const PICTURES = new Set(["favicon.ico", "assets/app-icon.png", ...[180, 192, 512].map((n) => `assets/icons/icon-${n}.png`), ...BOTTLES.map((id) => `assets/products/${id}.webp`)]);
+const PICTURES = new Set(["favicon.ico", "apple-touch-icon.png", "apple-touch-icon-precomposed.png", "assets/app-icon.png", ...[180, 192, 512].map((n) => `assets/icons/icon-${n}.png`), ...BOTTLES.map((id) => `assets/products/${id}.webp`)]);
 const stray = files.filter((f) => /\.(jpe?g|png|webp|gif|svg|ico|heic|avif|bmp|tiff?|mp4|mov|pdf|map|md|csv|json|env)$/i.test(f) && !PICTURES.has(f) && !/^fonts\/.*LICENSE\.md$/.test(f));
 if (stray.length) throw new Error(`Not approved for the public: ${stray.join(", ")}`);
 /* The page tells the photo reader which files to load, behind a "#" in its address. Safari drops that part when the app's own helper (sw.js) answers, and the first
@@ -108,6 +110,7 @@ writeFileSync(join(www, "_headers"), `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; form-action 'self'; base-uri 'self'; frame-ancestors 'none'
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+${["/assets/icons/*", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"].map((x) => `${x}\n  Cache-Control: public, max-age=604800`).join("\n")}
 /sw.js
   Cache-Control: no-cache
 `);
