@@ -1,10 +1,11 @@
 // What this flow adds on top of the shared state, without a second store.
 import { isUntouched } from "@/lib/resume";
-import { buildDay, type Answers } from "@/lib/schedule";
+import { wall } from "@/lib/night";
+import { buildDay, ORDER, type Answers } from "@/lib/schedule";
 import { SUPPLEMENTS, type MomentId, type Supplement } from "@/lib/supplements";
 import type { State } from "@/lib/store";
 
-export const MOMENTS: MomentId[] = ["morning", "afternoon", "evening"];
+export const MOMENTS: MomentId[] = ORDER;
 
 export function removeExtra(s: State, name: string): Partial<State> {
   return { extras: s.extras.filter((n) => n !== name) };
@@ -31,5 +32,5 @@ export function openManual(s: State): Partial<State> {
 /** Time and label of one moment under these meal times, from the scheduling rules themselves. */
 export function momentMeta(a: Answers, id: MomentId): { time: string; label: string; short: string } {
   const m = buildDay([{ id: "_", amount: 1, perDay: 1, food: "any", prefer: id }], a, { _: id })[0];
-  return { time: m.time, label: m.label, short: m.label.split("，")[0] };
+  return { time: wall(m.time), label: m.label, short: m.label.split("，")[0] };
 }

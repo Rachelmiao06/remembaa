@@ -16,7 +16,7 @@ export function Unplaced2({ items, moments, onPlace }: { items: UnplacedVM[]; mo
         {items.map((x) => (
           <li key={x.id} className="mt-3">
             <h3 className={`break-words ${TYPE.item}`}>{x.name}<StatusMark status="unverified" className="ml-2" /></h3>
-            <div role="group" aria-label={T.place(x.name)} className="mt-2 grid grid-cols-3 gap-2">
+            <div role="group" aria-label={T.place(x.name)} className="mt-2 grid grid-cols-4 gap-2">
               {moments.map((m) => (
                 <button key={m.id} type="button" onClick={() => onPlace(x.id, m.id)}
                   className={`min-h-[3.25rem] rounded-flat border-(length:--hairline) border-ink bg-surface px-1 text-ink ${TYPE.body} leading-[1.25]!`}>

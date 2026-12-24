@@ -55,8 +55,8 @@ test("the default follows the food rule, the choice only a checked direction", (
   const omega = SUPPLEMENTS.find((s) => s.id === "omega")!;
   assert.deepEqual(defaultMoments(omega, base), ["morning", "evening"]);
   assert.deepEqual(defaultMoments(omega, { ...base, skipsBreakfast: true }), ["evening"]);
-  assert.deepEqual(allowedMoments(omega, base), ["morning", "afternoon", "evening"]);
-  assert.deepEqual(allowedMoments(omega, { ...base, skipsBreakfast: true }), ["afternoon", "evening"]);
+  assert.deepEqual(allowedMoments(omega, base), ["morning", "afternoon", "evening", "bedtime"]);
+  assert.deepEqual(allowedMoments(omega, { ...base, skipsBreakfast: true }), ["afternoon", "evening", "bedtime"]);
   assert.deepEqual(allowedMoments(asItem(omega, { directionConfirmed: true }), base), ["morning", "evening"]);
 });
 

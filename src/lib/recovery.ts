@@ -44,7 +44,8 @@ export function parseSaved(raw: string): Partial<State> | null {
     && orMissing(v.log, isObj)
     && orMissing(v.callName, (x) => typeof x === "string")
     && orMissing(v.breakfast, isClock)
-    && orMissing(v.dinner, isClock);
+    && orMissing(v.dinner, isClock)
+    && (v.bedtime === null || orMissing(v.bedtime, isClock));
   return ok ? (v as Partial<State>) : null;
 }
 

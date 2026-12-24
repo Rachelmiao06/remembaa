@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { SUPPLEMENTS, type Food, type MomentId } from "./supplements.ts";
 import type { Tri } from "./schedule.ts";
+import type { Aim, Purpose } from "./timing.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark, type Slot } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
@@ -61,6 +62,12 @@ export type ItemState = {
   fromLabel?: FromLabel;
   /** Typed supplement only: the app proposed `moment`, and this is why. Gone as soon as the person moves it. */
   proposed?: string;
+  /** What it is taken for, asked only where that can change the time (src/lib/timing.ts). */
+  purpose?: Purpose;
+  /** Sample only: the time that answer gave in the setup. */
+  aim?: Aim;
+  /** true: that answer came after the setup, so its time is offered and moves nothing until it is accepted. false: the offer was answered. */
+  timeOffer?: boolean;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
   /** Sample only: amounts the person copied from the facts panel. Read with `panelOf`; a new bottle clears it. */
@@ -101,6 +108,8 @@ export type State = {
   breakfast: string;
   dinner: string;
   skipsBreakfast: boolean;
+  /** The usual bedtime, "23:00" or "00:30". Left out: it was not given. */
+  bedtime?: string | null;
   overrides: Record<string, MomentId>;
   log: Record<string, DoseMark>;
   /** Per day, per supplement: what was recorded and when. */

@@ -5,13 +5,15 @@
 // Privacy: a calendar may sync to iCloud and shows on the lock screen. By default a reminder says only
 // 「记得咩？· 08:30」. Names go in only when the person asks. Amounts never do.
 
+import { wall } from "./night.ts";
+
 export const REMINDER_TITLE = "记得咩？";
 /** Long enough to be a visible block in the calendar, short enough not to look like an appointment. */
 const EVENT_MINUTES = 5;
 /** The try-out rings this many whole minutes after the current one ends: two to three minutes from the tap. */
 const TEST_MINUTES = 3;
 
-const MOMENTS = ["morning", "afternoon", "evening"];
+const MOMENTS = ["morning", "afternoon", "evening", "bedtime"];
 
 export type ReminderIn = { id: string; /** HH:MM on the phone */ time: string; /** Only when she opted in. */ names?: string[] };
 
@@ -42,7 +44,7 @@ export function firstAt(time: string, now: Local): Local {
 // ---------------------------------------------------------------------------
 
 export function calendarHref(items: ReminderIn[], now: Local, test = false): string {
-  const m = items.map((x) => `${x.id}-${x.time.replace(":", "")}`).join("_");
+  const m = items.map((x) => `${x.id}-${wall(x.time).replace(":", "")}`).join("_");
   return `/alarm-poc/calendar?from=${now}&m=${m}${test ? "&test=1" : ""}`;
 }
 
@@ -129,8 +131,8 @@ export function toCalendar(items: ReminderIn[], opts: { origin: string; now: Loc
     }];
   } else {
     events = items.map((x) => ({
-      uid: `jdm-${x.id}@jidemie.local`, start: firstAt(x.time, opts.now), daily: true, url: link(x.id),
-      title: `${REMINDER_TITLE}· ${x.time}`,
+      uid: `jdm-${x.id}@jidemie.local`, start: firstAt(wall(x.time), opts.now), daily: true, url: link(x.id),
+      title: `${REMINDER_TITLE}· ${wall(x.time)}`,
       note: `${x.names?.length ? `${x.names.join("、")}\n` : ""}点这里回到今天：\n${link(x.id)}`,
     }));
   }

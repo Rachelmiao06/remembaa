@@ -4,6 +4,7 @@
 //
 // The words here never set a dose, never show an amount, never call an unrecorded item anything
 // but unrecorded, and never suggest taking something again or later to make up for it.
+import { quietFor } from "./night.ts";
 import { DUE_WINDOW_MINUTES, slotKey, type IntakeRecord } from "./intake.ts";
 import type { ItemLifecycle, Sharing } from "./profile.ts";
 import type { Moment } from "./schedule.ts";
@@ -53,6 +54,7 @@ export const STRINGS = {
   greetBreakfast: "{call}，早饭吃好了吗？",
   greetDinner: "{call}，晚饭吃好了吗？",
   greetMeal: "{call}，饭吃好了吗？",
+  greetBed: "{call}，准备睡了吗？",
   greetPlain: "{call}，来看看今天的安排吧。",
 
   familyTitle: "{from}给你留了一句话",
@@ -214,7 +216,11 @@ function bounds(state: ReminderState): { start: number; quiet: number } {
   return { start: toMin(first ? first.time : DEFAULT_DAY_START), quiet: toMin(state.settings.quietAfter ?? DEFAULT_QUIET_AFTER) };
 }
 
+/** 睡前 has an end of its own; everything else stops at the quiet hour. */
+const quietOf = (state: ReminderState, moment: Moment) => toMin(quietFor(moment, state.settings.quietAfter ?? DEFAULT_QUIET_AFTER));
+
 function isMealMoment(state: ReminderState, moment: Moment, ids: string[]): StringKey | null {
+  if (moment.id === "bedtime") return "greetBed";
   if (!ids.some((id) => foodOf(state, id) === "with")) return null;
   if (moment.id === "morning") return "greetBreakfast";
   if (moment.id === "evening") return "greetDinner";
@@ -240,7 +246,8 @@ function candidateFor(state: ReminderState, moment: Moment, nowMin: number): { c
       options.push({ kind: "snoozed", variant: "later", at: toMin(L.laterUntil), ids: free });
     } else if (L.delivered === 0 && nowMin < t + DUE_WINDOW_MINUTES) {
       options.push({ kind: "due", variant: "due", at: t, ids: free });
-    } else if (!L.followedUp) {
+    } else if (!L.followedUp && moment.id !== "bedtime") {
+      /* An hour after 睡前 the person is asleep: nothing asks again. */
       const afterLast = L.lastAt === undefined ? 0 : toMin(L.lastAt) + FOLLOWUP_AFTER_MINUTES;
       options.push({ kind: "followup", variant: "followup", at: Math.max(t + FOLLOWUP_AFTER_MINUTES, afterLast), ids: free });
     }
@@ -286,15 +293,15 @@ export function nextReminders(state: ReminderState, now: Now): Reminder[] {
   if (!state.settings.remindersOn || now.date !== state.date) return [];
   const nowMin = toMin(now.time);
   const { start, quiet } = bounds(state);
-  if (nowMin >= quiet) return [];
-
   const out: Reminder[] = [];
   for (const moment of activeMoments(state)) {
+    const until = quietOf(state, moment);
+    if (nowMin >= until) continue;
     const found = candidateFor(state, moment, nowMin);
     if (!found) continue;
     const { candidate, recorded } = found;
     const at = Math.max(candidate.at, start);
-    if (at >= quiet) continue;
+    if (at >= until) continue;
     const L = ledgerOf(state, moment.id);
     out.push({
       id: `${state.date}:${moment.id}:${candidate.variant}:${L.delivered + 1}`,
@@ -326,7 +333,7 @@ function familyNotice(state: ReminderState, nowMin: number, start: number, quiet
   const message = state.family?.message;
   if (!message || state.ledger.familyNotified.includes(message.id)) return null;
   const at = Math.max(message.at === undefined ? nowMin : toMin(message.at), start);
-  if (at >= quiet) return null;
+  if (at >= quiet || nowMin >= quiet) return null;
   const privacy = state.settings.privacy;
   const from = message.from?.trim();
   return {
@@ -347,7 +354,7 @@ function familyNotice(state: ReminderState, nowMin: number, start: number, quiet
 // ---------------------------------------------------------------------------
 
 const lands = (choice: SnoozeChoice, nowMin: number) => nowMin + (choice.kind === "later" ? choice.minutes : MEAL_SNOOZE_MINUTES);
-const isDelivered = (state: ReminderState, at: number) => at < Math.min(bounds(state).quiet, 1440);
+const isDelivered = (state: ReminderState, moment: Moment, at: number) => at < (moment.id === "bedtime" ? quietOf(state, moment) : Math.min(quietOf(state, moment), 1440));
 
 /**
  * Which snooze buttons would still lead to another reminder for this moment. Pass `now`: without it the
@@ -361,9 +368,9 @@ export function snoozeChoices(state: ReminderState, momentId: MomentId, now?: No
   if (left.length === 0 || L.quiet || L.delivered >= MAX_NUDGES_PER_MOMENT) return [];
   const out: SnoozeChoice[] = [];
   if ((L.laterCount ?? 0) < MAX_LATER_SNOOZES) out.push({ kind: "later", minutes: 10 }, { kind: "later", minutes: 30 });
-  const hasMealItem = left.some((id) => foodOf(state, id) === "with");
+  const hasMealItem = momentId !== "bedtime" && left.some((id) => foodOf(state, id) === "with");
   if (hasMealItem && !L.mealQuiet && (L.mealCount ?? 0) < MAX_MEAL_SNOOZES) out.push({ kind: "meal" });
-  return now ? out.filter((c) => isDelivered(state, lands(c, toMin(now.time)))) : out;
+  return now ? out.filter((c) => isDelivered(state, moment, lands(c, toMin(now.time)))) : out;
 }
 
 /** True when the only thing against another snooze is the quiet hour: it is too late to be called again today. */
@@ -397,7 +404,7 @@ export function applySnooze(state: ReminderState, momentId: MomentId, choice: Sn
   const { left } = progress(state, moment);
   if (left.length === 0) return state;
 
-  const tooLate = !isDelivered(state, lands(choice, nowMin));
+  const tooLate = !isDelivered(state, moment, lands(choice, nowMin));
   if (choice.kind === "later") {
     if (tooLate) return withLedger(state, momentId, { ...L, laterUntil: undefined, quiet: true, tonight: "all" });
     const count = (L.laterCount ?? 0) + 1;

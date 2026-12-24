@@ -1,5 +1,6 @@
 "use client";
 // What the person can change about one supplement. Every write goes through the same store calls as before.
+import { PurposeField } from "@/features/timing/Timing";
 import { DoseCheck } from "@/features/dose/DoseCheck";
 import { NOTES } from "@/features/planning/words";
 import { askOnPatch } from "@/lib/plan-notices";
@@ -108,6 +109,7 @@ export function Moment({ s, id, today }: { s: State; id: string; today: string |
     <div className="mt-3">
       <p className={`mb-2 ${TYPE.secondary}`}>{current.length ? ITEM.momentNote : ITEM.momentFirst}</p>
       <Segments label={ITEM.moment} options={options.map((m) => ({ id: m, label: MOMENT_LABEL[m] }))} value={options.find((m) => current.includes(m)) ?? null} onChange={(m) => { if (today) moveItem(id, m, today); }} />
+      <PurposeField s={s} id={id} today={today} />
     </div>
   );
 }

@@ -107,6 +107,32 @@ check("reminders off: taken away", !still(.none))
 check("answered in the app: taken away", !still(plan([group(d, "morning", "08:30", [item("a", recorded: true), item("b")])])))
 check("the next day: taken away", !still(p, sigs, "names", at(d2, "04:00")))
 
+// 睡前: rings after the quiet hour, may cross midnight, and stays the evening's
+func night(_ time: String = "23:45", until: String = "24:45", used: Int = 0) -> PhoneState {
+    var g = group(d, "bedtime", time, [item("a")]); g.until = until; g.snoozesUsed = used
+    var next = g; next.day = d2
+    return PhoneState(plan: plan([group(d, "evening", "19:00", [item("b")]), g, next]))
+}
+func lateNight(_ s: inout PhoneState, _ now: Date) -> Snoozing { s.snooze(day: d, moment: "bedtime", uid: UUID().uuidString, now: now, calendar: cal) }
+s = night(); n = s.plan.notifications(now: at(d, "20:00"), calendar: cal)
+check("bedtime rings although the quiet hour is 21:30", n.contains { $0.day == d && $0.time == "23:45" && $0.kind == .due && $0.canSnooze })
+check("bedtime asks once: no follow-up", !n.contains { $0.moment == "bedtime" && $0.kind == .followup })
+check("snoozed before midnight, rings after it", lateNight(&s, at(d, "23:50")) == .until("24:05") && s.outbox[0].day == d)
+n = s.plan.notifications(now: at(d, "23:55"), calendar: cal)
+check("the one after midnight is planned for the real date", n.first?.time == "24:05" && Clock.trigger(n[0].day, n[0].time, phone: Clock.calendar).day == 24 && Clock.trigger(n[0].day, n[0].time, phone: Clock.calendar).hour == 0)
+check("still planned at 00:01, gone at 00:06", s.plan.notifications(now: at(d2, "00:01"), calendar: cal).first?.time == "24:05" && s.plan.notifications(now: at(d2, "00:06"), calendar: cal).first?.time == "23:45")
+check("snoozed again after midnight", lateNight(&s, at(d2, "00:06")) == .until("24:21"))
+check("a third time is refused", lateNight(&s, at(d2, "00:22")) == .outdated)
+s = night(); check("too close to its end: said, not promised", lateNight(&s, at(d2, "00:31")) == .tooLate && s.outbox.isEmpty)
+s = night(); check("after its end: outdated", lateNight(&s, at(d2, "00:50")) == .outdated)
+s = night(); check("recorded at 00:20 under the evening's day", s.complete(day: d, moment: "bedtime", listed: ["a|1 粒"], uid: "n", now: at(d2, "00:20"), calendar: cal) == .recorded && s.outbox[0].day == d && s.plan.groups[2].left.count == 1)
+s = night("24:15", until: "25:15"); n = s.plan.notifications(now: at(d, "23:59"), calendar: cal)
+check("a time after midnight rings once, on the next date", n.filter { $0.day == d }.map(\.time) == ["24:15"])
+check("a month's end is crossed", Clock.trigger("2026-12-31", "24:15", phone: Clock.calendar).year == 2027)
+var off = night(); off.plan.groups[1].quiet = true
+check("quiet for tonight is quiet for bedtime too", !off.plan.notifications(now: at(d, "20:00"), calendar: cal).contains { $0.day == d && $0.moment == "bedtime" })
+check("a plan sent before 睡前 existed still reads", (try? JSONDecoder().decode(PlanGroup.self, from: Data(#"{"day":"2026-12-23","moment":"morning","time":"08:30","title":"","items":[],"snoozesUsed":0,"quiet":false}"#.utf8)))?.until == nil)
+
 // Files
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent("jidemie-checks-\(UUID().uuidString)")
 let store = PhoneStore(folder: folder)

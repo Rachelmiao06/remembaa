@@ -29,8 +29,9 @@ import { ReminderOffer } from "@/native/ReminderOffer";
 import { ReminderSetup } from "@/native/ReminderSetup";
 import { closeReminderSetup, openReminderSetup, useReminderSetup } from "@/native/setup";
 import { hourPart } from "@/lib/daypart";
-import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
+import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduledOn, scheduleState, slotsOn } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
+import { dayInForce, quietFor, wall } from "@/lib/night";
 import { useDirections } from "@/features/dose/load";
 import { findFor, mayFind } from "@/lib/label-directions";
 import { tipsFor } from "@/lib/literacy";
@@ -42,7 +43,9 @@ export function Today2() {
   const state = useStore();
   /** Only inside the iPhone app: the question before reminders are first turned on. */
   const asking = useReminderSetup();
-  const now = useNow();
+  const clock = useNow();
+  /* After midnight the evening before is still today while it has something for 睡前. */
+  const now = useMemo(() => clock && dayInForce(clock, (d) => scheduledOn(state, d) && slotsOn(state, d).some((x) => x.momentId === "bedtime")), [clock, state]);
   const today = now?.today ?? "";
   const hhmm = now?.hhmm ?? "00:00";
   const [offset, setOffset] = useState(0);
@@ -75,6 +78,8 @@ export function Today2() {
         setLateGroup(moment);
         return;
       }
+      /* Its day is today still, in the night: the address must not lead back here once the morning comes. */
+      if (moment && new URLSearchParams(window.location.search).has("day")) window.history.replaceState(window.history.state, "", `${window.location.pathname}?moment=${encodeURIComponent(moment)}`);
       setLink((old) => (old?.moment === moment ? old : moment ? { moment, date: today } : null));
     }, 0);
     return () => window.clearTimeout(id);
@@ -236,7 +241,7 @@ export function Today2() {
   const upcoming = day.rows.find((r) => !r.record && r.status === "upcoming");
   const summary = !now || total === 0 ? "" : mode === "past" ? C.past : mode === "future" ? C.future
     : allDone ? `${C.progress(total, total)} ${first ? ` · ${C.doneNext(first)}` : ""}`
-    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn && scheduleState(state, upcoming.id, today) === "due", state.profile.quietAfter), upcoming.slot.time)}` : ""}`
+    : day.recorded > 0 ? `${C.progress(day.recorded, total)}${upcoming ? ` · ${C.nextAt(nextLabel(upcoming.slot.time, remindersOn && scheduleState(state, upcoming.id, today) === "due", quietFor({ id: upcoming.slot.momentId, time: upcoming.slot.time }, state.profile.quietAfter)), wall(upcoming.slot.time))}` : ""}`
     : C.planned(total, day.periods.length);
   const end = mode === "past" ? T.endPast : mode === "future" ? T.endFuture : allDone && first ? T.endDone(first) : T.endToday;
 
@@ -289,7 +294,7 @@ export function Today2() {
         label={day.periods.find((p) => p.id === snoozeFor)?.label ?? ""}
         remindersOn={remindersOn}
         choices={snoozeOptions}
-        late={snoozeLate ? state.profile.quietAfter : null}
+        late={snoozeLate ? wall(quietFor({ id: snoozeFor ?? "", time: reminderStateOf(state, today).moments.find((m) => m.id === snoozeFor)?.time ?? "22:00" }, state.profile.quietAfter)) : null}
         onPick={(c) => { if (snoozeFor) snoozeReminder(snoozeFor, c, { date: today, time: hhmm }); setSnoozeFor(null); }}
         onTurnOn={() => { if (onPhone() && lockOf(state.profile) === null) openReminderSetup(); else updateProfile({ remindersOn: true }); setSnoozeFor(null); }}
         onClose={() => setSnoozeFor(null)}

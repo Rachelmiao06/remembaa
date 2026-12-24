@@ -3,6 +3,8 @@
 // is safe, and never propose making up a missed dose.
 import type { Ask, AmountUnit, FactStatus, Flag, Food, MomentId, PharmacistQuestion, Provenance, Supplement } from "./supplements.ts";
 import { meaningOf } from "./supplements.ts";
+import { bedMoment, minutesOf } from "./night.ts";
+import type { Aim } from "./timing.ts";
 import { INGREDIENTS, REFERENCE_VALUES } from "../evidence/values.ts";
 
 export type Tri = "no" | "yes" | "unsure";
@@ -14,6 +16,8 @@ export type Answers = {
   breakfast: string;
   dinner: string;
   skipsBreakfast: boolean;
+  /** The usual bedtime, when it was given. */
+  bedtime?: string | null;
 };
 
 export type Item = {
@@ -30,6 +34,8 @@ export type Item = {
    * a direction "hard". Nothing sets it yet: the store has one tick, and that tick is about the number.
    */
   directionConfirmed?: boolean;
+  /** Where a reason that comes before convenience puts it (src/lib/timing.ts). The person's own choice still comes first. */
+  aim?: Aim | null;
 };
 
 export type Entry = {
@@ -42,7 +48,11 @@ export type Entry = {
 
 export type Moment = { id: MomentId; label: string; time: string; entries: Entry[] };
 
-const ORDER: MomentId[] = ["morning", "afternoon", "evening"];
+export const ORDER: MomentId[] = ["morning", "afternoon", "evening", "bedtime"];
+/** Two hours after a meal. */
+const EMPTY_AFTER = 120;
+/** 睡前 needs a reason of its own: nothing is put there because it is free. */
+const DAYTIME: MomentId[] = ["morning", "afternoon", "evening"];
 
 export function addMinutes(time: string, minutes: number): string {
   const [h, m] = time.split(":").map(Number);
@@ -58,7 +68,7 @@ export function defaultMoments(item: Item, a: Answers): MomentId[] {
   if (item.perDay === 2) return ["morning", "evening"];
   if (item.food === "empty") return ["afternoon"];
   if (item.food === "with") return a.skipsBreakfast ? ["evening"] : ["morning", "evening"];
-  return ORDER;
+  return DAYTIME;
 }
 
 /**
@@ -67,14 +77,18 @@ export function defaultMoments(item: Item, a: Answers): MomentId[] {
  * One fact of hers stays: without breakfast the morning is not a meal, so it is not offered for something taken with food.
  */
 export function allowedMoments(item: Item, a: Answers): MomentId[] {
-  if (item.perDay === 2 || item.directionConfirmed) return defaultMoments(item, a);
+  if (item.perDay === 2) return defaultMoments(item, a);
+  if (item.directionConfirmed && item.food === "with") return defaultMoments(item, a);
+  /* 睡前 is long enough after dinner to be on an empty stomach, unless dinner is late. */
+  if (item.directionConfirmed && item.food === "empty") return minutesOf(bedMoment(a.bedtime, addMinutes(a.dinner, 30))) - minutesOf(a.dinner) >= EMPTY_AFTER ? ["afternoon", "bedtime"] : ["afternoon"];
   return item.food === "with" && a.skipsBreakfast ? ORDER.filter((m) => m !== "morning") : ORDER;
 }
 
-type Placement = { moments: MomentId[]; chosen: boolean; grouped: boolean };
+type Placement = { moments: MomentId[]; chosen: boolean; grouped: boolean; aimed?: Aim };
 
 /**
- * Picks the fewest reminder moments that follow every direction as read.
+ * What has a reason for its time goes there. For the rest it picks the fewest reminder moments that follow every direction as read:
+ * convenience comes last, and never moves something that has a reason.
  * (The directions are store-listing facts until checked; see defaultMoments.)
  * A valid choice by the person counts as fixed. Ties go to the set that keeps the
  * most soft preferences, then to the earlier moments, so the result is deterministic.
@@ -84,7 +98,8 @@ function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>):
     const allowed = defaultMoments(item, a);
     const override = overrides[item.id];
     const chosen = item.perDay === 1 && override !== undefined && allowedMoments(item, a).includes(override);
-    return { allowed: chosen ? [override] : allowed, chosen, twice: item.perDay === 2 };
+    const aimed = !chosen && item.perDay === 1 && item.aim && (item.aim.basis === "required" || allowedMoments(item, a).includes(item.aim.moment)) ? item.aim : undefined;
+    return { allowed: chosen ? [override] : aimed ? [aimed.moment] : allowed, chosen, aimed, twice: item.perDay === 2 };
   });
   let best: { set: MomentId[]; kept: number } | null = null;
   for (let mask = 1; mask < 1 << ORDER.length; mask++) {
@@ -103,6 +118,7 @@ function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>):
     return {
       moments: [keepsPreference ? item.prefer : open[0]],
       chosen: o.chosen,
+      ...(o.aimed ? { aimed: o.aimed } : {}),
       grouped: !o.chosen && !keepsPreference && o.allowed.includes(item.prefer),
     };
   });
@@ -111,6 +127,7 @@ function assign(items: Item[], a: Answers, overrides: Record<string, MomentId>):
 // Where the time comes from is said every time: the bottle once its directions were checked, else the store listing,
 // and what is only convenience or her own choice. "商品页面写" is never "说明要求".
 function reasonFor(item: Item, a: Answers, p: Placement): Pick<Entry, "kind" | "reason"> {
+  if (p.aimed) return { kind: p.aimed.basis === "required" ? "must" : "flex", reason: p.aimed.reason };
   const says = item.directionConfirmed ? "瓶身写" : "商品页面写";
   if (item.perDay === 2) return { kind: "must", reason: `${says}${item.directionConfirmed ? "一天两次" : "分两次吃"}，所以先排早晚各一次。` };
   const follows = defaultMoments(item, a).includes(p.moments[0]);
@@ -127,6 +144,7 @@ function reasonFor(item: Item, a: Answers, p: Placement): Pick<Entry, "kind" | "
 }
 
 export function buildDay(items: Item[], a: Answers, overrides: Record<string, MomentId> = {}): Moment[] {
+  const evening = addMinutes(a.dinner, 30);
   const moments: Record<MomentId, Moment> = {
     morning: {
       id: "morning",
@@ -135,7 +153,9 @@ export function buildDay(items: Item[], a: Answers, overrides: Record<string, Mo
       entries: [],
     },
     afternoon: { id: "afternoon", label: "下午，两餐之间", time: "15:30", entries: [] },
-    evening: { id: "evening", label: "晚饭后", time: addMinutes(a.dinner, 30), entries: [] },
+    evening: { id: "evening", label: "晚饭后", time: evening, entries: [] },
+    /* A time after midnight still belongs to this day: "24:15" (src/lib/night.ts). */
+    bedtime: { id: "bedtime", label: "睡前", time: bedMoment(a.bedtime, evening), entries: [] },
   };
   const placements = assign(items, a, overrides);
   items.forEach((item, i) => {

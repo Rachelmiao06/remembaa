@@ -1,4 +1,5 @@
 "use client";
+import { wall } from "@/lib/night";
 // 我的手记: the week, the plans, every supplement, how they go together, then the person's own details and settings.
 // A summary shows what one would otherwise open a page for. About health it says how much is filled in, never what.
 import type { ReactNode } from "react";
@@ -78,7 +79,7 @@ function Week({ s, today, open }: Props) {
 /** When and how much. An amount nobody compared with the bottle shows no number: that stands only where it is checked. */
 function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
-  const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${at[0].time}`;
+  const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${wall(at[0].time)}`;
   const amount = !x.verified ? J.pending : !x.known ? `每次 ${s.items[x.id].amountText}` : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
   return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.verified ? amount : <Unverified>{amount}</Unverified>}</span>;
 }

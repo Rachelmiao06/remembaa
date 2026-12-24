@@ -55,7 +55,7 @@ export const T = {
 export const MARK_LABEL: Record<IntakeMark, string> = { taken: "吃了", skipped: "没吃", unsure: "不确定" };
 export const MARKS: IntakeMark[] = ["taken", "skipped", "unsure"];
 
-export const MOMENT_LABEL: Record<string, string> = { morning: "早上", afternoon: "下午", evening: "晚上" };
+export const MOMENT_LABEL: Record<string, string> = { morning: "早上", afternoon: "下午", evening: "晚上", bedtime: "睡前" };
 
 export const ABOUT = {
   lead: "更改将自动保存，内容仅保存在本机。",
@@ -76,6 +76,7 @@ export const ABOUT = {
   skips: "通常不吃早餐",
   breakfast: "早餐",
   dinner: "晚餐",
+  bed: "平时几点睡（选填）",
   schedule: "当前安排",
   more: "健康与提醒",
   filled: "已填写",

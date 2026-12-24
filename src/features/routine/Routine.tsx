@@ -7,7 +7,7 @@ import { allowedMoments, daysLeft, pillsPerDay, relevantFlags } from "@/lib/sche
 import { FOOD_LABEL, byId, type Food, type MomentId } from "@/lib/supplements";
 import { go, update, updateItem, type State } from "@/lib/store";
 
-const MOMENT_NAME: Record<MomentId, string> = { morning: "早上", afternoon: "下午", evening: "晚上" };
+const MOMENT_NAME: Record<MomentId, string> = { morning: "早上", afternoon: "下午", evening: "晚上", bedtime: "睡前" };
 const SINCE = ["刚开始", "1 到 3 个月", "3 到 6 个月", "半年以上"];
 
 function openFlags(s: State) {

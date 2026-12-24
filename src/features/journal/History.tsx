@@ -1,4 +1,5 @@
 "use client";
+import { wall } from "@/lib/night";
 import { useState } from "react";
 import { DayMark, DAY_MARK_LABELS, TextAction } from "@/components/ui";
 import { Group, TextButton, TYPE } from "@/features/secondary/controls";
@@ -33,7 +34,7 @@ function DayRecords({ s, date, today }: { s: State; date: string; today: string 
           <li key={key} className="border-b-(length:--hairline) border-line-soft py-4">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-display text-name font-black">{name}</h3>
-              <span className="type-latin shrink-0 text-ink-soft">{slot.time}</span>
+              <span className="type-latin shrink-0 text-ink-soft">{wall(slot.time)}</span>
             </div>
             <p className="text-ink-soft">{MOMENT_LABEL[slot.momentId] ?? ""} · {recordLine(date, rec)}</p>
             <Choices label={`${name}，${MOMENT_LABEL[slot.momentId] ?? ""}`}>

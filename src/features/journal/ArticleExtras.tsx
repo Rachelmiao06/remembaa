@@ -1,4 +1,5 @@
 "use client";
+import { wall } from "@/lib/night";
 // The parts of a supplement's page that come from this person's routine rather than from the literature.
 import { StatusMark } from "@/components/ui";
 import { Fold, Group, InfoRow, References, TextLink, TYPE, Unverified } from "@/features/secondary/controls";
@@ -26,7 +27,7 @@ export function Schedule({ s, id, today, locked }: { s: State; id: string; today
   return (
     <Group title={ITEM.schedule} className="pt-7!">
       <dl className="mt-1">
-        <InfoRow label={ITEM.time}>{moments.length ? moments.map((m) => <span key={m.id} className="block">{m.time} {m.label}</span>) : ITEM.none}</InfoRow>
+        <InfoRow label={ITEM.time}>{moments.length ? moments.map((m) => <span key={m.id} className="block">{wall(m.time)} {m.label}</span>) : ITEM.none}</InfoRow>
         {unread ? <InfoRow label={ITEM.amount}><Unverified>{ITEM.unread}</Unverified></InfoRow> : (
           <>
             {/* A number nobody checked stands only in the check itself, just below. */}

@@ -7,7 +7,7 @@
 // The app organizes what the label says. It never sets a dose and never says "safe".
 
 export type Food = "with" | "empty" | "any";
-export type MomentId = "morning" | "afternoon" | "evening";
+export type MomentId = "morning" | "afternoon" | "evening" | "bedtime";
 export type Ask = "thinner" | "bp" | "meds";
 
 export type Flag = {

@@ -44,7 +44,7 @@ test("without a chosen time it is listed as not placed, never dropped and never 
   const id = idOf(s, Q10);
   assert.deepEqual(unplacedOf(s).map((x) => x.id), [id]);
   assert.equal(dayOf(s).some((m) => m.entries.some((e) => e.id === id)), false);
-  assert.deepEqual(placementOf(s, id), { current: [], options: ["morning", "afternoon", "evening"], reason: UNKNOWN.reason });
+  assert.deepEqual(placementOf(s, id), { current: [], options: ["morning", "afternoon", "evening", "bedtime"], reason: UNKNOWN.reason });
 });
 
 test("once placed it sits in dayOf and the slots, in the moment the person chose, with no amount", () => {

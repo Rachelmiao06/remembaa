@@ -2,6 +2,7 @@
 // 服用提醒: the reminders inside the app, and the door to the phone's calendar. When and what is decided in src/lib/reminders.ts.
 import { css, FieldRow, Group, NavRow, Page, SwitchRow, TYPE } from "@/features/secondary/controls";
 import { BACK } from "@/features/secondary/labels";
+import { wall } from "@/lib/night";
 import { previewReminder } from "@/lib/day";
 import { updateProfile, type State } from "@/lib/store";
 import { REMIND } from "./content";
@@ -35,7 +36,7 @@ function WebReminderSettings({ s, onBack }: { s: State; onBack: () => void }) {
           <Group title={REMIND.previewTitle} note={REMIND.previewLead}>
             {next ? (
               <div className={`mt-3 px-4 py-3.5 ${css.panel}`} aria-live="polite">
-                <p className={`${TYPE.meta} lining-nums`}>{REMIND.when(next.day, next.reminder.at)}</p>
+                <p className={`${TYPE.meta} lining-nums`}>{REMIND.when(next.day, wall(next.reminder.at))}</p>
                 <p className={`mt-0.5 ${TYPE.name} lining-nums`}>{next.reminder.title}</p>
                 <p className={TYPE.body}>{next.reminder.body}</p>
               </div>

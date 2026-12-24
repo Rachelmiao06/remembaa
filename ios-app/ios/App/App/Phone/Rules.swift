@@ -50,11 +50,10 @@ extension PhoneState {
 
     /// 15 分钟后提醒. Records nothing about taking.
     mutating func snooze(day: String, moment: String, uid: String, now: Date, calendar: Calendar) -> Snoozing {
-        guard day == Clock.day(now, calendar), let i = index(day, moment), !plan.groups[i].left.isEmpty, !plan.groups[i].quiet,
+        guard let i = index(day, moment), let minute = Clock.time(now, of: day, calendar), day == Clock.day(now, calendar) || plan.groups[i].until.map({ minute < $0 }) == true, !plan.groups[i].left.isEmpty, !plan.groups[i].quiet,
               plan.groups[i].snoozesUsed < Rules.maxSnoozes else { return .outdated }
         let at = now.addingTimeInterval(Double(Rules.snoozeMinutes) * 60)
-        guard let quiet = Clock.date(day, plan.quietAfter, calendar), at < quiet, Clock.day(at, calendar) == day else { return .tooLate }
-        let until = Clock.time(at, calendar)
+        guard let until = Clock.time(at, of: day, calendar), until < plan.quiet(plan.groups[i]), plan.groups[i].until != nil || Clock.day(at, calendar) == day else { return .tooLate }
         take(Answer(uid: uid, kind: .snooze, day: day, moment: moment, ids: [], at: Clock.iso(now), until: until, count: plan.groups[i].snoozesUsed + 1))
         return .until(until)
     }
@@ -73,7 +72,7 @@ extension PhoneState {
         case .snooze:
             plan.groups[i].snooze = a.until.map { Snooze(until: $0) }
             plan.groups[i].snoozesUsed = max(plan.groups[i].snoozesUsed, a.count ?? 0)
-            plan.groups[i].followUp = plan.groups[i].snoozesUsed < Rules.maxSnoozes ? a.until.flatMap(Self.anHourAfter) : nil
+            plan.groups[i].followUp = plan.groups[i].until != nil ? nil : plan.groups[i].snoozesUsed < Rules.maxSnoozes ? a.until.flatMap(Self.anHourAfter) : nil
         }
     }
 
@@ -128,18 +127,21 @@ enum Words {
 }
 
 extension Plan {
+    /// From when on nothing rings for this group.
+    func quiet(_ g: PlanGroup) -> String { g.until ?? quietAfter }
+
     /// Every notification that should be waiting from `now` on. Computed whole after each change.
     func notifications(now: Date, calendar: Calendar) -> [Planned] {
         guard on else { return [] }
         let today = Clock.day(now, calendar), minute = Clock.time(now, calendar)
         let lastFollowUp = calendar.date(byAdding: .day, value: Rules.followUpDays - 1, to: now).map { Clock.day($0, calendar) } ?? today
-        let later = { (day: String, time: String) in day > today || (day == today && time > minute) }
+        let later = { (day: String, time: String) in let r = Clock.real(day, time); return r.day > today || (r.day == today && r.time > minute) }
         var out: [Planned] = []
         for g in groups where !g.left.isEmpty && !g.quiet {
             var times: [(Planned.Kind, String)] = [(.due, g.time)]
             if let s = g.snooze { times.append((.snooze, s.until)) }
             if let f = g.followUp, g.day <= lastFollowUp { times.append((.followup, f)) }
-            for (kind, time) in times where time < quietAfter && later(g.day, time) { out.append(planned(kind, g, time)) }
+            for (kind, time) in times where time < quiet(g) && later(g.day, time) { out.append(planned(kind, g, time)) }
         }
         for n in notices where n.time < quietAfter && later(n.day, n.time) {
             out.append(Planned(kind: .notice, day: n.day, moment: n.id, time: n.time, title: Words.app, body: Words.notice))
@@ -153,9 +155,10 @@ extension Plan {
             let cut = out[Rules.maxPlanned - 1]
             end = (cut.day, cut.time)
             out = Array(out.prefix(Rules.maxPlanned - 1))
-        } else if goesOn, let last = out.last?.day, let first = out.first(where: { $0.day == last })?.time,
-                  let d = Clock.date(last, first, calendar), let next = calendar.date(byAdding: .day, value: 1, to: d) {
-            end = (Clock.day(next, calendar), first)
+        } else if goesOn, let last = out.last?.day, let earliest = out.first(where: { $0.day == last })?.time,
+                  let d = Clock.date(last, "12:00", calendar), let next = calendar.date(byAdding: .day, value: 1, to: d) {
+            /* 睡前 alone in a day: the last word comes at noon, not at night. */
+            end = (Clock.day(next, calendar), earliest < quietAfter ? earliest : "12:00")
         }
         if let end { out.append(Planned(kind: .end, day: end.day, moment: "all", time: end.time, title: Words.app, body: Words.end)) }
         return out
@@ -169,8 +172,7 @@ extension Plan {
         case .names: body = left.map(\.name).joined(separator: "、")
         case .amounts: body = left.map { i in i.amount.map { "\(i.name) \($0)" } ?? i.name }.joined(separator: " · ")
         }
-        let t = Clock.parts(time, ":"), q = Clock.parts(quietAfter, ":")
-        let fits = t.count == 2 && q.count == 2 && t[0] * 60 + t[1] + Rules.snoozeMinutes < q[0] * 60 + q[1]
+        let fits = Clock.plus(time, Rules.snoozeMinutes) < quiet(g)
         let used = g.snoozesUsed
         return Planned(
             kind: kind, day: g.day, moment: g.moment, time: time, title: lock == .nothing ? Words.app : g.title, body: body,

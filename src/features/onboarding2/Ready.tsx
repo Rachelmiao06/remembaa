@@ -1,4 +1,5 @@
 "use client";
+import { wall } from "@/lib/night";
 import { useEffect, useMemo, useState } from "react";
 import { useNow } from "@/features/today/useNow";
 import { inIosApp, phone, useOnPhone } from "@/native/bridge";
@@ -33,7 +34,7 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
   const possible = on && !mustMove(place);
   const offer = !!as && !!now && possible && offersReminders({ ...as, phoneOfferOff: false }, now.today);
   const group = as && now ? previewGroup(as, now.today, now.hhmm) : null;
-  const at = group && "time" in group ? String(group.time) : undefined;
+  const at = group && "time" in group ? wall(String(group.time)) : undefined;
   useEffect(() => { if (asked) document.getElementById("ob2-lock")?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [asked]);
   const turnOn = () => {
     if (!lock) { setAsked(false); requestAnimationFrame(() => setAsked(true)); return; }

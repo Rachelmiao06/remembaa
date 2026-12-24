@@ -1,6 +1,7 @@
 // Turns the prototype state into the day shown on screen.
 import { SUPPLEMENTS, type MomentId, type Supplement } from "./supplements.ts";
-import { allowedMoments, buildDay, type Answers, type Item, type Moment } from "./schedule.ts";
+import { quietFor } from "./night.ts";
+import { allowedMoments, buildDay, ORDER, type Answers, type Item, type Moment } from "./schedule.ts";
 import type { ItemState, ReminderDay, State } from "./store.ts";
 import { keepFacts, withKept, withPanel, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
@@ -12,7 +13,7 @@ import {
 } from "./reminders.ts";
 
 export function answers(s: State): Answers {
-  return { meds: s.meds, thinner: s.thinner, bp: s.bp, breakfast: s.breakfast, dinner: s.dinner, skipsBreakfast: s.skipsBreakfast };
+  return { meds: s.meds, thinner: s.thinner, bp: s.bp, breakfast: s.breakfast, dinner: s.dinner, skipsBreakfast: s.skipsBreakfast, bedtime: s.bedtime };
 }
 
 /** The samples in the list, each with the label facts that were kept when it joined the routine. */
@@ -33,14 +34,13 @@ export function keepRoutineFacts(s: State, today: string, before?: State): State
 
 export function itemOf(s: State, x: Supplement): Item {
   const it = s.items[x.id];
-  return { id: x.id, amount: it.amount, perDay: x.perDay, food: it.food, prefer: x.prefer, confirmed: it.verified };
+  return { id: x.id, amount: it.amount, perDay: x.perDay, food: it.food, prefer: x.prefer, confirmed: it.verified, ...(it.aim ? { aim: it.aim } : {}) };
 }
 
 // ---------------------------------------------------------------------------
 // One list for every supplement: the five samples and the ones the person typed in
 // ---------------------------------------------------------------------------
 
-const ORDER: MomentId[] = ["morning", "afternoon", "evening"];
 const CUSTOM_ID = /^extra-(\d+)$/;
 
 /**
@@ -439,7 +439,10 @@ export function placementOf(s: State, id: string): Placement {
 export function moveSupplement(s: State, id: string, to: MomentId, today: string): Partial<State> {
   const { current, options } = placementOf(s, id);
   if (!options.includes(to)) return {};
-  const place: Partial<State> = s.items[id]?.custom ? placeCustom(s, id, to) : { overrides: { ...s.overrides, [id]: to } };
+  const put: Partial<State> = s.items[id]?.custom ? placeCustom(s, id, to) : { overrides: { ...s.overrides, [id]: to } };
+  /* The person chose a time: an offer that was still open is answered with it. */
+  const items = put.items ?? s.items;
+  const place: Partial<State> = s.items[id]?.timeOffer ? { ...put, items: { ...items, [id]: { ...items[id], timeOffer: false } } } : put;
   const from = current[0];
   const rec = from ? s.intake[today]?.[slotKey(from, id)] : undefined;
   if (!rec || from === to || s.intake[today]?.[slotKey(to, id)]) return place;
@@ -494,12 +497,12 @@ export function deliverDue(s: State, now: Now): Partial<State> | null {
  */
 export function openReminders(s: State, now: Now): Reminder[] {
   const real = reminderStateOf(s, now.date);
-  if (!real.settings.remindersOn || now.time >= (real.settings.quietAfter ?? "24:00")) return [];
+  if (!real.settings.remindersOn) return [];
   const day = reminderDayOf(s, now.date);
   const out: Reminder[] = [];
   for (const m of real.moments) {
     const shown = day.open[m.id];
-    if (!shown || shown.at > now.time) continue;
+    if (!shown || shown.at > now.time || now.time >= quietFor(m, real.settings.quietAfter ?? "24:00")) continue;
     const moments = { ...day.ledger.moments };
     if (shown.before) moments[m.id] = shown.before;
     else delete moments[m.id];

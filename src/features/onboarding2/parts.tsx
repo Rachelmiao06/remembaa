@@ -158,10 +158,10 @@ export function Tick({ on, label, onLabel, offLabel, onPress, id, disabled, clas
  * A time of day in the app's own 24-hour text, whatever the browser language. The native field
  * lies over it, unseen, so a tap still opens the system picker.
  */
-export function TimeField({ label, value, disabled, onChange }: { label: string; value: string; disabled?: boolean; onChange: (v: string) => void }) {
+export function TimeField({ label, value, empty, disabled, onChange }: { label: string; value: string; /** What stands there while nothing was given. */ empty?: string; disabled?: boolean; onChange: (v: string) => void }) {
   return (
     <span className={`relative inline-flex min-h-(--tap) items-center gap-1 rounded-flat has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${TYPE.body} ${disabled ? "text-ink-soft" : ""}`}>
-      <span aria-hidden="true" className="font-numeral text-[1.1875rem] lining-nums">{value}</span>
+      {value || !empty ? <span aria-hidden="true" className="font-numeral text-[1.1875rem] lining-nums">{value}</span> : <span aria-hidden="true" className="text-ink-soft">{empty}</span>}
       <Icon name="down" className="size-4 text-ink-soft" />
       <input type="time" aria-label={label} value={value} disabled={disabled}
         onChange={(e) => e.target.value && onChange(e.target.value)}

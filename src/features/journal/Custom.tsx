@@ -10,6 +10,7 @@ import { PICTURE, RELABEL } from "@/features/recognize/content";
 import { OwnPicture } from "@/features/recognize/OwnPicture";
 import { Relabel } from "@/features/recognize/Relabel";
 import { Group, InfoRow, Notice, Page, TextButton, TYPE, Unverified } from "@/features/secondary/controls";
+import { wall } from "@/lib/night";
 import { answers, momentMeta, routineItem, routineItems } from "@/lib/day";
 import { addCustom, type State } from "@/lib/store";
 import { ITEM, T } from "./content";
@@ -38,7 +39,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
       {read ? null : <MixedQuestions s={s} id={id} />}
       <Group title={ITEM.schedule}>
         <dl className="mt-1">
-          {gone ? null : <InfoRow label={ITEM.time}>{at ? `${at.time} ${at.label}` : ITEM.none}</InfoRow>}
+          {gone ? null : <InfoRow label={ITEM.time}>{at ? `${wall(at.time)} ${at.label}` : ITEM.none}</InfoRow>}
           <InfoRow label={ITEM.amount}>{item.verified ? item.amountText : <Unverified>{T.unverifiedAmount}</Unverified>}</InfoRow>
         </dl>
         {gone ? null : (

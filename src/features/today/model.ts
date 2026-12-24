@@ -9,7 +9,8 @@ import { fromLabelOf } from "@/lib/label-directions";
 import { glanceFor } from "@/lib/literacy";
 import { readingFor } from "@/lib/reading";
 import { waitingFor } from "@/lib/reminders";
-import { applicableQuestions } from "@/lib/schedule";
+import { quietFor, wall } from "@/lib/night";
+import { applicableQuestions, ORDER } from "@/lib/schedule";
 import { byId, directionStatus, FOOD_LABEL, type MomentId } from "@/lib/supplements";
 import type { AmountStatus } from "@/components/ui/StatusMark";
 
@@ -64,7 +65,6 @@ export type DayVM = {
   moments: MomentChoice[];
 };
 
-const MOMENTS: MomentId[] = ["morning", "afternoon", "evening"];
 
 export function buildDay(s: State, date: string, today: string, hhmm: string): DayVM {
   const scheduled = scheduledOn(s, date);
@@ -72,7 +72,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
   /* Only today has a reminder ledger, and only with reminders on can anything be waiting. */
   const ledger = date === today && s.profile.remindersOn ? reminderDayOf(s, today).ledger.moments : {};
   const slots = slotsOn(s, date);
-  const periods: PeriodVM[] = MOMENTS
+  const periods: PeriodVM[] = ORDER
     .map((id) => {
       const m = momentMeta(a, id);
       const rows = slots
@@ -84,8 +84,8 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           const record = s.intake[date]?.[key];
           const asked = isKnown(slot.id) ? applicableQuestions([byId(slot.id)], a).questions : kindQuestions([{ ...item, id: slot.id }], a).questions;
           const told = asked.some(named);
-          const waits = waitingFor(record ? undefined : ledger[id], item.food, s.profile.quietAfter, hhmm);
-          const snoozedUntil = waits.until;
+          const waits = waitingFor(record ? undefined : ledger[id], item.food, quietFor(m, s.profile.quietAfter), hhmm);
+          const snoozedUntil = waits.until && wall(waits.until);
           const silentTonight = waits.tonight;
           /* Typed in by the person: nothing is known, so nothing is filled in. */
           if (!isKnown(slot.id)) {
@@ -113,7 +113,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             known: true, sure: item.sure, amountText: null,
           };
         });
-      return { id: m.id, time: rows[0]?.slot.time ?? m.time, label: m.label, rows, recorded: rows.filter((r) => r.record).length };
+      return { id: m.id, time: wall(rows[0]?.slot.time ?? m.time), label: m.label, rows, recorded: rows.filter((r) => r.record).length };
     })
     .filter((p) => p.rows.length > 0);
   const rows = periods.flatMap((p) => p.rows);
@@ -124,10 +124,10 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
     periods, rows,
     focusKey: focus?.key ?? null,
     recorded: rows.filter((r) => r.record).length,
-    firstTime: slotsOn(s, shiftDate(date, 1)).map((x) => x.time).sort()[0] ?? null,
+    firstTime: slotsOn(s, shiftDate(date, 1)).map((x) => x.time).sort().map(wall)[0] ?? null,
     scheduled,
     unplaced: scheduled && date >= today ? unplacedOf(s).filter((x) => !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name })) : [],
-    moments: MOMENTS.map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: m.time }; }),
+    moments: ORDER.map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: wall(m.time) }; }),
   };
 }
 

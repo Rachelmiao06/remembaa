@@ -7,6 +7,8 @@ import { needsSchedule, notPlannedOn, routineItems } from "@/lib/day";
 import { slotKey } from "@/lib/intake";
 import { askOnPatch, openNotices, resumeQuestions } from "@/lib/plan-notices";
 import { mark, updateProfile, type State } from "@/lib/store";
+import { TimingNote } from "@/features/timing/Timing";
+import { toAsk } from "@/lib/first-day";
 import { NOTES, REST, md } from "./words";
 
 const LINK = `inline-flex min-h-(--tap) items-center text-ink underline decoration-1 underline-offset-4 ${TYPE.secondary} text-ink!`;
@@ -20,7 +22,8 @@ export function PlanNotes({ s, today }: { s: State; today: string }) {
   const notes = openNotices(s, today);
   /* Said on top once, to someone who expects reminders. Below the list it stays until it is done. */
   const open = s.profile.remindersOn && !(s.profile.seenNotices ?? []).includes(CONFIRM) ? waitingOf(s).length : 0;
-  if (!asks.length && !notes.length && !open) return null;
+  const timing = toAsk(s) !== null;
+  if (!asks.length && !notes.length && !open && !timing) return null;
   return (
     <div className={`mx-5 mt-3 mb-1 flex flex-col gap-3 ${css.root}`}>
       {asks.map((q) => (
@@ -43,6 +46,7 @@ export function PlanNotes({ s, today }: { s: State; today: string }) {
           </Notice>
         </section>
       ) : null}
+      {timing ? <TimingNote s={s} today={today} /> : null}
       {notes.length ? (
         <section aria-label={NOTES.today}>
           <Notice>

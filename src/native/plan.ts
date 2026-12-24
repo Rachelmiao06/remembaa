@@ -3,6 +3,7 @@
 // "when needed" and a schedule nobody confirmed are not in it. When it rings and what a press does is decided in ios-app.
 import { isKnown, reminderStateOf, routineItems, scheduledOn, slotsOn } from "../lib/day.ts";
 import { shiftDate, slotKey } from "../lib/intake.ts";
+import { quietFor, realOf, wall } from "../lib/night.ts";
 import { noticesOn } from "../lib/plan-notices.ts";
 import { FOLLOWUP_AFTER_MINUTES, MAX_LATER_SNOOZES, MAX_NUDGES_PER_MOMENT, STRINGS } from "../lib/reminders.ts";
 import type { State } from "../lib/store.ts";
@@ -14,6 +15,8 @@ export type PhoneItem = { id: string; name: string; amount: string | null; confi
 export type PhoneGroup = {
   day: string; moment: MomentId; time: string; title: string; items: PhoneItem[];
   snooze: { until: string } | null; snoozesUsed: number; followUp: string | null; quiet: boolean;
+  /** 睡前 only: it rings until this time, whatever the quiet hour is. Times after midnight count on, "24:15", and stay this day's. */
+  until?: string;
 };
 export type PhonePlanData = { on: boolean; lock: Lock; quietAfter: string; groups: PhoneGroup[]; notices: { id: string; day: string; time: string }[]; /** Something is planned after the last of these days too. */ more: boolean };
 
@@ -42,7 +45,7 @@ export function notificationText(lock: Lock, g: Pick<PhoneGroup, "title" | "item
 export function titleFor(s: State, moment: MomentId): string {
   const typed = s.callName.trim();
   const call = s.who === "other" ? (typed === "妈" ? "妈妈" : typed) : "";
-  const ask = moment === "morning" && !s.skipsBreakfast ? "早饭吃好了吗？" : moment === "evening" ? "晚饭吃好了吗？" : "来看看这会儿的安排吧。";
+  const ask = moment === "morning" && !s.skipsBreakfast ? "早饭吃好了吗？" : moment === "evening" ? "晚饭吃好了吗？" : moment === "bedtime" ? "准备睡了吗？" : "来看看这会儿的安排吧。";
   return call ? `${call}，${ask}` : ask;
 }
 
@@ -79,15 +82,20 @@ function groupsOn(s: State, day: string, today: string): PhoneGroup[] {
     const until = L.laterUntil ?? L.mealUntil ?? null;
     const full = L.delivered >= MAX_NUDGES_PER_MOMENT;
     const onlyMeal = items.filter((x) => !x.recorded).every((x) => st.items[x.id]?.food === "with");
+    const bed = m.id === "bedtime";
     return [{
       day, moment: m.id, time: m.time, title: titleFor(s, m.id), items,
       snooze: until && !full ? { until } : null,
       snoozesUsed: full ? MAX_LATER_SNOOZES : (L.laterCount ?? 0) + (L.mealCount ?? 0),
-      followUp: full || L.followedUp || (L.laterCount ?? 0) >= MAX_LATER_SNOOZES ? null : later(latest(m.time, L.lastAt, until), FOLLOWUP_AFTER_MINUTES),
+      followUp: bed || full || L.followedUp || (L.laterCount ?? 0) >= MAX_LATER_SNOOZES ? null : later(latest(m.time, L.lastAt, until), FOLLOWUP_AFTER_MINUTES),
       quiet: !!L.quiet || (!!L.mealQuiet && onlyMeal),
+      ...(bed ? { until: quietFor(m, s.profile.quietAfter) } : {}),
     }];
   });
 }
+
+/** Whether this group may ring at `t`. */
+export const ringsAt = (g: Pick<PhoneGroup, "until">, t: string, quietAfter: string) => t < (g.until ?? quietAfter);
 
 /** From yesterday on: until 04:00 a notification of the evening before may still be answered. */
 export function planForPhone(s: State, today: string): PhonePlanData {
@@ -103,20 +111,26 @@ export function planForPhone(s: State, today: string): PhonePlanData {
 
 /** Whether anything would still ring after the days that are planned. A course that ends inside them does not go on. */
 function goesOn(s: State, today: string): boolean {
-  for (let i = DAYS; i < DAYS + LOOK_AHEAD; i++) if (groupsOn(s, shiftDate(today, i), today).some((g) => g.time < s.profile.quietAfter)) return true;
+  for (let i = DAYS; i < DAYS + LOOK_AHEAD; i++) if (groupsOn(s, shiftDate(today, i), today).some((g) => ringsAt(g, g.time, s.profile.quietAfter))) return true;
   return false;
 }
 
 /** The next time the phone will really ring, by the same rule as Rules.swift: never from the quiet hour on. */
 export function nextRing(plan: PhonePlanData, now: { date: string; time: string }): { group: PhoneGroup; day: string; time: string } | null {
   const rings = plan.groups.filter((g) => !g.quiet && g.items.some((x) => !x.recorded)).flatMap((group) =>
-    [group.time, group.snooze?.until, group.followUp].filter((t): t is string => !!t && t < plan.quietAfter && (group.day > now.date || (group.day === now.date && t > now.time))).map((time) => ({ group, day: group.day, time })));
+    [group.time, group.snooze?.until, group.followUp].filter((t): t is string => !!t && ringsAt(group, t, plan.quietAfter)).map((t) => ({ group, ...realOf(group.day, t) })).filter((r) => r.day > now.date || (r.day === now.date && r.time > now.time)));
   return rings.sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1))[0] ?? null;
 }
 
 /** The times that fall in the quiet hour and therefore never ring, for the page to say so. */
 export function silentTimes(s: State, today: string): string[] {
-  return [...new Set(planForPhone(asIfOn(s), today).groups.filter((g) => g.day >= today && g.time >= s.profile.quietAfter).map((g) => g.time))].sort();
+  return [...new Set(planForPhone(asIfOn(s), today).groups.filter((g) => g.day >= today && !ringsAt(g, g.time, s.profile.quietAfter)).map((g) => g.time))].sort();
+}
+
+/** The time of 睡前, when it rings after the quiet hour has begun: said, so that it is no surprise. */
+export function bedRing(s: State, today: string): string | null {
+  const g = planForPhone(asIfOn(s), today).groups.find((x) => x.until && x.day >= today && x.time >= s.profile.quietAfter);
+  return g ? wall(g.time) : null;
 }
 
 const asIfOn = (s: State): State => ({ ...s, profile: { ...s.profile, remindersOn: true, reminderLock: "nothing" } });
@@ -130,5 +144,5 @@ export function previewGroup(s: State, today: string, time: string): Pick<PhoneG
 /** Whether to offer reminders on Today: they are off, nobody declined, and at least one item would be reminded of. */
 export function offersReminders(s: State, today: string): boolean {
   if (!s.onboarded || s.demo || phoneRemindersOn(s.profile) || s.phoneOfferOff) return false;
-  return planForPhone(asIfOn(s), today).groups.some((g) => g.day >= today && g.time < s.profile.quietAfter && g.items.some((x) => !x.recorded));
+  return planForPhone(asIfOn(s), today).groups.some((g) => g.day >= today && ringsAt(g, g.time, s.profile.quietAfter) && g.items.some((x) => !x.recorded));
 }

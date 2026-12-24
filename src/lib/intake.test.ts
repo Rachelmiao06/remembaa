@@ -139,7 +139,7 @@ test("a day before the routine began has nothing scheduled, so it is not unrecor
 
 test("a flexible supplement moves to an allowed moment and the day follows", () => {
   const s = started();
-  assert.deepEqual(placementOf(s, "magnesium").options, ["morning", "afternoon", "evening"]);
+  assert.deepEqual(placementOf(s, "magnesium").options, ["morning", "afternoon", "evening", "bedtime"]);
   const moved = apply(s, moveSupplement(s, "magnesium", "morning", T));
   assert.deepEqual(placementOf(moved, "magnesium").current, ["morning"]);
   assert.ok(dayOf(moved).find((m) => m.id === "morning")?.entries.some((e) => e.id === "magnesium"));
@@ -152,7 +152,7 @@ test("a store page sets the starting time, not a fixed one, and the reason says 
   const s = started();
   const first = placementOf(s, "theanine");
   assert.deepEqual(first.current, ["afternoon"]);
-  assert.deepEqual(first.options, ["morning", "afternoon", "evening"]);
+  assert.deepEqual(first.options, ["morning", "afternoon", "evening", "bedtime"]);
   assert.match(first.reason, /^商品页面写空腹吃/);
   const moved = placementOf(apply(s, moveSupplement(s, "theanine", "evening", T)), "theanine");
   assert.deepEqual(moved.current, ["evening"]);

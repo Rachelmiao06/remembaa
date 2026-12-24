@@ -4,6 +4,7 @@
 import { FieldRow, Group, NavRow, Page, Picks, Segments, SwitchRow, TYPE, TIME } from "@/features/secondary/controls";
 import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { dayOf } from "@/lib/day";
+import { wall } from "@/lib/night";
 import { contextOf } from "@/lib/planning-view";
 import { isActive } from "@/lib/profile";
 import { update, updateProfile, type State } from "@/lib/store";
@@ -34,6 +35,7 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           <SwitchRow label={ABOUT.skips} on={s.skipsBreakfast} onChange={(skipsBreakfast) => update({ skipsBreakfast })} />
           {s.skipsBreakfast ? null : <FieldRow type="time" label={ABOUT.breakfast} value={s.breakfast} onChange={(breakfast) => update({ breakfast })} />}
           <FieldRow type="time" label={ABOUT.dinner} value={s.dinner} onChange={(dinner) => update({ dinner })} />
+          <FieldRow type="time" label={ABOUT.bed} value={s.bedtime ?? ""} onChange={(bedtime) => update({ bedtime: bedtime || null })} />
           <FieldRow type="time" label={REMIND.quietLabel} value={p.quietAfter} onChange={(quietAfter) => updateProfile({ quietAfter })} />
         </div>
       </Group>
@@ -42,7 +44,7 @@ export function AboutMe({ s, onBack, open, openItem }: { s: State; onBack: () =>
           <dl className="mt-3 flex flex-col gap-3.5" aria-live="polite">
             {day.map((m) => (
               <div key={m.id} className="flex gap-4">
-                <dt className={`w-[4.25rem] shrink-0 ${TIME}`}>{m.time}<span className={`block ${TYPE.meta}`}>{m.label}</span></dt>
+                <dt className={`w-[4.25rem] shrink-0 ${TIME}`}>{wall(m.time)}<span className={`block ${TYPE.meta}`}>{m.label}</span></dt>
                 <dd className={`min-w-0 break-words ${TYPE.body}`}>{m.names.join("、")}</dd>
               </div>
             ))}

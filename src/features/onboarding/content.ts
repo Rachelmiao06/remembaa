@@ -20,7 +20,7 @@ export const TRI: { value: Tri; label: string }[] = [
 export const MOMENT_LABEL: Record<MomentId, string> = {
   morning: "早上，跟着早饭",
   afternoon: "下午，两餐之间",
-  evening: "晚上，跟着晚饭",
+  evening: "晚上，跟着晚饭", bedtime: "睡前",
 };
 
 export const SAMPLE_PHOTO = "/assets/supplements/group.jpg";

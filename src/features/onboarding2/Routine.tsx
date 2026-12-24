@@ -8,8 +8,9 @@ import { lineNow } from "@/features/dose/view";
 import { InkLine } from "@/features/today2/InkLine";
 import { toneOf } from "@/features/today2/slot";
 import { answers, customIds, included, itemOf, routineItems } from "@/lib/day";
-import { acceptDay, daysAnswer, daysOpen, daysPatch, proposeDay, type DaysAnswer } from "@/lib/first-day";
+import { acceptDay, choicesFor, purposePatch, daysAnswer, daysOpen, daysPatch, proposeDay, type DaysAnswer } from "@/lib/first-day";
 import { dateKey } from "@/lib/intake";
+import { wall } from "@/lib/night";
 import { itemsAsking, kindQuestions, sharedNamed } from "@/lib/kind-guide";
 import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type AppliedQuestion, type Tri } from "@/lib/schedule";
 import { moveItem, setMedAnswers, update, updateProfile, type State } from "@/lib/store";
@@ -25,6 +26,37 @@ const LINE = "border-b-(length:--hairline) border-line-soft";
 const WHO = [{ value: "self", label: y.self }, { value: "other", label: y.other }] as const;
 const today = () => dateKey(new Date());
 
+/** Optional: 睡前 stands at ten in the evening until it is given. */
+const Bed = ({ s }: { s: State }) => (
+  <label className={`flex min-h-[3rem] items-center gap-3 ${LINE}`}>
+    <span className={`flex-1 ${TYPE.body}`}>{y.bed}</span>
+    <TimeField label={y.bed} value={s.bedtime ?? ""} empty={y.bedEmpty} onChange={(v) => update({ bedtime: v })} />
+  </label>
+);
+
+/** What it is taken for: asked only of what can stand at another time because of the answer. */
+function Purposes({ s, ids }: { s: State; ids: string[] }) {
+  const asked = ids.filter((id) => choicesFor(s, id).length > 0);
+  const bed = proposeDay(s).some((m) => m.id === "bedtime");
+  if (asked.length === 0 && !bed) return null;
+  return (
+    <section className="mt-1 mb-4">
+      {asked.map((id) => (
+        <div key={id} className="mt-4">
+          <h2 className={`break-words ${TYPE.body}`}>{c.why(s.items[id].name)}</h2>
+          <div role="group" aria-label={c.why(s.items[id].name)} className="mt-2 flex flex-wrap gap-2">
+            {choicesFor(s, id).map((o) => {
+              const on = s.items[id].purpose === o.id;
+              return <button key={o.id} type="button" aria-pressed={on} onClick={() => update((st) => purposePatch(st, id, o.id))} className={`min-h-(--tap) px-3.5 whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>{o.label}</button>;
+            })}
+          </div>
+        </div>
+      ))}
+      {bed ? <div className="mt-3"><Bed s={s} /></div> : null}
+    </section>
+  );
+}
+
 /** Who it is for and two meals, in one line. Most people change nothing here. */
 function About({ s }: { s: State }) {
   const [open, setOpen] = useState(false);
@@ -32,7 +64,7 @@ function About({ s }: { s: State }) {
   return (
     <section>
       <div className={`flex min-h-(--tap) items-center justify-between gap-3 ${LINE}`}>
-        <p className={`${TYPE.secondary} text-ink! lining-nums`}>{y.line(who === "other" ? s.callName.trim() || y.other : y.self, s.skipsBreakfast ? null : s.breakfast, s.dinner)}</p>
+        <p className={`${TYPE.secondary} text-ink! lining-nums`}>{y.line(who === "other" ? s.callName.trim() || y.other : y.self, s.skipsBreakfast ? null : s.breakfast, s.dinner, s.bedtime ?? null)}</p>
         <Quiet underline className="shrink-0 justify-center text-ink!" onPress={() => setOpen(!open)}>{open ? y.close : y.edit}</Quiet>
       </div>
       {open ? (
@@ -55,6 +87,7 @@ function About({ s }: { s: State }) {
             <span className={`flex-1 ${TYPE.body}`}>{y.dinner}</span>
             <TimeField label={y.dinner} value={s.dinner} onChange={(v) => update({ dinner: v })} />
           </label>
+          <Bed s={s} />
           <div className={`flex items-center justify-between ${LINE}`}>
             <label htmlFor="ob2-skips" className={TYPE.secondary}>{y.skips}</label>
             <Tick id="ob2-skips" on={s.skipsBreakfast} label={y.skips} onLabel={y.on} offLabel={y.off} onPress={() => update({ skipsBreakfast: !s.skipsBreakfast })} className="-mr-[6px]" />
@@ -178,12 +211,12 @@ function Day({ s }: { s: State }) {
       {day.map((m) => {
         const open = openId === m.id;
         return (
-          <section key={m.id} aria-label={`${m.time} ${m.label}`} className="pb-3">
+          <section key={m.id} aria-label={`${wall(m.time)} ${m.label}`} className="pb-3">
             <h2>
               <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : m.id)}
                 className="relative flex min-h-[3rem] w-full items-center gap-3 rounded-flat border-0 bg-transparent py-0 pr-5 pl-[58px] text-left">
                 <span data-node aria-hidden="true" className={`absolute top-1/2 left-[18px] z-[1] -mt-[9px] size-[18px] rounded-dot border-(length:--pen-box) border-ink ${{ butter: "bg-butter", pink: "bg-pink", blue: "bg-blue", sage: "bg-sage" }[toneOf(m)]}`} />
-                <span className={TYPE.time}>{m.time}</span><span className={`flex-1 ${TYPE.body}`}>{m.label}</span>
+                <span className={TYPE.time}>{wall(m.time)}</span><span className={`flex-1 ${TYPE.body}`}>{m.label}</span>
                 <Icon name="down" className={`size-5 text-ink-soft ${open ? "rotate-180" : "-rotate-90"}`} />
               </button>
             </h2>
@@ -312,6 +345,7 @@ export function Routine({ s, back, next }: { s: State; back: () => void; next: (
     </>}>
       <Head title={c.title(subject(s))} sub={c.sub} sheep={<WaitingSheep className="h-[6.25rem] w-[5.875rem]" />} />
       <Day s={s} />
+      <Purposes s={s} ids={ids} />
       <div className="mt-3 mb-6"><DoseRows s={s} ids={ids} momentOf={(id) => proposeDay(s).find((m) => m.entries.some((e) => e.id === id))?.id ?? null} /></div>
       <div className="mt-2 border-t-(length:--hairline) border-line-soft">
         <About s={s} />

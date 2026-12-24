@@ -26,14 +26,15 @@ const at = (s: State) => Object.fromEntries(proposeDay(s).flatMap((m) => m.entri
 const reason = (s: State, name: string) => proposeDay(s).flatMap((m) => m.entries).find((e) => s.items[e.id].name === name)!.reason;
 const id = (s: State, name: string) => customIds(s).find((k) => s.items[k].name === name)!;
 
-test("a day is there at once for everything in the list, in as few moments as possible, and says where each time comes from", () => {
+test("a day is there at once for everything in the list, in few moments while nothing speaks for another, and says where each time comes from", () => {
   const s = list(like("omega"), like("multivitamin"), like("biosil"), ["辅酶Q10"]);
   const day = proposeDay(s);
   assert.equal(day.flatMap((m) => m.entries).length, 4);
   assert.equal(day.length, 1);
   assert.match(reason(s, "鱼油"), /^同名商品页面写随餐吃/);
   assert.equal(reason(s, like("biosil")[0]), TWICE, "twice a day is said, not silently made once");
-  assert.equal(reason(s, "辅酶Q10"), UNKNOWN.proposed);
+  assert.match(reason(s, "辅酶Q10"), /有油的一餐/);
+  assert.equal(reason(list(["维生素C"]), "维生素C"), UNKNOWN.proposed, "nothing known about the time: convenience, and it says so");
   for (const e of day.flatMap((m) => m.entries)) assert.equal(e.amount, 0, "no amount is proposed");
   for (const m of day) for (const e of m.entries) assert.doesNotMatch(e.reason, /你选的/, "nobody chose yet");
 });
@@ -64,7 +65,7 @@ test("a new name drops what the old one was proposed for", () => {
   s = { ...s, ...renameIn(s, k, "钙片") };
   assert.equal(s.items[k].moment, null);
   assert.equal(seenOf(s.items[k]), null, "the photo said magnesium: it no longer speaks for this item");
-  assert.equal(reason(s, "钙片"), UNKNOWN.proposed);
+  assert.match(reason(s, "钙片"), /随餐/, "what is said now is about calcium");
 });
 
 test("days: nothing is daily before an answer, and an open answer reminds of nothing", () => {
