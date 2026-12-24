@@ -44,7 +44,7 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 | Decided by fixed rules (code, tested) | Written by a person | Later by AI, reviewed by a person |
 |---|---|---|
 | Which moments an item may sit in | Product facts copied from labels | Reading label photos into facts |
-| Fewest reminder moments within hard constraints | Pharmacist questions and their links | Drafting pharmacist questions from fact sheets |
+| Proposed time: bottle, own choice, purpose, then fewest reminders | Pharmacist questions and their links | Drafting pharmacist questions from fact sheets |
 | Hard vs soft vs unresolved | The upper-limit table | Matching a product in the label database |
 | Daily amount per ingredient, sums, limit comparison | Chinese wording of explanations | |
 | Which pharmacist questions apply | Marking a fact `confirmed` (the user) | |
@@ -58,6 +58,20 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 - **Unresolved**: product not identified, directions not checked, back label not read, a total at or above a
   published value (also for one product alone) or not computable, medicine question skipped, each pharmacist
   question that applies, and a product nobody wrote questions for (`questions-not-researched`).
+
+## Timing: what decides, and what was read
+Order: 1. what has to be kept apart (iron and calcium; a medicine sends the time to the pharmacist) 2. the confirmed words of the bottle
+3. the time the person chose 4. what it is taken for, with what was read 5. fewer reminders. `Aim.basis` says which it was: `required`,
+`evidence`, `preference`; without an aim it is `convenience`. The table with notes and links is `src/lib/timing.ts`; every kind has an entry.
+
+- **Theanine, magnesium**: in the sleep trials that were read, it was taken before bed. No other time was compared, so before bed is
+  offered for sleep, never called the best time, and never proposed before the person said sleep.
+- **Melatonin**: before bedtime (NHS), without a question.
+- **With a meal**: vitamin D, lutein and Q10 (fat in the meal), calcium, iron. This is about the meal, not the hour.
+- **No page read on the hour of the day**: fish and krill oil, multivitamin, vitamins C, E, K and B, B12, folate, collagen, liver products.
+  The pages read on zinc and glucosamine say nothing about it. The bottle and convenience decide. Probiotics: the sources disagree, the bottle decides.
+- **Not opened**: the NIH ODS fact sheets refused automated reading, and the full text of the theanine trial (Hidese 2019) was behind a check.
+  Its design is known from search results only. No pharmacist has reviewed this table.
 
 ## Known limits
 - All five sample products are `unverified`. No back label was read; the multivitamin amounts are unknown.

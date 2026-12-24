@@ -91,7 +91,7 @@ test("a day that is already there does not move: the time is offered, once", () 
 test("every kind the app names has an entry, and every sentence is short, plain and promises nothing", () => {
   for (const kind of KINDS.map((k) => k.name)) assert.ok(TIMING[kind], kind);
   const said = Object.keys(TIMING).flatMap((kind) => [TIMING[kind].food?.reason, ...[undefined, ...purposesFor(kind).map((p) => p.id)].flatMap((purpose) =>
-    [null, "with", "empty", "bed"].flatMap((when) => [false, true].map((medicines) => aimOf({ kind, purpose, when: when as never, medicines })?.reason)))]).filter((x): x is string => !!x);
+    [null, "with", "empty", "bed"].flatMap((when) => [false, true].map((medicines) => aimOf({ kind, purpose, when: when as never, food: "with", medicines })?.reason)))]).filter((x): x is string => !!x);
   for (const x of said) {
     assert.ok(x.length <= 40, `${x.length}: ${x}`);
     assert.equal(x.match(/。/g)?.length, 1, x);

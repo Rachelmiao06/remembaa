@@ -27,7 +27,7 @@ const UNSURE = { id: "unsure", label: "暂时不确定" } as const;
 export const TIMING: Record<string, Timing> = {
   茶氨酸: {
     asks: [{ id: "sleep", label: "改善睡眠" }, { id: "calm", label: "白天放松" }, { id: "focus", label: "帮助专注" }, UNSURE],
-    note: "In a small sleep trial the tablets were taken before sleep. No other time was compared. No known interaction with food.",
+    note: "In a small sleep trial the tablets were taken before sleep (known from search results; the full text was not opened). No other time was compared. No known interaction with food.",
     sources: [{ name: "Hidese 等，2019，Nutrients", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6836118/" }, { name: "MedlinePlus：Theanine", url: "https://medlineplus.gov/druginfo/natural/1053.html" }],
   },
   镁: {
@@ -53,18 +53,18 @@ export const TIMING: Record<string, Timing> = {
   益生菌: { note: "Sources disagree on food and on the time; the label of the strain decides.", sources: [{ name: "Cleveland Clinic：Best time to take probiotics", url: "https://health.clevelandclinic.org/best-time-to-take-probiotics" }] },
   锌: { note: "Two hours apart from some antibiotics. Nothing on the time of day.", sources: [LPI("Zinc", "minerals/zinc")] },
   氨糖: { note: "No known interaction with food. Nothing on the time of day.", sources: [{ name: "MedlinePlus：Glucosamine", url: "https://medlineplus.gov/druginfo/natural/807.html" }] },
-  /* Read and nothing found that moves it, or not read: the bottle decides. */
-  鱼油: { note: "No page that was read gives a time of day. With food is what the product page says.", sources: [LPI("Essential Fatty Acids", "other-nutrients/essential-fatty-acids")] },
-  磷虾油: { note: "Nothing read on the time of day.", sources: [] },
-  复合维生素: { note: "Nothing read on the time of day.", sources: [] },
-  维生素C: { note: "The page that was read gives no time of day and no rule about meals.", sources: [LPI("Vitamin C", "vitamins/vitamin-C")] },
-  维生素E: { note: "The page that was read gives no time of day.", sources: [LPI("Vitamin E", "vitamins/vitamin-E")] },
-  维生素K: { note: "The page that was read gives no time of day.", sources: [LPI("Vitamin K", "vitamins/vitamin-K")] },
-  维生素B族: { note: "Nothing read on the time of day.", sources: [] },
-  维生素B12: { note: "Nothing read on the time of day.", sources: [] },
-  叶酸: { note: "Nothing read on the time of day.", sources: [] },
-  胶原蛋白: { note: "Nothing read on the time of day.", sources: [] },
-  护肝片: { note: "Nothing read on the time of day.", sources: [] },
+  /* Nothing was read about these: the bottle decides, then convenience. */
+  鱼油: { note: "No page read on the time of day. With food is what the product page says.", sources: [] },
+  磷虾油: { note: "No page read on the time of day.", sources: [] },
+  复合维生素: { note: "No page read on the time of day.", sources: [] },
+  维生素C: { note: "No page read on the time of day.", sources: [] },
+  维生素E: { note: "No page read on the time of day.", sources: [] },
+  维生素K: { note: "No page read on the time of day.", sources: [] },
+  维生素B族: { note: "No page read on the time of day.", sources: [] },
+  维生素B12: { note: "No page read on the time of day.", sources: [] },
+  叶酸: { note: "No page read on the time of day.", sources: [] },
+  胶原蛋白: { note: "No page read on the time of day.", sources: [] },
+  护肝片: { note: "No page read on the time of day.", sources: [] },
 };
 
 export const purposesFor = (kind: string | null): { id: Purpose; label: string }[] => (kind && TIMING[kind]?.asks) || [];

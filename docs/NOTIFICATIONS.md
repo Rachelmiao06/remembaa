@@ -52,6 +52,14 @@ Call `nextReminders(state, now)`; show those in `dueNow(...)`; after showing one
 - `phonePlan(state, now)` lists every dated notification of the coming days for a phone app. After any change the old list is cancelled whole and this one is scheduled. Examples: `docs/phone-plan-examples.json`, checked by a test.
 - The calendar file repeats daily, so what is not planned every day is left out of it and named on the page.
 
+## 睡前
+- Rings 30 minutes before the usual bedtime (22:00 when none is given), never before dinner is over. A bedtime up to 04:00 is the night of the evening before.
+- Times after midnight count on inside the app ("24:15" is 00:15) and belong to the evening's day: its records, pauses, weekdays and cycles. Screens show the time on the wall (`src/lib/night.ts`).
+- The quiet hour does not silence it, because the hour was chosen for it; the settings say so. It has an end of its own, 60 minutes after its time (`PhoneGroup.until`).
+- One reminder, no follow-up: an hour later the person is asleep. A snooze may cross midnight, not the end.
+- Until 04:00 Today stays on the evening before when something was planned for 睡前 there.
+- The same rule stands in `reminders.ts` (page), `plan.ts` and `rings.ts` (web notifications) and `Rules.swift` (iPhone app). Tests: `night.test.ts`, `ios-app/checks`.
+
 ## In the installed web app
 See `docs/WEB-PUSH.md`. `src/push/rings.ts` turns the same plan into times and words. There are no buttons on the notification: it opens its group, where 吃好啦 records.
 

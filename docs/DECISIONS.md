@@ -579,3 +579,33 @@
   - Source: conversation
   - Details: SlimSAM-77 (Apache-2.0), 10.3 MB more to download. The size named before the first photo includes it, now 20 MB. `docs/BACKGROUND-REMOVAL.md` has the results and what is not tested.
   - Added later: beside the pictures the app says what to do about a poor cutout: put the bottle upright, photograph it again, and it is cut out anew. The newer photo replaces the older picture. Source: "如果 not satisfy 我的抠图的话，可以讲一下，让他重新端正地拍一下，然后会抠图。"
+
+- 2026-12-24 · Place supplements by what they are taken for
+  - Decision: The purpose decides the proposed time before convenience does. It ranks below safety, the confirmed bottle and a time the person chose. Fewer reminders come last.
+  - Why: "The current scheduling algorithm appears to prioritize fewer reminder groups over the user's actual purpose."
+  - Not: Assume that magnesium or theanine is taken for sleep; read a study protocol as the best time
+  - Scope: Scheduling
+  - Source: conversation
+  - Details: `src/lib/timing.ts` holds the purposes, the reasons and the sources; `src/lib/first-day.ts` applies them. Only theanine and magnesium are asked about. Iron and calcium get a meal each.
+
+- 2026-12-24 · Give 睡前 a time of its own
+  - Decision: 睡前 is a fourth time of day, 30 minutes before the usual bedtime, or 22:00 when none is given. It belongs to the evening before, also after midnight.
+  - Why: "Add a genuine 睡前 time slot, separate from dinner."
+  - Not: Put a supplement there only because the time is free
+  - Scope: Scheduling and reminders
+  - Source: conversation
+  - Details: It rings after the quiet hour has begun, once, and ends an hour after its time. `src/lib/night.ts`, `Rules.swift`, `docs/NOTIFICATIONS.md`.
+
+- 2026-12-24 · Offer a new time, never move a confirmed one
+  - Decision: On a day that is already set up, the app asks what the supplement is for and offers the time. Only a press moves it. A refusal is remembered.
+  - Why: "Do not silently change existing confirmed schedules."
+  - Scope: Scheduling
+  - Source: conversation
+
+- 2026-12-24 · Retry cutouts and keep the original photo
+  - Decision: A bottle photo that was not cut out is tried again by itself. The original piece of the photo is kept, and 重新抠图 on the page of the bottle cuts it anew.
+  - Why: "Automatically retry eligible existing photos without requiring the user to photograph everything again."
+  - Not: Show another product picture in its place
+  - Scope: Every place that shows the person's own bottle photo
+  - Source: conversation
+  - Details: At most three tries a day; a new version of the cutter tries every rectangle again. `src/lib/photos.ts`, `src/features/recognize/sticker.ts`.

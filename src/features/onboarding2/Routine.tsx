@@ -37,7 +37,10 @@ const Bed = ({ s }: { s: State }) => (
 /** What it is taken for: asked only of what can stand at another time because of the answer. */
 function Purposes({ s, ids }: { s: State; ids: string[] }) {
   const asked = ids.filter((id) => choicesFor(s, id).length > 0);
-  const bed = proposeDay(s).some((m) => m.id === "bedtime");
+  const day = proposeDay(s);
+  const bed = day.some((m) => m.id === "bedtime");
+  /* Said where the answer was given: the day above may be out of view by now. */
+  const reasonOf = (id: string) => (s.items[id].purpose && s.items[id].purpose !== "unsure" ? day.flatMap((m) => m.entries).find((e) => e.id === id)?.reason : undefined);
   if (asked.length === 0 && !bed) return null;
   return (
     <section className="mt-1 mb-4">
@@ -50,6 +53,7 @@ function Purposes({ s, ids }: { s: State; ids: string[] }) {
               return <button key={o.id} type="button" aria-pressed={on} onClick={() => update((st) => purposePatch(st, id, o.id))} className={`min-h-(--tap) px-3.5 whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>{o.label}</button>;
             })}
           </div>
+          <p role="status" className={`${TYPE.meta} ${reasonOf(id) ? "mt-1.5" : ""}`}>{reasonOf(id)}</p>
         </div>
       ))}
       {bed ? <div className="mt-3"><Bed s={s} /></div> : null}

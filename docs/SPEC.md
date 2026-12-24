@@ -36,7 +36,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
-- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, and the confirmed amount with how to take it, or the way to find it out (查看瓶身用量, 补充用量). A row has no text about what the supplement does; that is in its sheet.
+- Prototype: a timeline of the day grouped by time: after breakfast, afternoon, after dinner and 睡前. A time follows safety, the confirmed bottle, the person's own choice, what the supplement is taken for, and only then few reminders; each supplement shows picture, name, and the confirmed amount with how to take it, or the way to find it out (查看瓶身用量, 补充用量). A row has no text about what the supplement does; that is in its sheet.
 - Prototype: the item that is due is emphasized; earlier unrecorded items stay visible without blame; previous and next days can be opened.
 - Prototype: only immediately relevant precautions and upcoming review reminders appear here.
 

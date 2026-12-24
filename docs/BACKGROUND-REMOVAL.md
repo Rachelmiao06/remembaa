@@ -9,6 +9,11 @@ and apart, caps included, which no model below managed. One look at the whole ph
 Known: the first bottle keeps a sliver of the chat bar that this screenshot shows beside it. Rectangles kept earlier often end below the cap;
 their cutouts do too, until a new photo is taken. Tested on one photo with five bottles; more photos are still to be tried.
 
+**Why pictures stayed rectangles in the release of 24 December, and what changed.** Older pictures were looked at once, three seconds after the
+page loaded, and only when the cutter had been downloaded before; a try that failed was marked as done for good. Now each picture carries the version
+of the cutter that looked at it. Whatever is unfinished or failed is tried again after loading and at each return to the page, at most three times a day,
+and the cutter is fetched for it. The original piece is kept (`originalId`) and 重新抠图 starts from it. Seen in Safari on a simulated iPhone, not on a real one.
+
 **Earlier decision, 2026-12-23: not shipped.** What cuts cleanly is 100 MB or more, AGPL or non-commercial; the small free one (U2Net-p) cuts only 5 of 12 photos cleanly. The app keeps the person's own photo, cropped to the bottle, unretouched (`src/features/recognize/crop.ts`, `src/lib/photos.ts`).
 
 Investigation only; nothing is integrated. Gallery: `docs/design/bg-removal.html`. Harness and commands: `scripts/bg-eval/README.md`.
