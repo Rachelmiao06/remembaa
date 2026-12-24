@@ -1,7 +1,7 @@
 "use client";
 // Building blocks of the revised flow. Flat, white, sans; hairlines only between list rows.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PenCheckMark } from "@/components/ui";
+import { Highlighter, PenCheckMark } from "@/components/ui";
 import { COPY, TYPE } from "./content";
 
 const PEN = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -72,6 +72,17 @@ export function Frame({ stage, onBack, footer, children }: { /** Left out: a scr
   );
 }
 
+/** What this step is about, in one marked line, with the sheep beside it. */
+export function Head({ title, sub, sheep }: { title: string; sub?: ReactNode; sheep?: ReactNode }) {
+  return (
+    <div className={`relative mb-4 ${sheep ? "min-h-[5.5rem] pr-[6.5rem]" : ""}`}>
+      <h1 className={TYPE.h1}><Highlighter tone="blue">{title}</Highlighter></h1>
+      {sub ? <p className={`mt-3 lining-nums ${TYPE.secondary}`}>{sub}</p> : null}
+      {sheep ? <div className="pointer-events-none absolute -top-3 right-0">{sheep}</div> : null}
+    </div>
+  );
+}
+
 /** One black pill, as on the other pages. Keyboard focus is the token ring, set off by a white gap. */
 export const PRIMARY = `flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-pill border-0 bg-ink px-5 text-surface ${TYPE.button}`;
 
@@ -113,8 +124,8 @@ export const CHIP_ON = "border-ink bg-surface font-medium";
 export const CHIP_OFF = "border-transparent bg-paper";
 
 /** Two or three equal buttons. Nothing is chosen until the person chooses; `onClear` lets a second tap undo. */
-export function Segments<T extends string>({ label, value, options, onPick, onClear }: {
-  label: string; value: T | null; options: readonly { value: T; label: string }[]; onPick: (v: T) => void; onClear?: () => void;
+export function Segments<T extends string>({ label, value, options, onPick, onClear, compact }: {
+  label: string; value: T | null; options: readonly { value: T; label: string }[]; onPick: (v: T) => void; onClear?: () => void; /** Beside its question, on one line. */ compact?: boolean;
 }) {
   return (
     <div role="group" aria-label={label} className="flex gap-2">
@@ -122,7 +133,7 @@ export function Segments<T extends string>({ label, value, options, onPick, onCl
         const on = value === o.value;
         return (
           <button key={o.value} type="button" aria-pressed={on} onClick={() => (on && onClear ? onClear() : onPick(o.value))}
-            className={`min-h-[3rem] flex-1 px-1 whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>
+            className={`${compact ? "min-h-(--tap) px-3.5" : "min-h-[3rem] flex-1 px-1"} whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>
             {o.label}
           </button>
         );

@@ -71,7 +71,7 @@ test("photos: nothing promises that every bottle is recognised, and the sample b
   assert.match(PHOTO.ask(10), /10 MB/);
   assert.match(COPY.add.sample, /示例演示/);
   assert.match(COPY.add.first(10), /10 MB/, "the download is said before the photo that starts it");
-  assert.match(COPY.photo.check, /漏了哪瓶/, "a bottle that was missed has a way in");
+  assert.match(COPY.photo.missed, /漏了哪瓶/, "a bottle that was missed has a way in");
   assert.doesNotMatch(read("lib/schedule.ts"), /拍一下/, "a photo of the back is not read either");
 });
 

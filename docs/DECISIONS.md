@@ -470,3 +470,13 @@
   - Scope: Setup, reminders
   - Source: conversation
   - Replaces: 2026-12-23 · Offer reminders after setup, then with one quiet line on Today
+
+- 2026-12-23 · Give each setup step one task, in the structure of your sketch
+  - Decision: Step 1 compares the bottles in a plain list with the photo closed. Step 2 shows one line per time and asks about daily use with two options, and 还没定，稍后再选 stands under the button. Step 3 shows only the notification and the choice to turn it on; the preview of Today is gone. Type, colours, radius and the person's own bottle photos stay as they are.
+  - Why: "还是有点不清楚" (still a bit unclear)
+  - Not: The serif headings and the product pictures of the sketch
+  - Not: Leaving out the medicine question and the pharmacist questions, which the sketch does not show
+  - Not: Choosing 每天都吃 or the lock screen text in advance, as the sketch shows
+  - Scope: Setup
+  - Source: conversation, sketch of 2026-12-23
+  - Replaces: the preview of Today in "Set up in three steps that decide as little as possible", and the three answers side by side in "Ask once in setup whether everything is taken daily"

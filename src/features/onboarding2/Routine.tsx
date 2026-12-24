@@ -14,7 +14,8 @@ import { moveItem, setMedAnswers, update, updateProfile, type State } from "@/li
 import { byId, type Ask, type MomentId } from "@/lib/supplements";
 import { COPY, TYPE } from "./content";
 import { momentMeta, MOMENTS } from "./model";
-import { CHIP, CHIP_OFF, CHIP_ON, Frame, Icon, Primary, Quiet, Segments, Tick, TimeField } from "./parts";
+import { CHIP, CHIP_OFF, CHIP_ON, Frame, Head, Icon, Primary, Quiet, Segments, Tick, TimeField } from "./parts";
+import { WaitingSheep } from "./Sheeps";
 
 const c = COPY.routine;
 const y = COPY.you;
@@ -70,10 +71,10 @@ function Medicines({ s }: { s: State }) {
     ? (["thinner", "bp"] as const).map((ask) => ({ ask, names: namesFor(ask) })).filter((f) => f.names.length > 0) : [];
   const label = y.meds(subject(s));
   return (
-    <section className="mt-4">
-      <h2 className={TYPE.question}>{label}</h2>
-      <div className="mt-2">
-        <Segments<Tri> label={label} value={s.meds} options={TRI}
+    <section>
+      <div className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 ${LINE}`}>
+        <h2 className={TYPE.secondary + " text-ink!"}>{label}</h2>
+        <Segments<Tri> compact label={label} value={s.meds} options={TRI}
           onPick={(v) => setMedAnswers({ meds: v, ...(v === "no" ? { thinner: null, bp: null } : {}) })}
           onClear={() => setMedAnswers({ meds: null, thinner: null, bp: null })} />
       </div>
@@ -127,7 +128,7 @@ function Pharmacist({ s }: { s: State }) {
   const names = (ids: string[]) => ids.map((id) => s.items[id].name);
   const headline = <span><span className="bg-pink box-decoration-clone px-1.5 py-0.5">{n > 0 ? c.askCount(n) : s.meds === "yes" || s.meds === "unsure" ? c.askMeds[s.meds] : c.askNone}</span>{overlaps > 0 ? <span className="ml-2 font-normal">· {totals.every((t) => t.shared) ? c.overlapCount(overlaps) : c.compareCount(overlaps)}</span> : null}</span>;
   return (
-    <section className={`mt-4 border-y-(length:--hairline) border-line-soft`}>
+    <section className={LINE}>
       {n > 0 || overlaps > 0 ? (
         <button type="button" aria-expanded={open} onClick={() => setFolded(open)}
           className={`flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-flat border-0 bg-transparent p-0 text-left ${TYPE.body} font-medium lining-nums`}>
@@ -156,9 +157,9 @@ function Pharmacist({ s }: { s: State }) {
   );
 }
 
-/** The proposed day, drawn as Today draws it. A tap on a supplement offers the other times. */
+/** The proposed day, drawn as Today draws it: a line for each time. A tap on a time opens what is in it, to move one. */
 function Day({ s }: { s: State }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<MomentId | null>(null);
   const a = answers(s);
   const day = proposeDay(s);
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
@@ -168,47 +169,57 @@ function Day({ s }: { s: State }) {
     return item ? (item.perDay === 1 ? allowedMoments(item, a) : []) : MOMENTS;
   };
   /* The rest stays where it was shown when one is moved. */
-  const move = (id: string, to: MomentId) => { update(acceptDay); moveItem(id, to, today()); };
+  const move = (id: string, to: MomentId) => { update(acceptDay); moveItem(id, to, today()); setOpenId(to); };
   return (
-    <div className="relative isolate -mx-5 mt-2 overflow-clip">
+    <div className="relative isolate -mx-5 overflow-clip">
       <InkLine tones={day.map(toneOf)} moves={false} />
-      {day.map((m) => (
-        <section key={m.id} aria-label={`${m.time} ${m.label}`} className="pb-3">
-          <div className="relative flex min-h-[3.25rem] items-center gap-3 pr-5 pl-[58px]">
-            <span data-node aria-hidden="true" className={`absolute top-1/2 left-[18px] z-[1] -mt-[9px] size-[18px] rounded-dot border-(length:--pen-box) border-ink ${{ butter: "bg-butter", pink: "bg-pink", blue: "bg-blue", sage: "bg-sage" }[toneOf(m)]}`} />
-            <h2 className="flex items-baseline gap-3"><span className={TYPE.time}>{m.time}</span><span className={TYPE.name}>{m.label}</span></h2>
-          </div>
-          <ul className="pr-5 pl-[58px]">
-            {m.entries.map((e) => {
-              const key = `${m.id}:${e.id}`;
-              const { name, verified } = s.items[e.id];
-              const allowed = choices(e.id);
-              return (
-                <li key={key} className="py-1.5">
-                  <button type="button" aria-expanded={openId === key} onClick={() => setOpenId(openId === key ? null : key)}
-                    className="grid w-full grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 rounded-flat border-0 bg-transparent p-0 text-left">
-                    <ProductSlot id={e.id} className="h-[3.5rem]! w-[2.75rem]!" />
-                    <span className="min-w-0">
-                      <span className={`block break-words ${TYPE.name}`}>{name}</span>
-                      {verified && isKnown(e.id) ? <span className={`block ${TYPE.meta} lining-nums`}>{e.amount} {byId(e.id).unit}</span> : null}
-                    </span>
-                    <Icon name="down" className={`size-4 text-ink-soft ${openId === key ? "rotate-180" : ""}`} />
-                  </button>
-                  {openId === key ? (
-                    <div className="pt-2 pb-2">
-                      <p className={`mb-2 ${TYPE.secondary}`}>{e.reason}</p>
-                      {allowed.length > 1
-                        ? <Segments<MomentId> label={c.pick(name)} value={m.id} options={picks.filter((p) => allowed.includes(p.value))} onPick={(v) => { move(e.id, v); setOpenId(`${v}:${e.id}`); }} />
-                        : <p className={TYPE.body}>{c.fixed}</p>}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-      <div data-end className="h-2" />
+      {day.map((m) => {
+        const open = openId === m.id;
+        return (
+          <section key={m.id} aria-label={`${m.time} ${m.label}`} className="pb-3">
+            <h2>
+              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : m.id)}
+                className="relative flex min-h-[3rem] w-full items-center gap-3 rounded-flat border-0 bg-transparent py-0 pr-5 pl-[58px] text-left">
+                <span data-node aria-hidden="true" className={`absolute top-1/2 left-[18px] z-[1] -mt-[9px] size-[18px] rounded-dot border-(length:--pen-box) border-ink ${{ butter: "bg-butter", pink: "bg-pink", blue: "bg-blue", sage: "bg-sage" }[toneOf(m)]}`} />
+                <span className={TYPE.time}>{m.time}</span><span className={`flex-1 ${TYPE.body}`}>{m.label}</span>
+                <Icon name="down" className={`size-5 text-ink-soft ${open ? "rotate-180" : "-rotate-90"}`} />
+              </button>
+            </h2>
+            {open ? (
+              <ul className="pr-5 pl-[58px]">
+                {m.entries.map((e) => {
+                  const { name, verified } = s.items[e.id];
+                  const allowed = choices(e.id);
+                  return (
+                    <li key={e.id} className="py-2">
+                      <div className="grid grid-cols-[2.75rem_1fr] items-center gap-x-3">
+                        <ProductSlot id={e.id} className="h-[3.5rem]! w-[2.75rem]!" />
+                        <div className="min-w-0">
+                          <p className={`break-words ${TYPE.name}`}>{name}</p>
+                          {verified && isKnown(e.id) ? <p className={`${TYPE.meta} lining-nums`}>{e.amount} {byId(e.id).unit}</p> : null}
+                          <p className={TYPE.meta}>{e.reason}</p>
+                        </div>
+                      </div>
+                      <div className="mt-2">
+                        {allowed.length > 1
+                          ? <Segments<MomentId> label={c.pick(name)} value={m.id} options={picks.filter((p) => allowed.includes(p.value))} onPick={(v) => move(e.id, v)} />
+                          : <p className={TYPE.body}>{c.fixed}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+                <li className={`pt-1 ${TYPE.meta}`}>{c.amount}</li>
+              </ul>
+            ) : (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pr-5 pl-[58px]">
+                <span className="flex flex-wrap gap-2">{m.entries.map((e) => <ProductSlot key={e.id} id={e.id} className="h-[3.5rem]! w-[2.75rem]!" />)}</span>
+                <p className={`min-w-[7rem] flex-1 break-words ${TYPE.body}`}>{m.entries.map((e, i) => <span key={e.id} className="inline-block max-w-full">{s.items[e.id].name}{i < m.entries.length - 1 ? "、" : ""}</span>)}</p>
+              </div>
+            )}
+          </section>
+        );
+      })}
+      <div data-end className="h-1" />
     </div>
   );
 }
@@ -220,19 +231,23 @@ function Days({ s, ids, picked, onPick }: { s: State; ids: string[]; picked: Day
   const except = picked !== "some" ? {} : Object.fromEntries(ids.flatMap((id) => { const r = ruleOf(id); return !r || r.kind === "daily" ? [] : [[id, r.kind === "weekdays" ? r.days : []]]; }));
   const set = (next: Record<string, number[]>) => updateProfile(Object.keys(next).length > 0 ? daysPatch(s, ids, next, today()) : daysOpen(s, ids));
   const toggle = (id: string) => { const next = { ...except }; if (next[id]) delete next[id]; else next[id] = []; set(next); };
-  const answer = (v: DaysAnswer) => {
+  const answer = (v: "all" | "some") => {
     onPick(v);
     if (v === "some") set(one ? { [ids[0]]: [] } : {});
-    else updateProfile(daysPatch(s, ids, v === "all" ? {} : Object.fromEntries(ids.map((id) => [id, []])), today()));
+    else updateProfile(daysPatch(s, ids, {}, today()));
   };
-  const options = (["all", "some", "open"] as const).map((value) => ({ value, label: one && value === "some" ? "不是" : c.answers[value] }));
+  const options = (["all", "some"] as const).map((value) => ({ value, label: one && value === "some" ? c.no : c.answers[value] }));
   return (
     <>
       <h2 className={TYPE.question}>{one ? c.daysOne : c.days}</h2>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={c.days}>
-        {options.map((o) => <button key={o.value} type="button" aria-pressed={picked === o.value} onClick={() => answer(o.value)} className={`min-h-[3rem] grow px-3 whitespace-nowrap ${CHIP} ${picked === o.value ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>{o.label}</button>)}
+      <div className="mt-1" role="radiogroup" aria-label={one ? c.daysOne : c.days}>
+        {options.map((o) => (
+          <label key={o.value} className={`flex min-h-(--tap) cursor-pointer items-center gap-3 ${TYPE.body}`}>
+            <input type="radio" name="ob2-days" checked={picked === o.value} onChange={() => answer(o.value)} className="size-[1.375rem] shrink-0 accent-ink" />{o.label}
+          </label>
+        ))}
       </div>
-      {picked === "open" ? <p className={`mt-2 ${TYPE.secondary}`}>{c.openNote}</p> : null}
+      {picked === "open" ? <p className={TYPE.secondary}>{c.openNote}</p> : null}
       {picked === "some" ? (
         <div className="mt-3">
           {one ? null : (
@@ -267,25 +282,41 @@ export function Routine({ s, back, next }: { s: State; back: () => void; next: (
   const kept = daysAnswer(s, ids);
   const [some, setSome] = useState(false);
   const picked: DaysAnswer | null = some ? "some" : kept;
-  const answered = kept !== null;
+  /* Undecided is a way on of its own, under the button: it is never what the button confirms. */
+  const answered = kept === "all" || kept === "some";
   const question = useRef<HTMLElement>(null);
   const [asked, setAsked] = useState(false);
   useEffect(() => { if (asked) question.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [asked]);
+  /* What opens under 有几样不一样 would lie behind the button. Measured: Safari's own scrolling into view stops short of it. */
+  useEffect(() => {
+    if (!some || !question.current) return;
+    const foot = document.querySelector("footer")?.getBoundingClientRect().top ?? window.innerHeight;
+    const hidden = question.current.getBoundingClientRect().bottom - foot + 12;
+    if (hidden > 0) window.scrollBy({ top: hidden, behavior: "smooth" });
+  }, [some]);
+  const on = () => { update((st) => ({ ...acceptDay(st), who: st.who ?? "self" })); next(); };
   const go = () => {
-    if (!answered) { setAsked(false); requestAnimationFrame(() => setAsked(true)); return; }
-    update((st) => ({ ...acceptDay(st), who: st.who ?? "self" }));
-    next();
+    if (answered) { on(); return; }
+    setAsked(false); requestAnimationFrame(() => setAsked(true));
   };
+  const pick = (v: DaysAnswer) => { setSome(v === "some"); setAsked(false); };
+  const ask = asked && !answered ? (some ? c.nextWhich : c.nextOpen) : "";
+  const undecided = () => { updateProfile(daysPatch(s, ids, Object.fromEntries(ids.map((id) => [id, []])), today())); on(); };
   return (
-    <Frame stage={2} onBack={back} footer={<Primary dim={!answered} onPress={go}>{answered ? c.next : c.nextOpen}</Primary>}>
-      <h1 className={TYPE.h1}>{c.title(subject(s))}</h1>
-      <p className={`mt-1 mb-2 ${TYPE.secondary}`}>{c.sub}</p>
-      <About s={s} />
+    <Frame stage={2} onBack={back} footer={<>
+      <p role="status" className={`text-center ${TYPE.secondary} text-ink! ${ask ? "mb-2" : ""}`}>{ask}</p>
+      <Primary dim={!answered} onPress={go}>{c.next}</Primary>
+      <div className="mt-1 flex justify-center"><Quiet onPress={undecided}>{c.undecided}</Quiet></div>
+    </>}>
+      <Head title={c.title(subject(s))} sub={c.sub} sheep={<WaitingSheep className="h-[6.25rem] w-[5.875rem]" />} />
       <Day s={s} />
-      <Medicines s={s} />
-      <Pharmacist s={s} />
+      <div className="mt-2 border-t-(length:--hairline) border-line-soft">
+        <About s={s} />
+        <Medicines s={s} />
+        <Pharmacist s={s} />
+      </div>
       {/* Last, and the one answer the button waits for: what to ask a pharmacist is passed on the way. */}
-      <section ref={question} className="mt-6"><Days s={s} ids={ids} picked={picked} onPick={(v) => setSome(v === "some")} /></section>
+      <section ref={question} className="mt-5"><Days s={s} ids={ids} picked={picked} onPick={pick} /></section>
     </Frame>
   );
 }

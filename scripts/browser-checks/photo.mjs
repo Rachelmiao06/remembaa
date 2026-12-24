@@ -4,7 +4,7 @@ const out=[],sent=[]; c.on('request',r=>{if(!r.url().startsWith(B)&&!/^(data|blo
 const p=await c.newPage(); await p.goto(B+'/'); await p.getByRole('button',{name:'手动添加'}).waitFor(); await p.waitForTimeout(400); await p.screenshot({path:OUT+'n-welcome.png'});
 await p.getByRole('button',{name:'手动添加'}).click(); await p.waitForTimeout(400); await p.screenshot({path:OUT+'n-add.png',fullPage:true});
 await p.locator('input[type=file]').first().setInputFiles(new URL('../../docs/reference/mom-supplements.webp',import.meta.url).pathname); const t0=Date.now();
-await p.locator('h1',{hasText:'找到 5 瓶'}).waitFor({timeout:40000}); console.log('read in',Date.now()-t0,'ms'); await p.waitForTimeout(500); await p.screenshot({path:OUT+'n-seen.png',fullPage:true});
+await p.getByText('一共 5 瓶').waitFor({timeout:40000}); console.log('read in',Date.now()-t0,'ms'); await p.waitForTimeout(500); await p.screenshot({path:OUT+'n-seen.png',fullPage:true});
 let s=await st(p); ok(Object.values(s.items).filter(x=>x.custom&&(x.verified||x.label)).length===0,'nothing is confirmed by itself');
 await p.getByRole('button',{name:'给鱼油改名'}).click(); const fd=p.locator('li input').first(); await fd.fill('我的鱼油'); await fd.press('Enter'); await p.waitForTimeout(700);
 s=await st(p); const it=Object.values(s.items).find(x=>x.name==='我的鱼油'); ok(!!it?.photoId&&it.verified===false,'renamed in place, with own picture, unverified');

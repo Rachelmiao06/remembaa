@@ -8,7 +8,7 @@ import { PHONE } from "./content";
 import { LOCKS, notificationText, previewGroup, type Lock } from "./plan";
 
 /** One notification as the phone draws it. */
-export function NotificationCard({ text, className = "" }: { text: { title: string; body: string }; className?: string }) {
+export function NotificationCard({ text, at, className = "" }: { text: { title: string; body: string }; /** The time it comes, when that is known. */ at?: string; className?: string }) {
   return (
     <span className={`flex items-start gap-3 px-3 py-3 ${css.panel} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -16,7 +16,7 @@ export function NotificationCard({ text, className = "" }: { text: { title: stri
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className={`min-w-0 break-words ${TYPE.secondary} font-medium! text-ink!`}>{text.title}</span>
-          <span className={`shrink-0 ${TYPE.meta}`}>{PHONE.justNow}</span>
+          <span className={`shrink-0 ${TYPE.meta}`}>{at ?? PHONE.justNow}</span>
         </span>
         <span className={`block break-words ${TYPE.secondary} text-ink! lining-nums`}>{text.body || STRINGS.privacyBody}</span>
       </span>
