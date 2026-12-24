@@ -30,6 +30,8 @@ let img: HTMLImageElement | null = null;
 let size = { width: 1, height: 1 };
 let lines: Line[] | null = null;
 let stop: AbortController | null = null;
+/** Bottles that have their picture from this very photo. */
+let pictured = new Set<string>();
 const hearing = new Set<() => void>();
 const set = (patch: Partial<Look>) => { if (now) { now = { ...now, ...patch }; hearing.forEach((f) => f()); } };
 /** A breath for the screen between two pieces of work. */
@@ -49,10 +51,12 @@ async function keep(found: Found[], taken: { x: number; y: number }[]): Promise<
   const spots = [...found.map((f) => f.at), ...taken];
   const up = (p: { x: number; y: number }) => ({ x: p.x * scale, y: p.y * scale }), cuts: ToCut[] = [];
   for (const [i, f] of found.entries()) {
-    if (here().items[ids[i]]?.photoId) continue;
+    /* Photographed again, the newer picture counts: she was not content with the one before. */
+    if (pictured.has(ids[i])) continue;
     const r = frameOf(size, f.at, f.lines, spots.filter((s) => s !== f.at));
     const frame = { ...up(r), w: r.w * scale, h: r.h * scale }, photoId = await keepPicture(here(), ids[i], photo, frame);
     if (!photoId) { set({ lost: true }); continue; }
+    pictured.add(ids[i]);
     const others = [...found.filter((o) => o !== f).map((o) => threeOf(o.lines)[1] ?? o.at), ...taken];
     cuts.push({ id: ids[i], photoId, frame, words: (f.lines.length > 0 ? threeOf(f.lines) : [f.at]).map(up), others: others.map(up) });
   }
@@ -67,6 +71,7 @@ export async function lookAt(url: string, again = false): Promise<void> {
   const mine = (stop = new AbortController());
   const gone = () => mine.signal.aborted;
   lines = null;
+  pictured = new Set();
   now = { url, is: "reading", done: 0, marks: [], lost: false };
   set({});
   let reader: Reader | null = null;

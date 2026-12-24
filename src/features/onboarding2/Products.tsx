@@ -31,6 +31,7 @@ export function Products({ s, back, next }: { s: State; back: () => void; next: 
   const [missed, setMissed] = useState(false);
   const busy = look !== null && (look.is === "fetching" || look.is === "reading");
   const marked = look?.marks.filter((k) => s.items[k.id]?.included).length ?? 0;
+  const pictured = look?.marks.some((k) => s.items[k.id]?.included && s.items[k.id].photoId) ?? false;
   const panel = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   /* Opened with the photo and the list above it: brought into view, without the keyboard. */
@@ -73,7 +74,7 @@ export function Products({ s, back, next }: { s: State; back: () => void; next: 
           <div className="mt-1 flex justify-center">
             {busy ? <Quiet onPress={manual}>{c.stop}</Quiet>
               : waiting.length > 0 ? <Quiet onPress={next}>{c.skip}</Quiet>
-              : <QuietFile onPick={photo}>{look ? c.again : COPY.add.primary}</QuietFile>}
+              : <QuietFile onPick={photo}>{look ? (pictured ? c.better : c.again) : COPY.add.primary}</QuietFile>}
           </div>
         ) : null}
       </>}>

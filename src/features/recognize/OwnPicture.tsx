@@ -73,6 +73,7 @@ export function OwnPicture({ s, id }: { s: State; id: string }) {
   return (
     <div>
       <p className={META}>{item.photoId ? c.own : packshot ? c.packshot : isKnown(id) ? c.drawn : c.none}</p>
+      {item.photoId ? <p className={META}>{c.better}</p> : null}
       <div className="flex flex-wrap gap-x-5">
         <Pick capture onPick={(f) => void open(f)}>{item.photoId ? c.again : c.take}</Pick>
         <Pick onPick={(f) => void open(f)}>{c.album}</Pick>

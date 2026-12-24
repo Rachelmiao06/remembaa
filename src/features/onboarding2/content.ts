@@ -69,6 +69,8 @@ export const COPY = {
     unopened: "照片打不开，请换一张。",
     lost: "有的照片没能存下来，手机空间可能不足。",
     again: "再拍一张",
+    /** Beside the cutouts: what to do about a poor one. */
+    better: "没抠好？瓶子摆正，再拍一张重新抠",
     manual: "手动添加",
     alt: "你拍的瓶子。点一下漏掉的那瓶，就能加上",
     mark: (name: string) => `${name}，已在清单中`,

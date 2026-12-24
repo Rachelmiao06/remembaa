@@ -121,6 +121,8 @@ export const PICTURE = {
   title: "图片",
   none: "还没有图片。拍一张，方便在清单中辨认。",
   own: "这是你拍的照片，仅保存在本机。",
+  /** The cutout may miss a cap or keep a bit of the table. What helps is a straight, single shot. */
+  better: "没抠好？把瓶子摆正，正面单独重拍一张，会重新抠图。",
   packshot: "这是标签资料里同一款的商品图。",
   drawn: "现在是示意图。拍一张，换成你手上这一瓶。",
   take: "拍一张",

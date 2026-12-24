@@ -578,3 +578,4 @@
   - Scope: Every place that shows the person's own bottle photo
   - Source: conversation
   - Details: SlimSAM-77 (Apache-2.0), 10.3 MB more to download. The size named before the first photo includes it, now 20 MB. `docs/BACKGROUND-REMOVAL.md` has the results and what is not tested.
+  - Added later: beside the pictures the app says what to do about a poor cutout: put the bottle upright, photograph it again, and it is cut out anew. The newer photo replaces the older picture. Source: "如果 not satisfy 我的抠图的话，可以讲一下，让他重新端正地拍一下，然后会抠图。"
