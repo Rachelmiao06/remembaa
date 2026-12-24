@@ -47,6 +47,7 @@ Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/`
 Pages project `jidemie`, Worker `jidemie-push`, one CNAME `mie` at Porkbun. The domain's other records and nameservers are as before. The project was created with `--force`: the newer kind needs the domain's nameservers at Cloudflare. Later deploys go without it.
 - 2026-12-24, commit e92cef0, version 7c7ecf6fd806 (deployment cdad6a66): three-step setup, supplement explanations, bottle cutouts. Only the pages; the Worker did not change. To go back: Cloudflare, Pages, `jidemie`, Deployments, 441c433d, Rollback.
 - 2026-12-24, commit cba99eb, version 1affec135eae (deployment cc5fcaab): cutouts tried again with the original kept, 睡前 and the purpose of a supplement, the home screen icon. Only the pages; the Worker did not change. To go back: Cloudflare, Pages, `jidemie`, Deployments, cdad6a66, Rollback.
+- 2026-12-24, commit cf045ee, version a16eab113368 (deployment 185c21f6): any supplement placed by its label or left without a time, a time slot for each confirmed time of the day, similar labels only as a hint. Only the pages; the Worker did not change. To go back: Cloudflare, Pages, `jidemie`, Deployments, cc5fcaab, Rollback.
 
 ## Put it online (needs the owner's yes each time)
 In `web-app/`, signed in to Cloudflare by the owner:
