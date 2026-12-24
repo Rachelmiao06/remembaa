@@ -61,7 +61,8 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
   };
   return (
     <Frame stage={3} onBack={back}
-      footer={offer ? <>
+      /* Until the clock is read it is not known whether there is anything to remind of: no button that changes under a finger. */
+      footer={!now ? <div className="min-h-[3.25rem]" /> : offer ? <>
         <Primary dim={!lock} onPress={turnOn}>{lock ? c.on : c.first}</Primary>
         <div className="mt-1 flex justify-center"><Quiet onPress={enter}>{c.later}</Quiet></div>
       </> : <Primary onPress={enter}>{c.enter}</Primary>}>
