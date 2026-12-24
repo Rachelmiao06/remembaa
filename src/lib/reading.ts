@@ -13,6 +13,7 @@ export type Reading = {
   kind: string;
   /** For the row on Today, only where src/lib/kind-guide.ts has none. */
   today?: string;
+  /** A line break starts a new paragraph, here and in every text. */
   is: string;
   /** What it does and how that works. A small effect says so in the same breath. */
   uses: Point[];

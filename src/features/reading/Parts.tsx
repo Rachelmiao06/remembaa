@@ -41,20 +41,23 @@ export function CareNotice({ reading, a, extra }: { reading: Reading; a: Answers
   );
 }
 
+/** A line break in a text starts a new paragraph. */
+const Text = ({ t, className }: { t: string; className: string }) => <div className={`space-y-2.5 ${className}`}>{t.split("\n").map((x) => <p key={x}>{x}</p>)}</div>;
+
 /** What it is, what it does and how. */
 export function ReadingText({ reading, className = "" }: { reading: Reading; className?: string }) {
   return (
     <div className={className}>
       <h3 className={HEAD}>{R.is}</h3>
-      <p className="mt-1.5">{reading.is}</p>
+      <Text t={reading.is} className="mt-1.5" />
       <h3 className={`mt-7 ${HEAD}`}>{R.uses}</h3>
       {reading.uses.map((u) => (
-        <div key={u.name} className="mt-3">
+        <div key={u.name} className="mt-4">
           <h4 className="font-medium">{u.name}</h4>
-          <p className="mt-1">{u.text}</p>
+          <Text t={u.text} className="mt-1" />
         </div>
       ))}
-      {reading.tip ? <><h3 className={`mt-7 ${HEAD}`}>{reading.tip.name}</h3><p className="mt-1.5">{reading.tip.text}</p></> : null}
+      {reading.tip ? <><h3 className={`mt-7 ${HEAD}`}>{reading.tip.name}</h3><Text t={reading.tip.text} className="mt-1.5" /></> : null}
     </div>
   );
 }

@@ -552,3 +552,21 @@
   - Details: `src/lib/readings.ts`, `src/lib/reading.test.ts`, `src/features/reading/`. A small effect is said in one short phrase, and every warning stays open. A professional review stays a requirement before any release.
   - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen
   - Replaces: 2026-12-23 · Explain fish oil and magnesium in plain words, without studies or numbers (its scope)
+
+- 2026-12-23 · Never repeat 帮助可能不大
+  - Decision: The phrase is gone from every supplement. A small effect is said by the verb, such as 皮肤可能会润一点. Where people might rely on something that does little, the line says what to do instead.
+  - Why: "帮助也可能不大。不要天天说这个。"
+  - Not: A closing remark that repeats from page to page; an effect made larger than it is
+  - Scope: Every text that explains a supplement
+  - Source: conversation
+  - Details: Rules 5 to 7 in `docs/WRITING.md`; `src/lib/reading.test.ts` refuses the phrase and any longer sentence part that stands on more than two pages.
+  - Replaces: 2026-12-23 · Explain every supplement in plain words, and keep the writing rules in one place (only its line about a small effect)
+
+- 2026-12-23 · Follow the owner's own 维生素 D and 茶氨酸 texts for every supplement
+  - Decision: Each text gives a full definition, then the background, what the supplement does about it, and what that means for the body. Terms are used and explained at once. An effect that is not settled may say 部分研究发现，可能……, without numbers.
+  - Why: "你的那个 logic 不对，整体。" "发现这是什么问题了吗？"
+  - Not: Clipped, chatty sentences with steps left out; ingredient names without an explanation; saying what a product does not contain
+  - Scope: All 24 supplements. The two texts you wrote are used word for word.
+  - Source: conversation
+  - Details: `docs/WRITING.md` holds both texts and the logic. `src/lib/reading.test.ts` checks the definition, the length, numbers, and phrases that repeat.
+  - Replaces: 2026-12-23 · Explain every supplement in plain words, and keep the writing rules in one place (its short form, and its ban on mentioning a study at all)

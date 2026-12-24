@@ -10,7 +10,7 @@ const textOf = (r: Reading) => [r.today ?? "", r.is, ...[...r.uses, ...(r.tip ? 
 const custom = (name: string) => ({ name, included: true, custom: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "" }) as never;
 const of = (kind: string) => READINGS.find((r) => r.kind === kind)!;
 /** What docs/WRITING.md keeps out of the text and a computer can see. The digits in a name (B12, K2, MK-7, Omega-3) are fine. */
-const tooScientific = (t: string) => t.replace(/[A-Z][A-Za-z]*-?\d+/g, "").match(/\d|%|％|百分之|研究|试验|实验|安慰剂|对照组|汇总|临床|受试|参与者|患者|显著|明显差别|差别不|证据|未见|尚不/)?.[0] ?? null;
+const tooScientific = (t: string) => t.replace(/[A-Z][A-Za-z]*-?\d+/g, "").match(/\d|%|％|百分之|试验|实验|安慰剂|对照组|汇总|临床|受试|参与者|患者|显著|明显差别|差别不|没有足够的?证据|未见|尚不/)?.[0] ?? null;
 
 test("every supplement the app can name has a reading: all samples, all kinds", () => {
   for (const s of SUPPLEMENTS) assert.ok(readingFor(s.id, { name: s.id }), s.id);
@@ -19,7 +19,7 @@ test("every supplement the app can name has a reading: all samples, all kinds", 
   for (const r of Object.values(SAMPLE_READINGS)) assert.ok(READINGS.includes(r));
 });
 
-test("no study and no number stands in the text", () => {
+test("no number and no way of studying stands in the text", () => {
   for (const r of READINGS) assert.equal(tooScientific(textOf(r)), null, r.kind);
 });
 
@@ -34,9 +34,11 @@ test("that check refuses the sentences the owner turned down", () => {
 
 test("it says what it is and what it does, in short pieces, and each use names an effect", () => {
   for (const r of READINGS) {
-    assert.ok(r.is.endsWith("。") && r.is.length <= 75, `${r.is.length} ${r.is}`);
+    assert.match(r.is.split("。")[0], /是(一种|一类|一组)/, `${r.kind}: the first sentence says what it is`);
+    assert.doesNotMatch(r.is, /不含|本身不/, `${r.kind}: what it is, not what it is not`);
+    assert.ok(r.is.endsWith("。") && r.is.length <= 135, `${r.is.length} ${r.is}`);
     assert.ok(r.uses.length >= 1 && r.uses.length <= 3, r.kind);
-    for (const u of [...r.uses, ...(r.tip ? [r.tip] : [])]) assert.ok(u.text.endsWith("。") && u.text.length <= 62, `${u.text.length} ${u.text}`);
+    for (const u of [...r.uses, ...(r.tip ? [r.tip] : [])]) assert.ok(u.text.endsWith("。") && u.text.length >= 35 && u.text.length <= 105, `${u.text.length} ${u.text}`);
     for (const u of r.uses) {
       assert.ok(u.name.length <= 14, u.name);
       assert.doesNotMatch(u.name, /？|不能|没有|没用|无效|不会/, `${u.name}: a use is something it does`);
@@ -47,8 +49,23 @@ test("it says what it is and what it does, in short pieces, and each use names a
   }
 });
 
-test("a small effect is said, in the same words everywhere", () => {
-  for (const kind of ["胶原蛋白", "氨糖", "奶蓟", "护肝片", "BioSil", "维生素K", "钙", "维生素D", "维生素E", "维生素B12", "磷虾油", "叶黄素", "辅酶Q10", "镁", "复合维生素"]) assert.match(textOf(of(kind)), /帮助(可能)?(也可能)?不大/, kind);
+test("no closing remark that plays an effect down, and no phrase that repeats from page to page", () => {
+  const playedDown = /(帮助|作用|效果|好处)(也|都)?(可能)?(也|都)?(不大|有限|不多|不明显|很小)/;
+  for (const old of ["不过帮助可能不大。", "帮助也可能不大。", "但帮助不大。"]) assert.match(old, playedDown);
+  const pages = new Map<string, Set<string>>();
+  for (const r of READINGS) {
+    assert.doesNotMatch(textOf(r), playedDown, r.kind);
+    /* What to do about a medicine or an illness may be the same everywhere; what it is and does may not. */
+    for (const part of [r.is, ...r.uses.map((u) => u.text), r.tip?.text ?? ""].join("").split(/[，。、：\n]/).filter((x) => x.length >= 6)) pages.set(part, (pages.get(part) ?? new Set()).add(r.kind));
+  }
+  assert.deepEqual([...pages].filter(([, on]) => on.size > 2).map(([part, on]) => `${part}: ${[...on]}`), []);
+});
+
+test("a study is mentioned only for an effect that is not settled, never for what a nutrient is", () => {
+  for (const r of READINGS) {
+    assert.doesNotMatch(r.is + (r.tip?.text ?? ""), /研究/, r.kind);
+    for (const u of r.uses) if (/研究/.test(u.text)) assert.match(u.text, /可能|不一致/, u.text);
+  }
 });
 
 test("no generic hedge, no order, no promise, no source named in a sentence", () => {

@@ -10,7 +10,7 @@ Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm 
 ## Rules
 - The product is 「记得咩？」. Tagline: 记得吃，也记得有人惦记你。
 - User-facing text is Simplified Chinese: warm, understated, slightly mischievous, natural spoken Chinese. Never scolding or patronizing, no guilt, no streaks. Use "咩" rarely.
-- Before writing or changing any text that explains a supplement, read `docs/WRITING.md`. In short: say what it is, what it does and why, and what to watch for, in plain words. No studies, numbers or "no significant difference" in the text; sources only in the closed 参考资料. A small effect gets one short phrase: 帮助可能不大.
+- Before writing or changing any text that explains a supplement, read `docs/WRITING.md`. Follow the two model texts there (维生素 D, 茶氨酸), written by the owner. In short: a full definition first, then every step from cause to effect, terms explained at once, and what to do. No numbers or study methods in the text; "部分研究发现，可能……" only for an effect that is not settled. No phrase that repeats from page to page. Sources only in the closed 参考资料.
 - The newest message decides. When a short correction differs from an earlier long brief, follow the correction.
 - Every amount carries a status: sample, unverified or confirmed. An unverified amount is never shown as a medical instruction.
 - The app organizes what the label says and flags questions for a pharmacist. It never sets a dose, never says "safe together", never suggests a make-up dose.
