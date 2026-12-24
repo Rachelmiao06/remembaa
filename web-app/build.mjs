@@ -71,6 +71,15 @@ const files = readdirSync(www, { recursive: true }).map(String).filter((f) => st
 const PICTURES = new Set(["favicon.ico", "assets/app-icon.png", ...[180, 192, 512].map((n) => `assets/icons/icon-${n}.png`), ...BOTTLES.map((id) => `assets/products/${id}.webp`)]);
 const stray = files.filter((f) => /\.(jpe?g|png|webp|gif|svg|ico|heic|avif|bmp|tiff?|mp4|mov|pdf|map|md|csv|json|env)$/i.test(f) && !PICTURES.has(f) && !/^fonts\/.*LICENSE\.md$/.test(f));
 if (stray.length) throw new Error(`Not approved for the public: ${stray.join(", ")}`);
+/* The page tells the photo reader which files to load, behind a "#" in its address. Safari drops that part when the app's own helper (sw.js) answers, and the first
+   reading failed on an iPhone. Behind a "?" it arrives; the reader looks in both places. */
+let moved = 0;
+for (const f of files.filter((x) => x.endsWith(".js"))) {
+  const text = readFileSync(join(www, f), "utf8");
+  const to = text.replace(/(\w+)\.hash="#params="\+encodeURIComponent\((\w+)\)/g, (_, url, value) => { moved++; return `${url}.searchParams.set("params",${value})`; });
+  if (to !== text) writeFileSync(join(www, f), to);
+}
+if (!moved) throw new Error("The start of the photo reader looks different: check that it still works on an iPhone");
 const git = (key) => { try { return execFileSync("git", ["config", key], { cwd: root, encoding: "utf8" }).trim(); } catch { return ""; } };
 const secret = existsSync(join(here, ".dev.vars")) ? /^VAPID_PRIVATE=(.+)$/m.exec(readFileSync(join(here, ".dev.vars"), "utf8"))?.[1] : "";
 const PRIVATE = [homedir(), work, git("user.name"), git("user.email"), userInfo().username.length > 3 ? userInfo().username : "", secret, "media-amazon", "owner's bottle", "owner's photo"].filter(Boolean).map((x) => x.toLowerCase());

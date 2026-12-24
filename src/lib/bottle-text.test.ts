@@ -41,8 +41,15 @@ test("a bottle that cannot be named still comes back, with its largest words", (
 });
 
 test("each line belongs to the nearest bottle that was touched, and every touched bottle gets an answer", () => {
-  const at = (x: number, y: number) => ({ x, y });
+  const at = (x: number, y: number) => ({ x, y, w: 60 });
   const [a, b, c] = shareOut([at(90, 0), at(310, 20), at(300, 900)], [at(100, 0), at(300, 0), at(500, 0)]);
   assert.deepEqual([a.length, b.length, c.length], [1, 1, 0]);
-  assert.equal(shareOut([at(0, 0), at(5000, 9)], [at(0, 0)])[0].length, 2);
+  assert.equal(shareOut([at(0, 0), at(5000, 9)], [at(0, 0)], true)[0].length, 2);
+});
+
+test("one bottle touched among several: the words of the bottles beside it stay out", () => {
+  const l = (text: string, x: number, w: number) => ({ text, x, w, y: 0 });
+  const row = [l("Biosil", 90, 80), l("MAGNESIUM", 235, 95), l("NEW", 335, 40), l("MULTIVITAMIN", 360, 80), l("omega", 483, 80)];
+  assert.deepEqual(shareOut(row, [{ x: 340, y: 10 }])[0].map((r) => r.text), ["NEW", "MULTIVITAMIN"]);
+  assert.deepEqual(shareOut(row, [{ x: 90, y: 0 }, { x: 490, y: 0 }]).map((b) => b.map((r) => r.text)), [["Biosil"], ["omega"]]);
 });

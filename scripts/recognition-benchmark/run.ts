@@ -18,7 +18,7 @@ const arg = (n: string) => process.argv.includes(n);
 const split = arg("--split") ? process.argv[process.argv.indexOf("--split") + 1] : null;
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", here), "utf8")) as { cases: Case[] };
 const texts = JSON.parse(readFileSync(new URL(arg("--text") ? process.argv[process.argv.indexOf("--text") + 1] : ".cache/text.json", here), "utf8")) as Record<string, string>;
-type Page = { width: number; height: number; lines: { text: string; score: number; x: number; y: number; h: number }[] };
+type Page = { width: number; height: number; lines: { text: string; score: number; x: number; y: number; h: number; w: number }[] };
 const pages = arg("--page") ? JSON.parse(readFileSync(new URL(".cache/page-lines.json", here), "utf8")) as Record<string, Page> : null;
 const { answerText, answerCode, fromScan } = arg("--before") ? await (await import("./before.ts")).load() : await (await import("./after.ts")).load();
 

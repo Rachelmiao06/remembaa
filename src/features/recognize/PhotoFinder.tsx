@@ -18,7 +18,7 @@ import type { Line } from "./reader/lines";
 import { MEGABYTES, isReaderHere, openReader, type Reader } from "./reader/open";
 import { PHOTO_EDGE } from "./reader/size";
 
-type Dot = { x: number; y: number };
+type Dot = { x: number; y: number; /** She said there is only one bottle on the photo. */ alone?: true };
 type Seen = { dot: Dot; read: Read; /** The largest print on it, for her to correct. */ words: string; frame: Frame; cut: string };
 type Step =
   | { is: "point" } | { is: "ask" } | { is: "failed" } | { is: "unopened" }
@@ -139,7 +139,7 @@ export function PhotoFinder({ src, s, say, onAdded, onSelf }: {
       }
       const index = await openIndex();
       const spots = at.map((d) => ({ x: d.x * width, y: d.y * height }));
-      const parts = shareOut(lines.current, spots);
+      const parts = shareOut(lines.current, spots, at.length === 1 && at[0].alone);
       const scale = img.naturalWidth / width;
       const bottles: Seen[] = [];
       for (const [i, dot] of at.entries()) {
@@ -170,7 +170,7 @@ export function PhotoFinder({ src, s, say, onAdded, onSelf }: {
         <div className="mt-3">
           <button type="button" disabled={dots.length === 0} onClick={() => void begin(dots)} className={BLACK}>{c.look(dots.length)}</button>
           <div className="flex flex-wrap gap-x-5">
-            {dots.length === 0 ? <TextAction onPress={() => void begin([{ x: 0.5, y: 0.5 }])}>{c.one}</TextAction> : null}
+            {dots.length === 0 ? <TextAction onPress={() => void begin([{ x: 0.5, y: 0.5, alone: true }])}>{c.one}</TextAction> : null}
           </div>
         </div>
       ) : null}

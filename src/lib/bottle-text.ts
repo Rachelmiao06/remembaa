@@ -11,8 +11,21 @@ export type Spot = { x: number; y: number };
 /** `unread`: nothing we can name. `words`: the largest legible words, for her to start from. */
 export type Bottle = Section | { is: "unread"; words: string };
 
-/** Which lines are on which bottle: each line goes to the nearest place she touched, and what is far from all of them to nobody. */
-export function shareOut<T extends { x: number; y: number }>(lines: T[], spots: Spot[]): T[][] {
+/** Of these lines, the ones that stand under each other at the place she touched. The bottle next to it has its words beside them, with a gap between. */
+function column<T extends { x: number; y: number; w: number }>(lines: T[], at: Spot): T[] {
+  const groups: { from: number; to: number; lines: T[] }[] = [];
+  for (const l of [...lines].sort((a, b) => a.x - a.w / 2 - (b.x - b.w / 2))) {
+    const [from, to] = [l.x - l.w / 2, l.x + l.w / 2], last = groups[groups.length - 1];
+    if (last && from <= last.to) { last.lines.push(l); last.to = Math.max(last.to, to); } else groups.push({ from, to, lines: [l] });
+  }
+  const off = (g: { from: number; to: number }) => Math.max(g.from - at.x, at.x - g.to, 0);
+  return groups.sort((a, b) => off(a) - off(b))[0]?.lines ?? [];
+}
+
+/** Which lines are on which bottle: each line goes to the nearest place she touched, and what is far from it, or on a bottle she did not touch, to nobody.
+ *  `alone`: she said there is one bottle, so everything is on it. */
+export function shareOut<T extends { x: number; y: number; w: number }>(lines: T[], spots: Spot[], alone = false): T[][] {
+  if (alone) return [lines];
   const out: T[][] = spots.map(() => []);
   const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
   const gaps = spots.map((s) => Math.min(...spots.filter((o) => o !== s).map((o) => far(s, o)))).sort((a, b) => a - b);
@@ -22,7 +35,7 @@ export function shareOut<T extends { x: number; y: number }>(lines: T[], spots: 
     const i = d.indexOf(Math.min(...d));
     if (i >= 0 && d[i] <= reach) out[i].push(l);
   }
-  return out;
+  return out.map((o, i) => column(o, spots[i]));
 }
 
 /** An O among digits is a zero, and "D31000IU" is D3 with a number. */

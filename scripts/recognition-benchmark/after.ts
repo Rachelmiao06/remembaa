@@ -25,7 +25,7 @@ export async function load() {
       const sections = readLabelText(index!, text);
       return { offers: sections.flatMap((s) => (s.is === "found" ? s.candidates.map((c) => offer(c, s.missingCount !== null, s.countOpen)) : [])), said: sections.map((s) => `${s.is}: ${s.brand}${s.is === "found" && s.missingCount ? ` (${s.missingCount} not in data)` : ""}`).join("; ") || "no brand seen" };
     },
-    answerLines: (lines: SeenLine[], spots: Spot[]): Answer[] => shareOut(lines, spots).map((mine) => {
+    answerLines: (lines: (SeenLine & { w: number })[], spots: Spot[]): Answer[] => shareOut(lines, spots).map((mine) => {
       const s = readBottle(index!, mine);
       return { offers: s.is === "found" ? s.candidates.map((c) => offer(c, s.missingCount !== null, s.countOpen)) : [], said: s.is === "unread" ? `unread: ${s.words}` : `${s.is}: ${s.brand}${s.is === "found" && s.missingCount ? ` (${s.missingCount} not in data)` : ""}` };
     }),
