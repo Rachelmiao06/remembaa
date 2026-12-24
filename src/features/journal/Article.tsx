@@ -6,6 +6,9 @@ import { ExplainArticle } from "@/features/explain/ExplainArticle";
 import { PlanBlock } from "@/features/planning/PlanBlock";
 import { Fold, Group, Page, References, Segments, TYPE, HEADING } from "@/features/secondary/controls";
 import { isKnown, routineItems } from "@/lib/day";
+import { DRAWN } from "@/lib/drawn";
+import { PICTURE } from "@/features/recognize/content";
+import { OwnPicture } from "@/features/recognize/OwnPicture";
 import { explanationOf } from "@/lib/explain";
 import { ASPECT_LABEL, articleFor, glanceFor, type ArticleItem } from "@/lib/literacy";
 import type { State } from "@/lib/store";
@@ -77,6 +80,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar, tab = "use", onTab, 
           <Questions s={s} id={id} openHealth={openHealth} />
           <Overlaps s={s} id={id} />
           {planned ? (today ? <PlanBlock s={s} id={id} today={today} /> : null) : <Group title={ITEM.records}><PersonalFields s={s} id={id} today={today} /></Group>}
+          {DRAWN && planned ? <Group title={PICTURE.title}><OwnPicture s={s} id={id} /></Group> : null}
           <SupplementHistory s={s} id={id} openCalendar={openCalendar} />
           <Status s={s} id={id} />
           <UseReferences s={s} id={id} today={today} />

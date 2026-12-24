@@ -46,7 +46,8 @@ self.addEventListener("fetch", (e) => {
     const cache = await caches.open(APP);
     const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, "") : "/";
     const hit = await cache.match(path);
-    if (hit) return hit;
+    /* A kept copy carries its own address, and a worker started from it would lose what the page wrote behind the "#" (reading a photo failed). A new answer has none. */
+    if (hit) return e.request.destination === "worker" || url.search ? new Response(hit.body, { status: hit.status, headers: hit.headers }) : hit;
     const large = largeOf(path);
     if (large) {
       const big = await caches.open(BIG);

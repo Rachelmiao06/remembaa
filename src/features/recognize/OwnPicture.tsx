@@ -3,6 +3,7 @@
 // Her own photo as the picture of her own bottle: she puts a frame around it, and only that part is kept. No background is removed.
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { TextAction } from "@/components/ui";
+import { isKnown } from "@/lib/day";
 import { labelOf } from "@/lib/label";
 import { frameAt } from "@/lib/photos";
 import type { State } from "@/lib/store";
@@ -70,7 +71,7 @@ export function OwnPicture({ s, id }: { s: State; id: string }) {
   if (img) return <Cropper img={img} onCancel={close} onSave={(f) => { void keepPicture(s, id, img, f).then((ok) => { setNote(ok ? "" : c.failed); close(); }); }} />;
   return (
     <div>
-      <p className={META}>{item.photoId ? c.own : packshot ? c.packshot : c.none}</p>
+      <p className={META}>{item.photoId ? c.own : packshot ? c.packshot : isKnown(id) ? c.drawn : c.none}</p>
       <div className="flex flex-wrap gap-x-5">
         <Pick capture onPick={(f) => void open(f)}>{item.photoId ? c.again : c.take}</Pick>
         <Pick onPick={(f) => void open(f)}>{c.album}</Pick>

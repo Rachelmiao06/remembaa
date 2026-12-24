@@ -1,10 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- local cutouts with transparency, and the person's own pictures from this device */
-// The one way a screen shows a product, for every item of the list. In this order: the checked packshot of one of the app's own bottles;
-// the person's own picture of their bottle; the packshot of exactly the label they picked; an empty frame. Never another product's picture.
+// The one way a screen shows a product, for every item of the list. In this order: the checked packshot of one of the app's own bottles
+// (only a drawing in the public web build, so there the person's own picture goes before it); the person's own picture of their bottle; the packshot of exactly the label they picked; an empty frame. Never another product's picture.
 import { useEffect, useState } from "react";
 import { pictureOf } from "@/features/recognize/picture";
 import { isKnown } from "@/lib/day";
+import { DRAWN } from "@/lib/drawn";
 import { labelOf } from "@/lib/label";
 import { getPhoto } from "@/lib/photos";
 import { useStore } from "@/lib/store";
@@ -41,7 +42,7 @@ function useOwnPicture(photoId: string | undefined): string | null | undefined {
 export function ProductSlot({ id, size = "row", alt = "", className = "" }: ProductSlotProps) {
   const item = useStore().items[id];
   const known = isKnown(id);
-  const own = useOwnPicture(known ? undefined : item?.photoId);
+  const own = useOwnPicture(known && !DRAWN ? undefined : item?.photoId);
   const label = known ? null : labelOf(item);
   const packshot = known ? id : label && pictureOf(label.labelId);
   const box = `inline-flex shrink-0 items-end justify-center ${BOX[size]} ${className}`;
