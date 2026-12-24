@@ -22,7 +22,7 @@ export function ruleText(r: ScheduleRule, today?: string): string {
     case "weekdays": return `每${WEEK_ORDER.filter((d) => r.days.includes(d)).map((d, i) => (i ? WEEK[d] : weekName(d))).join("、")}`;
     case "fixed": return `每天，${md(r.start, today)}至${md(r.end, today)}`;
     case "cycle": return `服用 ${r.on} 天，暂停 ${r.off} 天，${r.cycles === null ? "持续循环" : `共 ${r.cycles} 个周期`}`;
-    case "as-needed": return "需要时服用";
+    case "as-needed": return "只记录，不提醒";
     case "unknown": return "日程待确认";
   }
 }
@@ -42,7 +42,7 @@ export function standing(r: ScheduleRule, today: string): string | null {
 
 /** Why something is not planned on a day. `held`: paused by hand, with no day of return. */
 export const REST: Record<Exclude<DayState, "active"> | "held", string> = {
-  pause: "周期暂停", off: "当天不在计划内", before: "计划尚未开始", done: "计划已结束", "as-needed": "需要时服用", unconfirmed: "日程待确认", held: "已暂停",
+  pause: "周期暂停", off: "当天不在计划内", before: "计划尚未开始", done: "计划已结束", "as-needed": "只记录，不提醒", unconfirmed: "日程待确认", held: "已暂停",
 };
 
 export const TURN: Record<PlanTurn["what"] | "review" | "ask", string> = {
@@ -56,13 +56,13 @@ export const EDIT = {
   change: "更改服用日程",
   confirmFirst: "日程待确认，确认前不会提醒。",
   kind: "多久服用一次？",
-  kinds: { daily: "每天", weekdays: "每周固定几天", fixed: "固定期限", cycle: "周期服用", "as-needed": "需要时服用", unknown: "暂不确定" },
+  kinds: { daily: "每天", weekdays: "每周固定几天", fixed: "固定期限", cycle: "周期服用", "as-needed": "只记录，不提醒", unknown: "暂不确定" },
   unsureAsk: "哪一点还不确定？",
   unsureLong: "服用多久",
   unsureDays: "哪几天服用",
   unsureLongNote: "先按每天安排，之后可随时设置结束日期。",
   unsureDaysNote: "确认日程之前，不会安排或提醒。",
-  asNeededNote: "不会提醒，也不会计为未记录。需要时可在“今天”中记录。",
+  asNeededNote: "吃了可以在“今天”里记一次。不会提醒，也不算漏记。",
   weekdays: "每周哪几天？",
   start: "开始日期",
   end: "结束日期",
@@ -136,11 +136,11 @@ export const PLANS = {
 /** Asked where a supplement is added. */
 export const DAYS = {
   title: "哪几天服用？",
-  sub: "选填。未确认的不会提醒。按周、按周期或有期限的安排，可稍后在“服用计划”中设置。",
+  sub: "选填。未确认的不会提醒。按周、按周期、有期限，或只记录不提醒的，可稍后在“服用计划”中设置。",
   all: "全部每天服用",
   rest: "其余都是每天服用",
   of: (name: string) => `${name}哪几天服用`,
-  kinds: { daily: "每天", "as-needed": "需要时", unknown: "还没定" },
+  kinds: { daily: "每天", unknown: "还没定" },
 } as const;
 
 export const NOTES = {

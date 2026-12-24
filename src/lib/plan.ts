@@ -68,7 +68,7 @@ export const PLAN_KIND_LABEL: Record<PlanKind, string> = {
   fixed: "吃到自己定的日子",
   cyclical: "吃一段、停一段",
   "clinician-recurring": "按医生说的来",
-  "as-needed": "需要时才吃",
+  "as-needed": "只记录，不提醒",
   unknown: "还没写计划",
 };
 

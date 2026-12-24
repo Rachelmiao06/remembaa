@@ -8,7 +8,7 @@ import { confirmPatch, planPatch } from "@/lib/planning-view";
 import { updateProfile, type State } from "@/lib/store";
 import { DAYS } from "./words";
 
-const KINDS = ["daily", "as-needed", "unknown"] as const;
+const KINDS = ["daily", "unknown"] as const;
 type Kind = (typeof KINDS)[number];
 
 export function DaysAsk({ s, ids }: { s: State; ids: string[] }) {

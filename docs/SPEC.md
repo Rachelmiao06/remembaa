@@ -28,11 +28,11 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 ## Requirements
 
 ### 1. Onboarding
-- Prototype: three stages, then the routine. (A) Add supplements: photo is the primary action; gallery, manual entry and a demo set are offered. (B) Review identified products: confirm identity, rename, remove, add; identity is separate from amounts and safety. (C) Personalize: who it is for, meal times, prescribed medicines with follow-ups only when relevant; optional questions can be skipped. Then the proposed routine in the Today layout, with verification as part of that review.
+- Working: three steps. (1) 拍一下: a photo is read as soon as it is chosen, and every bottle found is a row with the person's own picture, a Chinese name and the maker; names are corrected in the row; packages stay behind the pen; touching the photo, adding by hand and trying again are the ways on when something was missed. (2) 帮你安排: a proposed day is there at once and can be changed; then medicines, what to ask a pharmacist, and one question about days, 这些都是每天吃的吗？. (3) 准备好啦: the person's own Today, the notification as it will come, and 打开提醒. Then Today.
 - Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
 - Entry: someone without a routine always starts here, also from Today, the Journal and the reminder page; leaving in the middle resumes at the last screen; someone with a routine goes straight to Today.
 - Demo: a choice on the first screen, never the default. It has storage of its own for one tab, is labelled on every page, and ends when the app is closed or setup begins. Nothing from it enters the person's records.
-- Working: a photo of one or more bottles is read on the device, after asking before the 9.5 MB reader is loaded. What it finds is a question, never a confirmed product or amount; every bottle tapped keeps a row, read or not. No photo is sent anywhere and none is required.
+- Working: a photo of one or more bottles is read on the device. The first screen says that the first photo loads a reader of about 10 MB. What it finds is never a confirmed product, amount or schedule. A bottle whose name was not read has an empty name to fill in. No photo is sent anywhere and none is required.
 - Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
@@ -55,7 +55,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: content for products beyond the five samples.
 
 ### 6. Long-term supplement plan (我的补充计划)
-- Prototype: per supplement: reason for starting, start or approximate duration, current schedule, planned duration, review date, end date, status, open questions, history of schedule changes. Plan kinds: ongoing, fixed duration, clinician-directed recurring, as needed.
+- Prototype: per supplement: reason for starting, start or approximate duration, current schedule, planned duration, review date, end date, status, open questions, history of schedule changes. Plan kinds: ongoing, fixed duration, clinician-directed recurring, and 只记录，不提醒.
 - Prototype: a review date is distinct from a stop date. No invented cycling: a schedule on weekdays, for a fixed time or in cycles exists only as the person typed, previewed and confirmed it (`src/lib/plan-schedule.ts`). User-entered plans, verified information and sample data are visibly different.
 
 ### 7. Whole-routine review

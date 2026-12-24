@@ -7,6 +7,23 @@ import type { State } from "@/lib/store";
 import { PHONE } from "./content";
 import { LOCKS, notificationText, previewGroup, type Lock } from "./plan";
 
+/** One notification as the phone draws it. */
+export function NotificationCard({ text, className = "" }: { text: { title: string; body: string }; className?: string }) {
+  return (
+    <span className={`flex items-start gap-3 px-3 py-3 ${css.panel} ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/assets/app-icon.png" alt="" width={36} height={36} className="mt-0.5 size-[2.25rem] shrink-0 rounded-[0.5rem]" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className={`min-w-0 break-words ${TYPE.secondary} font-medium! text-ink!`}>{text.title}</span>
+          <span className={`shrink-0 ${TYPE.meta}`}>{PHONE.justNow}</span>
+        </span>
+        <span className={`block break-words ${TYPE.secondary} text-ink! lining-nums`}>{text.body || STRINGS.privacyBody}</span>
+      </span>
+    </span>
+  );
+}
+
 export function LockChoice({ s, now, value, onChange }: { s: State; now: { date: string; time: string }; value: Lock | null; onChange: (v: Lock) => void }) {
   const name = useId();
   const group = previewGroup(s, now.date, now.time);
@@ -21,17 +38,7 @@ export function LockChoice({ s, now, value, onChange }: { s: State; now: { date:
               <input type="radio" name={name} checked={on} onChange={() => onChange(lock)} className="size-[1.25rem] shrink-0 accent-ink" />
               <span className={`${TYPE.body} ${on ? "font-medium!" : ""}`}>{PHONE.locks[lock]}</span>
             </span>
-            <span className={`mt-3 flex items-start gap-3 px-3 py-3 ${css.panel}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/app-icon.png" alt="" width={36} height={36} className="mt-0.5 size-[2.25rem] shrink-0 rounded-[0.5rem]" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className={`min-w-0 break-words ${TYPE.secondary} font-medium! text-ink!`}>{text.title}</span>
-                  <span className={`shrink-0 ${TYPE.meta}`}>{PHONE.justNow}</span>
-                </span>
-                <span className={`block break-words ${TYPE.secondary} text-ink! lining-nums`}>{text.body || STRINGS.privacyBody}</span>
-              </span>
-            </span>
+            <NotificationCard text={text} className="mt-3" />
           </label>
         );
       })}

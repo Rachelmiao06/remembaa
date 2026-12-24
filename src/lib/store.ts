@@ -8,10 +8,12 @@ import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
 import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment, versionsOf } from "./day.ts";
 import { withVersion } from "./plan-schedule.ts";
+import { secondName } from "./duplicates.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
 import { onWake } from "./wake.ts";
 import { clearPhotos } from "./photos.ts";
-import { isSetupStep, type SetupStep } from "./resume.ts";
+import { setupStepOf, type SetupStep } from "./resume.ts";
+import type { SeenOnPhoto } from "./find-bottles.ts";
 import { frozen, labelOf, sameLabel, type ConfirmedBottle, type Identified, type KeptFacts, type PanelRead, type Picked, type SavedLabel } from "./label.ts";
 
 export type View =
@@ -50,6 +52,10 @@ export type ItemState = {
   bottle?: ConfirmedBottle;
   /** Typed supplement only: the person's own picture of it, a key in lib/photos.ts. The photo itself stays in this browser's IndexedDB. */
   photoId?: string;
+  /** Typed supplement only: what was read of the bottle on a photo. It names no package and confirms nothing. */
+  seen?: SeenOnPhoto;
+  /** Typed supplement only: the app proposed `moment`, and this is why. Gone as soon as the person moves it. */
+  proposed?: string;
   /** Sample only: the label facts as they were when it joined the routine. */
   kept?: KeptFacts;
   /** Sample only: amounts the person copied from the facts panel. Read with `panelOf`; a new bottle clears it. */
@@ -180,7 +186,7 @@ export function hydrate(saved: Partial<State>, today: string): State {
   if (saved.schema === undefined && next.callName === "妈") next.callName = base.callName;
   next.schema = SCHEMA;
   if (next.photo === "own") next.photo = "sample";
-  if (!isSetupStep(next.setupStep)) next.setupStep = null;
+  next.setupStep = setupStepOf(next.setupStep);
   next.demo = false;
   if (next.onboarded && !next.routineSince) {
     const first = Object.keys(next.intake).sort()[0];
@@ -326,6 +332,9 @@ export function useStore(): State {
     () => SERVER,
   );
 }
+
+/** The state as it is now, for work that goes on outside a component. */
+export const here = (): State => { load(); return state; };
 
 /** False only for the first frame, before this device's records are read: nothing in the state is about the person yet. */
 export const isReady = (s: State): boolean => s !== SERVER;
@@ -482,6 +491,31 @@ export function addCustom(name: string, picked?: Picked): AddResult {
     return addPicked(s, clean, picked ? frozen(picked) : null);
   });
   return { status: "added", id: Object.keys(state.items).find((id) => state.items[id].custom && state.items[id].included && state.items[id].name === clean) as string };
+}
+
+/**
+ * Bottles found on a photo, each as an item of its own under a name nothing else has. Nothing about them is confirmed. A bottle that an
+ * earlier photo gave under the same maker and name is that one: photographed again, it is not added twice. Returns their ids, in order.
+ */
+export function addFound(found: { name: string; seen: SeenOnPhoto }[]): string[] {
+  const ids: string[] = [];
+  update((s) => {
+    let next = s;
+    const again = Object.keys(s.items).filter((k) => s.items[k].included && s.items[k].seen);
+    for (const f of found) {
+      const there = f.seen.unnamed ? undefined : again.find((k) => !ids.includes(k) && s.items[k].seen!.brand === f.seen.brand && s.items[k].seen!.named === f.name);
+      if (there) { ids.push(there); continue; }
+      const taken = (n: string) => next.extras.includes(n) || routineItems(next).some((x) => x.name === n);
+      const branded = f.seen.brand ? `${f.seen.brand} ${f.name}` : f.name;
+      const name = [f.name, branded].find((n) => !taken(n)) ?? secondName(f.name, taken);
+      next = { ...next, ...addPicked(next, name, null) };
+      const id = Object.keys(next.items).find((k) => next.items[k].custom && next.items[k].included && next.items[k].name === name)!;
+      next = { ...next, items: { ...next.items, [id]: { ...next.items[id], seen: frozen({ ...f.seen, named: f.name }) } } };
+      ids.push(id);
+    }
+    return { items: next.items, extras: next.extras };
+  });
+  return ids;
 }
 
 /** Rename any item. Its id, records, time and plan stay as they are. */

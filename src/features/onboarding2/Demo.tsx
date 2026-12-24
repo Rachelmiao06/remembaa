@@ -40,12 +40,3 @@ export function Demo() {
     </div>
   );
 }
-
-/** The five demo bottles in one photo, for the moment it turns into the list. Same cutouts, same table. */
-export function GroupPhoto({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={`${css.group} ${className}`}>
-      {["biosil", "magnesium", "multivitamin", "omega", "theanine"].map((id) => <span key={id} className={css.stand}><ProductSlot id={id} className={css.fill} /></span>)}
-    </div>
-  );
-}

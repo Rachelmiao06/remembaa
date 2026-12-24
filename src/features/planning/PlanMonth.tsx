@@ -83,7 +83,7 @@ export function PlanMonth({ s, today, openItem, openHealth }: { s: State; today:
   /* Nobody confirmed these days: what lies ahead is left empty, not drawn as planned. */
   const looksOf = (r: (typeof rows)[number]) => r.days.map((d, i) => (needsSchedule(s, r.id) && dates[i] >= today ? null : lookOf(d)));
   const waiting = of("waiting");
-  /* 需要时 or 暂不确定 was written down for these: they are not swept into "every day" with the rest. */
+  /* 只记录，不提醒 or 暂不确定 was written down for these: they are not swept into "every day" with the rest. */
   const plain = waiting.filter((x) => { const k = s.profile.plans[x.id]?.kind; return needsSchedule(s, x.id) && k !== "as-needed" && k !== "unknown" && k !== "clinician-recurring"; });
   const daily = (ids: string[]) => updateProfile(confirmPatch(s, ids, "daily", today));
   const has = { pause: rows.some((r) => r.days.some((d) => lookOf(d) === "pause")), end: rows.some((r) => r.end), review: rows.some((r) => r.review) };

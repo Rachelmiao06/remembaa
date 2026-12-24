@@ -70,7 +70,8 @@ test("photos: nothing promises that every bottle is recognised, and the sample b
   assert.match(PHOTO.check, /数一数.*认错/);
   assert.match(PHOTO.ask(10), /10 MB/);
   assert.match(COPY.add.sample, /示例演示/);
-  assert.match(COPY.photo.sample, /示例演示/);
+  assert.match(COPY.add.first(10), /10 MB/, "the download is said before the photo that starts it");
+  assert.match(COPY.photo.check, /漏了哪瓶/, "a bottle that was missed has a way in");
   assert.doesNotMatch(read("lib/schedule.ts"), /拍一下/, "a photo of the back is not read either");
 });
 
@@ -104,7 +105,7 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
 
 test("titles: every step of the first-time flow has its own", async () => {
   const { titleOf } = await import("../features/onboarding2/titles.ts");
-  const steps = ["add", "photo", "products", "you", "routine"];
+  const steps = ["add", "products", "routine", "ready"];
   const all = [...steps.map((step) => titleOf({ step })), titleOf({ add: "1" })];
   assert.equal(new Set(all).size, all.length);
   assert.equal(titleOf({}), titleOf({ step: "add" }));

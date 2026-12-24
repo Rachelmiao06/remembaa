@@ -10,7 +10,8 @@ import { KINDS } from "./kinds.ts";
 import { labelOf, type SavedLabel } from "./label.ts";
 import terms from "./product-terms.json" with { type: "json" };
 import { askedOf, type Answers, type QuestionCheck } from "./schedule.ts";
-import type { PharmacistQuestion } from "./supplements.ts";
+import type { SeenOnPhoto } from "./find-bottles.ts";
+import { SUPPLEMENTS, type PharmacistQuestion } from "./supplements.ts";
 
 export type KindRow = { title: string; text: string; s?: number[] };
 export type KindGuide = { kind: string; today: string; lead: string; rows: KindRow[]; questions: PharmacistQuestion[]; sources: ExplainSource[] };
@@ -354,7 +355,7 @@ export function guideFor(kind: string): KindGuide | null {
 // Which kind a typed item is
 // ---------------------------------------------------------------------------
 
-export type KindItem = { name: string; custom?: boolean; label?: SavedLabel };
+export type KindItem = { name: string; custom?: boolean; label?: SavedLabel; seen?: SeenOnPhoto };
 
 /** Goals and loose words. They help a search, but say nothing about what is in the bottle. */
 const NOT_A_NAME = new Set(["护眼", "关节", "维他命", "软骨素", "酶", "酵素", "护肝", "养肝", "liver", "multi", "辅酶", "opc"]);
@@ -426,6 +427,16 @@ export function kindOfItem(item: KindItem): string | null {
   return code ? nameOfCode.get(code) ?? null : null;
 }
 
+/** What was read of its bottle on a photo, for as long as the name it goes by does not say something else. */
+export function seenOf(item: KindItem): SeenOnPhoto | null {
+  const seen = item.seen;
+  if (!seen || !Array.isArray(seen.own) || !Array.isArray(seen.inside)) return null;
+  if (seen.named && item.name.includes(seen.named)) return seen;
+  const like = SUPPLEMENTS.find((x) => x.id === seen.like);
+  const known = new Set([...seen.own, ...seen.inside, ...(like ? readName(like.nameZh).codes : []), ...(seen.own.includes(OMEGA) ? ["fo"] : [])]);
+  return known.size === 0 || [...readName(item.name).codes].every((c) => known.has(c)) ? seen : null;
+}
+
 /**
  * Every ingredient a typed item is known to hold, for the medicine questions only. "钙镁锌" has no guide, because no page
  * is about that mixture, but what calcium and magnesium do with a medicine still has to be asked. So is a name that is only
@@ -436,7 +447,7 @@ export function kindsNamed(item: KindItem): string[] {
   if (one) return [one];
   const typed = readName(item.name);
   const label = labelOf(item);
-  const codes = label ? label.facts.own : [...(/^[加和与及]*$/.test(typed.rest) ? typed.codes : typed.plainly)];
+  const codes = label ? label.facts.own : [...(/^[加和与及]*$/.test(typed.rest) ? typed.codes : typed.plainly), ...(seenOf(item)?.own ?? [])];
   return [...new Set(codes.map((c) => nameOfCode.get(c)).filter((k): k is string => !!k && guideFor(k) !== null))];
 }
 /** Vitamin K has no guide, but it often stands beside vitamin D or calcium, and what it does with warfarin was read. */
@@ -446,14 +457,30 @@ const K_QUESTION: PharmacistQuestion = {
   source: "MedlinePlus 医学百科：维生素 K", url: "https://medlineplus.gov/ency/article/002407.htm", status: "unverified", sourceRead: true,
 };
 const holdsK = (item: KindItem): boolean => {
-  const facts = labelOf(item)?.facts;
+  const facts = labelOf(item)?.facts ?? seenOf(item);
   return VITAMIN_K.test(plain(item.name)) || readName(item.name).codes.has("vk") || !!facts && [...facts.own, ...facts.inside].includes("vk");
 };
+/**
+ * Ingredients that one of these items is named after and another one holds too, as far as the label data says. Only for a sentence that sends
+ * the person to the bottles and the pharmacist: no amount is known here.
+ */
+export function sharedNamed(items: (KindItem & { id: string })[]): { name: string; ids: string[] }[] {
+  const holds = items.map((x) => { const f = labelOf(x)?.facts ?? seenOf(x); const own = new Set([...readName(x.name).codes, ...(f?.own ?? [])]); /* "A multivitamin" is a kind of product, not something inside another one. */
+    return { id: x.id, own, all: new Set([...own, ...(f?.inside ?? []).filter((c) => c !== "mv")]) }; });
+  const fish = (c: string) => c === OMEGA && holds.some((h) => h.all.has("fo"));
+  return [...new Set(holds.flatMap((h) => [...h.own]))].filter((c) => !fish(c)).flatMap((c) => {
+    const ids = holds.filter((h) => h.all.has(c)).map((h) => h.id);
+    const name = terms.kinds.find((k) => k.code === c)?.zh;
+    return ids.length > 1 && name ? [{ name, ids }] : [];
+  });
+}
+
 /** Every medicine question of a typed item, whatever was answered. */
-export const questionsNamed = (item: KindItem): PharmacistQuestion[] => [
-  ...kindsNamed(item).flatMap((k) => guideFor(k)?.questions ?? []),
-  ...(holdsK(item) ? [K_QUESTION] : []),
-];
+export const questionsNamed = (item: KindItem): PharmacistQuestion[] => {
+  const asked = kindsNamed(item).flatMap((k) => guideFor(k)?.questions ?? []);
+  /* The guide of a multivitamin asks about vitamin K already. */
+  return holdsK(item) && !asked.some((q) => q.ask === "thinner" && q.text.includes("维生素 K")) ? [...asked, K_QUESTION] : asked;
+};
 
 /** The kind a general question is about, from its id. */
 export const kindOfQuestion = (id: string): string | null => (id.startsWith("kind:") ? id.split(":")[1] : null);

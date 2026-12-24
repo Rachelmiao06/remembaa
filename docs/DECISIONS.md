@@ -440,3 +440,33 @@
   - Why: The family's photos must not be public, and the shop pictures have no public usage rights.
   - Scope: Public web app
   - Source: conversation
+
+- 2026-12-23 · Set up in three steps that decide as little as possible
+  - Decision: The photo is read by itself, a proposed day is shown at once and can be changed, and the last step previews Today and the notification. Nothing found or proposed counts as confirmed.
+  - Why: "The primary objective is to reduce user decisions and interactions, not simply reduce the number of screens."
+  - Not: Touching each bottle before it is read (kept only for a bottle that was missed)
+  - Not: Choosing a time and days for every supplement
+  - Not: Weakening safety requirements to achieve simplicity
+  - Scope: Setup
+  - Source: conversation
+  - Replaces: 2026-12-22 · Rebuild onboarding in three stages, in a separate preview
+  - Details: `find-bottles.ts` groups the lines read into bottles, `first-day.ts` proposes the day. Medicines and pharmacist questions stand between the day and the question about days.
+
+- 2026-12-23 · Ask once in setup whether everything is taken daily
+  - Decision: 这些都是每天吃的吗？ has three answers: 是的, 有几样不一样, 还没确定. Only the exceptions are set one by one, and an open answer gives no reminder.
+  - Why: "Unknown schedules must never default to daily reminders."
+  - Scope: Setup, reminders
+  - Source: conversation
+
+- 2026-12-23 · Move "as needed" to the advanced plan settings
+  - Decision: 需要时 is no longer part of setup. In the plan settings it is called 只记录，不提醒.
+  - Why: reason not given
+  - Scope: Setup, supplement plan
+  - Source: conversation
+
+- 2026-12-23 · Turn on reminders in the last step of setup
+  - Decision: The last step previews the notification. The person chooses whether names show on the locked phone, then presses 打开提醒, and only then the phone asks for permission. Without it, Today keeps its one quiet line.
+  - Why: "Let the user enable reminders directly. Request notification permission only after explicit action."
+  - Scope: Setup, reminders
+  - Source: conversation
+  - Replaces: 2026-12-23 · Offer reminders after setup, then with one quiet line on Today

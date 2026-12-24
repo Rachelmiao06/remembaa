@@ -307,7 +307,7 @@ test("setup: Today's link goes to the revised flow, at the furthest step that ho
   o.store.update({ photo: "sample" });
   assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=products");
   o.store.update({ dinner: "19:30" });
-  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=you");
+  assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=routine");
   o.store.update({ who: "self", overrides: { theanine: "morning" } });
   assert.equal(resumeOnboardingHref(o.saved()), "/onboarding?step=routine");
   o.store.update((s) => ({ items: only(s, "nothing") }));

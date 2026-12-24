@@ -274,6 +274,15 @@ export function kindOf(p: Named): string | null {
   return codes.length > 2 ? null : codes.map((k) => ZH.get(k)!).join("＋");
 }
 
+/** Kinds that a text names, in Chinese, as they stand in the list of kinds. A form that has a name of its own is said with it: 甘氨酸镁. */
+export function kindsInText(text: string): string[] {
+  const t = plain(text).replace(/\s+/g, " ");
+  const words = new Set(flat(text).split(" "));
+  const codes = KINDS.filter((k, i) => LABEL_WORDS[i].test(t) || text.includes(k.zh)).map((k) => k.code);
+  const only = codes.includes("fo") ? codes.filter((k) => k !== "om") : codes;
+  return only.map((code) => TERMS.forms.find((f) => f.code === code && /\p{Script=Han}/u.test(f.aliases[0]) && f.aliases[0].includes(ZH.get(code)!) && f.words.some((w) => words.has(w)))?.aliases[0] ?? ZH.get(code)!);
+}
+
 /** The name an added item gets: brand and kind when we can say it in Chinese, else the label's own words. */
 export const itemNameOf = (p: Named) => { const k = kindOf(p); return k ? `${p.brand} ${k}` : titleOf(p); };
 

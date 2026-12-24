@@ -32,7 +32,7 @@ test("first visit: setup starts at its first screen, and looking writes nothing"
   assert.equal(now().demo, false);
   assert.equal(resumeOnboardingHref(now()), "/onboarding");
   assert.equal(disk.data.size, 0);
-  for (const step of ["products", "you", "routine"] as const) assert.equal(allowedStep(now(), step), "add", "the samples can never be set up as one's own by address");
+  for (const step of ["products", "routine", "ready"] as const) assert.equal(allowedStep(now(), step), "add", "the samples can never be set up as one's own by address");
 });
 
 test("interrupted setup: reopening goes on at the last screen, with every answer", async () => {
@@ -40,11 +40,11 @@ test("interrupted setup: reopening goes on at the last screen, with every answer
   const a = await open(disk);
   a.store.update((s) => ({ items: samplesOut(s) }));
   a.store.addCustom("妈妈的钙片");
-  for (const step of ["photo", "products", "you", "routine"] as const) {
+  for (const step of ["products", "routine", "ready"] as const) {
     a.store.update({ setupStep: step });
     assert.equal(resumeOnboardingHref((await open(disk)).now()), `/onboarding?step=${step}`);
   }
-  a.store.update({ setupStep: "you", who: "other" });
+  a.store.update({ setupStep: "routine", who: "other" });
   const b = (await open(disk)).now();
   assert.deepEqual([b.who, b.extras], ["other", ["妈妈的钙片"]]);
   a.store.update({ setupStep: "nonsense" as never });

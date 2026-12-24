@@ -53,6 +53,8 @@ export const UNKNOWN = {
   questions: "还没有人查过，带着瓶子问药师",
   overlap: "没算进这一样",
   reason: "时间是你选的。",
+  /** The app proposed the time, for convenience only. */
+  proposed: "先和其他补剂放在一起，可以改。瓶身写了时间，就按瓶身。",
   unplaced: "还没排",
   article: "这一样我们还没查过，所以这里没有文章，也没有替它写的说明。它是做什么的、吃多少、怎么吃、和别的能不能一起，都以瓶身和药师说的为准。",
 } as const;
@@ -134,7 +136,7 @@ export function dayOf(s: State): Moment[] {
   for (const id of placed) {
     const to = s.items[id].moment as MomentId;
     if (!moments.has(to)) moments.set(to, { ...momentMeta(a, to), entries: [] });
-    moments.get(to)!.entries.push({ id, amount: 0, kind: "flex", reason: UNKNOWN.reason });
+    moments.get(to)!.entries.push({ id, amount: 0, kind: "flex", reason: s.items[id].proposed ?? UNKNOWN.reason });
   }
   return ORDER.flatMap((id) => (moments.has(id) ? [moments.get(id)!] : []));
 }
@@ -203,13 +205,21 @@ export function renameIn(s: State, id: string, name: string): Partial<State> {
   if (!it || !clean || clean === it.name) return {};
   if (!it.custom) return { items: { ...s.items, [id]: { ...it, name: clean } } };
   if (s.extras.includes(clean)) return {};
-  return { items: { ...s.items, [id]: { ...it, name: clean } }, extras: s.extras.map((n) => (n === it.name ? clean : n)) };
+  const next = { ...it, name: clean };
+  if (it.seen) { next.seen = { ...it.seen }; delete next.seen.unnamed; }
+  /* A proposal went by the name it had. In setup it is made again; later the time stays and only says what is still true. */
+  if (it.proposed && s.onboarded) next.proposed = UNKNOWN.proposed;
+  else if (it.proposed) { next.moment = null; delete next.proposed; }
+  return { items: { ...s.items, [id]: next }, extras: s.extras.map((n) => (n === it.name ? clean : n)) };
 }
 
 /** The person's time for a typed supplement, or null to take it out of the day. Nothing else changes. */
 export function placeCustom(s: State, id: string, to: MomentId | null): Partial<State> {
   const it = s.items[id];
-  return it?.custom ? { items: { ...s.items, [id]: { ...it, moment: to } } } : {};
+  if (!it?.custom) return {};
+  const next = { ...it, moment: to };
+  delete next.proposed;
+  return { items: { ...s.items, [id]: next } };
 }
 
 export const logKey = (momentId: string, id: string) => `${momentId}:${id}`;
@@ -413,7 +423,7 @@ export function placementOf(s: State, id: string): Placement {
   const x = included(s).find((p) => p.id === id);
   const typed = s.items[id];
   /* A typed supplement goes wherever the person says: no label was read that could narrow it. */
-  if (typed?.custom) return { current: typed.included && typed.moment ? [typed.moment] : [], options: typed.included ? ORDER : [], reason: UNKNOWN.reason };
+  if (typed?.custom) return { current: typed.included && typed.moment ? [typed.moment] : [], options: typed.included ? ORDER : [], reason: typed.proposed ?? UNKNOWN.reason };
   const day = dayOf(s);
   const current = day.filter((m) => m.entries.some((e) => e.id === id)).map((m) => m.id);
   const reason = day.flatMap((m) => m.entries).find((e) => e.id === id)?.reason ?? "";

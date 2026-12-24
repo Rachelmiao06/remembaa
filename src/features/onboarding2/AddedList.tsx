@@ -9,54 +9,77 @@ import { renameItem, update, updateItem, type State } from "@/lib/store";
 import { isKind } from "./catalog";
 import { COPY, TYPE } from "./content";
 import { isListed, removeExtra } from "./model";
-import { Icon } from "./parts";
+import { Icon, Quiet } from "./parts";
+import { Packages } from "./Seen";
 
 const c = COPY.manual;
+const p = COPY.photo;
 const BTN = "flex size-(--tap) shrink-0 items-center justify-center rounded-flat border-0 bg-transparent";
+const FIELD = `min-h-(--tap) w-full min-w-0 rounded-flat border-0 border-b-(length:--rule) border-ink bg-transparent p-0 text-ink placeholder:text-ink-soft focus:outline-0! ${TYPE.name}`;
 
-/** What is known about an item. Never an amount. */
-function about(s: State, id: string, name: string): string[] {
+/** What is known about an item, in small print. Never an amount. */
+function about(s: State, id: string): string[] {
+  const { name, seen } = s.items[id];
   if (isKnown(id)) return [byId(id).nameEn];
   /* Only the label that was chosen. A name that happens to fit one is still just a name. */
   const label = labelOf(s.items[id]);
+  /* From a photo: the maker, and nothing more. The rest is behind the pen. */
+  if (seen) return [[seen.brand && !name.toLowerCase().includes(seen.brand.toLowerCase()) ? seen.brand : null, label ? p.packed : null].filter(Boolean).join(" · ")].filter(Boolean);
   if (label) return [titleOf(label.facts), c.labelRow];
   return [isKind(name) ? c.kindRow : c.typedRow];
 }
 
-/** One thing the person added: rename it, or take it off again. */
+/** One thing in the list: rename it, say which package it is, or take it off again. A bottle without a name shows its field at once. */
 export function AddedRow({ s, id, say }: { s: State; id: string; say: (line: string) => void }) {
-  const name = s.items[id].name;
-  const [draft, setDraft] = useState<string | null>(null);
+  const { name, seen, sure } = s.items[id];
+  const unnamed = seen?.unnamed === true;
+  const [draft, setDraft] = useState<string | null>(unnamed ? "" : null);
+  const [packs, setPacks] = useState(false);
+  const close = () => { setDraft(null); setPacks(false); };
   const save = () => {
     const to = draft?.trim() ?? "";
-    setDraft(null);
-    if (!to || to === name) return;
-    if (isListed(s, to)) { say(c.saidListed); return; }
+    if (!to || to === name) return true;
+    if (isListed(s, to)) { say(c.saidListed); return false; }
     renameItem(id, to);
     say(c.saidRenamed(to));
+    return true;
   };
   const remove = () => {
     if (isKnown(id)) updateItem(id, { included: false, verified: false, sure: !byId(id).uncertain });
     else update((st) => removeExtra(st, name));
     say(c.saidRemoved(name));
   };
+  const several = !isKnown(id) && !labelOf(s.items[id]) && seen ? seen.ids.length : 0;
+  const editing = draft !== null;
   return (
-    <li className="grid grid-cols-[52px_1fr_auto] items-center gap-x-4 border-b-(length:--hairline) border-line-soft py-2">
-      <ProductSlot id={id} />
-      <div className="min-w-0">
-        {draft === null ? <p className={`break-words ${TYPE.name}`}>{name}</p> : (
-          <form onSubmit={(e) => { e.preventDefault(); save(); }}>
-            <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={save} aria-label={c.renameField} maxLength={40} enterKeyHint="done"
-              onKeyDown={(e) => { if (e.key === "Escape") setDraft(null); }}
-              className={`min-h-(--tap) w-full min-w-0 rounded-flat border-0 border-b-(length:--rule) border-ink bg-transparent p-0 text-ink focus:outline-0! ${TYPE.name}`} />
-          </form>
-        )}
-        {about(s, id, name).map((line) => <p key={line} className={`break-words ${TYPE.meta}`}>{line}</p>)}
+    <li id={`row-${id}`} className="scroll-mt-4 border-b-(length:--hairline) border-line-soft py-2">
+      <div className="grid grid-cols-[52px_1fr_auto] items-center gap-x-4">
+        <ProductSlot id={id} />
+        <div className="min-w-0">
+          {!editing ? <p className={`break-words ${TYPE.name}`}>{name}</p> : (
+            <form onSubmit={(e) => { e.preventDefault(); if (save() && draft.trim()) close(); }}>
+              {/* A bottle without a name waits; it does not take the keyboard by itself. */}
+              <input autoFocus={!unnamed} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={() => { if (save() && draft.trim() && several === 0) close(); }} aria-label={unnamed ? p.name : c.renameField} placeholder={unnamed ? p.name : ""} maxLength={40} enterKeyHint="done"
+                onKeyDown={(e) => { if (e.key === "Escape" && !unnamed) close(); }} className={FIELD} />
+            </form>
+          )}
+          {(unnamed && seen?.words ? [p.words(seen.words)] : about(s, id)).map((line) => <p key={line} className={`break-words ${TYPE.meta}`}>{line}</p>)}
+        </div>
+        <div className="-mr-2.5 flex">
+          {unnamed ? null : <button type="button" aria-label={c.rename(name)} aria-expanded={editing} onClick={() => (editing ? close() : setDraft(name))} className={BTN}><Icon name="pen" className="size-5" /></button>}
+          <button type="button" aria-label={c.remove(name)} onClick={remove} className={BTN}><Icon name="minus" className="size-6" /></button>
+        </div>
       </div>
-      <div className="-mr-2.5 flex">
-        <button type="button" aria-label={c.rename(name)} onClick={() => setDraft(name)} className={BTN}><Icon name="pen" className="size-5" /></button>
-        <button type="button" aria-label={c.remove(name)} onClick={remove} className={BTN}><Icon name="minus" className="size-6" /></button>
-      </div>
+      {editing && several > 0 ? (packs ? <Packages s={s} id={id} done={close} /> : <Quiet underline className="ml-[68px]" onPress={() => setPacks(true)}>{p.packs(several)}</Quiet>) : null}
+      {sure ? null : (
+        <div className={`mt-2 flex flex-wrap items-center justify-between gap-x-4 rounded-card bg-butter/40 px-4 ${TYPE.secondary} text-ink!`}>
+          <span className="py-2">{COPY.products.uncertain}</span>
+          <span className="flex gap-3">
+            <Quiet underline className="justify-center font-medium text-ink!" onPress={() => updateItem(id, { sure: true })}>{COPY.products.yes}</Quiet>
+            <Quiet underline className="justify-center text-ink!" onPress={remove}>{COPY.products.no}</Quiet>
+          </span>
+        </div>
+      )}
     </li>
   );
 }

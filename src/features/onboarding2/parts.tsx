@@ -30,7 +30,7 @@ export function Icon({ name, className = "size-6" }: { name: "back" | "camera" |
  * more lies below, and the page's scroll padding is the footer's real height, so anything brought into
  * view (by focus, the keyboard, or scrollIntoView) stops clear of it.
  */
-export function Frame({ stage, onBack, footer, children }: { /** Left out: a screen of its own, outside the three steps. */ stage?: 1 | 2 | 3 | "last"; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
+export function Frame({ stage, onBack, footer, children }: { /** Left out: a screen of its own, outside the three steps. */ stage?: 1 | 2 | 3; onBack?: () => void; footer: ReactNode; children: ReactNode }) {
   const [more, setMore] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLElement>(null);
@@ -57,8 +57,7 @@ export function Frame({ stage, onBack, footer, children }: { /** Left out: a scr
               <Icon name="back" />
             </button>
           ) : <span />}
-          {stage === undefined ? null : stage === "last"
-            ? <span className={TYPE.secondary}>{COPY.last}</span>
+          {stage === undefined ? null
             : <span aria-label={COPY.stage(stage)} className={`${TYPE.secondary} lining-nums`}>{stage} / 3</span>}
         </div>
       </header>
@@ -158,17 +157,5 @@ export function TimeField({ label, value, disabled, onChange }: { label: string;
         onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* no picker here: the field still takes typing */ } }}
         className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default" />
     </span>
-  );
-}
-
-/** Minus, the number, plus: the amount the person actually takes each time. */
-export function Stepper({ label, value, unit, onChange }: { label: string; value: number; unit: string; onChange: (n: number) => void }) {
-  const btn = `size-(--tap) rounded-pill border-0 bg-paper leading-none ${TYPE.question}`;
-  return (
-    <div role="group" aria-label={label} className="flex items-center gap-4">
-      <button type="button" aria-label={COPY.routine.less} onClick={() => onChange(Math.max(1, value - 1))} className={btn}>−</button>
-      <span aria-live="polite" className={`min-w-[3.5em] text-center ${TYPE.question} lining-nums`}>{value} {unit}</span>
-      <button type="button" aria-label={COPY.routine.more} onClick={() => onChange(Math.min(9, value + 1))} className={btn}>+</button>
-    </div>
   );
 }

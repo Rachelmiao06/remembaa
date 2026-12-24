@@ -1,5 +1,5 @@
 "use client";
-// The revised first-time flow: add, check, personalise, then the proposed day.
+// The first-time flow: a photo that becomes the list, the proposed day, then Today and its reminder as they will be.
 // The step lives in the URL (?step=), so back works and a reload resumes. It is saved too, so that coming back
 // later goes on from there; every answer lives in the store.
 import { Suspense, useEffect, useRef } from "react";
@@ -10,14 +10,13 @@ import { allowedStep, resumeOnboardingHref } from "@/lib/resume";
 import { finishOnboarding, isReady, leaveDemo, update, useStore } from "@/lib/store";
 import { RestorePage } from "@/features/backup/BackupPage";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
-import { askAfterSetup } from "@/native/setup";
+import { forgetLook } from "@/features/recognize/look";
 import { COPY, isStep, type StepId } from "./content";
 import { Add } from "./Add";
 import { AddMore } from "./AddMore";
-import { Photo } from "./Photo";
 import { Products } from "./Products";
-import { You } from "./You";
 import { Routine } from "./Routine";
+import { Ready } from "./Ready";
 
 /** Steps pushed in this visit and not yet undone. */
 let pushed = 0;
@@ -36,7 +35,7 @@ function Flow() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
   /* Entered afresh, for example from Today: nothing of an earlier visit is left to undo. */
-  useEffect(() => { pushed = 0; }, []);
+  useEffect(() => { pushed = 0; return forgetLook; }, []);
 
   /** False until this visit has been sent to the right place. */
   const arrived = useRef(false);
@@ -66,11 +65,10 @@ function Flow() {
   const demo = () => router.push("/");
 
   switch (step) {
-    case "add": return <Add next={() => go("products")} failed={() => go("photo")} demo={demo} restore={() => { pushed += 1; router.push("/onboarding?restore=1"); }} />;
-    case "photo": return <Photo s={s} back={() => back("add")} next={() => go("products")} demo={demo} />;
-    case "products": return <Products s={s} back={() => back("add")} next={() => go("you")} failed={() => go("photo")} />;
-    case "you": return <You s={s} back={() => back("products")} next={() => go("routine")} />;
-    case "routine": return <Routine s={s} back={() => back("you")} start={() => { update({ who: s.who ?? "self" }); finishOnboarding(dateKey(new Date())); askAfterSetup(s, dateKey(new Date())); }} />;
+    case "add": return <Add next={() => go("products")} demo={demo} restore={() => { forgetLook(); pushed += 1; router.push("/onboarding?restore=1"); }} />;
+    case "products": return <Products s={s} back={() => back("add")} next={() => go("routine")} />;
+    case "routine": return <Routine s={s} back={() => back("products")} next={() => go("ready")} />;
+    case "ready": return <Ready s={s} back={() => back("routine")} enter={() => finishOnboarding(dateKey(new Date()))} />;
   }
 }
 

@@ -3,9 +3,13 @@
 import { SUPPLEMENTS } from "./supplements.ts";
 import type { State } from "./store.ts";
 
-export const SETUP_STEPS = ["add", "photo", "products", "you", "routine"] as const;
+export const SETUP_STEPS = ["add", "products", "routine", "ready"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 export const isSetupStep = (v: unknown): v is SetupStep => (SETUP_STEPS as readonly unknown[]).includes(v);
+
+/** The screens of the setup before it had three steps, and where what they held is now. */
+const BEFORE: Record<string, SetupStep> = { photo: "products", you: "routine" };
+export const setupStepOf = (v: unknown): SetupStep | null => (isSetupStep(v) ? v : typeof v === "string" && Object.hasOwn(BEFORE, v) ? BEFORE[v] : null);
 
 /**
  * Untouched, the store holds all five sample bottles. They are not the person's list, also when something typed
@@ -16,18 +20,17 @@ export const isSetupStep = (v: unknown): v is SetupStep => (SETUP_STEPS as reado
 export const isUntouched = (s: State): boolean =>
   s.photo === "none" && SUPPLEMENTS.every((x) => s.items[x.id].included) && SUPPLEMENTS.some((x) => !s.items[x.id].sure);
 
-/** The screen that can be shown when `step` is asked for. */
-export const allowedStep = (s: State, step: SetupStep): SetupStep => (step !== "photo" && isUntouched(s) ? "add" : step);
+const isEmpty = (s: State) => s.extras.length === 0 && SUPPLEMENTS.every((x) => !s.items[x.id].included);
+
+/** The screen that can be shown when `step` is asked for. With an empty list there is no day to plan. */
+export const allowedStep = (s: State, step: SetupStep): SetupStep =>
+  isUntouched(s) ? "add" : isEmpty(s) && (step === "routine" || step === "ready") ? "products" : step;
 
 export function resumeStep(s: State): SetupStep {
   if (s.setupStep) return allowedStep(s, s.setupStep);
   if (isUntouched(s)) return "add";
-  const list = SUPPLEMENTS.filter((x) => s.items[x.id].included);
-  if (list.length + s.extras.length === 0) return "products";
-  const placed = Object.keys(s.overrides).length > 0 || Object.values(s.items).some((it) => it.custom && it.included && it.moment);
-  if (s.who !== null && placed) return "routine";
-  const answered = s.who !== null || s.meds !== null || s.skipsBreakfast || s.breakfast !== "08:00" || s.dinner !== "18:30";
-  return answered ? "you" : "products";
+  const answered = s.who !== null || s.meds !== null || s.skipsBreakfast || s.breakfast !== "08:00" || s.dinner !== "18:30" || Object.keys(s.overrides).length > 0;
+  return allowedStep(s, answered ? "routine" : "products");
 }
 
 export function resumeOnboardingHref(s: State): string {

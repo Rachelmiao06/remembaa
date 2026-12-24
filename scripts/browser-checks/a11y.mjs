@@ -10,7 +10,7 @@ const look=async(p,name)=>{await p.waitForTimeout(500);await p.evaluate(axe);
  if(small.length)console.log('small',name,small.slice(0,6).join(' ; '));
  const anim=await p.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length); if(anim)console.log('moving',name,anim); if(await wide(p)>0)console.log('WIDE',name)};
 const p=await c.newPage(); await p.goto(B+'/'); await look(p,'welcome'); await p.getByRole('button',{name:'手动添加'}).click(); await look(p,'add');
-await p.getByRole('button',{name:'鱼油'}).first().click(); await p.getByRole('button',{name:/下一步/}).click(); await look(p,'day'); await p.getByRole('button',{name:'查看计划草稿'}).click(); await look(p,'draft');
+await p.getByRole('button',{name:'鱼油'}).first().click(); await p.getByRole('button',{name:/下一步/}).click(); await look(p,'day'); await p.getByRole('button',{name:'是的'}).click(); await look(p,'draft'); await p.getByRole('button',{name:'就这样排'}).click(); await look(p,'ready');
 await p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,S]);
 for(const [u,k] of [['/','today'],['/journal','journal'],['/journal?s=omega','omega'],['/journal?s=omega&t=learn','learn'],['/journal?s=multivitamin&check=1','check'],...['calendar','plans','about','health','reminders','family','backup','review','add'].map(v=>['/journal?v='+v,v])]){await p.goto(B+u);await look(p,k)}
 await p.goto(B+'/'); await p.waitForTimeout(500); const row=p.locator('main button').filter({hasText:'鱼油'}).first(); if(await row.count()){await row.click();await look(p,'sheet')} else console.log('no row button');
