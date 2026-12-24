@@ -13,7 +13,7 @@ const group = (p, name) => p.getByRole('group', { name: new RegExp(name + '主�
 const setup = run('setup', async (p, { c }) => {
   await p.goto(B + '/onboarding'); await wait(p);
   await p.locator('input[type=file]').first().setInputFiles({ name: 'a.webp', mimeType: 'image/webp', buffer: PHOTO });
-  await p.locator('h1', { hasText: /对照一下瓶子/ }).waitFor({ timeout: 40000 }); await btn(p, '确认并继续').click(); await wait(p);
+  await p.locator('h1', { hasText: /对照一下瓶子/ }).waitFor({ timeout: 40000 }); await btn(p, '确认并继续').click(); const t0 = Date.now(); await p.locator('h1', { hasText: '你的一天' }).waitFor(); console.log('step 2 after', Date.now() - t0, 'ms'); await wait(p);
   let t = await txt(p); ok('setup: asks about theanine and magnesium only', /茶氨酸主要是为了什么/.test(t) && /镁主要是为了什么/.test(t) && !/鱼油主要是为了|复合维生素主要是为了|胶原主要是为了/.test(t), t);
   ok('setup: nothing is before bed until sleep is said', !/睡前\n/.test(t) && !(await p.locator('section[aria-label*="睡前"]').count()), t);
   ok('setup: nothing is chosen in advance', await group(p, '').locator('[aria-pressed=true]').count() === 0); await shot(p, 'setup-asked');
