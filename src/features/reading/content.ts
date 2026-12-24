@@ -1,4 +1,4 @@
-/** The words around the pieces. The pieces themselves are in src/lib/reading.ts. */
+/** The words around a reading. The texts themselves are in src/lib/readings.ts. */
 export const R = {
   back: "今天",
   close: "关闭",
@@ -7,13 +7,16 @@ export const R = {
   add: "补充用量",
   recorded: "已记录",
   undo: "撤销",
-  study: "看看研究怎么说",
-  how: "研究怎么做的？",
-  size: "差别有多大？",
-  open: "还有几件事，值得知道",
+  does: "主要作用",
+  study: "查看研究详情",
+  studyOf: (ask: string) => `${ask}查看研究详情`,
+  how: "研究怎么做的",
+  size: "差别有多大",
+  limits: "这项研究的局限",
+  abstract: "这一页是根据论文摘要写的。",
   original: "查看研究原文",
   newTab: "在新页面打开",
-  next: "接着看",
-  care: "先看这里",
+  mine: "和你正在吃的药有关",
+  care: "需要留意",
   opens: (name: string) => `回到${name}`,
 } as const;

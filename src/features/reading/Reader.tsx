@@ -1,32 +1,32 @@
 "use client";
-// The full-height page the reading opens in: the first screen of a supplement, and each of its questions.
+// The full-height page the reading opens in: the first screen of a supplement, and the study behind each answer.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { css } from "@/features/secondary/controls";
 import { Icon, TYPE } from "@/features/today2/calm";
 import type { Reading } from "@/lib/reading";
 import { R } from "./content";
-import { Piece, Questions } from "./Parts";
+import { AnswerList, StudyPage } from "./Parts";
 
 const TOP = "inline-flex min-h-(--tap) min-w-(--tap) items-center rounded-flat border-0 bg-transparent p-0 text-ink";
 
 const Open = createContext<(id: string) => void>(() => {});
 
-/** The questions on the first screen inside a reader. */
-export function OpenQuestions({ reading, className }: { reading: Reading; className?: string }) {
-  return <Questions reading={reading} onOpen={useContext(Open)} className={className} />;
+/** The answers on the first screen inside a reader. */
+export function OpenAnswers({ reading, className }: { reading: Reading; className?: string }) {
+  return <AnswerList reading={reading} onOpen={useContext(Open)} className={className} />;
 }
 
 /**
- * `children`: the first screen, when there is one. Without it the reader starts at the question `first`, and going back closes it.
+ * `children`: the first screen, when there is one. Without it the reader starts at the study `first`, and going back closes it.
  * It is a native modal dialog: focus stays inside, Escape goes one step back, and closing gives the focus back.
  */
 export function Reader({ reading, name, first = null, onClose, children }: { reading: Reading; name: string; first?: string | null; onClose: () => void; children?: ReactNode }) {
   const [at, setAt] = useState<string | null>(first);
   const ref = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  /** Where the first screen was left, and by which question. */
+  /** Where the first screen was left, and by which answer. */
   const left = useRef<{ top: number; q: string } | null>(null);
-  const q = reading.questions.find((x) => x.id === at) ?? null;
+  const q = reading.benefits.find((x) => x.id === at) ?? null;
 
   /* Closing it while it is still in the document is what gives the focus back to the row it came from. */
   useLayoutEffect(() => {
@@ -69,7 +69,7 @@ export function Reader({ reading, name, first = null, onClose, children }: { rea
             <svg viewBox="0 0 24 24" className="size-[1.375rem]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M5.5 5.5l13 13 M18.5 5.5l-13 13" /></svg>
           </button>
         </div>
-        {q ? <><h1 ref={title} tabIndex={-1} className="sr-only outline-none!">{name}：{q.ask}</h1><Piece key={q.id} reading={reading} q={q} onOpen={open} /></> : <Open value={open}>{children}</Open>}
+        {q ? <><h1 ref={title} tabIndex={-1} className="sr-only outline-none!">{name}：{q.ask}</h1><StudyPage key={q.id} b={q} /></> : <Open value={open}>{children}</Open>}
       </div>
     </dialog>
   );

@@ -42,7 +42,7 @@
     { "code": "mt", "zh": "褪黑素", "aliases": ["melatonin"], "label": ["melatonin"] },
     { "code": "th", "zh": "茶氨酸", "aliases": ["theanine", "l-theanine"], "label": ["theanine"] },
     { "code": "gb", "zh": "GABA", "aliases": ["γ-氨基丁酸", "氨基丁酸"], "label": ["\\bgaba\\b"] },
-    { "code": "mk", "zh": "水飞蓟（奶蓟）", "aliases": ["奶蓟", "水飞蓟", "milk thistle", "silymarin"], "label": ["milk thistle", "silymarin"] },
+    { "code": "mk", "zh": "水飞蓟（奶蓟）", "aliases": ["奶蓟", "奶蓟草", "水飞蓟", "水飞蓟素", "milk thistle", "silymarin"], "label": ["milk thistle", "silymarin"] },
     { "code": "lv", "zh": "护肝类", "aliases": ["护肝", "护肝片", "养肝", "liver"], "label": ["\\bliver\\b(?! oil)"] },
     { "code": "gk", "zh": "银杏叶", "aliases": ["银杏", "ginkgo", "gingko"], "label": ["gink?go", "gingko"] },
     { "code": "gs", "zh": "人参", "aliases": ["ginseng"], "label": ["ginseng"] },

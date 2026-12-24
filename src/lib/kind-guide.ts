@@ -412,7 +412,10 @@ function single(codes: Set<string>): string | null {
  * The kind of a typed item, or null. A wrong kind is worse than none, so the name must hold exactly one ingredient
  * and nothing unrecognised. With a saved label the name on the label decides, and the typed name may not contradict it.
  */
-export function kindOfItem(item: KindItem): string | null {
+export const kindOfItem = (item: KindItem): string | null => nameOfCode.get(codeOfItem(item) ?? "") ?? null;
+
+/** The same, as the code in product-terms.json: it also knows names that are no kind here, such as 奶蓟. */
+export function codeOfItem(item: KindItem): string | null {
   const typed = readName(item.name);
   const label = labelOf(item);
   if (label) {
@@ -421,10 +424,9 @@ export function kindOfItem(item: KindItem): string | null {
     if (own.has(OMEGA) && label.facts.inside.includes("fo")) own.add("fo");
     const code = single(own);
     if (!code || typed.codes.size > 0 && [...typed.codes].some((c) => c !== code && !(code === "fo" && c === OMEGA))) return null;
-    return nameOfCode.get(code) ?? null;
+    return code;
   }
-  const code = typed.rest === "" ? single(typed.codes) : null;
-  return code ? nameOfCode.get(code) ?? null : null;
+  return typed.rest === "" ? single(typed.codes) : null;
 }
 
 /** What was read of its bottle on a photo, for as long as the name it goes by does not say something else. */

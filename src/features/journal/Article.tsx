@@ -68,8 +68,8 @@ function KnownArticle({ s, id, today, onBack, openCalendar, tab = "use", onTab, 
   const [own, setOwn] = useState<ItemTab>(tab);
   const shown = onTab ? tab : own;
   const item = s.items[id];
-  const glance = glanceFor(id)?.text;
   const reading = readingOf(s, id);
+  const glance = reading?.today ?? glanceFor(id)?.text;
   const planned = routineItems(s).some((x) => x.id === id);
   return (
     <Page title={item.name} back={T.title} onBack={onBack} lead={glance ? `${glance}。` : undefined}

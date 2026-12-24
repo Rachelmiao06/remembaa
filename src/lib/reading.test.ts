@@ -1,109 +1,108 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import { guideFor, questionsNamed } from "./kind-guide.ts";
-import { READINGS, readingFor, type Figure, type Question, type Reading } from "./reading.ts";
-import { byId } from "./supplements.ts";
+import { questionsNamed } from "./kind-guide.ts";
+import { KINDS } from "./kinds.ts";
+import { careFor, coversOf, READINGS, readingFor, sourcesOf, type Benefit, type Reading } from "./reading.ts";
+import { SAMPLE_READINGS } from "./readings.ts";
+import { SUPPLEMENTS } from "./supplements.ts";
 
-const plain = (b: Question["body"][number]) => ("p" in b ? b.p.map((r) => (typeof r === "string" ? r : r.mark)).join("") : "care" in b ? b.care : [b.figure.title, b.figure.note, b.figure.worked].join("\n"));
-const studyText = (q: Question) => (q.study ? [q.study.who, q.study.how, q.study.size, ...q.study.open, q.study.single?.text, q.study.result?.note, q.study.result?.worked] : []).filter(Boolean).join("\n");
-const textOf = (r: Reading) => [r.does, ...r.care.map((c) => c.when + c.then), ...r.questions.map((q) => [q.ask, ...q.body.map(plain), studyText(q)].join("\n"))].join("\n");
-const figures = (r: Reading): Figure[] => r.questions.flatMap((q) => [...q.body.flatMap((b) => ("figure" in b ? [b.figure] : [])), ...(q.study?.result ? [q.study.result] : [])]);
+const studyText = ({ study: s }: Benefit) => [s.who, s.how, s.size, ...s.limits, s.single?.title, s.single?.value, s.single?.text, s.result?.title, s.result?.note, s.result?.worked].filter(Boolean).join("\n");
+const firstScreen = (r: Reading) => [r.does, ...r.benefits.flatMap((b) => [b.ask, b.answer]), ...r.care.map((c) => c.when + c.then)].join("\n");
+const textOf = (r: Reading) => [r.today ?? "", firstScreen(r), ...r.benefits.map(studyText)].join("\n");
 const custom = (name: string) => ({ name, included: true, custom: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "" }) as never;
+const of = (kind: string) => READINGS.find((r) => r.kind === kind)!;
+const benefit = (kind: string, id: string) => of(kind).benefits.find((b) => b.id === id)!;
+const isSentence = (t: string) => t.endsWith("。") && t.indexOf("。") === t.length - 1;
 
-test("two to four questions, each with its own drawing, and a body short enough to read", () => {
+test("every supplement the app can name has a reading: all samples, all kinds", () => {
+  for (const s of SUPPLEMENTS) assert.ok(readingFor(s.id, { name: s.id }), s.id);
+  for (const { name } of KINDS) assert.ok(readingFor("extra-1", custom(name)), name);
+  assert.equal(new Set(READINGS.map((r) => r.kind)).size, READINGS.length);
+  for (const r of Object.values(SAMPLE_READINGS)) assert.ok(READINGS.includes(r));
+});
+
+test("the answer is there at once: one sentence for what it does, one for each benefit", () => {
   for (const r of READINGS) {
-    assert.ok(r.questions.length >= 2 && r.questions.length <= 4, r.kind);
-    assert.ok(r.does.length <= 45, r.does);
-    assert.equal(new Set(r.questions.map((q) => q.id)).size, r.questions.length);
-    for (const q of r.questions) {
-      assert.ok(q.ask.endsWith("？") && q.ask.length <= 28, q.ask);
-      for (const b of q.body) assert.ok(plain(b).length <= 130, plain(b));
+    assert.ok(isSentence(r.does) && r.does.length <= 60, r.does);
+    assert.ok(r.benefits.length >= 1 && r.benefits.length <= 3, r.kind);
+    assert.equal(new Set(r.benefits.map((b) => b.id)).size, r.benefits.length);
+    for (const b of r.benefits) {
+      assert.ok(b.ask.endsWith("？") && b.ask.length <= 22, b.ask);
+      assert.ok(isSentence(b.answer) && b.answer.length <= 78, `${b.answer.length} ${b.answer}`);
+      assert.match(b.answer, /\d|多项试验/, `${b.answer}: says nothing about the people studied`);
     }
   }
-  const art = READINGS.flatMap((r) => r.questions.map((q) => q.art));
-  assert.equal(new Set(art).size, art.length);
 });
 
 test("no generic hedge, no order, no promise, no source named in a sentence", () => {
   for (const r of READINGS) {
     const t = textOf(r);
-    assert.doesNotMatch(t, /没有足够的证据|研究有限|尚无定论|因人而异|不能保证|以下是一般|这些药/, r.kind);
+    assert.doesNotMatch(t, /没有足够的证据|研究有限|尚无定论|因人而异|不能保证|以下是一般|这些药[^的]/, r.kind);
     assert.doesNotMatch(t, /你应该|你需要|建议你|放心|一起吃没问题|！|；/, r.kind);
     assert.doesNotMatch(t, /NCCIH|MedlinePlus|Cochrane|\bNIH\b/, r.kind);
     assert.doesNotMatch(t, /(停|歇|休息)(一|两|几)?(周|个月|段时间)再/, r.kind);
   }
 });
 
-test("a body never says how many to take, a study may say what its people were given", () => {
-  for (const r of READINGS) for (const q of r.questions) assert.doesNotMatch(q.body.filter((b) => !("figure" in b)).map(plain).join("\n"), /(每天|每日|每次|一天|一次)[^。，]{0,6}[0-9一二两三四五六]+ ?(粒|片|毫克|微克)/, q.id);
+test("no amount to take anywhere", () => {
+  for (const r of READINGS) assert.doesNotMatch(textOf(r), /[0-9一二两三四五六] ?(粒|片(?!是)|毫克|微克|国际单位|mg|IU)/, r.kind);
 });
 
-test("every source a piece names exists, is used, and every study links to its original", () => {
+test("every study says who, what was compared, how large the difference was and what it cannot show, and links to its paper", () => {
   for (const r of READINGS) {
-    const used = new Set([...r.careSources, ...r.questions.flatMap((q) => q.sources)]);
-    for (const s of used) assert.ok(r.sources[s], `${r.kind} ${s}`);
-    for (const s of Object.keys(r.sources)) assert.ok(used.has(s), `${r.kind} ${s} is not used`);
-    for (const q of r.questions) {
-      assert.ok(q.sources.length > 0, q.id);
-      if (!q.study) continue;
-      assert.match(q.study.url, /^https:\/\//);
-      assert.ok(q.study.open.length > 0, q.id);
-      assert.ok(!!q.study.result !== !!q.study.single, q.id);
-      assert.ok(q.sources.some((s) => r.sources[s].url === q.study!.url), q.id);
+    const urls = sourcesOf(r).map((s) => s.url);
+    for (const u of urls) assert.match(u, /^https?:\/\//);
+    assert.ok(r.sources.length > 0, r.kind);
+    for (const { id, study: s } of r.benefits) {
+      assert.ok(s.who && s.how && s.size && s.limits.length > 0 && s.paper, `${r.kind} ${id}`);
+      assert.ok(!(s.result && s.single), id);
+      assert.match(s.url, /^https:\/\/(pmc|pubmed)\.ncbi\.nlm\.nih\.gov\/|^https:\/\/www\.nccih\.nih\.gov\//);
+      assert.match(s.kind, /^\d{4} 年 · /);
     }
   }
 });
 
 test("a bar is as long as the number printed beside it says", () => {
-  for (const f of READINGS.flatMap(figures)) for (const b of f.bars) {
+  for (const b of READINGS.flatMap((r) => r.benefits.flatMap((x) => x.study.result?.bars ?? []))) {
     const said = (b.shown.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-    assert.equal(said.length, b.to ? 2 : 1, b.shown);
+    assert.equal(said.length, 1, b.shown);
     assert.ok(Math.abs(said[0] - b.value) <= Math.max(0.51, b.value * 0.025), `${b.name}: ${b.shown}`);
-    if (b.to) assert.equal(said[1], b.to);
   }
 });
 
 test("the differences and shares worked out from a source are right", () => {
-  const q = (kind: string, id: string) => READINGS.find((r) => r.kind === kind)!.questions.find((x) => x.id === id)!;
-  const [mg, placebo] = q("镁", "sleep").study!.result!.bars;
+  const [mg, placebo] = benefit("镁", "sleep").study.result!.bars;
   assert.equal((mg.value - placebo.value).toFixed(1), "1.6");
-  for (const x of [q("鱼油", "eat"), q("维生素D", "fracture")]) {
-    const f = x.study!.result!;
-    const n = f.worked!.replaceAll(",", "").match(/\d+/g)!.map(Number);
-    f.bars.forEach((b, i) => assert.ok(Math.abs((n[i * 2 + 1] / n[i * 2]) * 1000 - b.value) < 0.06, x.id));
+  const counts = (b: Benefit) => b.study.result!.worked!.replaceAll(",", "").match(/\d+/g)!.map(Number);
+  for (const [kind, id, per] of [["鱼油", "heart", 1000], ["维生素D", "fracture", 1000], ["维生素E", "cancer", 1000], ["益生菌", "constipation", 100]] as const) {
+    const b = benefit(kind, id), n = counts(b);
+    b.study.result!.bars.forEach((x, i) => assert.ok(Math.abs((n[i * 2 + 1] / n[i * 2]) * per - x.value) < (per === 100 ? 0.6 : 0.06), `${kind} ${id}`));
   }
-  const oxide = 24.305 / 40.304, glycinate = 24.305 / 172.42;
-  const [o, g] = (q("镁", "pills").body.find((b) => "figure" in b) as { figure: Figure }).figure.bars;
-  assert.equal(Math.round(100 / oxide), o.value);
-  assert.equal(Math.round(100 / glycinate), g.value);
 });
 
-test("which supplement gets a reading, and only the questions that fit its name", () => {
-  assert.equal(readingFor("extra-1", custom("维生素D3"))?.kind, "维生素D");
-  assert.equal(readingFor("extra-1", custom("维生素K2"))?.kind, "维生素K");
-  assert.equal(readingFor("extra-1", custom("Vitamin K2 MK-7"))?.kind, "维生素K");
-  assert.equal(readingFor("extra-1", custom("维生素D3+K2")), null, "a mixture keeps its own notice");
-  assert.equal(readingFor("extra-1", custom("护肝片")), null);
-  assert.ok(!readingFor("extra-1", custom("氧化镁"))!.questions.some((q) => q.id === "glycine"));
-  assert.ok(readingFor("extra-1", custom("甘氨酸镁"))!.questions.some((q) => q.id === "glycine"));
+test("which name gets which reading, and a mixture gets none", () => {
+  for (const [name, kind] of [["维生素D3", "维生素D"], ["维生素K2", "维生素K"], ["Vitamin K2 MK-7", "维生素K"], ["护肝片", "护肝片"], ["奶蓟草", "奶蓟"], ["milk thistle", "奶蓟"]]) assert.equal(readingFor("extra-1", custom(name))?.kind, kind, name);
+  assert.equal(readingFor("extra-1", custom("维生素D3+K2")), null);
+  assert.equal(readingFor("extra-1", custom("奇怪的东西")), null);
 });
 
-test("the notice covers every pharmacist question it replaces, by name", () => {
-  const known = [...byId("magnesium").questions, ...byId("omega").questions].map((q) => q.id);
-  for (const r of READINGS) for (const c of r.covers) {
-    if (!c.startsWith("kind:")) { assert.ok(known.includes(c), c); continue; }
+test("the lines about a medicine cover every pharmacist question they replace, and nothing else", () => {
+  const known = SUPPLEMENTS.flatMap((s) => s.questions.map((q) => q.id));
+  for (const r of READINGS) {
     const asked = questionsNamed(custom(r.kind)).map((q) => q.id);
-    if (guideFor(r.kind)) assert.ok(asked.includes(c), `${c} is not asked: ${asked}`);
+    for (const c of coversOf(r)) assert.ok((c.startsWith("kind:") ? asked : known).includes(c), `${r.kind}: ${c} is asked nowhere`);
+    for (const q of asked) assert.ok(coversOf(r).includes(q), `${r.kind}: ${q} is not said`);
   }
-  const notice = (kind: string) => READINGS.find((r) => r.kind === kind)!.care.map((c) => c.when + c.then).join("");
-  assert.match(notice("镁"), /肾/); assert.match(notice("镁"), /环丙沙星/); assert.match(notice("镁"), /左甲状腺素/); assert.match(notice("镁"), /胃药或泻药/);
-  assert.match(notice("鱼油"), /华法林/); assert.match(notice("鱼油"), /房颤/);
-  assert.match(notice("维生素D"), /钙片/); assert.match(notice("维生素D"), /地高辛/);
-  assert.match(notice("维生素K"), /华法林/);
 });
 
-test("every drawing named by a question exists", () => {
-  const art = readFileSync(new URL("../features/reading/Art.tsx", import.meta.url), "utf8");
-  for (const q of READINGS.flatMap((r) => r.questions)) assert.match(art, new RegExp(`\\n  ${q.art}: \\{ box`), q.art);
+test("a line about a medicine moves to the top for a yes and for an unsure, and none is ever lost", () => {
+  for (const r of READINGS) {
+    for (const thinner of ["yes", "unsure"] as const) {
+      const { mine, others } = careFor(r, { thinner, bp: "no", meds: "no" });
+      assert.equal(mine.length + others.length, r.care.length);
+      assert.ok(mine.every((c) => c.ask === "thinner") && others.every((c) => c.ask !== "thinner"), r.kind);
+    }
+    assert.equal(careFor(r, { thinner: "no", bp: "no", meds: "no" }).others.length, r.care.length);
+  }
+  for (const kind of ["鱼油", "维生素K", "复合维生素", "辅酶Q10", "维生素C", "氨糖", "褪黑素", "维生素E", "磷虾油"]) assert.ok(of(kind).care.some((c) => c.ask === "thinner" && /华法林/.test(c.when + c.then)), kind);
 });

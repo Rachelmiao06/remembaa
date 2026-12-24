@@ -524,3 +524,12 @@
   - Details: `src/lib/reading.ts` (text, sources, study numbers), `src/features/reading/` (page and drawings). Warnings stay open on the first screen. The question 你当初为什么开始吃它？ is no longer asked for these supplements; earlier answers stay stored. A professional review stays a requirement before any release.
   - Replaces: 2026-12-23 · Structure each supplement explanation around the reader's questions
   - Replaces: 2026-12-23 · Put revision 3.2 of the fish oil and magnesium explanations into the local prototype (the text only)
+
+- 2026-12-23 · Show what a supplement does and what studies found on its first screen
+  - Decision: Every supplement answers at once, one sentence each: what it is and does in the body, then what taking it did in people. How a study was done, its numbers and its paper are behind 查看研究详情.
+  - Why: "I do not want a list of questions that users must click through to discover what a supplement does. I want the ANSWER immediately visible." "The user should understand what this supplement is, what it may actually help with, and why we believe that, within 10 seconds of opening the page."
+  - Not: Questions that must be opened; metaphors and storytelling; general physiology in place of a benefit; repeated disclaimers; positive conclusions a study does not support
+  - Scope: All supplements the app can name and the five samples, on Today and Journal. A mixture such as D3+K2 has no explanation of its own.
+  - Source: conversation
+  - Details: `src/lib/readings.ts` (texts, studies), `src/lib/reading.ts` (rules), `src/features/reading/`. A line about a medicine you said you take, or are not sure about, stands above the answers; the others stand open below them. A professional review stays a requirement before any release.
+  - Replaces: 2026-12-23 · Explain supplements as an illustrated science magazine
