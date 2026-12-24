@@ -45,12 +45,13 @@ Chosen on 2026-12-23 as the way to reach the phone. The iPhone app in `ios-app/`
 
 ## Online since 2026-12-23
 Pages project `jidemie`, Worker `jidemie-push`, one CNAME `mie` at Porkbun. The domain's other records and nameservers are as before. The project was created with `--force`: the newer kind needs the domain's nameservers at Cloudflare. Later deploys go without it.
+- 2026-12-24, commit e92cef0, version 7c7ecf6fd806 (deployment cdad6a66): three-step setup, supplement explanations, bottle cutouts. Only the pages; the Worker did not change. To go back: Cloudflare, Pages, `jidemie`, Deployments, 441c433d, Rollback.
 
 ## Put it online (needs the owner's yes each time)
 In `web-app/`, signed in to Cloudflare by the owner:
 1. Set `VAPID_SUBJECT` to the final address.
 2. `npx wrangler deploy -c wrangler.push.json`, and the three `VAPID_…` values with `npx wrangler secret put … -c wrangler.push.json`.
-3. `npm run build:web`, then `npx wrangler pages deploy` in `site/`.
+3. `npm run build:web`, then `npx wrangler pages deploy --branch main` in `site/`.
 4. First add `mie.rachelmiao.com` in the Pages project, then one CNAME `mie` → the project's `pages.dev` address at Porkbun. The other order gives error 522. Change no other record and no nameserver.
 5. `BASE=https://mie.rachelmiao.com LIVE=1 node scripts/browser-checks/guard.mjs`.
 Stay on the free plan: over its limit calls fail, nothing is charged.
