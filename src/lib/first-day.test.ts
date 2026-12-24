@@ -34,7 +34,7 @@ test("a day is there at once for everything in the list, in few moments while no
   assert.match(reason(s, "鱼油"), /^同名商品页面写随餐吃/);
   assert.equal(reason(s, like("biosil")[0]), TWICE, "twice a day is said, not silently made once");
   assert.match(reason(s, "辅酶Q10"), /有油的一餐/);
-  assert.equal(reason(list(["维生素C"]), "维生素C"), UNKNOWN.proposed, "nothing known about the time: convenience, and it says so");
+  assert.match(reason(list(["维生素C"]), "维生素C"), /标签大多写随餐吃，以瓶身为准/, "a habit of labels is called that");
   for (const e of day.flatMap((m) => m.entries)) assert.equal(e.amount, 0, "no amount is proposed");
   for (const m of day) for (const e of m.entries) assert.doesNotMatch(e.reason, /你选的/, "nobody chose yet");
 });

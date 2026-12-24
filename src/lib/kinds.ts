@@ -30,3 +30,8 @@ export const KINDS: Kind[] = [
   { name: "虾青素", aliases: ["astaxanthin"] },
   { name: "护肝片", aliases: ["liver", "奶蓟", "护肝"] },
 ];
+
+/** Vitamins and minerals, as the codes of product-terms.json. */
+export const NUTRIENTS = new Set("va b1 b2 b3 b5 b6 bz fa bi vc vd ve vk ca mg fe zn se po io cr mv vb".split(" "));
+/** "Centrum Silver" does not say it, but a panel with ten or more vitamins and minerals is a multivitamin. */
+export const isMulti = (p: { own: string[]; inside: string[] }): boolean => [...p.own, ...p.inside].filter((k) => NUTRIENTS.has(k)).length >= 10;

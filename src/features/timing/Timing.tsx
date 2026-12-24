@@ -1,9 +1,9 @@
 "use client";
-// What a supplement is taken for, asked only where the answer can change its time, and the time that answer speaks for.
+// What a supplement is taken for, asked on Today only where the answer can change its time, and the time that answer speaks for.
 // Nothing in a day that was confirmed moves before 挪过去 is pressed.
 import { Notice, Picks, TextButton, TYPE } from "@/features/secondary/controls";
 import { answers, momentMeta } from "@/lib/day";
-import { choicesFor, offerFor, purposePatch, toAsk } from "@/lib/first-day";
+import { choicesFor, offerFor, purposePatch, timedBy, toAsk } from "@/lib/first-day";
 import { wall } from "@/lib/night";
 import { moveItem, update, updateItem, type State } from "@/lib/store";
 import { TIMING_TEXT as c } from "./content";
@@ -48,11 +48,11 @@ export function TimingNote({ s, today }: { s: State; today: string }) {
 
 /** In what the person can change about one supplement. */
 export function PurposeField({ s, id, today }: { s: State; id: string; today: string | null }) {
-  if (choicesFor(s, id).length === 0) return null;
   return (
     <div className="mt-4">
       <p className={TYPE.secondary}>{c.title}</p>
       <Choices s={s} id={id} className="mt-2" />
+      {s.items[id].purpose && !timedBy(s, id) ? <p className={`mt-2 ${TYPE.meta}`}>{c.own}</p> : null}
       {today && offerFor(s, id) ? <Notice className="mt-3"><Offer s={s} id={id} today={today} /></Notice> : null}
     </div>
   );

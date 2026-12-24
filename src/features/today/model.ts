@@ -59,7 +59,7 @@ export type DayVM = {
   firstTime: string | null;
   /** False for a day before the routine began. */
   scheduled: boolean;
-  /** Typed supplements waiting for a time. Never dropped: they are listed under "还没排". */
+  /** Typed supplements waiting for a time. Never dropped: they are listed under "还没定时间". */
   unplaced: UnplacedVM[];
   /** The moments an unplaced one can go to, with their times under the person's meals. */
   moments: MomentChoice[];

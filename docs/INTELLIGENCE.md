@@ -44,7 +44,7 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 | Decided by fixed rules (code, tested) | Written by a person | Later by AI, reviewed by a person |
 |---|---|---|
 | Which moments an item may sit in | Product facts copied from labels | Reading label photos into facts |
-| Proposed time: bottle, own choice, purpose, then fewest reminders | Pharmacist questions and their links | Drafting pharmacist questions from fact sheets |
+| Proposed time: bottle or label, ingredient, what most labels say; else the person chooses | Pharmacist questions and their links | Drafting pharmacist questions from fact sheets |
 | Hard vs soft vs unresolved | The upper-limit table | Matching a product in the label database |
 | Daily amount per ingredient, sums, limit comparison | Chinese wording of explanations | |
 | Which pharmacist questions apply | Marking a fact `confirmed` (the user) | |
@@ -61,16 +61,26 @@ Tests: `src/lib/schedule.test.ts`, `src/lib/literacy.test.ts`.
 
 ## Timing: what decides, and what was read
 Order: 1. what has to be kept apart (iron and calcium; a medicine sends the time to the pharmacist) 2. the confirmed words of the bottle
-3. the time the person chose 4. what it is taken for, with what was read 5. fewer reminders. `Aim.basis` says which it was: `required`,
-`evidence`, `preference`; without an aim it is `convenience`. The table with notes and links is `src/lib/timing.ts`; every kind has an entry.
+3. the time the person chose 4. what is known: its label in the public file, then its ingredients, then what most labels of that ingredient
+say 5. fewer reminders, only between times that all fit. One function decides for every supplement: `ruleFor` in `src/lib/timing.ts`.
+**When none of these says anything, there is no time and no reminder** until the person picks one, in the setup or on Today (还没定时间).
+Breakfast is never a default, and a purpose never moves anything by itself.
+
+To add an ingredient: a code in `product-terms.json`, a line in `TIMING` when a page about its time was read, a line in `ASK_FIRST`
+(`kind-guide.ts`) when a page about medicines was read. `src/lib/usual-times.json` is made by `scripts/dsld/usual_times.mjs`: one vote for each
+brand, at least 20 brands, 4 in 5 the same. It is a habit of US labels, not evidence, and is worded so (标签大多写…，以瓶身为准). It does not speak
+for a mixture that is only partly understood. `src/lib/any-supplement.test.ts` runs the rules on 78 names.
 
 - **Theanine, magnesium**: in the sleep trials that were read, it was taken before bed. No other time was compared, so before bed is
-  offered for sleep, never called the best time, and never proposed before the person said sleep.
+  a hint beside the choice, never called the best time, and never filled in.
 - **Melatonin**: before bedtime (NHS), without a question.
 - **With a meal**: vitamin D, lutein and Q10 (fat in the meal), calcium, iron. This is about the meal, not the hour.
 - **No page read on the hour of the day**: fish and krill oil, multivitamin, vitamins C, E, K and B, B12, folate, collagen, liver products.
-  The pages read on zinc and glucosamine say nothing about it. The bottle and convenience decide. Probiotics: the sources disagree, the bottle decides.
-- **Not opened**: the NIH ODS fact sheets refused automated reading, and the full text of the theanine trial (Hidese 2019) was behind a check.
+  The pages read on zinc and glucosamine say nothing about it. The bottle decides, then what most labels say. Probiotics: the sources disagree and the labels too, so the person chooses.
+- **Medicines, read for `ASK_FIRST`**: NCCIH (St. John's wort, red yeast rice, ginkgo, garlic, Asian ginseng, ashwagandha, valerian, kava, goldenseal),
+  MedlinePlus (5-HTP, tryptophan, berberine), NIH ODS (vitamin E, potassium), Memorial Sloan Kettering (nattokinase).
+  What is in no table (for example NAC, caffeine, black cohosh, turmeric) is said to be not looked up, never to be safe.
+- **Not opened**: most NIH ODS fact sheets refused automated reading, and the full text of the theanine trial (Hidese 2019) was behind a check.
   Its design is known from search results only. No pharmacist has reviewed this table.
 
 ## Known limits

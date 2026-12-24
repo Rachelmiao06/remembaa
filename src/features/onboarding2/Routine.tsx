@@ -4,17 +4,19 @@ import { ProductSlot } from "@/components/ProductSlot";
 import { subject, TRI } from "@/features/onboarding/content";
 import { WEEK_ORDER, weekName } from "@/features/planning/words";
 import { DoseRows } from "@/features/dose/DoseRows";
+import { useDirections } from "@/features/dose/load";
 import { lineNow } from "@/features/dose/view";
 import { InkLine } from "@/features/today2/InkLine";
 import { toneOf } from "@/features/today2/slot";
 import { answers, customIds, included, itemOf, routineItems } from "@/lib/day";
-import { acceptDay, choicesFor, purposePatch, daysAnswer, daysOpen, daysPatch, proposeDay, type DaysAnswer } from "@/lib/first-day";
+import { acceptDay, daysAnswer, daysOpen, daysPatch, proposeDay, toPlace, type DaysAnswer, type Labels } from "@/lib/first-day";
 import { dateKey } from "@/lib/intake";
 import { wall } from "@/lib/night";
 import { itemsAsking, kindQuestions, sharedNamed } from "@/lib/kind-guide";
-import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type AppliedQuestion, type Tri } from "@/lib/schedule";
+import { allowedMoments, applicableQuestions, ingredientTotals, worthShowing, type AppliedQuestion, type Moment, type Tri } from "@/lib/schedule";
 import { moveItem, setMedAnswers, update, updateProfile, type State } from "@/lib/store";
 import { type Ask, type MomentId } from "@/lib/supplements";
+import { NO_RULE } from "@/lib/timing";
 import { COPY, TYPE } from "./content";
 import { momentMeta, MOMENTS } from "./model";
 import { CHIP, CHIP_OFF, CHIP_ON, Frame, Head, Icon, Primary, Quiet, Segments, Tick, TimeField } from "./parts";
@@ -34,29 +36,34 @@ const Bed = ({ s }: { s: State }) => (
   </label>
 );
 
-/** What it is taken for: asked only of what can stand at another time because of the answer. */
-function Purposes({ s, ids }: { s: State; ids: string[] }) {
-  const asked = ids.filter((id) => choicesFor(s, id).length > 0);
-  const day = proposeDay(s);
-  const bed = day.some((m) => m.id === "bedtime");
-  /* Said where the answer was given: the day above may be out of view by now. */
-  const reasonOf = (id: string) => (s.items[id].purpose && s.items[id].purpose !== "unsure" ? day.flatMap((m) => m.entries).find((e) => e.id === id)?.reason : undefined);
-  if (asked.length === 0 && !bed) return null;
+/** Moves one. The rest stays where it was shown. */
+const moveIn = (x: Labels, id: string, to: MomentId) => { update((st) => acceptDay(st, x)); moveItem(id, to, today()); };
+
+/** What nothing settles a time for. Optional: without an answer it has no time and no reminder, and Today asks again. */
+function Place({ s, x, open }: { s: State; x: Labels; open: { id: string; reason: string }[] }) {
+  if (open.length === 0) return null;
+  const a = answers(s);
+  const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
+  const one = open.length === 1;
   return (
-    <section className="mt-1 mb-4">
-      {asked.map((id) => (
-        <div key={id} className="mt-4">
-          <h2 className={`break-words ${TYPE.body}`}>{c.why(s.items[id].name)}</h2>
-          <div role="group" aria-label={c.why(s.items[id].name)} className="mt-2 flex flex-wrap gap-2">
-            {choicesFor(s, id).map((o) => {
-              const on = s.items[id].purpose === o.id;
-              return <button key={o.id} type="button" aria-pressed={on} onClick={() => update((st) => purposePatch(st, id, o.id))} className={`min-h-(--tap) px-3.5 whitespace-nowrap ${CHIP} ${on ? CHIP_ON : CHIP_OFF} ${TYPE.body}`}>{o.label}</button>;
-            })}
-          </div>
-          <p role="status" className={`${TYPE.meta} ${reasonOf(id) ? "mt-1.5" : ""}`}>{reasonOf(id)}</p>
+    <section data-place className="mt-4 mb-5">
+      <h2 className={TYPE.question}>{one ? c.placeOne : c.place}</h2>
+      <p className={TYPE.secondary}>{c.placeNote}</p>
+      <ul>
+        {open.map(({ id, reason }) => (
+          <li key={id} className="mt-3">
+            <p className={`break-words ${TYPE.body}`}>{s.items[id].name}</p>
+            {reason === NO_RULE ? null : <p className={TYPE.meta}>{reason}</p>}
+            <div className="mt-1.5"><Segments<MomentId> label={c.pick(s.items[id].name)} value={null} options={picks} onPick={(v) => moveIn(x, id, v)} /></div>
+          </li>
+        ))}
+      </ul>
+      {open.length > 2 ? (
+        <div className="mt-4">
+          <p className={TYPE.secondary}>{c.placeAll}</p>
+          <div className="mt-1.5"><Segments<MomentId> label={c.placeAll} value={null} options={picks} onPick={(v) => open.forEach(({ id }) => moveIn(x, id, v))} /></div>
         </div>
-      ))}
-      {bed ? <div className="mt-3"><Bed s={s} /></div> : null}
+      ) : null}
     </section>
   );
 }
@@ -197,18 +204,16 @@ function Pharmacist({ s }: { s: State }) {
 }
 
 /** The proposed day, drawn as Today draws it: a line for each time. A tap on a time opens what is in it, to move one. */
-function Day({ s }: { s: State }) {
+function Day({ s, x, day }: { s: State; x: Labels; day: Moment[] }) {
   const [openId, setOpenId] = useState<MomentId | null>(null);
   const a = answers(s);
-  const day = proposeDay(s);
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const items = included(s).map((x) => itemOf(s, x));
   const choices = (id: string) => {
     const item = items.find((i) => i.id === id);
     return item ? (item.perDay === 1 ? allowedMoments(item, a) : []) : MOMENTS;
   };
-  /* The rest stays where it was shown when one is moved. */
-  const move = (id: string, to: MomentId) => { update(acceptDay); moveItem(id, to, today()); setOpenId(to); };
+  const move = (id: string, to: MomentId) => { moveIn(x, id, to); setOpenId(to); };
   return (
     <div className="relative isolate -mx-5 overflow-clip">
       <InkLine tones={day.map(toneOf)} moves={false} />
@@ -318,6 +323,11 @@ function Days({ s, ids, picked, onPick }: { s: State; ids: string[]; picked: Day
 /** Step 2. The day is there at once and follows every answer. Nothing has to be set up one supplement at a time. */
 export function Routine({ s, back, next }: { s: State; back: () => void; next: () => void }) {
   const ids = routineItems(s).map((x) => x.id);
+  const { x, failed } = useDirections(true);
+  /* What the labels say decides where some of them stand: nothing is drawn before that is known. Without the file, the rest still counts. */
+  const ready = !!x || failed;
+  const day = proposeDay(s, x);
+  const open = ready ? toPlace(s, x) : [];
   const kept = daysAnswer(s, ids);
   const [some, setSome] = useState(false);
   const picked: DaysAnswer | null = some ? "some" : kept;
@@ -333,7 +343,7 @@ export function Routine({ s, back, next }: { s: State; back: () => void; next: (
     const hidden = question.current.getBoundingClientRect().bottom - foot + 12;
     if (hidden > 0) window.scrollBy({ top: hidden, behavior: "smooth" });
   }, [some]);
-  const on = () => { update((st) => ({ ...acceptDay(st), who: st.who ?? "self" })); next(); };
+  const on = () => { update((st) => ({ ...acceptDay(st, x), who: st.who ?? "self" })); next(); };
   const go = () => {
     if (answered) { on(); return; }
     setAsked(false); requestAnimationFrame(() => setAsked(true));
@@ -348,9 +358,10 @@ export function Routine({ s, back, next }: { s: State; back: () => void; next: (
       <div className="mt-1 flex justify-center"><Quiet onPress={undecided}>{c.undecided}</Quiet></div>
     </>}>
       <Head title={c.title(subject(s))} sub={c.sub} sheep={<WaitingSheep className="h-[6.25rem] w-[5.875rem]" />} />
-      <Day s={s} />
-      <Purposes s={s} ids={ids} />
-      <div className="mt-3 mb-6"><DoseRows s={s} ids={ids} momentOf={(id) => proposeDay(s).find((m) => m.entries.some((e) => e.id === id))?.id ?? null} /></div>
+      {ready ? <Day s={s} x={x} day={day} /> : <p role="status" className={`min-h-[12rem] ${TYPE.secondary}`}>{c.arranging}</p>}
+      {ready && day.some((m) => m.id === "bedtime") ? <Bed s={s} /> : null}
+      <Place s={s} x={x} open={open} />
+      <div className="mt-3 mb-6"><DoseRows s={s} ids={ids} momentOf={(id) => day.find((m) => m.entries.some((e) => e.id === id))?.id ?? null} /></div>
       <div className="mt-2 border-t-(length:--hairline) border-line-soft">
         <About s={s} />
         <Medicines s={s} />

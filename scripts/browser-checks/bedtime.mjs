@@ -1,4 +1,4 @@
-// 睡前: asked in the setup only where it matters, placed by the answer, kept across midnight; and for a day that is already there, offered and never moved.
+// 睡前: in the setup chosen by the person, never assumed, kept across midnight; and for a day that is already there, offered and never moved.
 // BASE=http://127.0.0.1:3231 node bedtime.mjs
 import { start, B, OUT, KEY, st, txt, wide } from './lib.mjs'; import fs from 'fs';
 setTimeout(() => { console.log('FAIL timeout'); process.exit(1); }, 85000);
@@ -8,26 +8,38 @@ const btn = (p, n, o) => p.getByRole('button', { name: n, ...o }), wait = (p, ms
 const of = (s, name) => Object.values(s.items).find((i) => i.included && i.custom && i.name === name);
 const run = async (n, f, opt = {}) => { let x; try { x = await start({ viewport: { width: 390, height: 760 }, ...opt }); x.c.setDefaultTimeout(9000); await f(await x.c.newPage(), x); if (x.errs.length) ok(n + ': no errors', false, x.errs.slice(0, 3)); } catch (e) { ok(n, false, e.message); } finally { await x?.b.close(); } };
 const shot = (p, name) => p.screenshot({ path: OUT + `bedtime-${name}.png` });
-const group = (p, name) => p.getByRole('group', { name: new RegExp(name + '主要是为了什么') });
 
 const setup = run('setup', async (p, { c }) => {
   await p.goto(B + '/onboarding'); await wait(p);
   await p.locator('input[type=file]').first().setInputFiles({ name: 'a.webp', mimeType: 'image/webp', buffer: PHOTO });
   await p.locator('h1', { hasText: /对照一下瓶子/ }).waitFor({ timeout: 40000 }); await btn(p, '确认并继续').click(); const t0 = Date.now(); await p.locator('h1', { hasText: '你的一天' }).waitFor(); console.log('step 2 after', Date.now() - t0, 'ms'); await wait(p);
-  let t = await txt(p); ok('setup: asks about theanine and magnesium only', /茶氨酸主要是为了什么/.test(t) && /镁主要是为了什么/.test(t) && !/鱼油主要是为了|复合维生素主要是为了|胶原主要是为了/.test(t), t);
-  ok('setup: nothing is before bed until sleep is said', !/睡前\n/.test(t) && !(await p.locator('section[aria-label*="睡前"]').count()), t);
-  ok('setup: nothing is chosen in advance', await group(p, '').locator('[aria-pressed=true]').count() === 0); await shot(p, 'setup-asked');
-  await group(p, '茶氨酸').getByRole('button', { name: '改善睡眠' }).click(); await wait(p, 300); await group(p, '镁').getByRole('button', { name: '改善睡眠' }).click(); await wait(p, 300);
+  await p.locator('[data-place]').waitFor(); const place = p.locator('[data-place]'), pick = (name) => place.getByRole('group', { name: new RegExp(name + '.*放在什么时候') });
+  let t = await txt(p); ok('setup: asks no purpose', !/主要是为了什么/.test(t), t);
+  ok('setup: only theanine waits for a time, with what is known; its label puts magnesium at a meal', await pick('').count() === 1 && await pick('茶氨酸').count() === 1 && /为了睡眠可以选睡前/.test(await place.innerText()), await place.innerText());
+  ok('setup: nothing is before bed until it is chosen', !(await p.locator('section[aria-label*="睡前"]').count()), t);
+  ok('setup: nothing is chosen in advance', await place.locator('[aria-pressed=true]').count() === 0); await shot(p, 'setup-asked'); await p.screenshot({ path: OUT + 'bedtime-setup-asked-full.png', fullPage: true });
+  await pick('茶氨酸').getByRole('button', { name: '睡前' }).click(); await wait(p, 300); ok('setup: the question is gone once answered', await place.count() === 0);
   const f = p.getByLabel('平时几点睡').first(); ok('setup: the bedtime is asked now, and is optional', await f.count() === 1 && (await txt(p)).includes('选填')); await f.fill('23:00'); await wait(p);
-  t = await txt(p); const at = await p.locator('[aria-label="22:30 睡前"]').innerText().catch(() => ''); ok('setup: both at 睡前 22:30, with a reason each', /茶氨酸/.test(at) && /镁/.test(at) && (t.match(/为了睡眠，先放在睡前/g) || []).length === 2, at + t); ok('setup: not wider than the phone', await wide(p) <= 0);
+  t = await txt(p); const at = await p.locator('[aria-label="22:30 睡前"]').innerText().catch(() => ''); ok('setup: theanine at 睡前 22:30, by the person', /茶氨酸/.test(at) && !/镁/.test(at) && !of(await st(p), '茶氨酸').proposed, at + t); ok('setup: not wider than the phone', await wide(p) <= 0);
   await shot(p, 'setup-placed'); await p.screenshot({ path: OUT + 'bedtime-setup-full.png', fullPage: true });
   await p.getByRole('radio', { name: /^是的/ }).check(); await btn(p, '确认安排').click({ force: true }); await wait(p); const s = await st(p); ok('setup: kept', of(s, '茶氨酸').moment === 'bedtime' && s.bedtime === '23:00', JSON.stringify(of(s, '茶氨酸')));
   await btn(p, '暂时不用').click(); await wait(p, 900); await p.screenshot({ path: OUT + 'bedtime-today-full.png', fullPage: true }); t = await txt(p); ok('Today: a group 睡前 at 22:30', /22:30/.test(t) && /睡前/.test(t), t); ok('Today: asks nothing twice', !/主要是为了什么/.test(t), t);
 });
 
-/* A person who set it up before: theanine and magnesium at breakfast, confirmed. */
-const old = (bedtime) => { const it = (name) => ({ included: true, custom: true, sure: true, name, amount: 0, verified: false, food: 'any', moment: 'morning' }); return { onboarded: true, routineSince: '2026-12-01', photo: 'none', extras: ['茶氨酸', '甘氨酸镁'], items: Object.fromEntries([...['multivitamin', 'omega', 'biosil', 'magnesium', 'theanine'].map((k) => [k, { name: k, included: false }]), ['extra-1', it('茶氨酸')], ['extra-2', it('甘氨酸镁')]]), intake: {}, ...(bedtime ? { bedtime } : {}) }; };
+/* A person who set it up with an earlier version, which put theanine and magnesium at breakfast to save a reminder. */
+const old = (bedtime) => { const it = (name) => ({ included: true, custom: true, sure: true, name, amount: 0, verified: false, food: 'any', moment: 'morning', proposed: '先和其他补剂放在一起，可以改。瓶身写了时间，就按瓶身。' }); return { onboarded: true, routineSince: '2026-12-01', photo: 'none', extras: ['茶氨酸', '甘氨酸镁'], items: Object.fromEntries([...['multivitamin', 'omega', 'biosil', 'magnesium', 'theanine'].map((k) => [k, { name: k, included: false }]), ['extra-1', it('茶氨酸')], ['extra-2', it('甘氨酸镁')]]), intake: {}, ...(bedtime ? { bedtime } : {}) }; };
 const put = async (p, s) => { await p.goto(B + '/onboarding'); await p.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, s]); await p.goto(B + '/'); await wait(p, 900); };
+
+/* Bottles nothing is known about: no time, no reminder, and the setup can still be finished. */
+const unknown = run('unknown', async (p) => {
+  const it = (name) => ({ included: true, custom: true, sure: true, name, amount: 0, verified: false, food: 'any', moment: null }), s = old(); s.onboarded = false; s.setupStep = 'routine'; s.extras = ['某某牌 NMN', '灵芝孢子粉', '麦角硫因']; for (const k of ['extra-1', 'extra-2']) delete s.items[k]; s.extras.forEach((n, i) => { s.items[`extra-${i + 1}`] = it(n); });
+  await p.goto(B + '/onboarding'); await p.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, s]); await p.goto(B + '/onboarding'); await p.locator('[data-place]').waitFor(); let t = await txt(p); await p.screenshot({ path: OUT + 'bedtime-unknown-full.png', fullPage: true });
+  ok('unknown: asked once for all three, nothing at breakfast', /这几瓶你平时什么时候吃/.test(t) && await p.locator('section[aria-label*="早"]').count() === 0, t);
+  await p.getByRole('radio', { name: /^是的/ }).check(); await btn(p, '确认安排').click(); await wait(p, 900); t = await txt(p); ok('unknown: the last step says why there is no reminder', /还没定什么时候吃，所以先不提醒/.test(t) && !(await btn(p, '开启提醒').count()), t); await shot(p, 'unknown-ready');
+  await btn(p, '进入今天').click(); await wait(p, 900); t = await txt(p); ok('unknown: Today lists them as without a time', /还没定时间/.test(t) && /麦角硫因/.test(t), t); await shot(p, 'unknown-today'); ok('unknown: not wider than the phone', await wide(p) <= 0);
+  await p.getByRole('group', { name: /NMN/ }).getByRole('button').first().click(); await wait(p); ok('unknown: one tap places it', Object.values((await st(p)).items).find((i) => i.name === '某某牌 NMN').moment === 'morning');
+
+});
 
 const kept = run('before', async (p) => {
   await p.clock.install({ time: new Date('2026-12-24T10:00:00-05:00') }); await put(p, old());
@@ -48,4 +60,4 @@ const night = run('night', async (p) => {
   await p.goto(B + '/journal?v=calendar'); await wait(p, 900); d = await txt(p); ok('night: the calendar never says 24:30', !/24:30/.test(d), d); await p.goto(B + '/'); await wait(p, 900);
   await p.clock.fastForward(4 * 3600000); await wait(p, 800); ok('night: the new day at 04:35', !/24/.test((await txt(p)).slice(0, 40)), (await txt(p)).slice(0, 120));
 });
-await Promise.all([setup, kept, night]); console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
+await Promise.all([setup, unknown, kept, night]); console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);

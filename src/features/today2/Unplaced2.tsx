@@ -9,7 +9,7 @@ import { C } from "./content";
 import { TYPE } from "./calm";
 
 /** Typed supplements with no time yet, each with the moments it can go to. The app does not pick for the person. */
-export function Unplaced2({ items, moments, marks, onOpen, onPlace }: { items: UnplacedVM[]; moments: MomentChoice[]; marks: (id: string) => Marks; onOpen: (id: string, at: DetailAt) => void; onPlace: (id: string, to: MomentId) => void }) {
+export function Unplaced2({ items, moments, marks, reason, onOpen, onPlace }: { items: UnplacedVM[]; moments: MomentChoice[]; marks: (id: string) => Marks; /** What is known about its time. */ reason: (id: string) => string | null; onOpen: (id: string, at: DetailAt) => void; onPlace: (id: string, to: MomentId) => void }) {
   if (items.length === 0) return null;
   return (
     <section aria-label={T.unplaced} className="mx-5 pt-4 pb-4">
@@ -23,6 +23,7 @@ export function Unplaced2({ items, moments, marks, onOpen, onPlace }: { items: U
               <NameMarks name={x.name} marks={marks(x.id)} onOpen={(at) => onOpen(x.id, at)} />
               <StatusMark status="unverified" className="shrink-0" />
             </h3>
+            {reason(x.id) ? <p className={TYPE.meta}>{reason(x.id)}</p> : null}
             <div role="group" aria-label={T.place(x.name)} className="mt-2 grid grid-cols-4 gap-2">
               {moments.map((m) => (
                 <button key={m.id} type="button" onClick={() => onPlace(x.id, m.id)}

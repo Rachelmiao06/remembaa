@@ -6,7 +6,7 @@ import { inIosApp, phone, useOnPhone } from "@/native/bridge";
 import { NotificationCard } from "@/native/LockChoice";
 import { notificationText, offersReminders, previewGroup, withLock, type Lock } from "@/native/plan";
 import { QuietHour } from "@/native/QuietHour";
-import { routineItems, scheduleState } from "@/lib/day";
+import { routineItems, scheduleState, unplacedOf } from "@/lib/day";
 import { updateProfile, type State } from "@/lib/store";
 import { WEB } from "@/push/content";
 import { mustMove } from "@/push/place";
@@ -31,6 +31,9 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
   const as = useMemo((): State | null => (now ? { ...s, onboarded: true, routineSince: now.today } : null), [s, now]);
   const open = now ? routineItems(s).filter((x) => scheduleState(s, x.id, now.today) === "unconfirmed").length : 0;
   const all = routineItems(s).length;
+  /* Without a time nothing reminds of it either. */
+  const untimed = unplacedOf(s).map((x) => x.id);
+  const none = !!now && routineItems(s).every((x) => untimed.includes(x.id) || scheduleState(s, x.id, now.today) === "unconfirmed");
   const possible = on && !mustMove(place);
   const offer = !!as && !!now && possible && offersReminders({ ...as, phoneOfferOff: false }, now.today);
   const group = as && now ? previewGroup(as, now.today, now.hhmm) : null;
@@ -51,9 +54,9 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
         <Primary dim={!lock} onPress={turnOn}>{c.on}</Primary>
         <div className="mt-1 flex justify-center"><Quiet onPress={enter}>{c.later}</Quiet></div>
       </> : <Primary onPress={enter}>{c.enter}</Primary>}>
-      {now ? <Head title={offer ? c.ask : c.title} sub={open === all ? c.noDays : group ? c.notice : null} /> : null}
+      {now ? <Head title={offer ? c.ask : c.title} sub={none ? (open === all ? c.noDays : c.noTimes) : group ? c.notice : null} /> : null}
       <BellSheep className="mx-auto mt-2 mb-6 h-[13.5rem] w-[14.25rem] [@media(max-height:700px)]:h-[9.5rem]" />
-      {open === all || !as || !now ? null : (
+      {none || !as || !now ? null : (
         <section>
           {group ? <div data-notice className="rounded-card bg-paper"><NotificationCard at={at} text={notificationText(lock ?? "names", group)} /></div> : null}
           {offer ? (
@@ -64,6 +67,7 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
           ) : null}
           {!possible ? <p className={`mt-3 ${TYPE.secondary}`}>{mustMove(place) ? c.home : c.here}</p> : <QuietHour s={as} today={now.today} />}
           {open > 0 ? <p className={`mt-3 ${TYPE.secondary}`}>{c.some(open)}</p> : null}
+          {untimed.length > 0 ? <p className={`mt-3 ${TYPE.secondary}`}>{c.someTimes(untimed.length)}</p> : null}
           {offer && !inIosApp() ? <p className={`mt-3 ${TYPE.meta}`}>{WEB.what}</p> : null}
         </section>
       )}

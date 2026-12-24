@@ -2,6 +2,7 @@
 // Every result is a LABEL that exists, never "her bottle". There is no score and nothing is picked for her: a rule either holds or it does not.
 import TERMS from "./product-terms.json" with { type: "json" };
 import { gtinKey } from "./barcode.ts";
+import { isMulti, NUTRIENTS } from "./kinds.ts";
 import { FLAVOURS, SHAPES, flat, gather, isAge, isStrength, isTimes, plain, type Candidate, type LabelIndex, type Pack } from "./label-index.ts";
 export { parseIndex, type Candidate, type IndexMeta, type LabelIndex, type Pack } from "./label-index.ts";
 
@@ -67,7 +68,6 @@ export function readQuery(query: string): Query {
 
 /* ---------- Searching ---------- */
 
-const NUTRIENTS = new Set("va b1 b2 b3 b5 b6 bz fa bi vc vd ve vk ca mg fe zn se po io cr mv vb".split(" "));
 
 /** A number on the name, with or without its unit. "200" is not "2000". */
 const numberOn = (p: Pack, w: string) => /^\d+$/.test(w) && ["mg", "mcg", "iu"].some((u) => p.hay.includes(` ${w}${u} `));
@@ -264,7 +264,7 @@ export function titleOf(p: Named): string {
 /** What the product NAME says it is, in Chinese, or null when it says nothing we know. A name, not a check of the contents. */
 export function kindOf(p: Named): string | null {
   /* "Centrum Silver" and "Prenatal + DHA" do not say it, but a panel with ten or more vitamins and minerals is one. */
-  if (p.own.includes("mv") || [...p.own, ...p.inside].filter((k) => NUTRIENTS.has(k)).length >= 10) return ZH.get("mv")!;
+  if (p.own.includes("mv") || isMulti(p)) return ZH.get("mv")!;
   if (p.own.length === 0) return null;
   /* "Caffeine & L-Theanine" must not become just 茶氨酸: every part of a combined name has to be one we can say. */
   const parts = plain(p.name).split(/[+&,]|\b(?:with|plus|and)\b/).filter((t) => flat(t).split(" ").some((w) => w && !SHAPES.has(w) && !isStrength(w) && !/^\d+$/.test(w)));

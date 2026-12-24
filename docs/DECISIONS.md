@@ -635,3 +635,12 @@
   - Source: conversation
   - Details: `contentsOf` in `src/lib/kind-guide.ts`; the table is `docs/COVERAGE.md`. 虾青素 was added.
   - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen (only that a mixture gets no explanation)
+
+- 2026-12-24 · Leave a supplement without a time when nothing is known
+  - Decision: One rule places every supplement by its label, its ingredients, or what most labels say. With none of these it has no time and no reminder until the person chooses.
+  - Why: "核心目标是让系统能够合理处理不同补剂，而不是只适用于我家的五瓶。有可靠信息就使用，没有就明确说明，不要强行给出建议。"
+  - Not: Breakfast as the default for unknown supplements; a purpose that moves the time by itself; a question about purpose for each bottle in the setup; a new scheduling engine
+  - Scope: Scheduling
+  - Source: conversation
+  - Details: `ruleFor` in `src/lib/timing.ts`, `src/lib/first-day.ts`, `src/lib/usual-times.json`, checked by `src/lib/any-supplement.test.ts`. Any supplement can be given a purpose where its time is changed; only magnesium and theanine then offer a time.
+  - Replaces: 2026-12-24 · Place supplements by what they are taken for

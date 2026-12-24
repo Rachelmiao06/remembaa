@@ -1,12 +1,12 @@
 // What a supplement is taken for decides its time before convenience does, and never over the bottle or the person.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addPicked, customIds, dayOf, moveSupplement, placeCustom, placementOf } from "./day.ts";
+import { addPicked, customIds, dayOf, moveSupplement, placeCustom, placementOf, UNKNOWN } from "./day.ts";
 import type { SeenOnPhoto } from "./find-bottles.ts";
-import { acceptDay, choicesFor, offerFor, proposeDay, purposePatch, toAsk } from "./first-day.ts";
+import { acceptDay, choicesFor, offerFor, proposeDay, purposePatch, timedBy, toAsk } from "./first-day.ts";
 import { hydrate, type State } from "./store.ts";
 import { KINDS } from "./kinds.ts";
-import { aimOf, purposesFor, TIMING } from "./timing.ts";
+import { aimOf, purposesFor, ruleFor, TIMING } from "./timing.ts";
 
 const T = "2026-12-23";
 const empty = (): State => { const s = hydrate({}, T); return { ...s, photo: "none", items: Object.fromEntries(Object.entries(s.items).map(([id, it]) => [id, { ...it, included: false }])) }; };
@@ -43,16 +43,19 @@ test("the other answers have times of their own, and not sure is not sleep", () 
   for (const p of ["unsure", "daily"] as const) assert.notEqual(at(say(s, "镁", p))["镁"], "bedtime");
 });
 
-test("asked only of what can change its time", () => {
+test("a purpose changes a time only where one is known for it", () => {
   const s = list(["茶氨酸"], ["镁"], ["维生素C"], ["鱼油"]);
-  assert.deepEqual(["茶氨酸", "镁", "维生素C", "鱼油"].map((n) => choicesFor(s, id(s, n)).length > 0), [true, true, false, false]);
+  assert.deepEqual(["茶氨酸", "镁", "维生素C", "鱼油"].map((n) => timedBy(s, id(s, n))), [true, true, false, false]);
+  assert.ok(["维生素C", "鱼油"].every((n) => choicesFor(s, id(s, n)).length > 0), "anybody may note a purpose about anything");
   assert.deepEqual(choicesFor(s, id(s, "茶氨酸")).map((x) => x.label), ["改善睡眠", "白天放松", "帮助专注", "暂时不确定"]);
 });
 
 test("the confirmed bottle comes before what it is for", () => {
   assert.equal(aimOf({ kind: "镁", purpose: "sleep", when: "with" })!.moment, "evening");
-  assert.equal(aimOf({ kind: "镁", purpose: "daily", when: "bed" })!.moment, "bedtime");
-  assert.equal(aimOf({ kind: "褪黑素", when: "with" }), null);
+  const mg = [{ code: "mg", name: "镁" }], ml = [{ code: "ml", name: "褪黑素" }];
+  assert.deepEqual([ruleFor(mg, { when: "bed", by: "bottle" }).when, ruleFor(mg, { when: "bed", by: "bottle" }).basis], ["bed", "required"]);
+  assert.equal(ruleFor(ml, { when: "with", by: "bottle" }).when, "with");
+  assert.equal(ruleFor(ml, null).when, "bed");
 });
 
 test("a time the person set comes before what it is for", () => {
@@ -76,7 +79,9 @@ test("a day that is already there does not move: the time is offered, once", () 
   let s = list(["茶氨酸"]);
   const k = id(s, "茶氨酸");
   s = { ...s, ...placeCustom(s, k, "morning"), onboarded: true, routineSince: T };
-  assert.equal(toAsk(s), k);
+  assert.equal(toAsk(s), null, "a time the person chose is not questioned");
+  const old: State = { ...s, items: { ...s.items, [k]: { ...s.items[k], proposed: UNKNOWN.proposed } } };
+  assert.equal(toAsk(old), k, "one an earlier version placed for convenience is asked about");
   s = { ...s, ...purposePatch(s, k, "sleep") };
   assert.deepEqual(placementOf(s, k).current, ["morning"], "nothing moved by the answer");
   assert.equal(offerFor(s, k)!.moment, "bedtime");
@@ -90,7 +95,7 @@ test("a day that is already there does not move: the time is offered, once", () 
 
 test("every kind the app names has an entry, and every sentence is short, plain and promises nothing", () => {
   for (const kind of KINDS.map((k) => k.name)) assert.ok(TIMING[kind], kind);
-  const said = Object.keys(TIMING).flatMap((kind) => [TIMING[kind].food?.reason, ...[undefined, ...purposesFor(kind).map((p) => p.id)].flatMap((purpose) =>
+  const said = Object.keys(TIMING).flatMap((kind) => [TIMING[kind].rule?.reason, TIMING[kind].hint, ...[undefined, ...purposesFor(kind).map((p) => p.id)].flatMap((purpose) =>
     [null, "with", "empty", "bed"].flatMap((when) => [false, true].map((medicines) => aimOf({ kind, purpose, when: when as never, food: "with", medicines })?.reason)))]).filter((x): x is string => !!x);
   for (const x of said) {
     assert.ok(x.length <= 40, `${x.length}: ${x}`);

@@ -45,7 +45,7 @@
     { "code": "mk", "zh": "水飞蓟（奶蓟）", "aliases": ["奶蓟", "奶蓟草", "水飞蓟", "水飞蓟素", "milk thistle", "silymarin"], "label": ["milk thistle", "silymarin"] },
     { "code": "lv", "zh": "护肝类", "aliases": ["护肝", "护肝片", "养肝", "liver"], "label": ["\\bliver\\b(?! oil)"] },
     { "code": "gk", "zh": "银杏叶", "aliases": ["银杏", "ginkgo", "gingko"], "label": ["gink?go", "gingko"] },
-    { "code": "gs", "zh": "人参", "aliases": ["ginseng"], "label": ["ginseng"] },
+    { "code": "gs", "zh": "人参", "aliases": ["红参", "高丽参", "西洋参", "ginseng"], "label": ["ginseng"] },
     { "code": "cu", "zh": "姜黄素", "aliases": ["姜黄", "curcumin", "turmeric"], "label": ["turmeric", "curcumin"] },
     { "code": "ga", "zh": "大蒜", "aliases": ["大蒜素", "garlic"], "label": ["garlic"] },
     { "code": "cb", "zh": "蔓越莓", "aliases": ["cranberry"], "label": ["cranberry"] },

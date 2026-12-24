@@ -181,7 +181,12 @@ export const COPY = {
     noProof: "没有列出，不代表同时服用没有问题。",
     typedPartly: (names: string[]) => `${names.join("、")}：其中部分成分尚未查阅资料，请携带瓶身咨询药师。`,
     typedUnknown: (names: string[]) => `${names.join("、")}：尚未查阅资料，请携带瓶身咨询药师。`,
-    why: (name: string) => `${name}主要是为了什么？`,
+    arranging: "正在排…",
+    // What nothing settles a time for
+    place: "这几瓶你平时什么时候吃？",
+    placeOne: "这一瓶你平时什么时候吃？",
+    placeNote: "按你的习惯选就好。先不选也行，定了时间才会提醒。",
+    placeAll: "都放在同一个时间",
     pick: (name: string) => `${name}放在什么时候`,
     fixed: "时间按瓶身的服用方式安排。",
     // The one question about days
@@ -211,6 +216,8 @@ export const COPY = {
     enter: "进入今天",
     noDays: "还没定哪几天吃，所以先不提醒。",
     some: (n: number) => `有 ${n} 样还没定哪几天吃，先不提醒。`,
+    noTimes: "还没定什么时候吃，所以先不提醒。进入“今天”就能选。",
+    someTimes: (n: number) => `有 ${n} 样还没定时间，先不提醒。进入“今天”就能选。`,
     home: "把它放到主屏幕以后，才能收到提醒。进入“今天”就能看到怎么放。",
     here: "这台设备上还不能提醒。",
   },

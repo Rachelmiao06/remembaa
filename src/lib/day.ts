@@ -55,7 +55,7 @@ export const UNKNOWN = {
   reason: "时间是你选的。",
   /** The app proposed the time, for convenience only. */
   proposed: "先和其他补剂放在一起，可以改。瓶身写了时间，就按瓶身。",
-  unplaced: "还没排",
+  unplaced: "还没定时间",
   article: "这一样我们还没查过，所以这里没有文章，也没有替它写的说明。它是做什么的、吃多少、怎么吃、和别的能不能一起，都以瓶身和药师说的为准。",
 } as const;
 
@@ -71,7 +71,7 @@ export type RoutineItem = {
   known: boolean;
   /** Typed supplement only: the moment the person chose. null for a sample (the rules place it) and for "not placed yet". */
   moment: MomentId | null;
-  /** False only for a typed supplement with no time yet. It is listed under "还没排", never dropped. */
+  /** False only for a typed supplement with no time yet. It is listed under "还没定时间", never dropped. */
   placed: boolean;
   lifecycle: ItemLifecycle;
   /** The amount in the person's own words, or "" when they left it to the bottle. Typed supplements only. */
@@ -112,7 +112,7 @@ export function routineItem(s: State, id: string): RoutineItem | null {
   return { id, name: it.name, known, moment: null, placed: false, lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified };
 }
 
-/** Typed supplements still in use that have no time yet. Shown under "还没排" with a way to pick one. */
+/** Typed supplements still in use that have no time yet. Shown under "还没定时间" with a way to pick one. */
 export function unplacedOf(s: State): RoutineItem[] {
   return routineItems(s).filter((x) => !x.placed && x.lifecycle === "active");
 }

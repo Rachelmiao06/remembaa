@@ -10,6 +10,7 @@ import { Header2 } from "./Header2";
 import { Detail } from "@/features/detail/Detail";
 import type { DetailAt } from "@/features/detail/marks";
 import { Reader } from "@/features/reading/Reader";
+import { useDirections } from "@/features/dose/load";
 import { ReminderNote, VerifySheet } from "./Sheets2";
 import { asksYesterday, linkedPeriod, momentIn } from "./link";
 import { Timeline2, TOP_GROUP } from "./Timeline2";
@@ -33,6 +34,7 @@ import { ReminderSetup } from "@/native/ReminderSetup";
 import { closeReminderSetup, openReminderSetup, useReminderSetup } from "@/native/setup";
 import { hourPart } from "@/lib/daypart";
 import { answers, isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
+import { ruleOf } from "@/lib/first-day";
 import { shiftDate } from "@/lib/intake";
 import { quietFor, wall } from "@/lib/night";
 import { tipsFor } from "@/lib/literacy";
@@ -40,6 +42,7 @@ import { marksOf } from "@/lib/marks";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
 import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
+import { NO_RULE } from "@/lib/timing";
 
 export function Today2() {
   const state = useStore();
@@ -87,6 +90,9 @@ export function Today2() {
   const { cue, n: cueKey, play, stop } = useCue();
 
   const day = useMemo(() => buildDay(state, date, today, hhmm), [state, date, today, hhmm]);
+  /* Only while something waits for a time: what its label says helps to choose one. */
+  const labels = useDirections(day.unplaced.length > 0);
+  const reasonFor = (id: string) => { const why = labels.x || labels.failed ? ruleOf(state, id, labels.x).reason : NO_RULE; return why === NO_RULE ? null : why; };
 
   /* Simulated delivery, exactly as on the current Today: noted as shown so the caps hold, drawn in the page. */
   const remindersOn = state.profile.remindersOn;
@@ -266,7 +272,7 @@ export function Today2() {
       {live ? <ReminderOffer s={state} today={today} /> : null}
       <ReminderNote reminders={others} onLater={(r) => setSnoozeFor(r.momentId)} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
-      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onOpen={(id, at) => setDetail({ id, key: null, at })} marks={(id) => marksOf(id, state.items[id], answers(state))} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
+      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onOpen={(id, at) => setDetail({ id, key: null, at })} marks={(id) => marksOf(id, state.items[id], answers(state))} reason={reasonFor} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
       {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
       {day.periods.length > 0 || day.unplaced.length === 0 ? <Timeline2
         day={day}

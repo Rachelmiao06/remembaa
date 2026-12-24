@@ -6,7 +6,7 @@
 // - No sentence names its source. `s` numbers point into `sources`, which the screen lists at the end.
 // - The kind of a typed item is worked out carefully: two ingredients, or anything unknown in the name, is no kind.
 import type { ExplainSource } from "./explain.ts";
-import { KINDS } from "./kinds.ts";
+import { isMulti, KINDS, NUTRIENTS } from "./kinds.ts";
 import { labelOf, type SavedLabel } from "./label.ts";
 import terms from "./product-terms.json" with { type: "json" };
 import { askedOf, type Answers, type QuestionCheck } from "./schedule.ts";
@@ -334,9 +334,6 @@ const GUIDES: Record<string, Draft> = {
 
 export const GUIDE_KINDS: string[] = Object.keys(GUIDES);
 
-/** Short names of the medicines the questions are about, by question id. */
-export const KIND_MEDICINE: Record<string, string> = Object.fromEntries([["kind:维生素K:thinner", "抗凝药"], ...Object.entries(GUIDES).flatMap(([kind, g]) => g.questions.map((q) => [`kind:${kind}:${q.id}`, q.medicine]))]);
-
 /** What is known about a kind in general. null: nobody looked it up, and the screen says so. */
 export function guideFor(kind: string): KindGuide | null {
   const g = Object.hasOwn(GUIDES, kind) ? GUIDES[kind] : null;
@@ -363,7 +360,7 @@ const NOT_A_NAME = new Set(["护眼", "关节", "维他命", "软骨素", "酶",
 const OMEGA = "om";
 const nameOfCode = new Map(terms.kinds.map((k) => [k.code, KINDS.find((x) => x.name === k.zh)?.name ?? null]));
 
-const plain = (t: string) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}.]+/gu, " ").replace(/\s+/g, " ").trim();
+const plain = (t: string) => t.normalize("NFKC").toLowerCase().replace(/ビタミン/g, "维生素").replace(/[^\p{L}\p{N}.]+/gu, " ").replace(/\s+/g, " ").trim();
 const isLatin = (t: string) => /^[a-z0-9 .]+$/.test(t);
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Latin words match whole ("iron" is not in "environ"); Chinese matches anywhere. A space in a name may be missing. */
@@ -481,9 +478,12 @@ export function contentsOf(item: KindItem): Contents {
     const { own, inside, brand, name } = label.facts;
     const trade = read(`${brand} ${name}`).all.filter((c) => c === "biosil");
     /* A name that is only a brand ("BioAstin 12 mg"): a short facts panel says what it is. */
-    let codes = trade.length ? trade : own.length ? own : inside.length <= 3 ? inside : [];
+    const multi = own.length === 0 && isMulti(label.facts);
+    let codes = trade.length ? trade : own.length ? own : multi ? ["mv"] : inside.length <= 3 ? inside : [];
     if (codes.includes(OMEGA)) codes = [...codes, ...OILS.filter((c) => inside.includes(c)).slice(0, 1)];
     const holds = new Set([...codes, ...own, ...inside, ...(trade.length ? ["co", "ch"] : [])]);
+    /* The app itself named it 复合维生素 from its panel. Other things in it (a greens powder) are said to be there. */
+    if (multi && !typed.all.some((c) => !holds.has(c))) return { codes: ["mv"], more: inside.some((c) => !NUTRIENTS.has(c)), open: null };
     if (typed.all.some((c) => c !== OMEGA && !holds.has(c))) return { codes: [], more: false, open: "clash" };
     if (codes.length) return tidy(codes);
   }
@@ -517,27 +517,60 @@ export function kindsNamed(item: KindItem): string[] {
   if (one) return [one];
   const typed = readName(item.name);
   const label = labelOf(item);
-  const codes = label ? label.facts.own : [...(/^[加和与及]*$/.test(typed.rest) ? typed.codes : typed.plainly), ...(seenOf(item)?.own ?? [])];
+  const codes = label ? [...label.facts.own, ...contentsOf(item).codes] : [...(/^[加和与及]*$/.test(typed.rest) ? typed.codes : typed.plainly), ...(seenOf(item)?.own ?? [])];
   return [...new Set(codes.map((c) => nameOfCode.get(c)).filter((k): k is string => !!k && guideFor(k) !== null))];
 }
 /** Vitamin K has no guide, but it often stands beside vitamin D or calcium, and what it does with warfarin was read. */
 const VITAMIN_K = /维生素 ?k|维他命 ?k|维k|(?<![a-z])(?:vitamin|vit) k(?![a-z])|(?<![bcf-z])k ?[12](?!\d)|(?<![a-z])mk ?[47](?!\d)|(?<=d3? ?)k(?![a-z0-9])|menaquinone|phylloquinone|甲萘醌/u;
-const K_QUESTION: PharmacistQuestion = {
-  id: "kind:维生素K:thinner", ask: "thinner", condition: THINNER, text: "维生素 K 可能影响华法林一类药物的效果。如正在服用，请先问医生或药师。",
-  source: "MedlinePlus 医学百科：维生素 K", url: "https://medlineplus.gov/ency/article/002407.htm", status: "unverified", sourceRead: true,
+/**
+ * Ingredients without a guide whose effect on medicines was read about. They are asked about wherever they are, also deep in a mixture,
+ * unless `named`: then only where the product is named after it, because a little of it is in most multivitamins and oils.
+ * `words`: for one that has no code. To add one: open a page, then add a line. `text` says who should ask, and never that something is safe.
+ */
+type AskFirst = { kind: string; code?: string; named?: true; words?: RegExp; source: string; url: string; asks: { ask: PharmacistQuestion["ask"]; condition: string; text: string }[] };
+const MEDS = "在吃医生开的药";
+const CENTER = (name: string, path: string) => ({ source: `NIH NCCIH：${name}`, url: `https://www.nccih.nih.gov/health/${path}` });
+const PLUS = (name: string, n: number) => ({ source: `MedlinePlus：${name}`, url: `https://medlineplus.gov/druginfo/natural/${n}.html` });
+const ASK_FIRST: AskFirst[] = [
+  { kind: "维生素K", code: "vk", words: VITAMIN_K, source: "MedlinePlus 医学百科：维生素 K", url: "https://medlineplus.gov/ency/article/002407.htm", asks: [{ ask: "thinner", condition: THINNER, text: "维生素 K 可能影响华法林一类药物的效果。如正在服用，请先问医生或药师。" }] },
+  { kind: "虾青素", code: "ax", source: "Santiyanon 等，华法林与虾青素，一例报告，2019", url: "https://pubmed.ncbi.nlm.nih.gov/31073352/", asks: [{ ask: "thinner", condition: THINNER, text: "有人在吃华法林时加了虾青素，随后出现出血。如正在服用这类药，请先问医生或药师。" }] },
+  { kind: "圣约翰草", code: "sj", ...CENTER("St. John’s Wort", "st-johns-wort"), asks: [
+    { ask: "meds", condition: MEDS, text: "圣约翰草会让很多药的效果变弱，包括避孕药、抗抑郁药、心脏药和抗排斥药。和抗抑郁药一起吃，还可能引起严重反应。在吃任何药，请先问医生或药师。" },
+    { ask: "thinner", condition: THINNER, text: "圣约翰草会减弱华法林的作用。如正在服用，请先问医生。" }] },
+  { kind: "红曲", code: "ry", ...CENTER("Red Yeast Rice", "red-yeast-rice"), asks: [{ ask: "meds", condition: MEDS, text: "红曲里可能有和降脂药洛伐他汀一样的成分，也会有类似的副作用和药物影响。在吃降脂药或其他药，请先问医生或药师。" }] },
+  { kind: "银杏叶", code: "gk", ...CENTER("Ginkgo", "ginkgo"), asks: [{ ask: "thinner", condition: THINNER, text: "银杏叶和华法林这类抗凝药一起吃，可能更容易出血。如正在服用，请先问医生。" }, { ask: "meds", condition: MEDS, text: "银杏叶也可能影响其他药。请先问医生或药师。" }] },
+  { kind: "大蒜", code: "ga", named: true, ...CENTER("Garlic", "garlic"), asks: [{ ask: "thinner", condition: THINNER, text: "大蒜补剂可能增加出血的风险。在吃抗凝药或阿司匹林，请先问医生或药师。" }] },
+  { kind: "人参", code: "gs", ...CENTER("Asian Ginseng", "asian-ginseng"), asks: [{ ask: "thinner", condition: THINNER, text: "人参可能影响凝血。在吃抗凝药，请先问医生或药师。" }, { ask: "meds", condition: MEDS, text: "人参可能降低血糖，也可能影响一些药。有糖尿病或在吃药，请先问医生或药师。" }] },
+  { kind: "南非醉茄", code: "as", ...CENTER("Ashwagandha", "ashwagandha"), asks: [{ ask: "bp", condition: BP, text: "南非醉茄可能影响降压药。请先问医生或药师。" }, { ask: "meds", condition: MEDS, text: "南非醉茄可能影响降糖药、甲状腺药、镇静药、抗癫痫药和抑制免疫的药。有甲状腺或自身免疫问题的人，也请先问医生。" }] },
+  { kind: "缬草", code: "vl", ...CENTER("Valerian", "valerian"), asks: [{ ask: "meds", condition: MEDS, text: "缬草不要和镇静药、助眠药或酒一起用。在吃任何药，请先问医生或药师。" }] },
+  { kind: "维生素E", code: "ve", named: true, source: "NIH 膳食补充剂办公室：维生素 E", url: "https://ods.od.nih.gov/factsheets/VitaminE-Consumer/", asks: [{ ask: "thinner", condition: THINNER, text: "单独吃维生素 E，可能让吃抗凝药的人更容易出血。如正在服用，请先问医生或药师。" }] },
+  { kind: "钾", code: "po", named: true, source: "NIH 膳食补充剂办公室：钾", url: "https://ods.od.nih.gov/factsheets/Potassium-Consumer/", asks: [
+    { ask: "bp", condition: BP, text: "有些降压药会让血钾升高，再补钾可能过高。如正在服用，请先问医生。" },
+    { ask: "meds", condition: MEDS, text: "有些利尿药和心脏药会影响血钾。有肾脏问题或在吃这类药，请先问医生。" }] },
+  { kind: "纳豆激酶", words: /nattokinase|纳豆激?酶?/u, source: "Memorial Sloan Kettering 癌症中心：Nattokinase", url: "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/nattokinase", asks: [{ ask: "thinner", condition: THINNER, text: "纳豆激酶和抗凝药或阿司匹林一起吃，可能增加出血的风险。不要自己拿它代替医生开的药，请先问医生。" }] },
+  { kind: "卡瓦", words: /(?<![a-z])kava(?![a-z])|卡瓦胡椒|卡瓦醉椒/u, ...CENTER("Kava", "kava"), asks: [{ ask: "meds", condition: MEDS, text: "卡瓦不要和镇静药、助眠药或酒一起用，也有过少数伤肝的报告。在吃任何药，请先问医生或药师。" }] },
+  { kind: "北美黄连", words: /goldenseal|北美黄连|白毛茛/u, ...CENTER("Goldenseal", "goldenseal"), asks: [{ ask: "meds", condition: MEDS, text: "北美黄连会影响身体处理很多药，包括降糖药二甲双胍。请先问医生或药师。" }] },
+  { kind: "色氨酸", words: /(?<!hydroxy)tryptophan|(?<!羟基?)色氨酸/u, ...PLUS("L-Tryptophan", 326), asks: [{ ask: "meds", condition: MEDS, text: "色氨酸会增加血清素，也会让人犯困。和镇静药、抗抑郁药一起吃，可能引起严重反应。请先问医生或药师。" }] },
+  { kind: "5-HTP", words: /(?<![a-z0-9])5 ?htp(?![a-z])|hydroxytryptophan|羟基?色氨酸/u, ...PLUS("5-HTP", 794), asks: [{ ask: "meds", condition: MEDS, text: "5-HTP 会增加血清素。和抗抑郁药、镇静药一起吃，可能引起严重反应。请先问医生或药师。" }] },
+  { kind: "小檗碱", words: /berberine|小檗碱|黄连素/u, ...PLUS("Berberine", 1126), asks: [
+    { ask: "meds", condition: MEDS, text: "小檗碱会影响不少药，包括降糖药和抗排斥药环孢素。请先问医生或药师。" },
+    { ask: "bp", condition: BP, text: "小檗碱可能降低血压。在吃降压药，请先问医生或药师。" },
+    { ask: "thinner", condition: THINNER, text: "小檗碱可能减慢凝血。在吃抗凝药，请先问医生或药师。" }] },
+];
+/** Short names of the medicines the questions are about, by question id. */
+const SHORT = { thinner: "抗凝药", bp: "降压药", meds: "医生开的药" };
+export const KIND_MEDICINE: Record<string, string> = Object.fromEntries([
+  ...ASK_FIRST.flatMap((x) => x.asks.map((q) => [`kind:${x.kind}:${q.ask}`, SHORT[q.ask]])),
+  ...Object.entries(GUIDES).flatMap(([kind, g]) => g.questions.map((q) => [`kind:${kind}:${q.id}`, q.medicine])),
+]);
+const holds = (item: KindItem, x: AskFirst): boolean => {
+  const facts = labelOf(item)?.facts, seen = facts ?? seenOf(item);
+  if (x.words && [item.name, facts?.name ?? ""].some((n) => x.words!.test(plain(n)))) return true;
+  return !!x.code && (readName(item.name).codes.has(x.code) || TRADE.some(([word, code]) => code === x.code && plain(item.name).search(word) >= 0) || !!seen && [...seen.own, ...(x.named ? [] : seen.inside)].includes(x.code));
 };
-const holdsK = (item: KindItem): boolean => {
-  const facts = labelOf(item)?.facts ?? seenOf(item);
-  return VITAMIN_K.test(plain(item.name)) || readName(item.name).codes.has("vk") || !!facts && [...facts.own, ...facts.inside].includes("vk");
-};
-const AX_QUESTION: PharmacistQuestion = {
-  id: "kind:虾青素:thinner", ask: "thinner", condition: THINNER, text: "有人在吃华法林时加了虾青素，随后出现出血。如正在服用这类药，请先问医生或药师。",
-  source: "Santiyanon 等，华法林与虾青素，一例报告，2019", url: "https://pubmed.ncbi.nlm.nih.gov/31073352/", status: "unverified", sourceRead: true,
-};
-const holdsAx = (item: KindItem): boolean => {
-  const facts = labelOf(item)?.facts ?? seenOf(item);
-  return readName(item.name).codes.has("ax") || TRADE.some(([word, code]) => code === "ax" && plain(item.name).search(word) >= 0) || !!facts && [...facts.own, ...facts.inside].includes("ax");
-};
+const askFirst = (item: KindItem): PharmacistQuestion[] => ASK_FIRST.filter((x) => holds(item, x)).flatMap(({ kind, source, url, asks }) =>
+  asks.map((q) => ({ id: `kind:${kind}:${q.ask}`, ...q, source, url, status: "unverified", sourceRead: true })));
+
 /**
  * Ingredients that one of these items is named after and another one holds too, as far as the label data says. Only for a sentence that sends
  * the person to the bottles and the pharmacist: no amount is known here.
@@ -555,10 +588,11 @@ export function sharedNamed(items: (KindItem & { id: string })[]): { name: strin
 
 /** Every medicine question of a typed item, whatever was answered. */
 export const questionsNamed = (item: KindItem): PharmacistQuestion[] => {
-  const asked = kindsNamed(item).flatMap((k) => guideFor(k)?.questions ?? []);
+  /* Omega-3 without a word about its source is asked about like fish oil. */
+  const asked = [...kindsNamed(item), ...(contentsOf(item).open === "omega" ? ["鱼油"] : [])].flatMap((k) => guideFor(k)?.questions ?? []);
   /* The guide of a multivitamin asks about vitamin K already. */
-  const k = holdsK(item) && !asked.some((q) => q.ask === "thinner" && q.text.includes("维生素 K"));
-  return [...asked, ...(k ? [K_QUESTION] : []), ...(holdsAx(item) ? [AX_QUESTION] : [])];
+  const k = asked.some((q) => q.ask === "thinner" && q.text.includes("维生素 K"));
+  return [...asked, ...askFirst(item).filter((q) => !asked.some((o) => o.id === q.id) && !(k && q.id === "kind:维生素K:thinner"))];
 };
 
 /** The kind a general question is about, from its id. */
