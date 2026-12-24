@@ -110,6 +110,8 @@ export const T = {
   unplaced: UNKNOWN.unplaced,
   unplacedLead: "时间由你来定。选一个，它就排进今天。",
   place: (name: string) => `${name}放在什么时候`,
+  more: (perDay: number, left: number) => `每天 ${perDay} 次，还差 ${left} 次没选时间。`,
+  enough: (n: number) => `先只排 ${n} 次`,
   // Unsure sheet
   unsureTitle: "不确定吃没吃？",
   unsureLast: "上一次记下的：",

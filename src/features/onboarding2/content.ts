@@ -187,6 +187,9 @@ export const COPY = {
     placeOne: "这一瓶你平时什么时候吃？",
     placeNote: "按你的习惯选就好。先不选也行，定了时间才会提醒。",
     placeAll: "都放在同一个时间",
+    /** Taken more than once a day: one line for each time. */
+    times: (n: number) => `每天 ${n} 次，每次选一个时间`,
+    nth: (n: number) => `第 ${n} 次`,
     pick: (name: string) => `${name}放在什么时候`,
     fixed: "时间按瓶身的服用方式安排。",
     // The one question about days
@@ -218,6 +221,8 @@ export const COPY = {
     some: (n: number) => `有 ${n} 样还没定哪几天吃，先不提醒。`,
     noTimes: "还没定什么时候吃，所以先不提醒。进入“今天”就能选。",
     someTimes: (n: number) => `有 ${n} 样还没定时间，先不提醒。进入“今天”就能选。`,
+    /** Some of its times are there and one is not. */
+    lessTimes: (n: number) => `有 ${n} 样每天不止一次，还差时间没选。没选的那次先不提醒。`,
     home: "把它放到主屏幕以后，才能收到提醒。进入“今天”就能看到怎么放。",
     here: "这台设备上还不能提醒。",
   },

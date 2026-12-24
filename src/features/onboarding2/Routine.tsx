@@ -8,7 +8,7 @@ import { useDirections } from "@/features/dose/load";
 import { lineNow } from "@/features/dose/view";
 import { InkLine } from "@/features/today2/InkLine";
 import { toneOf } from "@/features/today2/slot";
-import { answers, customIds, included, itemOf, routineItems } from "@/lib/day";
+import { answers, customIds, included, itemOf, perDayOf, routineItems } from "@/lib/day";
 import { acceptDay, daysAnswer, daysOpen, daysPatch, proposeDay, toPlace, type DaysAnswer, type Labels } from "@/lib/first-day";
 import { dateKey } from "@/lib/intake";
 import { wall } from "@/lib/night";
@@ -19,6 +19,7 @@ import { type Ask, type MomentId } from "@/lib/supplements";
 import { NO_RULE } from "@/lib/timing";
 import { COPY, TYPE } from "./content";
 import { momentMeta, MOMENTS } from "./model";
+import { TimeRows } from "./TimeRows";
 import { CHIP, CHIP_OFF, CHIP_ON, Frame, Head, Icon, Primary, Quiet, Segments, Tick, TimeField } from "./parts";
 import { WaitingSheep } from "./Sheeps";
 
@@ -37,7 +38,7 @@ const Bed = ({ s }: { s: State }) => (
 );
 
 /** Moves one. The rest stays where it was shown. */
-const moveIn = (x: Labels, id: string, to: MomentId) => { update((st) => acceptDay(st, x)); moveItem(id, to, today()); };
+const moveIn = (x: Labels, id: string, to: MomentId, from?: MomentId) => { update((st) => acceptDay(st, x)); moveItem(id, to, today(), from); };
 
 /** What nothing settles a time for. Optional: without an answer it has no time and no reminder, and Today asks again. */
 function Place({ s, x, open }: { s: State; x: Labels; open: { id: string; reason: string }[] }) {
@@ -45,6 +46,7 @@ function Place({ s, x, open }: { s: State; x: Labels; open: { id: string; reason
   const a = answers(s);
   const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const one = open.length === 1;
+  const single = open.filter(({ id }) => perDayOf(s.items[id]) === 1);
   return (
     <section data-place className="mt-4 mb-5">
       <h2 className={TYPE.question}>{one ? c.placeOne : c.place}</h2>
@@ -54,14 +56,14 @@ function Place({ s, x, open }: { s: State; x: Labels; open: { id: string; reason
           <li key={id} className="mt-3">
             <p className={`break-words ${TYPE.body}`}>{s.items[id].name}</p>
             {reason === NO_RULE ? null : <p className={TYPE.meta}>{reason}</p>}
-            <div className="mt-1.5"><Segments<MomentId> label={c.pick(s.items[id].name)} value={null} options={picks} onPick={(v) => moveIn(x, id, v)} /></div>
+            <TimeRows s={s} id={id} onPick={(to, from) => moveIn(x, id, to, from)} />
           </li>
         ))}
       </ul>
-      {open.length > 2 ? (
+      {single.length > 2 ? (
         <div className="mt-4">
           <p className={TYPE.secondary}>{c.placeAll}</p>
-          <div className="mt-1.5"><Segments<MomentId> label={c.placeAll} value={null} options={picks} onPick={(v) => open.forEach(({ id }) => moveIn(x, id, v))} /></div>
+          <div className="mt-1.5"><Segments<MomentId> label={c.placeAll} value={null} options={picks} onPick={(v) => single.forEach(({ id }) => moveIn(x, id, v))} /></div>
         </div>
       ) : null}
     </section>
@@ -213,7 +215,9 @@ function Day({ s, x, day }: { s: State; x: Labels; day: Moment[] }) {
     const item = items.find((i) => i.id === id);
     return item ? (item.perDay === 1 ? allowedMoments(item, a) : []) : MOMENTS;
   };
-  const move = (id: string, to: MomentId) => { moveIn(x, id, to); setOpenId(to); };
+  const move = (id: string, to: MomentId, from: MomentId) => { moveIn(x, id, to, from); setOpenId(to); };
+  /* One that is taken more than once a day never stands twice in one moment. */
+  const others = (id: string, at: MomentId) => day.filter((m) => m.id !== at && m.entries.some((e) => e.id === id)).map((m) => m.id);
   return (
     <div className="relative isolate -mx-5 overflow-clip">
       <InkLine tones={day.map(toneOf)} moves={false} />
@@ -247,7 +251,7 @@ function Day({ s, x, day }: { s: State; x: Labels; day: Moment[] }) {
                       </div>
                       <div className="mt-2">
                         {allowed.length > 1
-                          ? <Segments<MomentId> label={c.pick(name)} value={m.id} options={picks.filter((p) => allowed.includes(p.value))} onPick={(v) => move(e.id, v)} />
+                          ? <Segments<MomentId> label={c.pick(name)} value={m.id} options={picks.filter((p) => allowed.includes(p.value) && !others(e.id, m.id).includes(p.value))} onPick={(v) => { if (v !== m.id) move(e.id, v, m.id); }} />
                           : <p className={TYPE.body}>{c.fixed}</p>}
                       </div>
                     </li>

@@ -2,7 +2,7 @@
 // By hand: what the person really takes. The label, when one was found, stands above it and stays apart from it.
 import { useState } from "react";
 import { Button, css, Picks, Segments, TYPE } from "@/features/secondary/controls";
-import { isKnown } from "@/lib/day";
+import { isKnown, perDayOf } from "@/lib/day";
 import type { Advice } from "@/lib/label-directions";
 import { countsOf } from "@/lib/label-directions";
 import type { State } from "@/lib/store";
@@ -23,15 +23,19 @@ export function AmountForm({ id, state, advice, onDone }: { id: string; state: S
   const [count, setCount] = useState(item.verified && known ? String(item.amount) : item.verified && before ? before.count : counts.length === 1 ? String(counts[0]) : "");
   const [unit, setUnit] = useState<Unit | null>((item.verified ? before?.unit : null) ?? first?.way.unit ?? before?.unit ?? null);
   const [food, setFood] = useState<Food | null>(item.verified ? item.food : advice?.when ? foodOf(advice.when) : null);
+  const fixed = first?.way.times, times = fixed ? (fixed[0] === fixed[1] ? fixed[0] : null) : first?.each?.times;
+  const says = times ? Math.min(times, 4) : null;
+  /* Never chosen in advance: "once" that nobody said would quietly drop a time. */
+  const [perDay, setPerDay] = useState<string | null>(item.verified ? String(perDayOf(item)) : says ? String(says) : null);
   const [tried, setTried] = useState(false);
   const [saved, setSaved] = useState(false);
   const n = readCount(count);
-  const ok = n !== null && (known ? Number.isInteger(n) && n <= 20 : unit !== null);
-  const same = !!advice && n !== null && counts.includes(n) && (known || unit === first!.way.unit) && (food === null || !advice.when || food === foodOf(advice.when));
+  const ok = n !== null && (known ? Number.isInteger(n) && n <= 20 : unit !== null && perDay !== null);
+  const same = !!advice && n !== null && counts.includes(n) && (known || unit === first!.way.unit) && (food === null || !advice.when || food === foodOf(advice.when)) && (known || says === null || perDay === String(says));
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setSaved(false); setTried(false); };
   const save = () => {
     if (!ok || n === null) { setTried(true); return; }
-    confirmAmount(id, { n, unit: known ? null : unit!, food: food ?? (known ? item.food : "any"), advice, same });
+    confirmAmount(id, { n, unit: known ? null : unit!, food: food ?? (known ? item.food : "any"), perDay: known ? undefined : Number(perDay), advice, same });
     setSaved(true);
     onDone?.();
   };
@@ -46,9 +50,15 @@ export function AmountForm({ id, state, advice, onDone }: { id: string; state: S
         <input type="text" inputMode={known ? "numeric" : "decimal"} maxLength={5} autoComplete="off" value={count} onChange={(e) => edit(setCount)(e.target.value)} className={`${css.field} w-[6rem] shrink-0 text-center lining-nums`} />
       </label>
       {known ? null : <Picks single label={D.unit} options={UNITS.map((u) => ({ id: u, label: u }))} value={unit ? [unit] : []} onToggle={edit(setUnit)} className="mt-2" />}
+      {known ? null : (
+        <>
+          <p className="mt-5 mb-2">{D.perDay}</p>
+          <Segments label={D.perDay} options={[1, 2, 3, 4].map((t) => ({ id: String(t), label: D.timesOf(t) }))} value={perDay} onChange={edit(setPerDay)} />
+        </>
+      )}
       <p className="mt-5 mb-2">{D.food}</p>
       <Segments<Food> label={D.food} options={FOODS.map((f) => ({ id: f, label: known ? FOOD_LABEL[f] : D.foods[f] }))} value={food} onChange={edit(setFood)} />
-      <p aria-live="polite" className={`mt-3 ${TYPE.secondary} text-ink!`}>{tried && !ok ? (known ? D.bad : D.badTyped) : saved ? D.saved : ok && advice && !same ? D.differs : ""}</p>
+      <p aria-live="polite" className={`mt-3 ${TYPE.secondary} text-ink!`}>{tried && !ok ? (known ? D.bad : n !== null && unit ? D.badTimes : D.badTyped) : saved ? D.saved : ok && advice && !same ? D.differs : ""}</p>
       <Button onPress={save} className="mt-1 w-full">{D.save}</Button>
     </div>
   );

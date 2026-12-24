@@ -2,7 +2,7 @@
 // Pure, apart from the browser's own cryptography. Nothing here writes to the device: store.ts does, and keeps
 // what was there before. Rules: a file is explained before it is used, and adding a file never changes a record
 // that is already on this phone.
-import { slotsOf } from "./day.ts";
+import { momentsOf, slotsOf } from "./day.ts";
 import { slotId, type IntakeLog, type IntakeRecord, type Slot } from "./intake.ts";
 import { labelOf, sameLabel } from "./label.ts";
 import { parseSaved } from "./recovery.ts";
@@ -153,12 +153,17 @@ function idsFor(here: State, file: State): { to: Map<string, string>; fresh: Set
   return { to, fresh };
 }
 
-const twice = new Set(SUPPLEMENTS.filter((x) => x.perDay === 2).map((x) => x.id));
+/** The ids that are taken more than once a day: there, two records on one day are two times. */
+const severalOf = (here: State, file: State, to: Map<string, string>) => new Set([
+  ...SUPPLEMENTS.filter((x) => x.perDay === 2).map((x) => x.id),
+  ...Object.keys(here.items).filter((id) => momentsOf(here.items[id]).length > 1),
+  ...Object.keys(file.items).filter((id) => momentsOf(file.items[id]).length > 1).map((id) => to.get(id) ?? id),
+]);
 const sameRecord = (a: IntakeRecord, b: IntakeRecord) => a.mark === b.mark && a.at === b.at;
 const moveSlot = (slot: string, to: Map<string, string>) => `${slot.slice(0, slot.indexOf(":"))}:${to.get(slotId(slot)) ?? slotId(slot)}`;
 
 /** Adds the file's records where this phone has none. The same supplement recorded the same day at another time is not a second dose. */
-function mergeRecords(here: IntakeLog, file: IntakeLog, to: Map<string, string>) {
+function mergeRecords(here: IntakeLog, file: IntakeLog, to: Map<string, string>, several: Set<string>) {
   const intake: IntakeLog = { ...here };
   let added = 0, different = 0;
   const met = new Set<string>();
@@ -170,7 +175,7 @@ function mergeRecords(here: IntakeLog, file: IntakeLog, to: Map<string, string>)
       const there = here[date]?.[key];
       const elsewhere = there ? undefined : Object.keys(here[date] ?? {}).find((k) => slotId(k) === id);
       if (there) { met.add(`${date} ${key}`); if (!sameRecord(there, rec)) different += 1; }
-      else if (elsewhere && !twice.has(id)) { met.add(`${date} ${elsewhere}`); different += 1; }
+      else if (elsewhere && !several.has(id)) { met.add(`${date} ${elsewhere}`); different += 1; }
       else { day[key] = rec; added += 1; }
     }
     if (Object.keys(day).length) intake[date] = day;
@@ -180,7 +185,7 @@ function mergeRecords(here: IntakeLog, file: IntakeLog, to: Map<string, string>)
 
 export function changesFrom(here: State, file: State): Changes {
   const { to } = idsFor(here, file);
-  const r = mergeRecords(here.intake, file.intake, to);
+  const r = mergeRecords(here.intake, file.intake, to, severalOf(here, file, to));
   const listed = new Set(contentsOf(here).names);
   const inFile = new Set(contentsOf(file).names);
   return {
@@ -232,7 +237,7 @@ export function mergeStates(here: State, file: State): State {
   }
   return {
     ...here, items, extras, overrides,
-    intake: mergeRecords(here.intake, file.intake, to).intake,
+    intake: mergeRecords(here.intake, file.intake, to, severalOf(here, file, to)).intake,
     ...pastWith(here, file, to),
     onboarded: here.onboarded || file.onboarded,
     meds: here.meds ?? file.meds, thinner: here.thinner ?? file.thinner, bp: here.bp ?? file.bp,

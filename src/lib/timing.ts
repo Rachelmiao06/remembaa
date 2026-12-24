@@ -88,13 +88,13 @@ export type Rule = { when: "with" | "empty" | "bed" | "any" | "choose"; reason: 
 
 const WHO = { bottle: "瓶身写", label: "商品标签写", listing: "同名商品页面写" };
 const WHEN = { with: "随餐吃", empty: "空腹吃", bed: "睡前吃", any: "什么时候吃都可以", before: "饭前吃" };
-/** What most brands print, for a product without a label in the file (scripts/dsld/usual_times.mjs). */
+/** What most brands print, a hint for a product without a label in the file (scripts/dsld/usual_times.mjs). */
 const USUAL = table.usual as Record<string, { when: "with" | "empty" | "bed" }>;
 export const NO_RULE = "没有查到固定的时间，按你平时的习惯选。";
 
 /**
- * The one rule for every supplement, in this order: what its bottle or label says, what was read about an ingredient, what most labels
- * of that ingredient say. `usual`: whether that last one may speak, which it may not for a mixture that is only partly understood.
+ * The one rule for every supplement, in this order: what its bottle or label says, what was read about an ingredient. What most labels
+ * of that ingredient say is only a hint: the person chooses. `usual`: whether it may be given, which it may not for a mixture that is only partly understood.
  * A new ingredient needs a line in a table. Nothing here knows a name.
  */
 export function ruleFor(inside: { code: string; name: string }[], said: Said | null, usual = true): Rule {
@@ -109,8 +109,9 @@ export function ruleFor(inside: { code: string; name: string }[], said: Said | n
   if (!said && rule) return { when: rule.when, basis: "evidence", reason: rule.reason };
   if (hint) return { when: "choose", basis: "preference", reason: hint };
   if (said) return { when: "any", basis: "convenience", reason: words + care };
+  /* Other products say so, not this one: a hint beside the choice, never a time. */
   const by = usual ? inside.find((x) => USUAL[x.code]) : undefined;
-  if (by) return { when: USUAL[by.code].when, basis: "evidence", reason: `${by.name}的标签大多写${WHEN[USUAL[by.code].when]}，以瓶身为准。` };
+  if (by) return { when: "choose", basis: "convenience", reason: `仅供参考：同类产品的标签大多写${WHEN[USUAL[by.code].when]}。` };
   return { when: "choose", basis: "convenience", reason: NO_RULE };
 }
 
@@ -134,4 +135,4 @@ export function aimOf({ kind, purpose, when, food, medicines }: TimingInput): Ai
 }
 
 /** Calcium takes away from iron. Read at the Linus Pauling Institute: two hours between them. */
-export const APART: { kinds: [string, string]; reason: (other: string) => string } = { kinds: ["铁", "钙"], reason: (other) => `和${other}分开吃，各跟一餐。` };
+export const APART: { kinds: [string, string]; reason: (other: string) => string; choose: string } = { kinds: ["铁", "钙"], reason: (other) => `和${other}分开吃，各跟一餐。`, choose: "铁和钙要分开吃，别选同一个时间。" };

@@ -30,7 +30,7 @@ export function amountNow(s: State, id: string): string | null {
 }
 export const lineNow = (s: State, id: string): string | null => {
   const amount = amountNow(s, id);
-  return amount && [`每次 ${amount}`, howOf(s.items[id].food, fromLabelOf(s.items[id]), isKnown(id))].filter(Boolean).join(" · ");
+  return amount && [`每次 ${amount}`, howOf(s.items[id].food, fromLabelOf(s.items[id]), isKnown(id), s.items[id].perDay)].filter(Boolean).join(" · ");
 };
 
 /** The label in one line. When it leaves the number open, as it stands there. */
@@ -45,7 +45,7 @@ export function notesOf(s: State, id: string, a: Advice, single: boolean, at?: s
   return [
     single && first.each?.fromDay ? D.fromDay(first.way) : "",
     ...rest.map((c) => D.also(sayWay(c.way, c.each?.fromDay ? null : c.each, null))),
-    !isKnown(id) && times && times[1] > 1 ? D.twice(D.times(times)) : "",
+    !isKnown(id) && times && times[1] > 1 ? (times[0] === times[1] ? D.twice : D.range)(D.times(times)) + (times[0] > 4 ? D.tooMany : "") : "",
     a.when === "empty" && (moment === "morning" || moment === "evening") ? D.emptyAt(momentMeta(answers(s), moment).label) : "",
   ].filter(Boolean);
 }

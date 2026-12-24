@@ -7,7 +7,7 @@ import type { Aim, Purpose } from "./timing.ts";
 import { clear, dateKey, record, type IntakeLog, type IntakeMark, type Slot } from "./intake.ts";
 import { initialProfile, reviewAfterChange, type Profile } from "./profile.ts";
 import type { MomentLedger, Now, Reminder, ReminderLedger, SnoozeChoice } from "./reminders.ts";
-import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment, versionsOf } from "./day.ts";
+import { addPicked, adoptExtras, afterChange, closeReminder, deliverDue, keepRoutineFacts, moveSupplement, pastFromDates, placeCustom, renameIn, routineItems, settleRecords, slotsOn, snoozeMoment, timesADay, versionsOf } from "./day.ts";
 import { withVersion } from "./plan-schedule.ts";
 import { secondName } from "./duplicates.ts";
 import { keepAside, parseSaved, type Recovery } from "./recovery.ts";
@@ -38,6 +38,10 @@ export type ItemState = {
   custom?: boolean;
   /** Typed supplement only: the moment the person chose. null: not placed yet, and the app does not place it. */
   moment?: MomentId | null;
+  /** Typed supplement taken more than once a day: its other moments. Read with `momentsOf`, written with `withMoments` (day.ts). */
+  also?: MomentId[];
+  /** Typed supplement only: how many times a day, when the person said it. Left out: the checked label says it (`perDayOf`). */
+  perDay?: number;
   /** Typed supplement only: the amount in the person's own words. Empty: "as the bottle says". */
   amountText?: string;
   /** Only in data saved before `State.past`: the day it joined the routine, and the day it was last taken out. `hydrate` turns both into `past`. */
@@ -481,8 +485,13 @@ export function finishOnboarding(today: string) {
 }
 
 /** Move a flexible supplement to another allowed moment. Organizing only: nothing else changes. */
-export function moveItem(id: string, to: MomentId, today: string) {
-  update((s) => moveSupplement(s, id, to, today));
+export function moveItem(id: string, to: MomentId, today: string, from?: MomentId) {
+  update((s) => moveSupplement(s, id, to, today, from));
+}
+
+/** How many times a day, as the person says. */
+export function setPerDay(id: string, n: number) {
+  update((s) => (s.items[id]?.custom ? { items: { ...s.items, [id]: timesADay(s.items[id], n) } } : {}));
 }
 
 /** What came of adding a name. "exists": something in the list already goes by it, and `id` is that one. */
@@ -553,6 +562,7 @@ export function relabelItem(id: string, picked: Picked, why: "wrong" | "new-bott
     if (!old?.custom) return {};
     const next: ItemState = { ...old, ...frozen({ identified: picked.identified, label: picked.label }), verified: false, backPhoto: false };
     delete next.fromLabel;
+    delete next.perDay;
     if (picked.bottle) next.bottle = frozen(picked.bottle); else delete next.bottle;
     if (why === "new-bottle") { delete next.photoId; delete next.originalId; }
     return { items: { ...s.items, [id]: next } };

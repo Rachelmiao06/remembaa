@@ -8,10 +8,10 @@ import { useState } from "react";
 import { Button, FieldRow, Fold, Group, Notice, Picks, Segments, TextButton, TYPE, css } from "@/features/secondary/controls";
 import { WHY_NAME } from "@/features/secondary/labels";
 import { toLookUp } from "@/lib/combo";
-import { isKnown, placementOf } from "@/lib/day";
+import { isKnown, placementOf, timeRows } from "@/lib/day";
 import { panelOf } from "@/lib/label";
 import type { WhyStarted } from "@/lib/profile";
-import { moveItem, removeCustom, renameItem, updateItem, updateProfile, type State } from "@/lib/store";
+import { moveItem, removeCustom, renameItem, setPerDay, updateItem, updateProfile, type State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
 import { ITEM, LIFECYCLES, LIFECYCLE_LABEL, MOMENT_LABEL, T } from "./content";
 
@@ -104,11 +104,23 @@ export function NameAmount({ s, id }: { s: State; id: string }) {
 /** Which moment of the day it sits in: only the moments the label allows. It moves a reminder, not what is taken. */
 export function Moment({ s, id, today }: { s: State; id: string; today: string | null }) {
   const { current, options } = placementOf(s, id);
+  const rows = isKnown(id) ? [options.find((m) => current.includes(m)) ?? null] : timeRows(s.items[id]);
   if (options.length < 2) return current.length ? <p className={`mt-1 ${TYPE.meta}`}>{ITEM.fixed}</p> : null;
   return (
     <div className="mt-3">
       <p className={`mb-2 ${TYPE.secondary}`}>{current.length ? ITEM.momentNote : ITEM.momentFirst}</p>
-      <Segments label={ITEM.moment} options={options.map((m) => ({ id: m, label: MOMENT_LABEL[m] }))} value={options.find((m) => current.includes(m)) ?? null} onChange={(m) => { if (today) moveItem(id, m, today); }} />
+      {rows.map((at, i) => (
+        <div key={i} className={i ? "mt-3" : ""}>
+          {rows.length > 1 ? <p className={`mb-1 ${TYPE.meta}`}>{ITEM.nth(i + 1)}</p> : null}
+          <Segments label={rows.length > 1 ? `${ITEM.moment}，${ITEM.nth(i + 1)}` : ITEM.moment} options={options.filter((m) => m === at || !rows.includes(m)).map((m) => ({ id: m, label: MOMENT_LABEL[m] }))} value={at} onChange={(m) => { if (today) moveItem(id, m, today, at ?? undefined); }} />
+        </div>
+      ))}
+      {isKnown(id) ? null : (
+        <>
+          <p className={`mt-4 mb-2 ${TYPE.secondary}`}>{ITEM.timesADay}</p>
+          <Segments label={ITEM.timesADay} options={[1, 2, 3, 4].map((n) => ({ id: String(n), label: ITEM.times(n) }))} value={String(rows.length)} onChange={(n) => setPerDay(id, Number(n))} />
+        </>
+      )}
       <PurposeField s={s} id={id} today={today} />
     </div>
   );

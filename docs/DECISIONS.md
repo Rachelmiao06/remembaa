@@ -644,3 +644,20 @@
   - Source: conversation
   - Details: `ruleFor` in `src/lib/timing.ts`, `src/lib/first-day.ts`, `src/lib/usual-times.json`, checked by `src/lib/any-supplement.test.ts`. Any supplement can be given a purpose where its time is changed; only magnesium and theanine then offer a time.
   - Replaces: 2026-12-24 · Place supplements by what they are taken for
+
+- 2026-12-24 · Give each confirmed time of the day its own slot
+  - Decision: A product confirmed as taken two, three or four times a day has that many time slots, each with its own reminder and record. A time that is not chosen yet is shown as missing on Today. The number of times goes down only when the person says so.
+  - Why: "A product with confirmed twice-daily directions must support two separate time slots, reminders and independent records. Never silently reduce the frequency."
+  - Not: Moving a time that is already set when the second one is added; planning a second time from a label that nobody compared with the bottle; "once a day" chosen in advance when an amount is entered by hand
+  - Scope: Scheduling
+  - Source: conversation
+  - Details: `also` and `perDay` in `src/lib/store.ts`, `momentsOf`, `perDayOf` and `missingOf` in `src/lib/day.ts`, checked by `src/lib/times-a-day.test.ts`. With breakfast and dinner on a label that asks for food or allows any time; otherwise the person chooses. A label that says "1 to 2 times" is planned once, and says so.
+
+- 2026-12-24 · Show timing from similar products only as a suggestion
+  - Decision: What most labels of similar products say is a hint beside the choice, marked 仅供参考. It never sets a time or a reminder. Only the label of the product itself, the checked bottle or a known ingredient places a supplement.
+  - Why: "Treat timing inferred from similar product labels as an optional suggestion only. Clearly distinguish it from verified product-specific directions."
+  - Not: A time filled in from similar labels; the same wording for both
+  - Scope: Scheduling
+  - Source: conversation
+  - Details: `ruleFor` in `src/lib/timing.ts`, checked by `src/lib/any-supplement.test.ts`
+  - Replaces: 2026-12-24 · Leave a supplement without a time when nothing is known (only that what most labels say places a supplement)

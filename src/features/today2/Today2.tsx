@@ -40,7 +40,7 @@ import { quietFor, wall } from "@/lib/night";
 import { tipsFor } from "@/lib/literacy";
 import { marksOf } from "@/lib/marks";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
-import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
+import { deliverReminders, dismissReminder, mark, moveItem, setPerDay, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
 import { NO_RULE } from "@/lib/timing";
 
@@ -272,7 +272,7 @@ export function Today2() {
       {live ? <ReminderOffer s={state} today={today} /> : null}
       <ReminderNote reminders={others} onLater={(r) => setSnoozeFor(r.momentId)} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
-      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onOpen={(id, at) => setDetail({ id, key: null, at })} marks={(id) => marksOf(id, state.items[id], answers(state))} reason={reasonFor} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
+      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onOpen={(id, at) => setDetail({ id, key: null, at })} marks={(id) => marksOf(id, state.items[id], answers(state))} verified={(id) => state.items[id].verified} reason={reasonFor} onEnough={setPerDay} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
       {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
       {day.periods.length > 0 || day.unplaced.length === 0 ? <Timeline2
         day={day}

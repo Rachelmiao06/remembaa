@@ -8,7 +8,7 @@ const row=p.locator('div.grid',{has:p.getByRole('button',{name:/护肝片/})}).f
 ok(await p.locator('dialog[open] input[type=text]').inputValue()==='','no number is proposed');
 await p.getByText('就这样记').click(); ok(/请填写数量，并选择单位/.test(await txt(p)),'asks for what is missing'); ok(!(await st()).verified,'nothing saved');
 await p.locator('dialog[open] input[type=text]').fill('2'); await p.locator('dialog[open]').getByRole('radio',{name:'粒',exact:true}).check(); await p.locator('dialog[open]').getByRole('radio',{name:'随餐',exact:true}).check(); await p.screenshot({path:OUT+'a-form.png'});
-await p.getByText('就这样记').click(); await p.waitForTimeout(600); let s=await st(); ok(s.verified&&s.amountText==='2 粒'&&s.food==='with','saved as checked');
+await p.getByRole('radio',{name:'1 次'}).check({force:true}); await p.getByText('就这样记').click(); await p.waitForTimeout(600); let s=await st(); ok(s.verified&&s.amountText==='2 粒'&&s.food==='with','saved as checked');
 let t=await txt(p); ok(/2 粒/.test(t)&&await row.count()===0,'Today shows the checked amount'); await p.screenshot({path:OUT+'a-today.png'});
 await p.goto(B+'/journal'); await p.waitForTimeout(700); ok(/每次 2 粒/.test(await txt(p)),'Journal list shows it');
 await p.goto(B+'/journal?s=extra-1&check=1'); await p.waitForTimeout(900); t=await txt(p); ok(/2 粒/.test(t),'page shows it'); await p.screenshot({path:OUT+'a-page.png',fullPage:true});

@@ -1,16 +1,14 @@
 "use client";
 import { useState } from "react";
 import { DaysAsk } from "@/features/planning/DaysAsk";
-import { answers } from "@/lib/day";
 import { dateKey } from "@/lib/intake";
-import { placeItem, type State } from "@/lib/store";
-import type { MomentId } from "@/lib/supplements";
+import { moveItem, placeItem, type State } from "@/lib/store";
 import { AddedRow } from "./AddedList";
 import { AddPanel } from "./AddPanel";
 import { PhotoFinder } from "@/features/recognize/PhotoFinder";
 import { COPY, TYPE } from "./content";
-import { momentMeta, MOMENTS } from "./model";
-import { Frame, Primary, Quiet, Segments } from "./parts";
+import { Frame, Primary, Quiet } from "./parts";
+import { TimeRows } from "./TimeRows";
 
 const c = COPY.more;
 
@@ -24,8 +22,6 @@ export function AddMore({ s, done }: { s: State; done: () => void }) {
   /* In memory only, for as long as this screen is open. Read inside the page. */
   const [photo, setPhoto] = useState<string | null>(null);
   const note = (id: string) => setAdded((ids) => [...ids.filter((x) => x !== id), id]);
-  const a = answers(s);
-  const picks = MOMENTS.map((id) => ({ value: id, label: momentMeta(a, id).short }));
   const shown = added.filter((id) => s.items[id]?.included);
   return (
     <Frame onBack={done}
@@ -48,10 +44,7 @@ export function AddMore({ s, done }: { s: State; done: () => void }) {
           {shown.filter((id) => s.items[id].custom).map((id) => (
             <div key={id} className="mt-4">
               <p className={TYPE.secondary}><span className="break-words text-ink">{s.items[id].name}</span>：{c.when}</p>
-              <div className="mt-2">
-                <Segments<MomentId> label={COPY.routine.pick(s.items[id].name)} value={s.items[id].moment ?? null} options={picks}
-                  onPick={(v) => placeItem(id, v, dateKey(new Date()))} onClear={() => placeItem(id, null, dateKey(new Date()))} />
-              </div>
+              <TimeRows s={s} id={id} onPick={(to, from) => moveItem(id, to, dateKey(new Date()), from)} onClear={() => placeItem(id, null, dateKey(new Date()))} />
             </div>
           ))}
           <DaysAsk s={s} ids={shown} />

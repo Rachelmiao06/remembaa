@@ -157,3 +157,28 @@ test("ingredients known to act on medicines are asked about, alone and in a mixt
     assert.ok(questionsNamed(of(name).s.items[of(name).id]).some((q) => q.id.startsWith(`kind:${kind}:`)), `${name}: ${kind}`);
   for (const q of ALL.flatMap(({ s, id }) => questionsNamed(s.items[id]))) assert.match(q.text, /问|联系医生/, q.id);
 });
+
+test("what similar products say never sets a time: it is a hint beside the choice, and named as one", () => {
+  let hints = 0;
+  for (const { name, s } of ALL) {
+    assert.ok(placed(s).every((e) => !/同类/.test(e.reason)), name);
+    for (const w of toPlace(s, D)) if (/同类/.test(w.reason)) { hints++; assert.match(w.reason, /^仅供参考：/, name); }
+  }
+  assert.ok(hints > 0);
+});
+
+test("a label that says more than once a day is never planned as once without a word", () => {
+  let n = 0;
+  for (const { name, s, id } of ALL) {
+    const f = findFor(D, id, s.items[id]), t = f.is === "found" && !f.like ? f.advice.choices[0].way.times : null;
+    if (!t || t[0] !== t[1] || t[0] < 2) continue;
+    n++;
+    const said = [...placed(s), ...toPlace(s, D)];
+    assert.ok(said.every((e) => e.reason.includes(`每天 ${t[0]} 次`)), `${name}: ${said[0].reason}`);
+    const a = (f as Extract<typeof f, { is: "found" }>).advice;
+    const c: State = { ...s, items: { ...s.items, [id]: { ...s.items[id], verified: true, fromLabel: { way: a.choices[0].way, when: a.when, source: a.source, same: true, on: T } } } };
+    const at = placed(c).length;
+    assert.ok(at === t[0] || (at === 0 && toPlace(c, D).length === 1), `${name}: every time, or all of them asked`);
+  }
+  assert.ok(n > 3, `${n} such labels`);
+});

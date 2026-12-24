@@ -143,7 +143,7 @@ export function Detail({ s, id, today, date = today ?? "", row = null, record = 
   const unsure = known && item.included && !item.sure;
   const pictured = known || !!item.photoId;
   const times = dayOf(s).filter((m) => m.entries.some((e) => e.id === id));
-  const how = item.verified ? howOf(item.food, fromLabelOf(item), known) : "";
+  const how = item.verified ? howOf(item.food, fromLabelOf(item), known, item.perDay) : "";
   const each = !item.verified ? null : known ? `${item.amount} ${byId(id).unit}` : item.amountText?.trim() || null;
   const relabel = !known && !gone;
   const inside = (sel: string) => root.current?.querySelector<HTMLElement>(sel);

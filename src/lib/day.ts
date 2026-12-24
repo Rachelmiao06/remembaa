@@ -5,6 +5,7 @@ import { allowedMoments, buildDay, ORDER, type Answers, type Item, type Moment }
 import type { ItemState, ReminderDay, State } from "./store.ts";
 import { keepFacts, withKept, withPanel, type Picked } from "./label.ts";
 import { shiftDate, slotId, slotKey, type IntakeRecord, type Slot } from "./intake.ts";
+import { fromLabelOf } from "./label-directions.ts";
 import { isActive, type ItemLifecycle } from "./profile.ts";
 import { entryOn, readVersions, stateOn, type DayState, type ScheduleEntry } from "./plan-schedule.ts";
 import {
@@ -62,6 +63,43 @@ export const UNKNOWN = {
 /** True for a supplement the app has reference data for (the five samples). */
 export const isKnown = (id: string): boolean => SUPPLEMENTS.some((x) => x.id === id);
 
+// ---------------------------------------------------------------------------
+// How often a day, and when: a typed supplement may stand in several moments, each with its own reminder and its own record
+// ---------------------------------------------------------------------------
+
+type Timed = Pick<ItemState, "moment" | "also" | "perDay" | "verified" | "fromLabel">;
+
+/** The moments it stands in, in the order of the day. */
+export const momentsOf = (it: Timed): MomentId[] => ORDER.filter((m) => it.moment === m || (Array.isArray(it.also) && it.also.includes(m)));
+
+/** How many times a day it is taken: what the person said, else the label they checked. An unchecked label counts for nothing. */
+export function perDayOf(it: Timed): number {
+  const from = it.verified ? fromLabelOf(it) : null;
+  const says = from?.same && from.way.times && from.way.times[0] === from.way.times[1] ? from.way.times[0] : 1;
+  const n = it.perDay ?? says;
+  return Number.isInteger(n) && n > 0 ? Math.min(n, ORDER.length) : 1;
+}
+/** How many of those times have no moment yet. */
+export const missingOf = (it: Timed): number => Math.max(0, perDayOf(it) - momentsOf(it).length);
+
+/** The person's moments in place of those that are there. */
+export function withMoments(it: ItemState, at: MomentId[]): ItemState {
+  const [first, ...also] = ORDER.filter((m) => at.includes(m));
+  const next: ItemState = { ...it, moment: first ?? null };
+  delete next.proposed;
+  if (also.length) next.also = also; else delete next.also;
+  return next;
+}
+
+/** One line to choose from for each time of the day: where it stands, or null while that time is still to be chosen. */
+export const timeRows = (it: Timed): (MomentId | null)[] => [...momentsOf(it), ...Array.from({ length: missingOf(it) }, () => null)];
+
+/** How many times a day, as the person says. Fewer than there are: the later ones go. More: they wait to be chosen. */
+export function timesADay(it: ItemState, n: number): ItemState {
+  const at = momentsOf(it), next = { ...it, perDay: n };
+  return at.length > n ? withMoments(next, at.slice(0, n)) : next;
+}
+
 /** One supplement of the routine, the same shape whether it is a sample or typed in. */
 export type RoutineItem = {
   /** Stable: a sample's id, or "extra-N" for a typed one. Never changes when it is renamed. */
@@ -69,8 +107,10 @@ export type RoutineItem = {
   name: string;
   /** False: nothing about it was looked up. Purpose, amount, food rule, questions and overlaps are all unknown. */
   known: boolean;
-  /** Typed supplement only: the moment the person chose. null for a sample (the rules place it) and for "not placed yet". */
+  /** Typed supplement only: the first moment it stands in. null for a sample (the rules place it) and for "not placed yet". */
   moment: MomentId | null;
+  /** Typed supplement only: how many of its times a day still have no moment. */
+  missing: number;
   /** False only for a typed supplement with no time yet. It is listed under "还没定时间", never dropped. */
   placed: boolean;
   lifecycle: ItemLifecycle;
@@ -93,9 +133,9 @@ export const isSample = (s: State): boolean => !s.onboarded || s.photo === "samp
 export function routineItems(s: State): RoutineItem[] {
   const of = (id: string, known: boolean): RoutineItem => {
     const it = s.items[id];
-    const moment = known ? null : it.moment ?? null;
+    const moment = known ? null : momentsOf(it)[0] ?? null;
     return {
-      id, name: it.name, known, moment, placed: known || moment !== null,
+      id, name: it.name, known, moment, missing: known ? 0 : missingOf(it), placed: known || moment !== null,
       lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified && (known || !!it.amountText?.trim()),
     };
   };
@@ -109,12 +149,12 @@ export function routineItem(s: State, id: string): RoutineItem | null {
   const it = s.items[id];
   if (!it) return null;
   const known = isKnown(id);
-  return { id, name: it.name, known, moment: null, placed: false, lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified };
+  return { id, name: it.name, known, moment: null, missing: 0, placed: false, lifecycle: s.profile.lifecycle[id] ?? "active", amountText: known ? "" : (it.amountText ?? "").trim(), verified: it.verified };
 }
 
-/** Typed supplements still in use that have no time yet. Shown under "还没定时间" with a way to pick one. */
+/** Typed supplements still in use with a time that is not chosen yet, the only one or one of several. Shown under "还没定时间" with a way to pick it. */
 export function unplacedOf(s: State): RoutineItem[] {
-  return routineItems(s).filter((x) => !x.placed && x.lifecycle === "active");
+  return routineItems(s).filter((x) => x.missing > 0 && x.lifecycle === "active");
 }
 
 /** Time and label of one moment under these meal times, from the scheduling rules themselves. */
@@ -123,22 +163,25 @@ export function momentMeta(a: Answers, id: MomentId): Pick<Moment, "id" | "label
   return { id, label: m.label, time: m.time };
 }
 
+/** Typed supplements put into a day, each with why it stands there. They carry amount 0 ("no number known"). */
+export function withTyped(day: Moment[], a: Answers, typed: { id: string; at: MomentId; reason: string }[]): Moment[] {
+  if (typed.length === 0) return day;
+  const moments = new Map<MomentId, Moment>(day.map((m) => [m.id, { ...m, entries: [...m.entries] }]));
+  for (const { id, at, reason } of typed) {
+    if (!moments.has(at)) moments.set(at, { ...momentMeta(a, at), entries: [] });
+    moments.get(at)!.entries.push({ id, amount: 0, kind: "flex", reason });
+  }
+  return ORDER.flatMap((id) => (moments.has(id) ? [moments.get(id)!] : []));
+}
+
 /**
  * The day: samples placed by the scheduling rules, then each typed supplement in the moment the person
- * chose. A typed entry carries amount 0 ("no number known") and the plain reason that the time is theirs.
+ * chose, or in several when it is taken more than once a day.
  */
 export function dayOf(s: State): Moment[] {
   const a = answers(s);
-  const day = buildDay(included(s).map((x) => itemOf(s, x)), a, s.overrides);
-  const placed = customIds(s).filter((id) => s.items[id].moment);
-  if (placed.length === 0) return day;
-  const moments = new Map<MomentId, Moment>(day.map((m) => [m.id, { ...m, entries: [...m.entries] }]));
-  for (const id of placed) {
-    const to = s.items[id].moment as MomentId;
-    if (!moments.has(to)) moments.set(to, { ...momentMeta(a, to), entries: [] });
-    moments.get(to)!.entries.push({ id, amount: 0, kind: "flex", reason: s.items[id].proposed ?? UNKNOWN.reason });
-  }
-  return ORDER.flatMap((id) => (moments.has(id) ? [moments.get(id)!] : []));
+  return withTyped(buildDay(included(s).map((x) => itemOf(s, x)), a, s.overrides), a,
+    customIds(s).flatMap((id) => momentsOf(s.items[id]).map((at) => ({ id, at, reason: s.items[id].proposed ?? UNKNOWN.reason }))));
 }
 
 const blankCustom = (name: string, moment: MomentId | null): ItemState => ({
@@ -209,17 +252,14 @@ export function renameIn(s: State, id: string, name: string): Partial<State> {
   if (it.seen) { next.seen = { ...it.seen }; delete next.seen.unnamed; }
   /* A proposal went by the name it had. In setup it is made again; later the time stays and only says what is still true. */
   if (it.proposed && s.onboarded) next.proposed = UNKNOWN.proposed;
-  else if (it.proposed) { next.moment = null; delete next.proposed; }
-  return { items: { ...s.items, [id]: next }, extras: s.extras.map((n) => (n === it.name ? clean : n)) };
+  return { items: { ...s.items, [id]: it.proposed && !s.onboarded ? withMoments(next, []) : next }, extras: s.extras.map((n) => (n === it.name ? clean : n)) };
 }
 
 /** The person's time for a typed supplement, or null to take it out of the day. Nothing else changes. */
 export function placeCustom(s: State, id: string, to: MomentId | null): Partial<State> {
   const it = s.items[id];
   if (!it?.custom) return {};
-  const next = { ...it, moment: to };
-  delete next.proposed;
-  return { items: { ...s.items, [id]: next } };
+  return { items: { ...s.items, [id]: withMoments(it, to ? [to] : []) } };
 }
 
 export const logKey = (momentId: string, id: string) => `${momentId}:${id}`;
@@ -423,7 +463,7 @@ export function placementOf(s: State, id: string): Placement {
   const x = included(s).find((p) => p.id === id);
   const typed = s.items[id];
   /* A typed supplement goes wherever the person says: no label was read that could narrow it. */
-  if (typed?.custom) return { current: typed.included && typed.moment ? [typed.moment] : [], options: typed.included ? ORDER : [], reason: typed.proposed ?? UNKNOWN.reason };
+  if (typed?.custom) return { current: typed.included ? momentsOf(typed) : [], options: typed.included ? ORDER : [], reason: typed.proposed ?? UNKNOWN.reason };
   const day = dayOf(s);
   const current = day.filter((m) => m.entries.some((e) => e.id === id)).map((m) => m.id);
   const reason = day.flatMap((m) => m.entries).find((e) => e.id === id)?.reason ?? "";
@@ -435,15 +475,21 @@ export function placementOf(s: State, id: string): Placement {
 /**
  * The person's choice of moment for one supplement. A moment the label does not allow changes nothing.
  * A record already made today moves with it, so today does not ask again; earlier days keep theirs.
+ * `from`: which of its times moves, for one taken more than once a day. Without it, a time that is still missing is filled, and nothing moves.
  */
-export function moveSupplement(s: State, id: string, to: MomentId, today: string): Partial<State> {
+export function moveSupplement(s: State, id: string, to: MomentId, today: string, which?: MomentId): Partial<State> {
   const { current, options } = placementOf(s, id);
   if (!options.includes(to)) return {};
-  const put: Partial<State> = s.items[id]?.custom ? placeCustom(s, id, to) : { overrides: { ...s.overrides, [id]: to } };
+  const it = s.items[id];
+  if (it?.custom && (current.length > 1 || missingOf(it) > 0)) {
+    if (current.includes(to) || (which ? !current.includes(which) : missingOf(it) === 0)) return {};
+    if (!which) return { items: { ...s.items, [id]: { ...withMoments(it, [...current, to]), ...(it.timeOffer ? { timeOffer: false } : {}) } } };
+  }
+  const put: Partial<State> = it?.custom ? { items: { ...s.items, [id]: withMoments(it, [...current.filter((m) => m !== (which ?? current[0])), to]) } } : { overrides: { ...s.overrides, [id]: to } };
   /* The person chose a time: an offer that was still open is answered with it. */
   const items = put.items ?? s.items;
   const place: Partial<State> = s.items[id]?.timeOffer ? { ...put, items: { ...items, [id]: { ...items[id], timeOffer: false } } } : put;
-  const from = current[0];
+  const from = which ?? current[0];
   const rec = from ? s.intake[today]?.[slotKey(from, id)] : undefined;
   if (!rec || from === to || s.intake[today]?.[slotKey(to, id)]) return place;
   const day = { ...s.intake[today], [slotKey(to, id)]: rec };

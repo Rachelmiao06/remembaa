@@ -32,7 +32,7 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
   const open = now ? routineItems(s).filter((x) => scheduleState(s, x.id, now.today) === "unconfirmed").length : 0;
   const all = routineItems(s).length;
   /* Without a time nothing reminds of it either. */
-  const untimed = unplacedOf(s).map((x) => x.id);
+  const untimed = unplacedOf(s).filter((x) => !x.placed).map((x) => x.id), partly = unplacedOf(s).length - untimed.length;
   const none = !!now && routineItems(s).every((x) => untimed.includes(x.id) || scheduleState(s, x.id, now.today) === "unconfirmed");
   const possible = on && !mustMove(place);
   const offer = !!as && !!now && possible && offersReminders({ ...as, phoneOfferOff: false }, now.today);
@@ -68,6 +68,7 @@ export function Ready({ s, back, enter }: { s: State; back: () => void; enter: (
           {!possible ? <p className={`mt-3 ${TYPE.secondary}`}>{mustMove(place) ? c.home : c.here}</p> : <QuietHour s={as} today={now.today} />}
           {open > 0 ? <p className={`mt-3 ${TYPE.secondary}`}>{c.some(open)}</p> : null}
           {untimed.length > 0 ? <p className={`mt-3 ${TYPE.secondary}`}>{c.someTimes(untimed.length)}</p> : null}
+          {partly > 0 ? <p className={`mt-3 ${TYPE.secondary}`}>{c.lessTimes(partly)}</p> : null}
           {offer && !inIosApp() ? <p className={`mt-3 ${TYPE.meta}`}>{WEB.what}</p> : null}
         </section>
       )}

@@ -16,11 +16,11 @@ export function sayWay(way: Way, each: Choice["each"], when: When | null): strin
 
 export const foodOf = (when: When | null): Food => (when === "with" || when === "empty" ? when : "any");
 
-/** "随餐吃", "饭前吃 · 一天 2 次": beside a checked amount. What was on the label counts only while the person takes what it says. `once`: every time of the day has its own row already. */
-export function howOf(food: Food, from: FromLabel | null, once = false): string {
+/** "随餐吃", "饭前吃 · 一天 2 次": beside a checked amount. What was on the label counts only while the person takes what it says. `once`: every time of the day has its own row already. `perDay`: what the person said. */
+export function howOf(food: Food, from: FromLabel | null, once = false, perDay?: number): string {
   const label = from?.same ? from : null;
   const when = label?.when && label.when !== "any" ? WHEN_SHORT[label.when] : food === "any" ? "" : WHEN_SHORT[food];
-  const times = once ? null : label?.way.times;
+  const times = once ? null : perDay ? [perDay, perDay] as Range : label?.way.times;
   return [when, times && times[1] > 1 ? `一天 ${num(times)} 次` : ""].filter(Boolean).join(" · ");
 }
 
@@ -34,7 +34,11 @@ export const D = {
   // What the label leaves open, said in one line each
   fromDay: (way: Way) => `标签原话是“每天 ${num(way.day!)} ${way.unit}”，没写分几次，这里按一次吃完记。`,
   also: (line: string) => `标签还写了：${line}。`,
-  twice: (n: string) => `标签写每天 ${n} 次，“今天”里目前只排一次。`,
+  /** Not compared with the bottle yet: said, never planned. */
+  twice: (n: string) => `标签写每天 ${n} 次。和瓶子对上后，每次都会单独排时间、单独提醒。`,
+  /** The label leaves it open: once, until the person says otherwise. */
+  range: (n: string) => `标签写每天 ${n} 次。先排 1 次，要多排就点“修改”。`,
+  tooMany: "这里一天最多排 4 次。",
   times: (r: Range) => num(r),
   emptyAt: (label: string) => `标签写空腹吃，现在排在“${label}”，时间可以再调。`,
   howMany: "你每次吃几粒？",
@@ -68,10 +72,13 @@ export const D = {
   before: (words: string) => `你之前写的是：${words}`,
   count: "每次",
   unit: "单位",
+  perDay: "每天几次",
+  timesOf: (n: number) => `${n} 次`,
   food: "怎么吃",
   foods: { with: "随餐", empty: "空腹", any: "没有写" } as Record<Food, string>,
   bad: "数量请填整数。",
   badTyped: "请填写数量，并选择单位。",
+  badTimes: "请选择每天几次。",
   differs: "和标签写的不一样。可以这样记，拿不准就问药师。",
   save: "就这样记",
   saved: "已确认",

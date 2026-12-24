@@ -1,7 +1,7 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
 import { guideFor, kindOfItem } from "@/lib/kind-guide";
-import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
+import { isKnown, momentMeta, momentsOf, perDayOf, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { howOf } from "@/features/dose/content";
 import { fromLabelOf } from "@/lib/label-directions";
@@ -44,7 +44,7 @@ export type RowVM = {
 };
 
 /** A typed supplement with no time yet, and the moments it can be put in. */
-export type UnplacedVM = { id: string; name: string };
+export type UnplacedVM = { id: string; name: string; /** The times of the day it has already, and how many it is taken in all. */ placed: MomentId[]; perDay: number };
 export type MomentChoice = { id: MomentId; label: string; time: string };
 
 export type PeriodVM = { id: string; time: string; label: string; rows: RowVM[]; recorded: number };
@@ -93,7 +93,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             const guide = kind ? guideFor(kind) : null;
             const reading = knowledgeOf(slot.id, item).readings[0];
             return {
-              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified ? howOf(item.food, fromLabelOf(item)) : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
+              key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified ? howOf(item.food, fromLabelOf(item), perDayOf(item) === momentsOf(item).length, item.perDay) : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
               glance: guide?.today ?? reading?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
               questions, told, marks,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
@@ -126,7 +126,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
     recorded: rows.filter((r) => r.record).length,
     firstTime: slotsOn(s, shiftDate(date, 1)).map((x) => x.time).sort().map(wall)[0] ?? null,
     scheduled,
-    unplaced: scheduled && date >= today ? unplacedOf(s).filter((x) => !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name })) : [],
+    unplaced: scheduled && date >= today ? unplacedOf(s).filter((x) => x.placed || !recordedIds.has(x.id)).map((x) => ({ id: x.id, name: x.name, placed: momentsOf(s.items[x.id]), perDay: perDayOf(s.items[x.id]) })) : [],
     moments: ORDER.map((id) => { const m = momentMeta(a, id); return { id, label: m.label.split("，")[0], time: wall(m.time) }; }),
   };
 }

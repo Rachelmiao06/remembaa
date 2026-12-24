@@ -85,8 +85,9 @@ function Week({ s, today, open }: Props) {
 function Line({ s, x, day, onDose }: { s: State; x: RoutineItem; day: Moment[]; onDose: () => void }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
   const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${wall(at[0].time)}`;
+  const less = x.placed && x.missing > 0 ? ` · 还差 ${x.missing} 次` : "";
   const amount = !s.items[x.id].sure ? C.confirmBottle : !x.verified ? D.check : !x.known ? `每次 ${s.items[x.id].amountText}` : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
-  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}<DoseLink name={x.name} onPress={onDose}>{amount}</DoseLink></span>;
+  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when}{less} · </> : null}<DoseLink name={x.name} onPress={onDose}>{amount}</DoseLink></span>;
 }
 
 function stateOf(s: State, x: RoutineItem, today: string | null): string | null {

@@ -163,6 +163,8 @@ export const ITEM = {
   flexible: "此时间仅为方便安排，可以调整。",
   tentative: "此时间为暂定，请在核对瓶身后确认。",
   moment: "服用时段",
+  timesADay: "每天几次",
+  nth: (n: number) => `第 ${n} 次`,
   momentNote: "仅调整记录和提醒的时间，不改变用量。",
   momentFirst: "选择时段后，才会出现在“今天”和提醒中。",
   fixed: "此补剂的时段不可调整。",
