@@ -7,6 +7,7 @@ import { readBottle } from "./bottle-text.ts";
 import lines from "./find-bottles.examples.json" with { type: "json" };
 import { groupLines, looksLikeSupplement, nameOf, type PlacedLine } from "./find-bottles.ts";
 import { parseIndex } from "./label-index.ts";
+import { completeWords, lineName } from "./product-search.ts";
 
 const index = parseIndex(gunzipSync(readFileSync(new URL("../../public/data/dsld-index.tsv.gz", import.meta.url))).toString());
 const PHOTO = (lines as [string, number, number, number, number, number, number][]).map(([text, score, x, y, w, h, turn]): PlacedLine => ({ text, score, x, y, w, h, turn }));
@@ -39,4 +40,23 @@ test("two words read as one, one letter wrong: the same bottle still has its nam
   const joined = PHOTO.map((l) => ({ ...l, text: l.text.replace("Collaged Generator", "CollagedGenerator\"") }));
   assert.ok(joined.some((l) => l.text.startsWith("CollagedGenerator")));
   assert.ok(seen(joined).some((f) => f.name === "BioSil 胶原"));
+});
+
+/* What the reader gave for two bottles of a second real photo, which had no name before. */
+const line = (text: string, y: number, h: number): PlacedLine => ({ text, score: 0.9, x: 300, y, w: 260, h, turn: 0 });
+
+test("a label cut off where the bottle bends still names its ingredient", () => {
+  const [one] = seen([line("MAGNES", 200, 50), line("glycina", 255, 44)]);
+  assert.equal(one.name, "甘氨酸镁");
+});
+
+test("a product line that says only its own name keeps that name, with the one thing all its records hold", () => {
+  const [one] = seen([line("BioAstin", 200, 60), line("Eye & Brain Healtht", 120, 30), line("dietary supplement", 270, 24)]);
+  assert.equal(one.name, "BioAstin 虾青素");
+});
+
+test("no guess from a part that fits several ingredients, from a whole other word, or from a word that many products share", () => {
+  assert.equal(completeWords("biotic"), "biotic", "probiotic or prebiotic");
+  for (const w of ["manganese", "glycine", "protect", "natural", "Vitami", "Collar", "Chrome"]) assert.equal(completeWords(w), w);
+  for (const w of ["Advanced", "Women", "Healthy", "Nature", "Support", "Complete", "Balance", "Immune", "Energy", "Strength", "Research"]) assert.equal(lineName(index, w), null, w);
 });

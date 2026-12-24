@@ -3,7 +3,7 @@
 // on it (a water bottle behind them) is left out, and the photo stays in view with a mark on each bottle found, so that a missing one shows.
 import type { Bottle, SeenLine } from "./bottle-text.ts";
 import { flat, type LabelIndex } from "./label-index.ts";
-import { distance, kindOf, kindsInText } from "./product-search.ts";
+import { completeWords, distance, kindOf, lineName, kindsInText } from "./product-search.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 
 export type PlacedLine = SeenLine & { w: number; turn?: number };
@@ -70,7 +70,7 @@ const SUPPLEMENT = /supplement|capsul|softgel|tablet|caplet|gumm(y|ies)|vitamin|
 export function looksLikeSupplement(read: Bottle, lines: SeenLine[]): boolean {
   if (read.is !== "unread") return true;
   const text = lines.map((l) => l.text).join("\n");
-  return SUPPLEMENT.test(text) || kindsInText(text).length > 0;
+  return SUPPLEMENT.test(text) || kindsInText(completeWords(text)).length > 0;
 }
 
 /** All words of the maker and the name of a reference product, each with at most one letter misread, also when two were read as one word. */
@@ -96,9 +96,9 @@ export function nameOf(index: LabelIndex, read: Bottle, lines: SeenLine[]): Name
   const like = likeOf(`${text}\n${packs[0] && packs.every((p) => p.hay === packs[0].hay) ? packs[0].hay : ""}`);
   const kinds = [...new Set(packs.map(kindOf))];
   /* The name stands in large print. Small print counts only when it says one thing: a facts panel names many. */
-  const [big, small] = [kindsInText(large), kindsInText(text)];
+  const [big, small] = [kindsInText(completeWords(large)), kindsInText(completeWords(text))];
   const printed = big.length > 0 && big.length <= 2 ? big.join("＋") : small.length === 1 ? small[0] : null;
-  const name = like?.nameZh ?? (kinds.length === 1 && kinds[0] ? kinds[0] : printed);
+  const name = like?.nameZh ?? (kinds.length === 1 && kinds[0] ? kinds[0] : printed) ?? lineName(index, large);
   const brand = read.is === "unread" ? null : read.brand;
   const words = lines.filter((l) => l.score > 0.7).sort((a, b) => b.h - a.h).slice(0, 2).map((l) => l.text.trim()).join(" ").slice(0, 40);
   return { name: name ?? null, words, seen: { brand: brand || null, ids: [...new Set(packs.map((p) => p.dsldId))].slice(0, 40), own, inside, ...(like ? { like: like.id } : {}) } };

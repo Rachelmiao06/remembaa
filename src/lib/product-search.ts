@@ -283,6 +283,42 @@ export function kindsInText(text: string): string[] {
   return only.map((code) => TERMS.forms.find((f) => f.code === code && /\p{Script=Han}/u.test(f.aliases[0]) && f.aliases[0].includes(ZH.get(code)!) && f.words.some((w) => words.has(w)))?.aliases[0] ?? ZH.get(code)!);
 }
 
+/** Ingredient words a label prints large, with what each stands for. Only words long enough that a part of one still says which it is. */
+const INGREDIENTS: [word: string, code: string][] = [
+  ...TERMS.kinds.flatMap((k) => k.aliases.map((a) => [a, k.code] as [string, string])),
+  ...TERMS.forms.flatMap((f) => f.words.map((w) => [w, f.code] as [string, string])),
+].filter(([w]) => /^[a-z]{7,}$/.test(w));
+
+/** A label bends away at the edge of a bottle: "MAGNES", "glycina". A part of five letters or more, over half of the word, that fits one ingredient only is read as that word. */
+export function completeWords(text: string): string {
+  return text.replace(/[A-Za-z]{5,}/g, (read) => {
+    const w = read.toLowerCase();
+    if (INGREDIENTS.some(([o]) => o === w)) return read;
+    const fits = INGREDIENTS.filter(([o]) => o.length > w.length && w.length >= 0.55 * o.length && (o.startsWith(w) || o.endsWith(w)));
+    return fits.length > 0 && fits.every(([, code]) => code === fits[0][1]) ? fits[0][0] : read;
+  });
+}
+
+/**
+ * A name for a label that says only its own name in large print: "BioAstin" is "BioAstin 虾青素". Its own word stays in front, to compare with the bottle.
+ * Only for a word that begins its label records, when EVERY one of them holds the same one thing and most are named after it. Everything else says nothing.
+ */
+export function lineName(index: LabelIndex, text: string): string | null {
+  for (const w of new Set(flat(text).split(" "))) {
+    if (!/^[a-z]{6,}$/.test(w) || SHAPES.has(w)) continue;
+    const packs = index.packs.filter((p) => ` ${p.hay} `.includes(` ${w} `));
+    if (packs.length < 6) continue;
+    const first = (t: string) => flat(t).split(" ")[0] === w;
+    if (!packs.every((p) => first(p.brand) || first(p.name))) continue;
+    const all = packs[0].own.concat(packs[0].inside).filter((k) => packs.every((p) => p.own.includes(k) || p.inside.includes(k)));
+    const main = [...new Set(all)].filter((k) => packs.filter((p) => p.own.includes(k)).length >= 0.75 * packs.length);
+    if (main.length !== 1 || !ZH.has(main[0])) continue;
+    const own = packs.find((p) => first(p.brand))?.brand ?? packs[0].name;
+    return `${own.split(" ")[0]} ${ZH.get(main[0])}`;
+  }
+  return null;
+}
+
 /** The name an added item gets: brand and kind when we can say it in Chinese, else the label's own words. */
 export const itemNameOf = (p: Named) => { const k = kindOf(p); return k ? `${p.brand} ${k}` : titleOf(p); };
 

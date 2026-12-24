@@ -32,7 +32,7 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Prototype: answers are kept when going back; one primary action per screen, visible without scrolling on an iPhone 14.
 - Entry: someone without a routine always starts here, also from Today, the Journal and the reminder page; leaving in the middle resumes at the last screen; someone with a routine goes straight to Today.
 - Demo: a choice on the first screen, never the default. It has storage of its own for one tab, is labelled on every page, and ends when the app is closed or setup begins. Nothing from it enters the person's records.
-- Working: a photo of one or more bottles is read on the device. The first screen says that the first photo loads a reader of about 10 MB. What it finds is never a confirmed product, amount or schedule. A bottle whose name was not read has an empty name to fill in. No photo is sent anywhere and none is required.
+- Working: a photo of one or more bottles is read on the device. The first screen says that the first photo loads a reader of about 10 MB. What it finds is never a confirmed product, amount or schedule. An ingredient word cut off by the bend of a bottle is completed when it fits one ingredient only, and a label that says only its own name keeps it ("BioAstin 虾青素") when every label record with that name holds the same ingredient. A bottle whose name was not read has an empty name to fill in. No photo is sent anywhere and none is required.
 - Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
