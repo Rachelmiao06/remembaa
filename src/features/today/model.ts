@@ -7,6 +7,7 @@ import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemSta
 import { howOf } from "@/features/dose/content";
 import { fromLabelOf } from "@/lib/label-directions";
 import { glanceFor } from "@/lib/literacy";
+import { readingFor } from "@/lib/reading";
 import { waitingFor } from "@/lib/reminders";
 import { applicableQuestions } from "@/lib/schedule";
 import { byId, directionStatus, FOOD_LABEL, type MomentId } from "@/lib/supplements";
@@ -90,10 +91,11 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           if (!isKnown(slot.id)) {
             const kind = kindOfItem(item);
             const guide = kind ? guideFor(kind) : null;
+            const reading = readingFor(slot.id, item);
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified ? howOf(item.food, fromLabelOf(item)) : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
-              glance: guide?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
-              questions: asked.length, told, kindRead: guide !== null && guide.questions.length > 0,
+              glance: guide?.today ?? reading?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
+              questions: asked.length, told, kindRead: reading !== null || guide !== null && guide.questions.length > 0,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }

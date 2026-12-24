@@ -3,6 +3,8 @@
 // that nothing was looked up, unless its kind is certain (鱼油): then the general facts of that kind are shown, marked as such. Tracking is never held back.
 import { ProductSlot } from "@/components/ProductSlot";
 import { KindGuide, MixedQuestions, guideOf } from "@/features/explain/KindGuide";
+import { ReadingPage } from "@/features/reading/ReadingPage";
+import { readingOf } from "@/features/reading/ReadingSheet";
 import { PlanBlock } from "@/features/planning/PlanBlock";
 import { PICTURE, RELABEL } from "@/features/recognize/content";
 import { OwnPicture } from "@/features/recognize/OwnPicture";
@@ -19,7 +21,10 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
   if (!item) return <Page title={ITEM.missing} back={T.title} onBack={onBack} lead={ITEM.missingLead}>{null}</Page>;
   /* Deleted from the list: its page stays for the records, with nothing left to arrange. */
   const gone = !routineItems(s).some((x) => x.id === id);
+  const reading = readingOf(s, id);
+  /* Either of them says what to ask a pharmacist. */
   const guide = guideOf(s, id);
+  const read = reading !== null || guide !== null;
   const at = item.moment ? momentMeta(answers(s), item.moment) : null;
   return (
     <Page title={item.name} back={T.title} onBack={onBack} lead={ITEM.typed} aside={<ProductSlot id={id} />}>
@@ -29,8 +34,8 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
           <TextButton onPress={() => { addCustom(item.name); }}>{T.putBack}</TextButton>
         </Notice>
       ) : null}
-      {guide ? <KindGuide s={s} id={id} guide={guide} /> : <p className={`mt-5 ${TYPE.secondary} text-ink!`}>{ITEM.typedLead}</p>}
-      {guide ? null : <MixedQuestions s={s} id={id} />}
+      {reading ? <ReadingPage s={s} id={id} reading={reading} /> : guide ? <KindGuide s={s} id={id} guide={guide} /> : <p className={`mt-5 ${TYPE.secondary} text-ink!`}>{ITEM.typedLead}</p>}
+      {read ? null : <MixedQuestions s={s} id={id} />}
       <Group title={ITEM.schedule}>
         <dl className="mt-1">
           {gone ? null : <InfoRow label={ITEM.time}>{at ? `${at.time} ${at.label}` : ITEM.none}</InfoRow>}
@@ -45,7 +50,7 @@ export function CustomArticle({ s, id, today, onBack, openCalendar }: { s: State
       </Group>
       {gone ? null : <Group title={RELABEL.title}><Relabel s={s} id={id} /></Group>}
       {gone ? null : <Group title={PICTURE.title}><OwnPicture s={s} id={id} /></Group>}
-      {guide ? null : <Group title={ITEM.ask}><p className="mt-2">{ITEM.typedAsk}</p></Group>}
+      {read ? null : <Group title={ITEM.ask}><p className="mt-2">{ITEM.typedAsk}</p></Group>}
       <Group title={ITEM.overlap}><p className={`mt-2 ${TYPE.secondary}`}>{ITEM.typedOverlap}</p></Group>
       {gone ? null : (
         <>

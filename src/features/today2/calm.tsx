@@ -55,11 +55,13 @@ export function Icon({ name, className = "size-[1.375rem]" }: { name: IconName; 
 }
 
 /** A quiet text button, 44px tall. `tight` keeps the tap height without growing the line it sits in; `plain` drops the underline when a chevron follows. */
-export function Quiet({ children, onPress, tight, plain, className = "" }: { children: ReactNode; onPress: () => void; tight?: boolean; plain?: boolean; className?: string }) {
+export function Quiet({ children, onPress, tight, plain, expanded, controls, className = "" }: { children: ReactNode; onPress: () => void; tight?: boolean; plain?: boolean; /** For one that opens a part of the page. */ expanded?: boolean; controls?: string; className?: string }) {
   return (
     <button
       type="button"
       onClick={onPress}
+      aria-expanded={expanded}
+      aria-controls={controls}
       className={`inline-flex min-h-(--tap) min-w-(--tap) items-center gap-0.5 rounded-flat border-0 bg-transparent p-0 text-ink ${plain ? "" : "underline decoration-1 underline-offset-4"} ${tight ? "-my-3" : ""} ${TYPE.secondary} ${className}`}
     >
       {children}

@@ -514,3 +514,13 @@
   - Source: conversation
   - Details: A bottle nobody is sure about still has no one-press record on the lock screen. Names and confirmed amounts are joined with " · ". Totals use confirmed amounts only.
   - Replaces: 2026-12-23 · Complete a group from the lock screen only when everything in it is checked
+
+- 2026-12-23 · Explain supplements as an illustrated science magazine
+  - Decision: A supplement opens a short first screen, then two to four questions as illustrated pieces, then an optional 看看研究怎么说 that shows what a study did and found.
+  - Why: "The current content feels like a medical audit report." "Would my mother voluntarily tap another question because she genuinely wants to learn something?"
+  - Not: Ten identical sections for every product; generic disclaimers after every paragraph; a new mascot; invented comparisons, breaks or doses
+  - Scope: Magnesium, fish oil, vitamin D and vitamin K, in a local preview; the other supplements keep the earlier explanation until you have seen these four
+  - Source: conversation
+  - Details: `src/lib/reading.ts` (text, sources, study numbers), `src/features/reading/` (page and drawings). Warnings stay open on the first screen. The question 你当初为什么开始吃它？ is no longer asked for these supplements; earlier answers stay stored. A professional review stays a requirement before any release.
+  - Replaces: 2026-12-23 · Structure each supplement explanation around the reader's questions
+  - Replaces: 2026-12-23 · Put revision 3.2 of the fish oil and magnesium explanations into the local prototype (the text only)

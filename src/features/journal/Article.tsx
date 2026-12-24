@@ -9,6 +9,8 @@ import { isKnown, routineItems } from "@/lib/day";
 import { DRAWN } from "@/lib/drawn";
 import { PICTURE } from "@/features/recognize/content";
 import { OwnPicture } from "@/features/recognize/OwnPicture";
+import { ReadingPage } from "@/features/reading/ReadingPage";
+import { readingOf } from "@/features/reading/ReadingSheet";
 import { explanationOf } from "@/lib/explain";
 import { ASPECT_LABEL, articleFor, glanceFor, type ArticleItem } from "@/lib/literacy";
 import type { State } from "@/lib/store";
@@ -67,6 +69,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar, tab = "use", onTab, 
   const shown = onTab ? tab : own;
   const item = s.items[id];
   const glance = glanceFor(id)?.text;
+  const reading = readingOf(s, id);
   const planned = routineItems(s).some((x) => x.id === id);
   return (
     <Page title={item.name} back={T.title} onBack={onBack} lead={glance ? `${glance}。` : undefined}
@@ -85,7 +88,7 @@ function KnownArticle({ s, id, today, onBack, openCalendar, tab = "use", onTab, 
           <Status s={s} id={id} />
           <UseReferences s={s} id={id} today={today} />
         </>
-      ) : explanationOf(id) ? <ExplainArticle s={s} id={id} /> : <Learn id={id} />}
+      ) : reading ? <ReadingPage s={s} id={id} reading={reading} /> : explanationOf(id) ? <ExplainArticle s={s} id={id} /> : <Learn id={id} />}
     </Page>
   );
 }

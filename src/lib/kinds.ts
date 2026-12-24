@@ -16,6 +16,7 @@ export const KINDS: Kind[] = [
   { name: "维生素C", aliases: ["vitamin c", "维c", "vc", "维他命c"], first: true },
   { name: "维生素B族", aliases: ["b complex", "vitamin b", "b族", "维b", "维他命b"] },
   { name: "维生素B12", aliases: ["vitamin b12", "b12"] },
+  { name: "维生素K", aliases: ["vitamin k", "k1", "k2", "mk7", "mk-7", "维k", "维他命k"] },
   { name: "维生素E", aliases: ["vitamin e", "维e"] },
   { name: "叶酸", aliases: ["folate", "folic acid"] },
   { name: "铁", aliases: ["iron", "铁剂", "补铁"] },

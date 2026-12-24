@@ -17,6 +17,7 @@ import { byId } from "@/lib/supplements";
 import { DoseCheck } from "@/features/dose/DoseCheck";
 import { PHONE } from "@/native/content";
 import { C } from "./content";
+import { ReadingSheet, readingOf } from "@/features/reading/ReadingSheet";
 import { ThisTime } from "./ThisTime";
 import { CalmSheet, Icon, Quiet, QuietLink, TYPE } from "./calm";
 
@@ -47,6 +48,9 @@ export function ItemSheet2({ row, state, record, labelled, onVerify, onPhoto, on
   const sheet = known && !explained ? sheetFor(id) : null;
   const check = known ? applicableQuestions([byId(id)], answers(state)) : null;
   const confirmed = row?.amountStatus === "confirmed";
+  /* The supplements written as a reading open that instead. */
+  const reading = id ? readingOf(state, id) : null;
+  if (row && reading) return <ReadingSheet key={row.key} {...{ row, reading, state, record, labelled, onVerify, onPhoto, onClose }} />;
   const unread = !confirmed && known && explanationOf(id)?.directionsUnread;
   return (
     <CalmSheet open={id !== null} onClose={onClose} title={id ? state.items[id]?.name ?? "" : ""}>
