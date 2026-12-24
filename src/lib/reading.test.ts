@@ -2,18 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { questionsNamed } from "./kind-guide.ts";
 import { KINDS } from "./kinds.ts";
-import { careFor, coversOf, READINGS, readingFor, sourcesOf, type Benefit, type Reading } from "./reading.ts";
+import { careFor, coversOf, READINGS, readingFor, type Reading } from "./reading.ts";
 import { SAMPLE_READINGS } from "./readings.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 
-const studyText = ({ study: s }: Benefit) => [s.who, s.how, s.size, ...s.limits, s.single?.title, s.single?.value, s.single?.text, s.result?.title, s.result?.note, s.result?.worked].filter(Boolean).join("\n");
-const firstScreen = (r: Reading) => [r.does, ...r.benefits.flatMap((b) => [b.ask, b.answer]), ...r.care.map((c) => c.when + c.then)].join("\n");
-const plainText = (r: Reading) => (r.plain ? [r.plain.is, ...[...r.plain.uses, ...(r.plain.tip ? [r.plain.tip] : [])].flatMap((u) => [u.name, u.text])].join("\n") : "");
-const textOf = (r: Reading) => [r.today ?? "", plainText(r), firstScreen(r), ...r.benefits.map(studyText)].join("\n");
+const textOf = (r: Reading) => [r.today ?? "", r.is, ...[...r.uses, ...(r.tip ? [r.tip] : [])].flatMap((u) => [u.name, u.text]), ...r.care.map((c) => c.when + c.then)].join("\n");
 const custom = (name: string) => ({ name, included: true, custom: true, sure: true, backPhoto: false, verified: false, amount: 0, food: "any", since: "" }) as never;
 const of = (kind: string) => READINGS.find((r) => r.kind === kind)!;
-const benefit = (kind: string, id: string) => of(kind).benefits.find((b) => b.id === id)!;
-const isSentence = (t: string) => t.endsWith("。") && t.indexOf("。") === t.length - 1;
+/** What docs/WRITING.md keeps out of the text and a computer can see. The digits in a name (B12, K2, MK-7, Omega-3) are fine. */
+const tooScientific = (t: string) => t.replace(/[A-Z][A-Za-z]*-?\d+/g, "").match(/\d|%|％|百分之|研究|试验|实验|安慰剂|对照组|汇总|临床|受试|参与者|患者|显著|明显差别|差别不|证据|未见|尚不/)?.[0] ?? null;
 
 test("every supplement the app can name has a reading: all samples, all kinds", () => {
   for (const s of SUPPLEMENTS) assert.ok(readingFor(s.id, { name: s.id }), s.id);
@@ -22,28 +19,36 @@ test("every supplement the app can name has a reading: all samples, all kinds", 
   for (const r of Object.values(SAMPLE_READINGS)) assert.ok(READINGS.includes(r));
 });
 
-test("the answer is there at once: one sentence for what it does, one for each benefit", () => {
+test("no study and no number stands in the text", () => {
+  for (const r of READINGS) assert.equal(tooScientific(textOf(r)), null, r.kind);
+});
+
+test("that check refuses the sentences the owner turned down", () => {
+  for (const old of [
+    "33 项试验、51,145 位住在家里的 50 岁以上成年人合起来看，补钙没有让骨折变少。",
+    "吃 K2 加维生素 D 的人，钙化加重的程度和安慰剂组没有明显差别。",
+    "多项研究的汇总发现，吃的人和没吃的人差别不明显。",
+    "目前没有足够的证据。",
+  ]) assert.ok(tooScientific(old), old);
+});
+
+test("it says what it is and what it does, in short pieces, and each use names an effect", () => {
   for (const r of READINGS) {
-    assert.ok(isSentence(r.does) && r.does.length <= 60, r.does);
-    assert.ok(r.plain ? r.benefits.length === 0 : r.benefits.length >= 1 && r.benefits.length <= 3, r.kind);
-    assert.equal(new Set(r.benefits.map((b) => b.id)).size, r.benefits.length);
-    for (const b of r.benefits) {
-      assert.ok(b.ask.endsWith("？") && b.ask.length <= 22, b.ask);
-      assert.ok(isSentence(b.answer) && b.answer.length <= 78, `${b.answer.length} ${b.answer}`);
-      assert.match(b.answer, /\d|多项试验/, `${b.answer}: says nothing about the people studied`);
+    assert.ok(r.is.endsWith("。") && r.is.length <= 75, `${r.is.length} ${r.is}`);
+    assert.ok(r.uses.length >= 1 && r.uses.length <= 3, r.kind);
+    for (const u of [...r.uses, ...(r.tip ? [r.tip] : [])]) assert.ok(u.text.endsWith("。") && u.text.length <= 62, `${u.text.length} ${u.text}`);
+    for (const u of r.uses) {
+      assert.ok(u.name.length <= 14, u.name);
+      assert.doesNotMatch(u.name, /？|不能|没有|没用|无效|不会/, `${u.name}: a use is something it does`);
     }
+    if (r.tip) assert.ok(r.tip.name.endsWith("？"), r.tip.name);
+    assert.ok(r.care.length > 0 && r.sources.length > 0, r.kind);
+    for (const x of r.sources) assert.match(x.url, /^https?:\/\//);
   }
 });
 
-test("the plain ones say what it is and what it does, without a number or a study", () => {
-  assert.deepEqual(READINGS.filter((r) => r.plain).map((r) => r.kind), ["镁", "鱼油"]);
-  for (const r of READINGS.filter((x) => x.plain)) {
-    const said = [plainText(r), ...r.care.map((c) => c.when + c.then)].join("\n").replaceAll("Omega-3", "");
-    assert.doesNotMatch(said, /\d|%|研究|试验|安慰剂|汇总|临床|差别|患者/, r.kind);
-    assert.ok(r.plain!.uses.length >= 2 && r.plain!.uses.length <= 3);
-    for (const u of r.plain!.uses) assert.ok(u.text.length <= 60, u.text);
-    assert.ok(r.sources.length > 0);
-  }
+test("a small effect is said, in the same words everywhere", () => {
+  for (const kind of ["胶原蛋白", "氨糖", "奶蓟", "护肝片", "BioSil", "维生素K", "钙", "维生素D", "维生素E", "维生素B12", "磷虾油", "叶黄素", "辅酶Q10", "镁", "复合维生素"]) assert.match(textOf(of(kind)), /帮助(可能)?(也可能)?不大/, kind);
 });
 
 test("no generic hedge, no order, no promise, no source named in a sentence", () => {
@@ -58,36 +63,6 @@ test("no generic hedge, no order, no promise, no source named in a sentence", ()
 
 test("no amount to take anywhere", () => {
   for (const r of READINGS) assert.doesNotMatch(textOf(r), /[0-9一二两三四五六] ?(粒|片(?!是)|毫克|微克|国际单位|mg|IU)/, r.kind);
-});
-
-test("every study says who, what was compared, how large the difference was and what it cannot show, and links to its paper", () => {
-  for (const r of READINGS) {
-    const urls = sourcesOf(r).map((s) => s.url);
-    for (const u of urls) assert.match(u, /^https?:\/\//);
-    assert.ok(r.sources.length > 0, r.kind);
-    for (const { id, study: s } of r.benefits) {
-      assert.ok(s.who && s.how && s.size && s.limits.length > 0 && s.paper, `${r.kind} ${id}`);
-      assert.ok(!(s.result && s.single), id);
-      assert.match(s.url, /^https:\/\/(pmc|pubmed)\.ncbi\.nlm\.nih\.gov\/|^https:\/\/www\.nccih\.nih\.gov\//);
-      assert.match(s.kind, /^\d{4} 年 · /);
-    }
-  }
-});
-
-test("a bar is as long as the number printed beside it says", () => {
-  for (const b of READINGS.flatMap((r) => r.benefits.flatMap((x) => x.study.result?.bars ?? []))) {
-    const said = (b.shown.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-    assert.equal(said.length, 1, b.shown);
-    assert.ok(Math.abs(said[0] - b.value) <= Math.max(0.51, b.value * 0.025), `${b.name}: ${b.shown}`);
-  }
-});
-
-test("the differences and shares worked out from a source are right", () => {
-  const counts = (b: Benefit) => b.study.result!.worked!.replaceAll(",", "").match(/\d+/g)!.map(Number);
-  for (const [kind, id, per] of [["维生素D", "fracture", 1000], ["维生素E", "cancer", 1000], ["益生菌", "constipation", 100]] as const) {
-    const b = benefit(kind, id), n = counts(b);
-    b.study.result!.bars.forEach((x, i) => assert.ok(Math.abs((n[i * 2 + 1] / n[i * 2]) * per - x.value) < (per === 100 ? 0.6 : 0.06), `${kind} ${id}`));
-  }
 });
 
 test("which name gets which reading, and a mixture gets none", () => {

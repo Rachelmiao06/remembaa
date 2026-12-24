@@ -1,5 +1,5 @@
 "use client";
-// The first screen of a supplement from Today: what was recorded, how much each time, what it does, what it did in people, and what to watch for.
+// The first screen of a supplement from Today: what was recorded, how much each time, what it is and does, and what to watch for.
 import { ProductSlot } from "@/components/ProductSlot";
 import { StatusMark } from "@/components/ui";
 import { References, TYPE } from "@/features/secondary/controls";
@@ -11,14 +11,14 @@ import { Icon } from "@/features/today2/calm";
 import { ThisTime } from "@/features/today2/ThisTime";
 import { answers } from "@/lib/day";
 import { questionsNamed } from "@/lib/kind-guide";
-import { coversOf, readingFor, sourcesOf, type Reading } from "@/lib/reading";
+import { coversOf, readingFor, type Reading } from "@/lib/reading";
 import { applicableQuestions } from "@/lib/schedule";
 import type { State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
 import { TitleSheep } from "./Art";
 import { R } from "./content";
-import { CareNotice, MyCare } from "./Parts";
-import { OpenAnswers, Reader } from "./Reader";
+import { CareNotice, MyCare, ReadingText } from "./Parts";
+import { Reader } from "./Reader";
 
 const LINE = "border-line-soft border-t-(length:--hairline)";
 
@@ -77,7 +77,7 @@ export function ReadingSheet({ row, reading, state, record, labelled, onVerify, 
   const extra = extraCare(state, id, reading);
   const picture = <ProductSlot id={id} className="h-[5.5rem]! w-[4rem]!" />;
   return (
-    <Reader reading={reading} name={name} onClose={onClose}>
+    <Reader name={name} onClose={onClose}>
           <div className="mt-2 flex items-end gap-2">
             <h2 className="min-w-0 flex-1 self-center font-brand text-[2.125rem] leading-[1.2] font-black break-words">{name}</h2>
             <TitleSheep className="w-[5.5rem] shrink-0" />
@@ -86,9 +86,9 @@ export function ReadingSheet({ row, reading, state, record, labelled, onVerify, 
           {row.record?.mark === "taken" ? <Recorded row={row} onUndo={record?.onUndo} /> : <ThisTime row={row} record={record} />}
           <Dose row={row} labelled={labelled} onVerify={onVerify} />
           <MyCare reading={reading} a={a} extra={extra.mine} />
-          <OpenAnswers reading={reading} className="mt-5" />
+          <ReadingText reading={reading} className="mt-5" />
           <CareNotice reading={reading} a={a} extra={extra.others} />
-          <References className="mt-4" list={sourcesOf(reading)} />
+          <References className="mt-4" list={reading.sources} />
     </Reader>
   );
 }

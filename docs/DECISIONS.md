@@ -542,3 +542,13 @@
   - Source: conversation
   - Details: `plain` in `src/lib/reading.ts` and `src/lib/readings.ts`. Warnings stay open, with the reason for each.
   - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen (fish oil and magnesium only)
+
+- 2026-12-23 · Explain every supplement in plain words, and keep the writing rules in one place
+  - Decision: All 24 supplements use the form approved for fish oil and magnesium: what it is, what it does and why, what to watch for. The pages about single studies are removed. The rules are in `docs/WRITING.md`, and the tests refuse study language and numbers.
+  - Why: "可以都按照这个修改。" "Set rules. … See the back and forth and use this as a trace, and set rules. From now on, we are not making the same mistake again."
+  - Not: Study pages behind a button; a rule that exists only in a chat
+  - Scope: Every text that explains a supplement, on Today and Journal, now and later
+  - Source: conversation
+  - Details: `src/lib/readings.ts`, `src/lib/reading.test.ts`, `src/features/reading/`. A small effect is said in one short phrase, and every warning stays open. A professional review stays a requirement before any release.
+  - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen
+  - Replaces: 2026-12-23 · Explain fish oil and magnesium in plain words, without studies or numbers (its scope)
