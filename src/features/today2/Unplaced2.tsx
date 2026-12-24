@@ -3,10 +3,13 @@ import { StatusMark } from "@/components/ui";
 import { T } from "@/features/today/content";
 import type { MomentChoice, UnplacedVM } from "@/features/today/model";
 import type { MomentId } from "@/lib/supplements";
+import { NameMarks, NameText, type DetailAt } from "@/features/detail/marks";
+import type { Marks } from "@/lib/marks";
+import { C } from "./content";
 import { TYPE } from "./calm";
 
 /** Typed supplements with no time yet, each with the moments it can go to. The app does not pick for the person. */
-export function Unplaced2({ items, moments, onPlace }: { items: UnplacedVM[]; moments: MomentChoice[]; onPlace: (id: string, to: MomentId) => void }) {
+export function Unplaced2({ items, moments, marks, onOpen, onPlace }: { items: UnplacedVM[]; moments: MomentChoice[]; marks: (id: string) => Marks; onOpen: (id: string, at: DetailAt) => void; onPlace: (id: string, to: MomentId) => void }) {
   if (items.length === 0) return null;
   return (
     <section aria-label={T.unplaced} className="mx-5 pt-4 pb-4">
@@ -15,7 +18,11 @@ export function Unplaced2({ items, moments, onPlace }: { items: UnplacedVM[]; mo
       <ul>
         {items.map((x) => (
           <li key={x.id} className="mt-3">
-            <h3 className={`break-words ${TYPE.item}`}>{x.name}<StatusMark status="unverified" className="ml-2" /></h3>
+            <h3 className={`flex flex-wrap items-center gap-2 ${TYPE.item}`}>
+              <button type="button" aria-haspopup="dialog" aria-label={C.open(x.name)} onClick={() => onOpen(x.id, null)} className="min-h-(--tap) min-w-0 rounded-flat border-0 bg-transparent p-0 text-left break-words text-ink"><NameText>{x.name}</NameText></button>
+              <NameMarks name={x.name} marks={marks(x.id)} onOpen={(at) => onOpen(x.id, at)} />
+              <StatusMark status="unverified" className="shrink-0" />
+            </h3>
             <div role="group" aria-label={T.place(x.name)} className="mt-2 grid grid-cols-4 gap-2">
               {moments.map((m) => (
                 <button key={m.id} type="button" onClick={() => onPlace(x.id, m.id)}

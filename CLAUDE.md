@@ -31,6 +31,7 @@ Run: `npm run dev -- --port 3210`. Check: `npm test`, `npm run typecheck`, `npm 
 | `src/lib/reminders.ts`, its test, `docs/NOTIFICATIONS.md` | Notification Logic |
 | `src/features/today/` | Today Builder |
 | `src/features/journal/` | Journal Builder |
+| `src/features/detail/`, `src/lib/marks.ts` (the one page of a supplement, and the marks beside its name) | Main agent |
 | `src/features/onboarding/`, `src/features/onboarding2/`, `docs/design/onboarding-review.md` | Onboarding Builder |
 | `src/features/preview/` | Visual QA |
 | `src/lib/store.ts`, `src/lib/day.ts`, `src/app/`, `src/features/shell/`, `src/components/ProductSlot.tsx`, `src/features/journey/`, `CLAUDE.md`, `docs/SPEC.md`, `docs/DECISIONS.md`, `package.json` | Main agent |
@@ -42,6 +43,7 @@ Only the main agent commits, switches branches or starts the dev server.
 ## Shared contracts (read before building a page)
 - Routes: `/` Today, `/journal` Journal, `/onboarding` first-time flow. These are the revised screens (`src/features/today2`, `journal2`, `onboarding2`). `/today-2`, `/journal-2`, `/onboarding-2`, `/compare` redirect to them. The earlier screens are unlinked at `/old`, `/old/journal`, `/old/onboarding`; `/preview`, `/alarm-poc`, `/draft` are unlinked tools. No new preview routes: change the product in place. A feature exports one client component and manages its own sub-views in local state.
 - Wrap a tab screen in the shell the revised screens use (`Shell2` from `@/features/today2/calm`; the earlier `AppShell` in `src/features/shell` serves only `/old`).
+- A supplement has one page: `Detail` from `@/features/detail/Detail`. Lists use `NameMarks` and `DoseLink` from `@/features/detail/marks`. No second layout for a source of data; `scripts/browser-checks/detail.mjs` checks this.
 - State: only `useStore`, `update`, `updateItem`, `updateProfile`, `mark`, `unmark`, `setMedAnswers` from `@/lib/store`. No second store, no direct localStorage.
 - Day and slots: `dayOf`, `slotsOf`, `included`, `answers` from `@/lib/day`. Intake states: `@/lib/intake`. Explanations: `@/lib/literacy`. Questions and overlaps: `@/lib/schedule`.
 - Product pictures: only `ProductSlot` from `@/components/ProductSlot`.

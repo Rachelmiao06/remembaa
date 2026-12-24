@@ -26,22 +26,26 @@ const setup = run('setup', async (p, { c }) => {
 });
 
 /* A person who set it up before: theanine and magnesium at breakfast, confirmed. */
-const old = (bedtime) => { const it = (name) => ({ included: true, custom: true, sure: true, name, amount: 0, verified: false, food: 'any', moment: 'morning' }); return { onboarded: true, routineSince: '2026-12-01', photo: 'none', extras: ['茶氨酸', '甘氨酸镁'], items: Object.fromEntries([...['multivitamin', 'omega', 'biosil', 'magnesium', 'theanine'].map((k) => [k, { name: k, included: false }]), ['x1', it('茶氨酸')], ['x2', it('甘氨酸镁')]]), intake: {}, ...(bedtime ? { bedtime } : {}) }; };
+const old = (bedtime) => { const it = (name) => ({ included: true, custom: true, sure: true, name, amount: 0, verified: false, food: 'any', moment: 'morning' }); return { onboarded: true, routineSince: '2026-12-01', photo: 'none', extras: ['茶氨酸', '甘氨酸镁'], items: Object.fromEntries([...['multivitamin', 'omega', 'biosil', 'magnesium', 'theanine'].map((k) => [k, { name: k, included: false }]), ['extra-1', it('茶氨酸')], ['extra-2', it('甘氨酸镁')]]), intake: {}, ...(bedtime ? { bedtime } : {}) }; };
 const put = async (p, s) => { await p.goto(B + '/onboarding'); await p.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, s]); await p.goto(B + '/'); await wait(p, 900); };
 
 const kept = run('before', async (p) => {
   await p.clock.install({ time: new Date('2026-12-24T10:00:00-05:00') }); await put(p, old());
-  let s = await st(p), t = await txt(p); ok('before: asked on Today, one at a time', (t.match(/主要是为了什么/g) || []).length === 1, t); ok('before: nothing moved', s.items.x1.moment === 'morning' && s.items.x2.moment === 'morning'); await shot(p, 'asked');
-  await p.getByRole('radio', { name: '改善睡眠' }).click(); await wait(p); t = await txt(p); s = await st(p); ok('before: offered, still not moved', /挪到睡前 22:00/.test(t) && s.items.x1.moment === 'morning', t); await shot(p, 'offered');
-  await btn(p, /^挪过去/).click(); await wait(p); s = await st(p); ok('before: moved by the press only', s.items.x1.moment === 'bedtime' && s.items.x2.moment === 'morning', JSON.stringify(s.items.x1));
-  await p.getByRole('radio', { name: '改善睡眠' }).click(); await wait(p); await btn(p, /^保持现在的时间/).click(); await wait(p); await p.reload(); await wait(p, 900); s = await st(p); t = await txt(p); ok('before: declined stays, and is not asked again', s.items.x2.moment === 'morning' && !/主要是为了什么|挪到/.test(t), t);
+  let s = await st(p), t = await txt(p); ok('before: asked on Today, one at a time', (t.match(/主要是为了什么/g) || []).length === 1, t); ok('before: nothing moved', s.items['extra-1'].moment === 'morning' && s.items['extra-2'].moment === 'morning'); await shot(p, 'asked');
+  await p.getByRole('radio', { name: '改善睡眠' }).click(); await wait(p); t = await txt(p); s = await st(p); ok('before: offered, still not moved', /挪到睡前 22:00/.test(t) && s.items['extra-1'].moment === 'morning', t); await shot(p, 'offered');
+  await btn(p, /^挪过去/).click(); await wait(p); s = await st(p); ok('before: moved by the press only', s.items['extra-1'].moment === 'bedtime' && s.items['extra-2'].moment === 'morning', JSON.stringify(s.items['extra-1']));
+  await p.getByRole('radio', { name: '改善睡眠' }).click(); await wait(p); await btn(p, /^保持现在的时间/).click(); await wait(p); await p.reload(); await wait(p, 900); s = await st(p); t = await txt(p); ok('before: declined stays, and is not asked again', s.items['extra-2'].moment === 'morning' && !/主要是为了什么|挪到/.test(t), t);
 });
 
 const night = run('night', async (p) => {
-  const s = old('01:00'); for (const k of ['x1', 'x2']) Object.assign(s.items[k], { moment: 'bedtime', purpose: 'sleep' });
+  const s = old('01:00'); for (const k of ['extra-1', 'extra-2']) Object.assign(s.items[k], { moment: 'bedtime', purpose: 'sleep' });
   await p.clock.install({ time: new Date('2026-12-24T23:50:00-05:00') }); await put(p, s); ok('night: shown as 00:30, not 24:30', /00:30/.test(await txt(p)) && !/24:30/.test(await txt(p)), await txt(p));
   await p.clock.fastForward(45 * 60000); await wait(p, 800); ok('night: at 00:35 still the evening\'s day', /二十四|24/.test((await txt(p)).slice(0, 60)), (await txt(p)).slice(0, 200)); await shot(p, 'after-midnight');
   await p.locator('main [role=checkbox], main input[type=checkbox]').first().click(); await wait(p); const i = (await st(p)).intake; ok('night: recorded under the evening', Object.keys(i['2026-12-24'] ?? {}).some((k) => k.startsWith('bedtime')) && !Object.keys(i['2026-12-25'] ?? {}).length, JSON.stringify(i));
+  await p.goto(B + '/journal'); await wait(p, 900); await p.getByText('甘氨酸镁').first().click(); await wait(p, 900); let d = await txt(p); await shot(p, 'journal-night'); ok('night: its page says 00:30 too', /00:30/.test(d) && !/24:30/.test(d), d);
+  await p.locator('[data-part=record] [role=checkbox], [data-part=record] input[type=checkbox]').first().click(); await wait(p); const j = (await st(p)).intake; ok('night: the page in the Journal records under the evening', Object.keys(j['2026-12-24'] ?? {}).length === 2 && !Object.keys(j['2026-12-25'] ?? {}).length, JSON.stringify(j));
+  await p.locator('#manage > summary').click(); await wait(p, 300); ok('page: what it is taken for can be changed there', await p.locator('#manage').getByRole('radio', { name: '改善睡眠' }).isChecked()); await shot(p, 'detail-manage');
+  await p.goto(B + '/journal?v=calendar'); await wait(p, 900); d = await txt(p); ok('night: the calendar never says 24:30', !/24:30/.test(d), d); await p.goto(B + '/'); await wait(p, 900);
   await p.clock.fastForward(4 * 3600000); await wait(p, 800); ok('night: the new day at 04:35', !/24/.test((await txt(p)).slice(0, 40)), (await txt(p)).slice(0, 120));
 });
 await Promise.all([setup, kept, night]); console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);

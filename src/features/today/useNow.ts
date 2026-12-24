@@ -1,5 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { scheduledOn, slotsOn } from "@/lib/day";
+import { dayInForce } from "@/lib/night";
+import type { State } from "@/lib/store";
+import { useEffect, useMemo, useState } from "react";
 import { dateKey } from "@/lib/intake";
 import { onWake } from "@/lib/wake";
 
@@ -38,4 +41,10 @@ export function useNow(): Now | null {
     return () => { window.clearTimeout(first); window.clearInterval(id); stop(); };
   }, []);
   return now;
+}
+
+/** The day to show and to record on, everywhere. After midnight the evening before is still today while it has something for 睡前. */
+export function useDayInForce(state: State): Now | null {
+  const clock = useNow();
+  return useMemo(() => clock && dayInForce(clock, (d) => scheduledOn(state, d) && slotsOn(state, d).some((x) => x.momentId === "bedtime")), [clock, state]);
 }

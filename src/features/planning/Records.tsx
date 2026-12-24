@@ -6,6 +6,7 @@ import { DayMark } from "@/components/ui";
 import { MARKS, recordTime, zhDate } from "@/features/journal/content";
 import { Chevron, css as ui, FieldRow, Page, PLAIN, Segments, TextButton, TIME, TYPE } from "@/features/secondary/controls";
 import { needsSchedule, notPlannedOn, scheduledOn, slotsOn } from "@/lib/day";
+import { wall } from "@/lib/night";
 import { dayStatus, slotKey, type IntakeMark, type IntakeRecord, type Slot } from "@/lib/intake";
 import { inPeriod, periodsOf } from "@/lib/plan";
 import { monthRows } from "@/lib/plan-notices";
@@ -32,7 +33,7 @@ function Dose({ s, slot, date, today }: { s: State; slot: Slot; date: string; to
   const name = s.items[slot.id]?.name ?? slot.id;
   const line = (
     <>
-      <span className={`w-[3.75rem] shrink-0 ${TIME} text-ink-soft`}>{slot.time}</span>
+      <span className={`w-[3.75rem] shrink-0 ${TIME} text-ink-soft`}>{wall(slot.time)}</span>
       <span className="min-w-0 flex-1"><span className={`block break-words ${TYPE.body}`}>{name}</span><span className={`block ${TYPE.meta} lining-nums`}>{date > today ? PLANS.planned : said(date, rec)}</span></span>
     </>
   );

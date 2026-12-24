@@ -2,16 +2,21 @@
 import { wall } from "@/lib/night";
 // 我的手记: the week, the plans, every supplement, how they go together, then the person's own details and settings.
 // A summary shows what one would otherwise open a page for. About health it says how much is filled in, never what.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { D } from "@/features/detail/content";
+import { DoseLink, NameMarks, NameText, type DetailAt } from "@/features/detail/marks";
+import { C } from "@/features/today2/content";
+import { VerifySheet } from "@/features/today2/Sheets2";
+import { marksOf } from "@/lib/marks";
 import { DayMark, Sheep, StatusMark } from "@/components/ui";
 import { ProductSlot } from "@/components/ProductSlot";
 import { ABOUT, MOMENT_LABEL, partsOf, zhDate } from "@/features/journal/content";
 import { COMBO } from "@/features/planning/content";
 import { MARK_KIND, REST, TURN, md } from "@/features/planning/words";
-import { Chevron, css as ui, HEADING, Icon, NavRow, PLAIN, SwitchRow, TITLE, TYPE, Unverified } from "@/features/secondary/controls";
+import { Chevron, css as ui, HEADING, Icon, NavRow, PLAIN, SwitchRow, TITLE, TYPE } from "@/features/secondary/controls";
 import { SheepSetting } from "@/features/sheep/SheepSetting";
 import { comboView } from "@/lib/combo";
-import { dayOf, isSample, needsSchedule, planDayOf, routineItems, slotsOn, UNKNOWN, type RoutineItem } from "@/lib/day";
+import { answers, dayOf, isSample, needsSchedule, planDayOf, routineItems, slotsOn, UNKNOWN, type RoutineItem } from "@/lib/day";
 import { dayStatus, lastDays, slotKey } from "@/lib/intake";
 import { CONTEXT_KEYS } from "@/lib/plan";
 import { aheadOf } from "@/lib/plan-notices";
@@ -76,12 +81,12 @@ function Week({ s, today, open }: Props) {
   );
 }
 
-/** When and how much. An amount nobody compared with the bottle shows no number: that stands only where it is checked. */
-function Line({ s, x, day }: { s: State; x: RoutineItem; day: Moment[] }) {
+/** When, and how much, which opens the same check as on Today. An amount nobody compared with the bottle shows no number. */
+function Line({ s, x, day, onDose }: { s: State; x: RoutineItem; day: Moment[]; onDose: () => void }) {
   const at = day.filter((m) => m.entries.some((e) => e.id === x.id));
   const when = at.length === 0 ? (x.placed ? null : UNKNOWN.unplaced) : at.length > 1 ? at.map((m) => MOMENT_LABEL[m.id]).join("、") : `${MOMENT_LABEL[at[0].id]} ${wall(at[0].time)}`;
-  const amount = !x.verified ? J.pending : !x.known ? `每次 ${s.items[x.id].amountText}` : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
-  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}{x.verified ? amount : <Unverified>{amount}</Unverified>}</span>;
+  const amount = !s.items[x.id].sure ? C.confirmBottle : !x.verified ? D.check : !x.known ? `每次 ${s.items[x.id].amountText}` : `每次 ${s.items[x.id].amount} ${byId(x.id).unit}`;
+  return <span className={`mt-0.5 block ${TYPE.meta} lining-nums`}>{when ? <>{when} · </> : null}<DoseLink name={x.name} onPress={onDose}>{amount}</DoseLink></span>;
 }
 
 function stateOf(s: State, x: RoutineItem, today: string | null): string | null {
@@ -94,27 +99,45 @@ function stateOf(s: State, x: RoutineItem, today: string | null): string | null 
 }
 
 function List({ s, today, open }: Props) {
+  const [verify, setVerify] = useState<string | null>(null);
+  const a = answers(s);
   const all = routineItems(s);
   const day = dayOf(s);
   const shown = all.filter((x) => x.lifecycle !== "archived");
   const archived = all.filter((x) => x.lifecycle === "archived");
   const row = (x: RoutineItem) => {
     const state = stateOf(s, x, today);
+    const go = (at: DetailAt) => open({ name: "article", id: x.id, ...(at ? { at } : {}) });
     return (
       <li key={x.id}>
-        <button type="button" onClick={() => open({ name: "article", id: x.id })} className={`${PLAIN} flex min-h-[4.5rem] w-full items-center gap-3`}>
-          <ProductSlot id={x.id} className="h-[3.5rem]! w-[2.75rem]!" />
-          <span className="min-w-0 flex-1"><span className={`block break-words ${TYPE.name}`}>{x.name}</span>{x.lifecycle === "archived" ? null : <Line s={s} x={x} day={day} />}</span>
-          {state ? <span className={`max-w-[6rem] shrink-0 text-right ${TYPE.meta}`}>{state}</span> : null}
-          <Chevron />
-        </button>
+        <div className="flex min-h-[4.5rem] w-full items-center gap-3">
+          {/* The picture and the arrow are the same door as the name, for a finger: the keyboard and a screen reader get it once. */}
+          <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => go(null)} className={PLAIN}><ProductSlot id={x.id} className="h-[3.5rem]! w-[2.75rem]!" /></button>
+          <div className="min-w-0 flex-1">
+            <h3 className={`flex flex-wrap items-end gap-2 ${TYPE.name}`}>
+              <button type="button" aria-label={C.open(x.name)} onClick={() => go(null)} className={`${PLAIN} relative min-w-0 break-words after:absolute after:inset-x-0 after:-top-3 after:h-[2.75rem] after:content-['']`}><NameText>{x.name}</NameText></button>
+              <NameMarks name={x.name} marks={marksOf(x.id, s.items[x.id], a)} onOpen={go} />
+            </h3>
+            {x.lifecycle === "archived" ? null : <Line s={s} x={x} day={day} onDose={() => setVerify(x.id)} />}
+          </div>
+          <button type="button" aria-hidden="true" tabIndex={-1} onClick={() => go(null)} className={`${PLAIN} flex min-h-(--tap) min-w-(--tap) shrink-0 items-center justify-end gap-1`}>
+            {state ? <span className={`max-w-[6rem] text-right ${TYPE.meta}`}>{state}</span> : null}<Chevron />
+          </button>
+        </div>
       </li>
     );
   };
   return (
     <Section title={J.list} action={<button type="button" aria-label={J.addAria} onClick={() => open({ name: "add" })} className={`${PLAIN} flex min-h-(--tap) items-center gap-1 ${TYPE.secondary} text-ink!`}><Icon name="plus" className="size-[1.125rem]" />{J.add}</button>}>
-      {shown.length ? <ul className="mt-1">{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
+      {shown.length ? (
+        <p className={`flex flex-wrap items-center gap-x-4 ${TYPE.meta}`}>
+          <span className="inline-flex items-center gap-1"><Icon name="book" className="size-[1.125rem]" />{D.legendLearn}</span>
+          <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="inline-flex size-[1rem] items-center justify-center rounded-dot border-(length:--pen-box) border-ink bg-butter font-brand text-[0.6875rem] leading-none font-bold text-ink italic">i</span>{D.legendAsk}</span>
+        </p>
+      ) : null}
+      {shown.length ? <ul className="mt-2">{shown.map(row)}</ul> : <p className={`py-3 ${TYPE.secondary}`}>{J.empty}</p>}
       {archived.length ? <><h3 className={`pt-4 ${TYPE.secondary}`}>{J.archived}</h3><ul>{archived.map(row)}</ul></> : null}
+      <VerifySheet id={verify} state={s} onClose={() => setVerify(null)} />
     </Section>
   );
 }

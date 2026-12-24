@@ -38,9 +38,6 @@ export const C = {
   countAria: (done: number, total: number) => `${total} 次里记了 ${done} 次`,
   expand: (label: string) => `展开${label}`,
   collapse: (label: string) => `收起${label}`,
-  /** An amount nobody confirmed shows no number on Today, only the way to it: to the label when there is one, else to filling it in. */
-  seeLabel: "查看瓶身用量",
-  addAmount: "补充用量",
   dose: (n: number, unit: string) => `每次 ${n} ${unit}`,
   confirmBottle: "先确认瓶身信息",
   /** On the group whose time it is, by the clock and not by where the page is scrolled to. */
@@ -50,13 +47,8 @@ export const C = {
   /** Records everything still open in the group whose time it is. */
   allTaken: (n: number) => (n === 1 ? "这 1 样吃了" : `这 ${n} 样都吃了`),
   later: "稍后提醒",
-  amount: (n: number, unit: string, how: string) => `每次 ${n} ${unit} · ${how}`,
-  open: (name: string) => `${name}，看说明和更多记法`,
-  // Item sheet
-  zoom: "放大看瓶子",
-  labelHead: "瓶身怎么写",
+  open: (name: string) => `${name}，打开详情`,
   labelConfirmed: "你对着瓶身核对过",
-  labelUnverified: "资料上写的，还没对过瓶身",
   // A bottle whose label was hidden when it was added. "没认准" is the word of the first-time flow.
   unsure: "没认准",
   unsureHead: "先认一认瓶子",
@@ -64,8 +56,5 @@ export const C = {
   unsureYes: "是这一瓶",
   unsureNo: "不是，从单子里拿掉",
   unsureNote: "拿掉以后，以前记过的都还在。是别的补剂，到「我的手记」里再加。",
-  reviewAll: "和别的几样放在一起看",
-  eachTime: (amount: string, how: string) => `每次 ${amount}${how ? ` · ${how}` : ""}`,
   verifyClose: "以后再说",
-  manage: "到手记里管理这一样",
 } as const;

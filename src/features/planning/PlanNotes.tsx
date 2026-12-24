@@ -3,7 +3,10 @@
 // They say what was written and when. None of them tells anyone to take, stop or go on.
 import Link from "next/link";
 import { css, Notice, TextButton, TYPE } from "@/features/secondary/controls";
-import { needsSchedule, notPlannedOn, routineItems } from "@/lib/day";
+import { NameMarks, NameText, type DetailAt } from "@/features/detail/marks";
+import { C } from "@/features/today2/content";
+import { answers, needsSchedule, notPlannedOn, routineItems } from "@/lib/day";
+import { marksOf } from "@/lib/marks";
 import { slotKey } from "@/lib/intake";
 import { askOnPatch, openNotices, resumeQuestions } from "@/lib/plan-notices";
 import { mark, updateProfile, type State } from "@/lib/store";
@@ -61,7 +64,7 @@ export function PlanNotes({ s, today }: { s: State; today: string }) {
 }
 
 /** Under the list of the day: what is in the routine but not planned today, and why. Only what is taken when needed can be recorded here. */
-export function NotToday({ s, date, today, canRecord }: { s: State; date: string; today: string; canRecord: boolean }) {
+export function NotToday({ s, date, today, canRecord, onOpen }: { s: State; date: string; today: string; canRecord: boolean; onOpen: (id: string, at: DetailAt) => void }) {
   const rest = notPlannedOn(s, date);
   const waiting = canRecord ? waitingOf(s).length : 0;
   if (!rest.length && !waiting) return null;
@@ -72,7 +75,10 @@ export function NotToday({ s, date, today, canRecord }: { s: State; date: string
       <ul>
         {rest.map((x) => (
           <li key={slotKey(x.momentId, x.id)} className="flex min-h-[3.25rem] items-center justify-between gap-3">
-            <span className="min-w-0"><span className={`block break-words ${TYPE.body}`}>{s.items[x.id].name}</span><span className={`block ${TYPE.meta}`}>{REST[x.state]}</span></span>
+            <span className="min-w-0"><span className="flex flex-wrap items-center gap-2">
+              <button type="button" aria-haspopup="dialog" aria-label={C.open(s.items[x.id].name)} onClick={() => onOpen(x.id, null)} className={`-my-2 min-h-(--tap) min-w-0 rounded-flat border-0 bg-transparent p-0 text-left break-words text-ink ${TYPE.body}`}><NameText>{s.items[x.id].name}</NameText></button>
+              <NameMarks name={s.items[x.id].name} marks={marksOf(x.id, s.items[x.id], answers(s))} onOpen={(at) => onOpen(x.id, at)} />
+            </span><span className={`block ${TYPE.meta}`}>{REST[x.state]}</span></span>
             {canRecord && x.state === "as-needed" ? <TextButton onPress={() => mark(date, slotKey(x.momentId, x.id), "taken", today)} className="shrink-0">{NOTES.recordOnce}<span className="sr-only">：{s.items[x.id].name}</span></TextButton> : null}
             {x.state === "unconfirmed" ? confirm(x.id) : null}
           </li>

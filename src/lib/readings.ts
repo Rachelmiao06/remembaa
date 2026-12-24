@@ -531,9 +531,38 @@ const BIOSIL: Reading = {
   ],
 };
 
+const ASTAXANTHIN: Reading = {
+  kind: "虾青素",
+  is: "虾青素是一种有抗氧化作用的天然色素，也就是说，它能减少氧化对细胞的损伤。\n三文鱼、虾和蟹的橙红色就和它有关，补剂里的虾青素多从一种红色的微藻中提取。因此，平时很少吃这类海鲜的人，从饭菜中得到的也很少。",
+  uses: [
+    { name: "帮助皮肤保持水分和弹性", text: "晒太阳会让皮肤里的氧化增多，时间久了，皮肤容易变干、变松。有些研究发现，虾青素可能让皮肤的水分和弹性好一些。皱纹会不会因此变少，结果还不一致。" },
+    { name: "减轻看屏幕后的眼睛疲劳", text: "一直看近处的屏幕，眼睛里负责对焦的肌肉得不到休息，就会酸胀、看东西模糊。虾青素可能减轻这种疲劳，但单独吃它对成年人有多大作用，还没有弄清楚。" },
+  ],
+  tip: { name: "饭前吃，还是饭后吃？", text: "虾青素溶在油里，不溶在水里，所以肠道要借助饭菜中的油才能把它吸收进来。\n因此，饭后吃更合适，一顿家常饭里的油就够了。" },
+  care: [
+    { when: "在吃华法林这类抗凝药？", then: "先问医生，不要自己加上它。有人一起吃以后出现了出血。", ask: "thinner", covers: ["kind:虾青素:thinner"] },
+    { when: "在吃别的处方药？", then: "先问药师，它和药物之间的关系，目前了解得还不多。", ask: "meds" },
+    { when: "怀孕、备孕或哺乳？", then: "先问医生，对孩子有没有影响还不清楚。" },
+    { when: "孩子也想吃？", then: "先问医生，孩子体重轻，更容易过量。" },
+    { when: "吃了以后起疹子、脸肿或喘不上气？", then: "这可能是过敏，不要再吃，马上就医。" },
+  ],
+  sources: [
+    { name: "WebMD：虾青素", url: "https://www.webmd.com/vitamins/ai/ingredientmono-1063/astaxanthin", about: "来源，随餐吃，过敏，怀孕和哺乳，与药物的关系" },
+    { name: "Zhou 等，虾青素与皮肤，汇总，2021（读了摘要）", url: PM(34578794), about: "皮肤的水分、弹性和皱纹" },
+    { name: "Ng 等，虾青素与皮肤，汇总，2020（读了摘要）", url: PM(32202443), about: "皮肤" },
+    { name: "Yang 等，补剂与晒伤老化的皮肤，汇总，2025（读了部分摘要）", url: PM(40761858), about: "皮肤方面的结果还不足以推荐" },
+    { name: "Giannaccare 等，虾青素与眼睛，2020（读了摘要）", url: PM(32370045), about: "眼睛疲劳" },
+    { name: "Kizawa 等，含虾青素的混合配方与眼睛疲劳，2021（读了摘要）", url: PM(34376917), about: "混合配方，不能说明单独吃的作用" },
+    { name: "Hecht 等，虾青素与孩子看屏幕，2025（读了摘要，由生产商出资）", url: PM(40014233), about: "眼睛疲劳" },
+    { name: "Santiyanon 等，华法林与虾青素，一例报告，2019（读了摘要）", url: PM(31073352), about: "出血" },
+    { name: "欧洲食品安全局，虾青素补剂，2020（读了摘要）", url: PM(32874213), about: "孩子更容易过量" },
+    lpi("类胡萝卜素", "dietary-factors/phytochemicals/carotenoids", "和含脂肪的饭菜一起吃"),
+  ],
+};
+
 export const READINGS: Reading[] = [
   MAGNESIUM, FISH, VITAMIN_D, VITAMIN_K, CALCIUM, MULTI, PROBIOTIC, Q10, VITAMIN_C, B_COMPLEX, B12, VITAMIN_E, FOLATE, IRON, ZINC,
-  LUTEIN, GLUCOSAMINE, MELATONIN, COLLAGEN, THEANINE, KRILL, LIVER, MILK, BIOSIL,
+  LUTEIN, GLUCOSAMINE, MELATONIN, COLLAGEN, THEANINE, KRILL, LIVER, MILK, BIOSIL, ASTAXANTHIN,
 ];
 
 /** The five sample supplements, by their id. */

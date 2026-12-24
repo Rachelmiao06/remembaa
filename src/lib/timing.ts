@@ -41,6 +41,7 @@ export const TIMING: Record<string, Timing> = {
     sources: [{ name: "Dawson-Hughes 等，2015", url: "https://pubmed.ncbi.nlm.nih.gov/25441954/" }],
   },
   叶黄素: { food: { rule: "with", reason: "叶黄素跟着有油的一餐，吸收更好。" }, note: "Carotenoids need fat in the meal. No time of day.", sources: [LPI("Carotenoids", "dietary-factors/phytochemicals/carotenoids")] },
+  虾青素: { food: { rule: "with", reason: "虾青素跟着有油的一餐，吸收更好。" }, note: "Fat-soluble, taken with a meal, as its explanation in readings.ts says. No time of day.", sources: [{ name: "WebMD：虾青素", url: "https://www.webmd.com/vitamins/ai/ingredientmono-1063/astaxanthin" }] },
   辅酶Q10: { food: { rule: "with", reason: "辅酶 Q10 跟着有油的一餐，吸收更好。" }, note: "Fat-soluble, best absorbed with fat in a meal. No time of day.", sources: [LPI("Coenzyme Q10", "dietary-factors/coenzyme-Q10")] },
   钙: {
     food: { rule: "with", reason: "钙片大多随餐吃，具体看瓶身。" }, note: "Most forms with a meal, citrate at any time. Two hours apart from iron.",

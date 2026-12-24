@@ -20,7 +20,8 @@ export function Reader({ name, onClose, children }: { name: string; onClose: () 
     <dialog
       ref={ref}
       aria-label={name}
-      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      /* React also brings up the cancel of a sheet or a file picker inside the page. That one closes only itself. */
+      onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); onClose(); }}
       className="fixed inset-0 mx-auto my-0 h-dvh max-h-none w-full max-w-[430px] overflow-y-auto overscroll-contain rounded-flat border-0 bg-surface p-0 font-body text-ink backdrop:bg-ink/40 open:animate-sheet-rise motion-reduce:animate-none"
     >
       <div className={`px-6 pt-[max(env(safe-area-inset-top),8px)] pb-[max(env(safe-area-inset-bottom),32px)] ${css.root} ${TYPE.body}`}>

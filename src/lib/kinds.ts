@@ -27,5 +27,6 @@ export const KINDS: Kind[] = [
   { name: "胶原蛋白", aliases: ["collagen", "胶原"] },
   { name: "茶氨酸", aliases: ["theanine"] },
   { name: "磷虾油", aliases: ["krill oil"] },
+  { name: "虾青素", aliases: ["astaxanthin"] },
   { name: "护肝片", aliases: ["liver", "奶蓟", "护肝"] },
 ];

@@ -1,16 +1,16 @@
 // Turns the store into what Today draws. Pure: the clock is passed in.
 import type { State } from "@/lib/store";
-import { named } from "@/lib/combo";
-import { guideFor, kindOfItem, kindQuestions } from "@/lib/kind-guide";
+import { guideFor, kindOfItem } from "@/lib/kind-guide";
 import { isKnown, momentMeta, reminderDayOf, scheduledOn, slotsOn, answers, unplacedOf, UNKNOWN } from "@/lib/day";
 import { itemStatus, shiftDate, slotId, slotKey, type IntakeRecord, type ItemStatus, type Slot } from "@/lib/intake";
 import { howOf } from "@/features/dose/content";
 import { fromLabelOf } from "@/lib/label-directions";
 import { glanceFor } from "@/lib/literacy";
-import { readingFor } from "@/lib/reading";
+import { marksOf, type Marks } from "@/lib/marks";
+import { knowledgeOf } from "@/lib/reading";
 import { waitingFor } from "@/lib/reminders";
 import { quietFor, wall } from "@/lib/night";
-import { applicableQuestions, ORDER } from "@/lib/schedule";
+import { ORDER } from "@/lib/schedule";
 import { byId, directionStatus, FOOD_LABEL, type MomentId } from "@/lib/supplements";
 import type { AmountStatus } from "@/components/ui/StatusMark";
 
@@ -33,8 +33,8 @@ export type RowVM = {
   questions: number;
   /** The person said they take the very medicine one of the questions is about. That is said in words on the row, never only by an icon. */
   told: boolean;
-  /** Typed supplements only: general facts of its kind are known, so `questions` counts. */
-  kindRead?: boolean;
+  /** What stands beside its name. The same rule in the Journal. */
+  marks: Marks;
   /** False for a supplement the person typed in: `amount`, `unit`, `how` and `questions` mean nothing then. */
   known: boolean;
   /** False while nobody said whether it is this very bottle (the label was hidden when it was added). */
@@ -82,8 +82,8 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           const item = s.items[slot.id];
           const status = itemStatus(s.intake, date, slot, today, hhmm);
           const record = s.intake[date]?.[key];
-          const asked = isKnown(slot.id) ? applicableQuestions([byId(slot.id)], a).questions : kindQuestions([{ ...item, id: slot.id }], a).questions;
-          const told = asked.some(named);
+          const marks = marksOf(slot.id, item, a);
+          const { questions, told } = marks;
           const waits = waitingFor(record ? undefined : ledger[id], item.food, quietFor(m, s.profile.quietAfter), hhmm);
           const snoozedUntil = waits.until && wall(waits.until);
           const silentTonight = waits.tonight;
@@ -91,11 +91,11 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
           if (!isKnown(slot.id)) {
             const kind = kindOfItem(item);
             const guide = kind ? guideFor(kind) : null;
-            const reading = readingFor(slot.id, item);
+            const reading = knowledgeOf(slot.id, item).readings[0];
             return {
               key, slot, id: slot.id, name: item.name, unit: "", amount: 0, how: item.verified ? howOf(item.food, fromLabelOf(item)) : "", amountStatus: item.verified && item.amountText?.trim() ? "confirmed" : "unverified",
               glance: guide?.today ?? reading?.today ?? UNKNOWN.purpose, status, record, snoozedUntil, silentTonight,
-              questions: asked.length, told, kindRead: reading !== null || guide !== null && guide.questions.length > 0,
+              questions, told, marks,
               known: false, sure: true, amountText: item.amountText?.trim() || UNKNOWN.amount,
             };
           }
@@ -109,7 +109,7 @@ export function buildDay(s: State, date: string, today: string, hhmm: string): D
             amountStatus: item.verified ? "confirmed" : directionStatus(profile),
             glance: glanceFor(slot.id)?.text ?? profile.claim,
             status, record, snoozedUntil, silentTonight,
-            questions: asked.length, told,
+            questions, told, marks,
             known: true, sure: item.sure, amountText: null,
           };
         });

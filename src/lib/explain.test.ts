@@ -95,16 +95,13 @@ test("the answer comes from what the supplement's page already keeps", () => {
   }
 });
 
-test("the precautions come before everything else at both depths, and cannot be folded", () => {
-  const src = (f: string) => readFileSync(new URL(`../features/explain/${f}`, import.meta.url), "utf8");
-  for (const f of ["ExplainSheet.tsx", "ExplainArticle.tsx"]) {
-    const body = src(f).slice(src(f).lastIndexOf("  return (\n    <>"));
-    const box = body.indexOf("<SafetyBox");
-    assert.ok(box > 0, f);
-    for (const later of ["<WhyAsk", "a.rows.map", "a.parts.map"]) assert.ok(!body.includes(later) || body.indexOf(later) > box, `${f}: ${later}`);
-  }
-  const box = src("parts.tsx").slice(src("parts.tsx").indexOf("function SafetyBox"), src("parts.tsx").indexOf("function Words"));
-  assert.doesNotMatch(box, /[^-]hidden|details|<button|aria-expanded/);
+test("what concerns the person's own medicines stands before the explanation, and neither it nor the other precautions can be folded", () => {
+  const read = (f: string) => readFileSync(new URL(`../features/${f}`, import.meta.url), "utf8");
+  const page = read("detail/Detail.tsx").slice(read("detail/Detail.tsx").indexOf("export function Detail("));
+  const order = ["<RecordLines", 'data-part="dose"', "<MyCare", "<Learn", "<CareNotice", 'data-part="plan"', 'data-part="manage"', 'data-part="sources"'].map((x) => page.indexOf(x));
+  assert.ok(order.every((x, i) => x > (order[i - 1] ?? 0)), String(order));
+  const care = read("reading/Parts.tsx").slice(read("reading/Parts.tsx").indexOf("export function MyCare"), read("reading/Parts.tsx").indexOf("/** A line break"));
+  assert.doesNotMatch(care, /Fold|details|<button|aria-expanded/);
   for (const id of EXPLAIN_IDS) assert.match(explanationOf(id)!.ask.title + explanationOf(id)!.ask.sheet, /医生/);
 });
 
