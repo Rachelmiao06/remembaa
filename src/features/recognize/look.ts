@@ -5,6 +5,8 @@ import { useSyncExternalStore } from "react";
 import { readBottle, type SeenLine } from "@/lib/bottle-text";
 import { groupLines, looksLikeSupplement, nameOf, UNNAMED, type Named } from "@/lib/find-bottles";
 import { addFound, here } from "@/lib/store";
+import { cutLater, type ToCut } from "./sticker";
+import { threeOf } from "./reader/cutout";
 import { frameOf, keepPicture, openPhoto, pixelsOf } from "./crop";
 import { openIndex } from "./load";
 import type { Line } from "./reader/lines";
@@ -38,18 +40,23 @@ export const useLook = (): Look | null => useSyncExternalStore((f) => { hearing.
 type Found = { named: Named; at: { x: number; y: number }; lines: (SeenLine & { w: number })[] };
 
 /** Into the list, each with its own piece of the photo. */
-async function keep(found: Found[], others: { x: number; y: number }[]): Promise<string[]> {
+async function keep(found: Found[], taken: { x: number; y: number }[]): Promise<string[]> {
   const ids = addFound(found.map(({ named: n }) => (n.name ? { name: n.name, seen: n.seen } : { name: UNNAMED, seen: { ...n.seen, unnamed: true as const, ...(n.words ? { words: n.words } : {}) } })));
   set({ marks: [...(now?.marks ?? []), ...found.map((f, i) => ({ id: ids[i], x: f.at.x / size.width, y: f.at.y / size.height }))] });
   const photo = img;
   if (!photo || here().demo) return ids;
   const scale = photo.naturalWidth / size.width;
-  const spots = [...found.map((f) => f.at), ...others];
+  const spots = [...found.map((f) => f.at), ...taken];
+  const up = (p: { x: number; y: number }) => ({ x: p.x * scale, y: p.y * scale }), cuts: ToCut[] = [];
   for (const [i, f] of found.entries()) {
     if (here().items[ids[i]]?.photoId) continue;
     const r = frameOf(size, f.at, f.lines, spots.filter((s) => s !== f.at));
-    if (!await keepPicture(here(), ids[i], photo, { x: r.x * scale, y: r.y * scale, w: r.w * scale, h: r.h * scale })) set({ lost: true });
+    const frame = { ...up(r), w: r.w * scale, h: r.h * scale }, photoId = await keepPicture(here(), ids[i], photo, frame);
+    if (!photoId) { set({ lost: true }); continue; }
+    const others = [...found.filter((o) => o !== f).map((o) => threeOf(o.lines)[1] ?? o.at), ...taken];
+    cuts.push({ id: ids[i], photoId, frame, words: (f.lines.length > 0 ? threeOf(f.lines) : [f.at]).map(up), others: others.map(up) });
   }
+  cutLater(photo, cuts);
   return ids;
 }
 

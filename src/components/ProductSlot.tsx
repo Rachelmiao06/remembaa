@@ -27,13 +27,21 @@ function urlOf(photoId: string): Promise<string | null> {
   return url;
 }
 
+/** Once in the life of a page, when it has come to rest: pictures that are still rectangles get their background taken away. */
+let looked = false;
+function tidyLater() {
+  if (looked) return;
+  looked = true;
+  window.setTimeout(() => { void import("@/features/recognize/sticker").then((m) => m.cutLeftOver()).catch(() => {}); }, 3000);
+}
+
 /** undefined: still being read. null: there is none. */
 function useOwnPicture(photoId: string | undefined): string | null | undefined {
   const [got, setGot] = useState<{ id: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!photoId) return;
     let live = true;
-    void urlOf(photoId).then((url) => { if (live) setGot({ id: photoId, url }); });
+    void urlOf(photoId).then((url) => { if (url) tidyLater(); if (live) setGot({ id: photoId, url }); });
     return () => { live = false; };
   }, [photoId]);
   return !photoId ? null : got?.id === photoId ? got.url : undefined;

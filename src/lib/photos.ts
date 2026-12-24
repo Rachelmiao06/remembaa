@@ -2,7 +2,7 @@
 // from is not kept. An item points at its picture with `photoId`; a picture is never shown for another item.
 
 /** `source`: a picture the person took. Checked manufacturer pictures live in product-images.ts, never here. */
-export type OwnPhoto = { id: string; type: string; bytes: ArrayBuffer; width: number; height: number; source: "own-photo"; /** YYYY-MM-DD */ on: string };
+export type OwnPhoto = { id: string; type: string; bytes: ArrayBuffer; width: number; height: number; source: "own-photo"; /** YYYY-MM-DD */ on: string; /** Its background was taken away, or that was tried and did not work. */ tried?: boolean };
 
 const NAME = "pill-reminder-photos", STORE = "photos";
 /** Longest side that is kept, in pixels. */

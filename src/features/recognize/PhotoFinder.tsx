@@ -9,6 +9,8 @@ import type { LabelIndex } from "@/lib/product-search";
 import { type State } from "@/lib/store";
 import { useAdder, type Added } from "./Adder";
 import { PHOTO as c, PICTURE } from "./content";
+import { cutLater } from "./sticker";
+import { threeOf } from "./reader/cutout";
 import { cutUrl, frameOf, keepPicture, openPhoto, pixelsOf, type Frame } from "./crop";
 import { Bottle, BODY, LabelResults, META, sayOf, Source, type PickedLabel } from "./Finder";
 import { openIndex } from "./load";
@@ -19,7 +21,7 @@ import { MEGABYTES, isReaderHere, openReader, type Reader } from "./reader/open"
 import { PHOTO_EDGE } from "./reader/size";
 
 type Dot = { x: number; y: number; /** She said there is only one bottle on the photo. */ alone?: true };
-type Seen = { dot: Dot; read: Read; /** The largest print on it, for her to correct. */ words: string; frame: Frame; cut: string };
+type Seen = { dot: Dot; read: Read; /** The largest print on it, for her to correct. */ words: string; frame: Frame; cut: string; /** Places on the photo: words on it, and one on each bottle beside it. */ at: { x: number; y: number }[]; others: { x: number; y: number }[] };
 type Step =
   | { is: "point" } | { is: "ask" } | { is: "failed" } | { is: "unopened" }
   | { is: "fetching" | "reading"; done: number }
@@ -66,7 +68,7 @@ function Row({ n, seen, index, img, s, say, keep, onAdded }: { n: number; seen: 
       setMine(a);
       if (a.fresh) { say(c.added(a.name)); onAdded?.(a.id); }
       /* She said it is a bottle already in the list: this is its picture too, unless it has one. */
-      if (keep && (a.fresh || !s.items[a.id]?.photoId) && !shown.current) void keepPicture(s, a.id, img, seen.frame).then((ok) => { if (!ok) say(PICTURE.failed); });
+      if (keep && (a.fresh || !s.items[a.id]?.photoId) && !shown.current) void keepPicture(s, a.id, img, seen.frame).then((photoId) => { if (photoId) cutLater(img, [{ id: a.id, photoId, frame: seen.frame, words: seen.at, others: seen.others }]); else say(PICTURE.failed); });
     },
   });
   const item = mine ? s.items[mine.id] : undefined;
@@ -142,12 +144,13 @@ export function PhotoFinder({ src, s, say, onAdded, onSelf }: {
       const parts = shareOut(lines.current, spots, at.length === 1 && at[0].alone);
       const scale = img.naturalWidth / width;
       const bottles: Seen[] = [];
+      const at3 = (i: number) => (parts[i].length > 0 ? threeOf(parts[i]) : [spots[i]]).map((w) => ({ x: w.x * scale, y: w.y * scale }));
       for (const [i, dot] of at.entries()) {
         await breath();
         if (gone()) return;
         const f = frameOf({ width, height }, spots[i], parts[i], spots.filter((_, j) => j !== i));
         const frame = { x: f.x * scale, y: f.y * scale, w: f.w * scale, h: f.h * scale };
-        bottles.push({ dot, read: readBottle(index, parts[i]), words: largest(parts[i]), frame, cut: cutUrl(img, frame) });
+        bottles.push({ dot, read: readBottle(index, parts[i]), words: largest(parts[i]), frame, cut: cutUrl(img, frame), at: at3(i), others: spots.flatMap((_, j) => (j === i ? [] : [at3(j)[at3(j).length >> 1]])) });
       }
       setStep({ is: "seen", bottles, index, img });
     } catch { reader.current?.close(); if (!gone()) setStep({ is: "failed" }); }

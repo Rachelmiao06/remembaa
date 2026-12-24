@@ -6,6 +6,11 @@ find.onnx.gz, read.onnx.gz, letters.txt.gz
   Converted to ONNX by RapidOCR, Apache License 2.0, https://github.com/RapidAI/RapidOCR
   Changed here: compressed with gzip; the list of letters was copied out of the model into its own file.
 
+see.onnx.gz, cut.onnx.gz
+  SlimSAM-77-uniform, (c) SlimSAM authors, Apache License 2.0, https://github.com/czg1225/SlimSAM
+  Converted to ONNX and to 8 bits by Xenova, https://huggingface.co/Xenova/slimsam-77-uniform
+  Changed here: compressed with gzip.
+
 engine.wasm.gz
   onnxruntime-web 1.31.1, (c) Microsoft Corporation, MIT License, https://github.com/microsoft/onnxruntime
   Changed here: compressed with gzip.

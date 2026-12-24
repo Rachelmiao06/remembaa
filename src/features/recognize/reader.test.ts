@@ -32,7 +32,7 @@ test("no text in the photo gives no lines", async () => {
 });
 
 test("the size she is told before the download is the size of the files", async () => {
-  const { FILES, MEGABYTES } = await import("./reader/open.ts");
-  const total = Object.entries(FILES).map(([f, bytes]) => { assert.equal(statSync(new URL(`../../../public/ocr/${f}.gz`, import.meta.url)).size, bytes, f); return bytes; }).reduce((a, b) => a + b, 0);
-  assert.ok(MEGABYTES >= total / 1e6 && MEGABYTES < 15);
+  const { FILES, CUT_FILES, MEGABYTES } = await import("./reader/open.ts");
+  const total = Object.entries({ ...FILES, ...CUT_FILES }).map(([f, bytes]) => { assert.equal(statSync(new URL(`../../../public/ocr/${f}.gz`, import.meta.url)).size, bytes, f); return bytes; }).reduce((a, b) => a + b, 0);
+  assert.ok(MEGABYTES >= total / 1e6 && MEGABYTES < 21);
 });

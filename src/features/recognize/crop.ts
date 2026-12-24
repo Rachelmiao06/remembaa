@@ -1,4 +1,4 @@
-// Cuts one bottle out of a photo as a small upright picture, and keeps it on this device. Nothing is repainted: it is a piece of her own photo.
+// Cuts one bottle out of a photo as a small upright picture, and keeps it on this device. Nothing is repainted: it is a piece of her own photo. sticker.ts takes the background away afterwards.
 import { dateKey } from "@/lib/intake";
 import { KEPT_EDGE, deletePhoto, frameAt, putPhoto, tidyPhotos } from "@/lib/photos";
 import { picturesInUse, updateItem, type State } from "@/lib/store";
@@ -43,11 +43,11 @@ export function frameOf(img: { width: number; height: number }, spot: Spot, line
   return frameAt(img, { x: mid(mid(left, right), spot.x), y: mid(top, foot) - (foot - top) * 0.12 }, others.length > 0 ? Math.min(high, gap * 1.9) : high);
 }
 
-/** Saves the cut as the picture of this item, in place of the one before. False: this device would not keep it. */
-export async function keepPicture(s: State, id: string, img: HTMLImageElement, f: Frame): Promise<boolean> {
+/** Saves the cut as the picture of this item, in place of the one before, and gives its id. Null: this device would not keep it. */
+export async function keepPicture(s: State, id: string, img: HTMLImageElement, f: Frame): Promise<string | null> {
   const c = draw(img, f, KEPT_EDGE);
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.85));
-  if (!blob) return false;
+  if (!blob) return null;
   const on = dateKey(new Date());
   try {
     const photoId = await putPhoto({ type: blob.type, bytes: await blob.arrayBuffer(), width: c.width, height: c.height, on });
@@ -56,8 +56,8 @@ export async function keepPicture(s: State, id: string, img: HTMLImageElement, f
     if (old) void deletePhoto(old).catch(() => {});
     /* Damaged records leave the list empty for now; their pictures have to wait for them. */
     if (!s.recovery && !s.demo) void tidyPhotos(picturesInUse().add(photoId), on).catch(() => {});
-    return true;
-  } catch { return false; }
+    return photoId;
+  } catch { return null; }
 }
 
 export function dropPicture(id: string, photoId: string) {

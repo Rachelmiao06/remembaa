@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- the person's own photo, kept on this device, never uploaded */
-// Her own photo as the picture of her own bottle: she puts a frame around it, and only that part is kept. No background is removed.
+// Her own photo as the picture of her own bottle: she puts a frame around it, and only that part is kept. Its background is taken away afterwards (sticker.ts).
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { TextAction } from "@/components/ui";
 import { isKnown } from "@/lib/day";
@@ -9,6 +9,7 @@ import { frameAt } from "@/lib/photos";
 import type { State } from "@/lib/store";
 import { PICTURE as c } from "./content";
 import { dropPicture, keepPicture, openPhoto } from "./crop";
+import { alone, cutLater } from "./sticker";
 import { BODY, META } from "./Finder";
 import { pictureOf } from "./picture";
 
@@ -68,7 +69,7 @@ export function OwnPicture({ s, id }: { s: State; id: string }) {
     const next = URL.createObjectURL(file);
     try { const got = await openPhoto(next); setUrl(next); setImg(got); } catch { URL.revokeObjectURL(next); setNote(c.unopened); }
   };
-  if (img) return <Cropper img={img} onCancel={close} onSave={(f) => { void keepPicture(s, id, img, f).then((ok) => { setNote(ok ? "" : c.failed); close(); }); }} />;
+  if (img) return <Cropper img={img} onCancel={close} onSave={(f) => { void keepPicture(s, id, img, f).then((photoId) => { setNote(photoId ? "" : c.failed); if (photoId) cutLater(img, [{ id, photoId, ...alone(f) }]); close(); }); }} />;
   return (
     <div>
       <p className={META}>{item.photoId ? c.own : packshot ? c.packshot : isKnown(id) ? c.drawn : c.none}</p>

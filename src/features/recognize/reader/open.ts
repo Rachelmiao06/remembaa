@@ -6,10 +6,14 @@ import type { Ask, Tell } from "./worker";
 
 /** Bytes as they travel (gzip). A test compares them with the files. */
 export const FILES = { "engine.wasm": 3792479, "find.onnx": 1595416, "read.onnx": 4123647, "letters.txt": 15174 } as const;
-type File = keyof typeof FILES;
-const TOTAL = Object.values(FILES).reduce((a, b) => a + b, 0);
-/** What the question before the download says. */
-export const MEGABYTES = Math.ceil(TOTAL / 1e6);
+/** The two halves of the model that cuts a bottle out (SlimSAM-77, Apache-2.0). Fetched after the reading, while she goes on. */
+export const CUT_FILES = { "see.onnx": 6765313, "cut.onnx": 3475690 } as const;
+const SIZE = { ...FILES, ...CUT_FILES };
+type File = keyof typeof SIZE;
+const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+const TOTAL = sum(FILES);
+/** What the question before the download says: everything a photo of bottles needs. */
+export const MEGABYTES = Math.ceil(sum(SIZE) / 1e6);
 const SHELF = "ocr-pp6-tiny-ort-1.31.1";
 const urlOf = (f: File) => `/ocr/${f}.gz`;
 
@@ -22,7 +26,14 @@ export async function isReaderHere(): Promise<boolean> {
   if (had || onPhone()) return true;
   const s = await shelf();
   if (!s) return false;
-  return (await Promise.all((Object.keys(FILES) as File[]).map((f) => s.match(urlOf(f))))).every(Boolean);
+  return (await Promise.all((Object.keys(FILES) as (keyof typeof FILES)[]).map((f) => s.match(urlOf(f))))).every(Boolean);
+}
+
+/** Kept on this device already, by this page or by the installed app's helper. Nothing is fetched to find out. */
+export async function isCutterHere(): Promise<boolean> {
+  if (onPhone()) return true;
+  if (typeof caches === "undefined") return false;
+  try { return (await Promise.all(["engine.wasm" as const, ...(Object.keys(CUT_FILES) as (keyof typeof CUT_FILES)[])].map((f) => caches.match(urlOf(f), { ignoreSearch: true })))).every(Boolean); } catch { return false; }
 }
 
 /** Some servers unpack .gz on the way. The first two bytes say whether this one did. */
@@ -31,10 +42,10 @@ async function unpacked(bytes: Uint8Array<ArrayBuffer>): Promise<ArrayBuffer> {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-async function fetchPart(f: File, onBytes: (n: number) => void, stop?: AbortSignal): Promise<ArrayBuffer> {
+export async function fetchPart(f: File, onBytes: (n: number) => void, stop?: AbortSignal): Promise<ArrayBuffer> {
   const s = await shelf();
   const kept = await s?.match(urlOf(f));
-  if (kept) { onBytes(FILES[f]); return unpacked(new Uint8Array(await kept.arrayBuffer())); }
+  if (kept) { onBytes(SIZE[f]); return unpacked(new Uint8Array(await kept.arrayBuffer())); }
   const res = await fetch(urlOf(f), { signal: stop });
   if (!res.ok || !res.body) throw new Error(`${f}: ${res.status}`);
   const chunks: Uint8Array<ArrayBuffer>[] = [];
@@ -44,9 +55,9 @@ async function fetchPart(f: File, onBytes: (n: number) => void, stop?: AbortSign
     if (done) break;
     chunks.push(value as Uint8Array<ArrayBuffer>);
     got += value.length;
-    onBytes(Math.min(got, FILES[f]));
+    onBytes(Math.min(got, SIZE[f]));
   }
-  onBytes(FILES[f]);
+  onBytes(SIZE[f]);
   const all = new Uint8Array(await new Blob(chunks).arrayBuffer());
   try { await s?.put(urlOf(f), new Response(all, { headers: { "Content-Type": "application/octet-stream" } })); } catch { /* no room: it is fetched again next time */ }
   return unpacked(all);

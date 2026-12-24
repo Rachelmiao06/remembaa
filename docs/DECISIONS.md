@@ -570,3 +570,11 @@
   - Source: conversation
   - Details: `docs/WRITING.md` holds both texts and the logic. `src/lib/reading.test.ts` checks the definition, the length, numbers, and phrases that repeat.
   - Replaces: 2026-12-23 · Explain every supplement in plain words, and keep the writing rules in one place (its short form, and its ban on mentioning a study at all)
+
+- 2026-12-24 · Cut each bottle out of the person's own photo, on the phone
+  - Decision: Every bottle photo is shown without its background. The rectangle appears at once and is replaced when the cutout is ready. Photos kept earlier are cut out as well.
+  - Why: "你没有把它给一个一个抠出来，像个 sticker 一样。"
+  - Not: Keep the rectangles; upload photos to a service; show a cutout that is not clean
+  - Scope: Every place that shows the person's own bottle photo
+  - Source: conversation
+  - Details: SlimSAM-77 (Apache-2.0), 10.3 MB more to download. The size named before the first photo includes it, now 20 MB. `docs/BACKGROUND-REMOVAL.md` has the results and what is not tested.
