@@ -36,7 +36,8 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: label data beyond the United States, and checks with new pictures on real phones.
 
 ### 2. Today
-- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, and the confirmed amount with how to take it, or the way to find it out (查看瓶身用量, 补充用量). A row has no text about what the supplement does; that is in its sheet.
+- Prototype: a timeline of the day grouped into the fewest moments the labels allow; each supplement shows picture, name, and the confirmed amount with how to take it, or the way to it (核对用量). A row has no text about what the supplement does; that is on its page.
+- Prototype: five taps, the same for every supplement on Today and in the Journal. Bottle or name: its page. Book: its explanation (shown only when there is one). Amber "i": what to ask a pharmacist (shown only when there is something). Amount or 核对用量: the check of the amount. Box: record or undo.
 - Prototype: the item that is due is emphasized; earlier unrecorded items stay visible without blame; previous and next days can be opened.
 - Prototype: only immediately relevant precautions and upcoming review reminders appear here.
 
@@ -50,7 +51,8 @@ Two permanent destinations: **Today** (今天) and **Journal** (我的手记). E
 - Production: past routines are kept, so old days are judged against the routine of that day.
 
 ### 5. Supplement literacy, two depths
-- Prototype: a 30-second sheet, and a full Journal article for each supplement, each statement with its kind (body, evidence, label, schedule, uncertain), source and status.
+- Prototype: one page for every supplement, however it was added (`src/features/detail/Detail.tsx`), from Today and from the Journal. Order: name and picture, today's record, amount and time, warnings about the person's own medicines, what it is and does, what to watch for, the plan, management (closed), sources (closed).
+- Prototype: an explanation belongs to an ingredient, never to a brand. A mixture shows one for each ingredient. Where the ingredient is not established the page says so and offers to identify the bottle. `docs/COVERAGE.md` lists what is covered.
 - Prototype: claims follow `docs/research/02-evidence-methodology.md` once approved; repository paths are never shown as links.
 - Production: content for products beyond the five samples.
 

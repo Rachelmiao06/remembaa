@@ -7,7 +7,10 @@ import { sheetOptions } from "./options";
 import { NotToday, PlanNotes } from "@/features/planning/PlanNotes";
 import { Quiet, Shell2 } from "./calm";
 import { Header2 } from "./Header2";
-import { ItemSheet2, ReminderNote, VerifySheet } from "./Sheets2";
+import { Detail } from "@/features/detail/Detail";
+import type { DetailAt } from "@/features/detail/marks";
+import { Reader } from "@/features/reading/Reader";
+import { ReminderNote, VerifySheet } from "./Sheets2";
 import { asksYesterday, linkedPeriod, momentIn } from "./link";
 import { Timeline2, TOP_GROUP } from "./Timeline2";
 import type { Row2Actions } from "./Row2";
@@ -15,7 +18,7 @@ import { SavedNotice2 } from "./SavedNotice2";
 import { Unplaced2 } from "./Unplaced2";
 import { forgetUntick, mayUntick, tickTime } from "./taps";
 import { nextLabel, T } from "@/features/today/content";
-import { PhotoOverlay, UnsureSheet, type SheetRecord } from "@/features/today/ItemSheet";
+import { UnsureSheet, type SheetRecord } from "@/features/today/ItemSheet";
 import { buildDay, type RowVM } from "@/features/today/model";
 import { SnoozeSheet } from "@/features/today/Reminders";
 import type { Ack } from "@/features/today/Timeline";
@@ -29,11 +32,10 @@ import { ReminderOffer } from "@/native/ReminderOffer";
 import { ReminderSetup } from "@/native/ReminderSetup";
 import { closeReminderSetup, openReminderSetup, useReminderSetup } from "@/native/setup";
 import { hourPart } from "@/lib/daypart";
-import { isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
+import { answers, isSample, notPlannedOn, openReminders, reminderStateOf, scheduleState } from "@/lib/day";
 import { shiftDate } from "@/lib/intake";
-import { useDirections } from "@/features/dose/load";
-import { findFor, mayFind } from "@/lib/label-directions";
 import { tipsFor } from "@/lib/literacy";
+import { marksOf } from "@/lib/marks";
 import { snoozeChoices, tooLateToSnooze } from "@/lib/reminders";
 import { deliverReminders, dismissReminder, mark, moveItem, snoozeReminder, unmark, updateProfile, useStore } from "@/lib/store";
 import type { MomentId } from "@/lib/supplements";
@@ -52,9 +54,9 @@ export function Today2() {
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [ack, setAck] = useState<Ack | null>(null);
   const [familyShown, setFamilyShown] = useState(false);
-  const [explainKey, setExplainKey] = useState<string | null>(null);
+  /** The supplement whose page is open: the occurrence it was opened from, when there is one, and where it opens. */
+  const [detail, setDetail] = useState<{ id: string; key: string | null; at: DetailAt } | null>(null);
   const [unsure, setUnsure] = useState<RowVM | null>(null);
-  const [photoId, setPhotoId] = useState<string | null>(null);
   const [snoozeFor, setSnoozeFor] = useState<MomentId | null>(null);
   const [verifyId, setVerifyId] = useState<string | null>(null);
   /** The group last ticked in while it was on top. It stays on top until something else falls due. */
@@ -106,7 +108,7 @@ export function Today2() {
       setLateGroup(null);
       setConfirmKey(null);
       setAck(null);
-      setExplainKey(null);
+      setDetail(null);
       setUnsure(null);
       setSnoozeFor(null);
       setStayId(null);
@@ -136,7 +138,7 @@ export function Today2() {
     setOffset((o) => o + days);
     setConfirmKey(null);
     setAck(null);
-    setExplainKey(null);
+    setDetail(null);
     setStayId(null);
   }
 
@@ -188,10 +190,6 @@ export function Today2() {
     setAck({ periodId: period.id, extra });
   }
 
-  /* Which way an unconfirmed amount leads. Until the small file with the directions is here, what was found of the bottle decides. */
-  const { x: directions } = useDirections(live && day.rows.some((r) => r.amountStatus !== "confirmed"));
-  const labelled = (id: string) => (directions ? findFor(directions, id, state.items[id]).is !== "none" : mayFind(id, state.items[id]));
-
   const actions: Row2Actions = {
     /* A tick is taken off by tapping it again, without a question. Only "skipped" and "unsure" still ask, because they can also become "taken". */
     onCheck: (r) => {
@@ -203,8 +201,7 @@ export function Today2() {
     onSkip: (r) => record(r, "skipped"),
     onUnsure: (r) => setUnsure(r),
     onLater: (r) => setSnoozeFor(r.slot.momentId),
-    onExplain: (r) => setExplainKey(r.key),
-    onPhoto: setPhotoId,
+    onOpen: (r, at) => setDetail({ id: r.id, key: r.key, at }),
     onUndo: (r) => {
       unmark(date, r.key);
       setConfirmKey(null);
@@ -213,12 +210,11 @@ export function Today2() {
     onToTaken: (r) => record(r, "taken"),
     onKeep: () => setConfirmKey(null),
     onVerify: (r) => setVerifyId(r.id),
-    labelled,
   };
 
-  /* The sheet of one row: the explanation, and what else can be recorded for this occurrence. */
-  const explain = explainKey ? day.rows.find((r) => r.key === explainKey) ?? null : null;
-  const then = (run: (r: RowVM) => void) => () => { if (explain) run(explain); setExplainKey(null); };
+  /* What else can be recorded for the occurrence the open page came from. */
+  const explain = detail?.key ? day.rows.find((r) => r.key === detail.key) ?? null : null;
+  const then = (run: (r: RowVM) => void) => () => { if (explain) run(explain); setDetail(null); };
   const offered = explain ? sheetOptions(explain, mode) : [];
   const explainRecord: SheetRecord | null = offered.length > 0 ? {
     skipLabel: mode === "past" ? T.skipPast : T.skip,
@@ -267,7 +263,7 @@ export function Today2() {
       {live ? <ReminderOffer s={state} today={today} /> : null}
       <ReminderNote reminders={others} onLater={(r) => setSnoozeFor(r.momentId)} onClose={(r) => dismissReminder(r, today)} className="mx-5 mt-3" />
       {live ? <PlanNotes s={state} today={today} /> : null}
-      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
+      {mode === "past" ? null : <Unplaced2 items={day.unplaced} moments={day.moments} onOpen={(id, at) => setDetail({ id, key: null, at })} marks={(id) => marksOf(id, state.items[id], answers(state))} onPlace={(id, to) => { if (today) moveItem(id, to, today); }} />}
       {/* With nothing placed yet, the list above is the whole day: "nothing being taken" would be untrue. */}
       {day.periods.length > 0 || day.unplaced.length === 0 ? <Timeline2
         day={day}
@@ -281,8 +277,13 @@ export function Today2() {
         actions={actions}
         nothing={day.scheduled && notPlannedOn(state, date).length > 0 ? C.nothingPlanned : null}
       /> : null}
-      {today ? <NotToday s={state} date={date} today={today} canRecord={mode === "today"} /> : null}
-      <ItemSheet2 row={explain} labelled={explain !== null && labelled(explain.id)} state={state} record={explainRecord} onVerify={(r) => { setExplainKey(null); setVerifyId(r.id); }} onPhoto={setPhotoId} onClose={() => setExplainKey(null)} />
+      {today ? <NotToday s={state} date={date} today={today} canRecord={mode === "today"} onOpen={(id, at) => setDetail({ id, key: null, at })} /> : null}
+      {detail && state.items[detail.id] ? (
+        <Reader key={`${detail.id}-${detail.key}`} name={state.items[detail.id].name} onClose={() => setDetail(null)}>
+          <Detail s={state} id={detail.id} today={today || null} date={date} row={explain} record={explainRecord} at={detail.at} onGone={() => setDetail(null)}
+            onToggle={(key) => { const r = day.rows.find((x) => x.key === key); if (r?.record) actions.onUndo(r); else if (r) record(r, "taken"); }} />
+        </Reader>
+      ) : null}
       <VerifySheet id={verifyId} state={state} onClose={() => setVerifyId(null)} />
       <SnoozeSheet
         open={snoozeFor !== null}
@@ -301,7 +302,6 @@ export function Today2() {
         onTaken={() => { if (unsure) record(unsure, "taken"); setUnsure(null); }}
         onClose={() => setUnsure(null)}
       />
-      <PhotoOverlay id={photoId} name={photoId ? state.items[photoId]?.name ?? "" : ""} onClose={() => setPhotoId(null)} />
     </Shell2>
   );
 }

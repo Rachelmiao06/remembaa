@@ -579,3 +579,29 @@
   - Source: conversation
   - Details: SlimSAM-77 (Apache-2.0), 10.3 MB more to download. The size named before the first photo includes it, now 20 MB. `docs/BACKGROUND-REMOVAL.md` has the results and what is not tested.
   - Added later: beside the pictures the app says what to do about a poor cutout: put the bottle upright, photograph it again, and it is cut out anew. The newer photo replaces the older picture. Source: "如果 not satisfy 我的抠图的话，可以讲一下，让他重新端正地拍一下，然后会抠图。"
+
+- 2026-12-24 · Open the same detail page for every supplement
+  - Decision: Every supplement opens one page with the same order, from Today and from the Journal, however it was added.
+  - Why: "The user should never need to understand how the product was added to understand how to use it."
+  - Not: Different layouts for the app's own bottles, typed entries and unrecognised bottles; a management tab before the explanation
+  - Scope: Supplement details
+  - Source: conversation
+  - Details: `src/features/detail/Detail.tsx`. Warnings about the person's own medicines stand above the explanation. Time, name, picture, history and status are in one closed part at the end.
+
+- 2026-12-24 · Give each tap in a list one meaning
+  - Decision: Bottle or name opens the page, the book the explanation, the amber "i" the pharmacist questions, 核对用量 the amount check, and the box records or undoes.
+  - Why: "These must have distinct, predictable purposes. Do not overload one icon with multiple meanings."
+  - Not: 查看瓶身用量 and 补充用量 as two names for one action; an "i" that only says a supplement was not looked up
+  - Scope: Today and Journal lists
+  - Source: conversation
+  - Details: `src/features/detail/marks.tsx`, `src/lib/marks.ts`, checked by `scripts/browser-checks/detail.mjs`. The book shows only when there is something to read.
+  - Replaces: 2026-12-23 · Show how many on Today, or the way to find out (only its wording 查看瓶身用量 and 补充用量)
+
+- 2026-12-24 · Attach explanations to ingredients, not to brands
+  - Decision: An explanation is shown when the ingredient is established, for any brand. A mixture shows one for each ingredient. An ambiguous name shows none and offers identification.
+  - Why: "An unfamiliar brand of L-theanine still receives L-theanine education when the ingredient is established." "Do not attach an article based on an ambiguous name alone."
+  - Not: No explanation for mixtures; guessing fish oil from the word Omega-3
+  - Scope: Every text that explains a supplement
+  - Source: conversation
+  - Details: `contentsOf` in `src/lib/kind-guide.ts`; the table is `docs/COVERAGE.md`. 虾青素 was added.
+  - Replaces: 2026-12-23 · Show what a supplement does and what studies found on its first screen (only that a mixture gets no explanation)

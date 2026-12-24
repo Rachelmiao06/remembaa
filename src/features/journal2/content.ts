@@ -18,7 +18,6 @@ export const J = {
   add: "添加",
   addAria: "添加一样补剂",
   empty: "还没有添加补剂。",
-  pending: "用量待核对",
   confirm: "待确认产品",
   review: "需要重新查看",
   archived: "已停用",

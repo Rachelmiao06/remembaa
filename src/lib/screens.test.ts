@@ -82,9 +82,10 @@ test("one name for one thing on Today, in the Journal and in the first-time flow
   const journal = await import("../features/journal/content.ts");
   const { STRINGS } = await import("./reminders.ts");
   const { PLAN_STATUS_LABEL } = await import("./plan.ts");
-  assert.notEqual(today2.C.seeLabel, today2.C.addAmount);
-  assert.equal(journal.T.unverifiedAmount, J.pending);
-  assert.ok(COPY.manual.samples.includes(J.pending));
+  const { D } = await import("../features/detail/content.ts");
+  assert.equal(D.check, "核对用量");
+  assert.match(D.checkAria("鱼油"), /^核对用量/);
+  assert.ok(COPY.manual.samples.includes(journal.T.unverifiedAmount));
   assert.equal(T.familyNote, J.familyNote);
   assert.ok(STRINGS.familyTitleAnon.startsWith("家人"));
   assert.equal(PLAN_STATUS_LABEL.paused, journal.T.paused);

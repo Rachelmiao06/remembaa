@@ -429,6 +429,74 @@ export function codeOfItem(item: KindItem): string | null {
   return typed.rest === "" ? single(typed.codes) : null;
 }
 
+/** Names that belong to one ingredient or one product and to nothing else. BioAstin: every label of that brand lists astaxanthin. */
+const TRADE: [RegExp, string][] = [[/(?<![a-z])bio ?sil(?![a-z])/gu, "biosil"], [/(?<![a-z])bio ?astin(?![a-z])/gu, "ax"]];
+/** "无铁复合维生素", "fish oil alternative": the word that follows or stands before is what is NOT in it. What is only free of sugar or gluten does not count. */
+const HARMLESS = /免疫|免煮|无糖|无麸质|无添加|无腥味?|无味|无机|非变性|非转基因|(?:sugar|gluten|dairy|soy|lactose|allergen|gmo) free|non gmo|no sugar|无蔗糖/gu;
+const NEGATED = /不含|无|免|非|替代|代替|(?<![a-z])(?:without|free|no|non|alternative|substitute|replacement)(?![a-z])/u;
+/** Between two ingredients. */
+const JOINER = /[加和与及]|(?<![a-z])(?:and|plus|with)(?![a-z])/gu;
+/** "D3K2", written as one word on many bottles. */
+const D_AND_K = /(?<![a-z])(d3?)(k[12])(?![a-z0-9])/gu;
+/** Omega-3 says no source by itself. These do. */
+const OILS = ["fo", "kr", "cl", "fx"];
+
+export type Contents = {
+  /** Codes of product-terms.json, or "biosil". Empty: nothing is established. */
+  codes: string[];
+  /** Part of the name was not recognised, so there may be more in it. */
+  more: boolean;
+  /** Why nothing is established, when something was found: only omega-3, a name that says what is left out, or a name and a label that disagree. */
+  open: "omega" | "negated" | "clash" | null;
+};
+
+/** Without what is said already: a multivitamin is one thing, and so is a B complex or a fish oil that also says omega-3. */
+function tidy(found: Iterable<string>): Pick<Contents, "codes" | "open" | "more"> {
+  let codes = [...new Set(found)];
+  if (codes.includes("mv")) return { codes: ["mv"], open: null, more: false };
+  /* BioSil is sold with the word collagen on it. What it holds is silicon and choline. */
+  if (codes.includes("biosil")) codes = codes.filter((c) => c !== "co" && c !== "ch");
+  if (codes.includes("vb")) codes = codes.filter((c) => !/^b[1-6z]$/.test(c));
+  const omega = codes.includes(OMEGA) && !codes.some((c) => OILS.includes(c));
+  codes = codes.filter((c) => c !== OMEGA);
+  return { codes, open: omega && codes.length === 0 ? "omega" : null, more: omega && codes.length > 0 };
+}
+
+/**
+ * Which ingredients an item is established to be about, whoever made it: the brand decides nothing. A saved label decides; without one,
+ * the full name of an ingredient does. A word that could mean several things (Omega-3, 护眼) establishes nothing, and neither does a photo
+ * until the person picked the product. This is only for general knowledge about an ingredient. It says nothing about an amount or a formula.
+ */
+export function contentsOf(item: KindItem): Contents {
+  const read = (name: string) => {
+    let text = plain(name).replace(D_AND_K, "$1 $2");
+    const trade = TRADE.flatMap(([word, code]) => { const cut = text.replace(word, " "); const hit = cut !== text; text = cut; return hit ? [code] : []; });
+    const { codes, plainly, rest } = readName(text.replace(JOINER, " "));
+    const whole = rest === "";
+    return { all: [...trade, ...(whole ? codes : plainly)], whole, negated: NEGATED.test(text.replace(HARMLESS, " ")) };
+  };
+  const typed = read(item.name);
+  const label = labelOf(item);
+  if (label) {
+    const { own, inside, brand, name } = label.facts;
+    const trade = read(`${brand} ${name}`).all.filter((c) => c === "biosil");
+    /* A name that is only a brand ("BioAstin 12 mg"): a short facts panel says what it is. */
+    let codes = trade.length ? trade : own.length ? own : inside.length <= 3 ? inside : [];
+    if (codes.includes(OMEGA)) codes = [...codes, ...OILS.filter((c) => inside.includes(c)).slice(0, 1)];
+    const holds = new Set([...codes, ...own, ...inside, ...(trade.length ? ["co", "ch"] : [])]);
+    if (typed.all.some((c) => c !== OMEGA && !holds.has(c))) return { codes: [], more: false, open: "clash" };
+    if (codes.length) return tidy(codes);
+  }
+  if (typed.negated) return { codes: [], more: false, open: typed.all.length ? "negated" : null };
+  const seen = seenOf(item);
+  const from = typed.all.length ? typed.all : seen?.chosen && seen.ids.length === 1 ? seen.own : [];
+  const out = tidy(from);
+  return { ...out, more: out.codes.length > 0 && (out.more || !typed.whole) };
+}
+
+/** The name of an ingredient as the app writes it. */
+export const nameOf = (code: string): string => nameOfCode.get(code) ?? terms.kinds.find((k) => k.code === code)?.zh ?? code;
+
 /** What was read of its bottle on a photo, for as long as the name it goes by does not say something else. */
 export function seenOf(item: KindItem): SeenOnPhoto | null {
   const seen = item.seen;
@@ -462,6 +530,14 @@ const holdsK = (item: KindItem): boolean => {
   const facts = labelOf(item)?.facts ?? seenOf(item);
   return VITAMIN_K.test(plain(item.name)) || readName(item.name).codes.has("vk") || !!facts && [...facts.own, ...facts.inside].includes("vk");
 };
+const AX_QUESTION: PharmacistQuestion = {
+  id: "kind:虾青素:thinner", ask: "thinner", condition: THINNER, text: "有人在吃华法林时加了虾青素，随后出现出血。如正在服用这类药，请先问医生或药师。",
+  source: "Santiyanon 等，华法林与虾青素，一例报告，2019", url: "https://pubmed.ncbi.nlm.nih.gov/31073352/", status: "unverified", sourceRead: true,
+};
+const holdsAx = (item: KindItem): boolean => {
+  const facts = labelOf(item)?.facts ?? seenOf(item);
+  return readName(item.name).codes.has("ax") || TRADE.some(([word, code]) => code === "ax" && plain(item.name).search(word) >= 0) || !!facts && [...facts.own, ...facts.inside].includes("ax");
+};
 /**
  * Ingredients that one of these items is named after and another one holds too, as far as the label data says. Only for a sentence that sends
  * the person to the bottles and the pharmacist: no amount is known here.
@@ -481,7 +557,8 @@ export function sharedNamed(items: (KindItem & { id: string })[]): { name: strin
 export const questionsNamed = (item: KindItem): PharmacistQuestion[] => {
   const asked = kindsNamed(item).flatMap((k) => guideFor(k)?.questions ?? []);
   /* The guide of a multivitamin asks about vitamin K already. */
-  return holdsK(item) && !asked.some((q) => q.ask === "thinner" && q.text.includes("维生素 K")) ? [...asked, K_QUESTION] : asked;
+  const k = holdsK(item) && !asked.some((q) => q.ask === "thinner" && q.text.includes("维生素 K"));
+  return [...asked, ...(k ? [K_QUESTION] : []), ...(holdsAx(item) ? [AX_QUESTION] : [])];
 };
 
 /** The kind a general question is about, from its id. */

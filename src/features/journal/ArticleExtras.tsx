@@ -1,14 +1,14 @@
 "use client";
 // The parts of a supplement's page that come from this person's routine rather than from the literature.
 import { StatusMark } from "@/components/ui";
-import { Fold, Group, InfoRow, References, TextLink, TYPE, Unverified } from "@/features/secondary/controls";
+import { Fold, Group, InfoRow, TYPE, Unverified, type Reference } from "@/features/secondary/controls";
 import { FOOD_NAME } from "@/features/secondary/labels";
 import { answers, dayOf, included, itemOf, routineItems } from "@/lib/day";
 import { explanationOf } from "@/lib/explain";
 import { withKept } from "@/lib/label";
 import { planView } from "@/lib/planning-view";
-import { isActive, unchecked } from "@/lib/profile";
-import { applicableQuestions, ingredientTotals, worthShowing, type QuestionWhy } from "@/lib/schedule";
+import { isActive } from "@/lib/profile";
+import { applicableQuestions, ingredientTotals, worthShowing } from "@/lib/schedule";
 import type { State } from "@/lib/store";
 import { byId } from "@/lib/supplements";
 import { PLAN } from "@/features/planning/content";
@@ -60,15 +60,15 @@ const totalsOf = (s: State, id: string) => {
 };
 
 /** The sources behind the questions and the comparison of this page, once, at its end. */
-export function UseReferences({ s, id, today }: { s: State; id: string; today: string | null }) {
+export function refsOf(s: State, id: string, today: string | null): Reference[] {
   const plan = today && routineItems(s).some((x) => x.id === id) ? planView(s, id, today) : null;
   return (
-    <References className="mt-6" list={[
+    [
       ...applicableQuestions([byId(id)], answers(s)).questions.map((q) => ({ name: q.source, url: q.url, about: ITEM.ask, unverified: !q.sourceRead })),
       ...totalsOf(s, id).flatMap((t) => (t.limit ? [{ name: t.limit.source, url: t.limit.url, about: t.nameZh, unverified: !t.limit.verified }] : [])),
       ...(plan?.prompt ? [{ ...plan.prompt.source, about: PLAN.head }] : []),
       ...(plan?.longTerm ? [{ ...plan.longTerm.source, about: PLAN.sourcesHead, unverified: plan.longTerm.status === "unverified" }] : []),
-    ]} />
+    ]
   );
 }
 
@@ -94,31 +94,6 @@ export function Overlaps({ s, id }: { s: State; id: string }) {
         })}
       </div>
       {typed.length ? <p className={`mt-2 ${TYPE.secondary}`}>{ITEM.overlapTyped(typed.map((x) => x.name).join("、"))}</p> : null}
-    </Group>
-  );
-}
-
-const WHY: Record<QuestionWhy, string> = {
-  "nothing-checked": "尚未填写用药情况，因此先行列出",
-  "answered-yes": "根据你填写的用药情况列出",
-  unsure: "你填写了“不确定”，因此先行列出",
-  "not-answered": "相关问题尚未填写，因此先行列出",
-};
-
-/** Always open. A question for a pharmacist is never folded away. */
-export function Questions({ s, id, openHealth }: { s: State; id: string; openHealth?: () => void }) {
-  const a = answers(s);
-  const check = applicableQuestions([byId(id)], a);
-  return (
-    <Group title={ITEM.ask} note={check.note}>
-      {check.questions.map((q) => (
-        <div key={q.id} className="mt-4">
-          <h3 className={`${TYPE.body} font-medium!`}>如果{q.condition}</h3>
-          <p className="mt-0.5">{q.text}</p>
-          <p className={`mt-1 ${TYPE.meta}`}>{WHY[q.why]}。{q.status === "confirmed" ? null : <Unverified>成分未与瓶身核对</Unverified>}</p>
-        </div>
-      ))}
-      {unchecked(a).length && openHealth ? <TextLink onPress={openHealth} className="mt-2">{ITEM.gapNote}</TextLink> : null}
     </Group>
   );
 }

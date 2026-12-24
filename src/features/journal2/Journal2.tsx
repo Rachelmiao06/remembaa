@@ -14,10 +14,8 @@ import { BackupPage } from "@/features/backup/BackupPage";
 import { ComboPage } from "@/features/planning/ComboPage";
 import { Records } from "@/features/planning/Records";
 import { AddMore } from "@/features/onboarding2/AddMore";
-import { Shell2, TYPE } from "@/features/today2/calm";
-import { C } from "@/features/today2/content";
+import { Shell2 } from "@/features/today2/calm";
 import { SavedNotice2 } from "@/features/today2/SavedNotice2";
-import { IdentityAsk } from "@/features/today2/Sheets2";
 import { isKnown } from "@/lib/day";
 import { useStore } from "@/lib/store";
 import { BACK } from "@/features/secondary/labels";
@@ -41,6 +39,8 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
       /* The amounts of the facts panel are part of the same errand. */
       const panel = document.querySelector<HTMLDetailsElement>("details#facts-panel");
       if (panel) panel.open = true;
+      const all = document.querySelector<HTMLDetailsElement>("details#manage");
+      if (all) all.open = true;
       if (!el) return;
       el.open = true;
       el.scrollIntoView({ block: "start" });
@@ -55,14 +55,7 @@ function Screen({ view, open, swap, back }: { view: View2; open: (v: View2) => v
       {view.name === "index" ? <Index2 s={s} today={today} open={open} /> : null}
       {view.name === "article" ? (
         <Article key={view.id} s={s} id={view.id} today={today} onBack={back} openCalendar={() => open({ name: "calendar" })}
-          tab={view.tab ?? "use"} onTab={(t) => swap(t === "learn" ? { name: "article", id: view.id, tab: "learn" } : { name: "article", id: view.id })}
-          openHealth={() => open({ name: "health", part: "medicines" })}
-          identity={unsure ? (
-            <section aria-label={C.unsure} className="-mx-5 mt-5 bg-butter px-5 pt-3 pb-3">
-              <h2 className={TYPE.name}>{C.unsure}</h2>
-              <IdentityAsk id={view.id} onGone={back} />
-            </section>
-          ) : undefined} />
+          openHealth={() => open({ name: "health", part: "medicines" })} at={view.at ?? null} />
       ) : null}
       {records ? <Records s={s} today={today} tab={view.name === "plans" ? "plans" : "records"} onTab={(t) => swap({ name: t === "plans" ? "plans" : "calendar" })} onBack={back} openItem={openItem} openHealth={() => open({ name: "health", part: "context" })} /> : null}
       {view.name === "about" && !view.part ? <AboutMe s={s} onBack={back} open={(name) => open({ name })} openItem={openItem} /> : null}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { questionsNamed } from "./kind-guide.ts";
 import { KINDS } from "./kinds.ts";
-import { careFor, coversOf, READINGS, readingFor, type Reading } from "./reading.ts";
+import { careFor, coversOf, knowledgeOf, READINGS, type Reading } from "./reading.ts";
 import { SAMPLE_READINGS } from "./readings.ts";
 import { SUPPLEMENTS } from "./supplements.ts";
 
@@ -13,8 +13,8 @@ const of = (kind: string) => READINGS.find((r) => r.kind === kind)!;
 const tooScientific = (t: string) => t.replace(/[A-Z][A-Za-z]*-?\d+/g, "").match(/\d|%|％|百分之|试验|实验|安慰剂|对照组|汇总|临床|受试|参与者|患者|显著|明显差别|差别不|没有足够的?证据|未见|尚不/)?.[0] ?? null;
 
 test("every supplement the app can name has a reading: all samples, all kinds", () => {
-  for (const s of SUPPLEMENTS) assert.ok(readingFor(s.id, { name: s.id }), s.id);
-  for (const { name } of KINDS) assert.ok(readingFor("extra-1", custom(name)), name);
+  for (const s of SUPPLEMENTS) assert.ok(knowledgeOf(s.id, { name: s.id }).readings.length, s.id);
+  for (const { name } of KINDS) assert.ok(knowledgeOf("extra-1", custom(name)).readings.length, name);
   assert.equal(new Set(READINGS.map((r) => r.kind)).size, READINGS.length);
   for (const r of Object.values(SAMPLE_READINGS)) assert.ok(READINGS.includes(r));
 });
@@ -82,10 +82,43 @@ test("no amount to take anywhere", () => {
   for (const r of READINGS) assert.doesNotMatch(textOf(r), /[0-9一二两三四五六] ?(粒|片(?!是)|毫克|微克|国际单位|mg|IU)/, r.kind);
 });
 
-test("which name gets which reading, and a mixture gets none", () => {
-  for (const [name, kind] of [["维生素D3", "维生素D"], ["维生素K2", "维生素K"], ["Vitamin K2 MK-7", "维生素K"], ["护肝片", "护肝片"], ["奶蓟草", "奶蓟"], ["milk thistle", "奶蓟"]]) assert.equal(readingFor("extra-1", custom(name))?.kind, kind, name);
-  assert.equal(readingFor("extra-1", custom("维生素D3+K2")), null);
-  assert.equal(readingFor("extra-1", custom("奇怪的东西")), null);
+const LABEL = { database: "DSLD", labelId: 1, version: { entered: 2024, offMarket: false, dataDate: "2026-12-01", dataHash: null }, retrievedOn: null, others: [] };
+const labelled = (name: string, brand: string, product: string, own: string[], inside: string[] = []) =>
+  ({ ...(custom(name) as object), label: { ...LABEL, facts: { brand, name: product, count: null, form: null, size: null, own, inside } } }) as never;
+const kinds = (item: never) => knowledgeOf("extra-1", item).readings.map((r) => r.kind);
+
+test("an ingredient that is established brings its reading, whoever made the bottle", () => {
+  for (const [name, want] of [
+    ["维生素D3", ["维生素D"]], ["维生素K2", ["维生素K"]], ["Vitamin K2 MK-7", ["维生素K"]], ["护肝片", ["护肝片"]], ["奶蓟草", ["奶蓟"]], ["milk thistle", ["奶蓟"]],
+    ["Sunergetic L-Theanine", ["茶氨酸"]], ["某某牌茶氨酸", ["茶氨酸"]], ["甘氨酸镁", ["镁"]], ["Zzyx Magnesium Glycinate 200 mg", ["镁"]],
+    ["维生素D3 + K2", ["维生素D", "维生素K"]], ["Vitamin D3 K2", ["维生素D", "维生素K"]], ["钙镁锌", ["钙", "镁", "锌"]],
+    ["Unknown Co Fish Oil", ["鱼油"]], ["鱼油 Omega-3", ["鱼油"]], ["儿童鱼油", ["鱼油"]], ["BioSil", ["BioSil"]], ["Bio Sil 胶原", ["BioSil"]],
+    ["BioAstin", ["虾青素"]], ["BioAstin Astaxanthin 12 mg", ["虾青素"]], ["虾青素", ["虾青素"]], ["复合维生素", ["复合维生素"]], ["免疫 维生素C", ["维生素C"]],
+  ] as [string, string[]][]) assert.deepEqual(kinds(custom(name)), want, name);
+});
+
+test("a saved label decides, also when the name on it is only a brand", () => {
+  assert.deepEqual(kinds(labelled("早上那瓶", "Acme", "Calm", ["th"])), ["茶氨酸"]);
+  assert.deepEqual(kinds(labelled("BioAstin", "BioAstin", "BioAstin 12 mg", [], ["ax"])), ["虾青素"]);
+  assert.deepEqual(kinds(labelled("Ultimate Omega", "N", "Ultimate Omega", ["om"], ["fo"])), ["鱼油"]);
+  assert.deepEqual(kinds(labelled("钙片", "N", "Calcium D3", ["ca", "vd"])), ["钙", "维生素D"]);
+});
+
+test("nothing is attached to a name that could mean several things, or says what is left out, or that the label contradicts", () => {
+  for (const name of ["奇怪的东西", "没认出的一瓶", "", "护眼", "关节片", "护肝", "Omega-3", "DHA", "铁皮石斛", "铁观音", "妈妈的那瓶", "无铁配方", "不含维生素K", "Fish oil alternative"]) assert.deepEqual(kinds(custom(name)), [], name);
+  assert.equal(knowledgeOf("extra-1", custom("Omega-3")).open, "omega");
+  assert.equal(knowledgeOf("extra-1", labelled("钙片", "N", "Magnesium", ["mg"])).open, "clash");
+  /* A photo that nobody confirmed proves nothing. */
+  const seen = { brand: null, ids: [1, 2], own: ["th"], inside: [] };
+  assert.deepEqual(kinds({ ...(custom("那一瓶") as object), seen } as never), []);
+  assert.deepEqual(kinds({ ...(custom("那一瓶") as object), seen: { ...seen, ids: [1], chosen: true } } as never), ["茶氨酸"]);
+});
+
+test("a part of the name that nobody recognised is said, and so is an ingredient nobody wrote about", () => {
+  assert.equal(knowledgeOf("extra-1", custom("Sunergetic L-Theanine")).more, true);
+  assert.equal(knowledgeOf("extra-1", custom("茶氨酸")).more, false);
+  const k = knowledgeOf("extra-1", custom("姜黄素 维生素D"));
+  assert.deepEqual([k.readings.map((r) => r.kind), k.unwritten.length], [["维生素D"], 1]);
 });
 
 test("the lines about a medicine cover every pharmacist question they replace, and nothing else", () => {

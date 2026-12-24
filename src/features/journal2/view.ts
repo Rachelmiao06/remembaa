@@ -1,7 +1,7 @@
 // Which view of the Journal an address opens. Pure, so it can be tested without a page.
 export type View2 =
   | { name: "index" }
-  | { name: "article"; id: string; /** Opens at the place where the bottle is checked. */ check?: true; /** 补剂说明 instead of 服用管理. */ tab?: "learn" }
+  | { name: "article"; id: string; /** Opens at the place where the bottle is checked. */ check?: true; /** Opens at the explanation, or at what to ask a pharmacist. */ at?: "learn" | "ask" }
   | { name: "about" | "health"; /** Opens at the medicines or the circumstances. With "about" it is the address used before 用药与健康状况 had its own page. */ part?: "medicines" | "context" }
   | { name: "calendar" | "plans" | "reminders" | "family" | "backup" | "review" | "add" };
 
@@ -14,7 +14,8 @@ export function viewOf(params: Pick<URLSearchParams, "get">): View2 {
   if (id && ID.test(id)) {
     if (params.get("check")) return { name: "article", id, check: true };
     /* ?p= names a part of the text, so it opens there too. */
-    return params.get("t") === "learn" || params.get("p") ? { name: "article", id, tab: "learn" } : { name: "article", id };
+    if (params.get("t") === "ask") return { name: "article", id, at: "ask" };
+    return params.get("t") === "learn" || params.get("p") ? { name: "article", id, at: "learn" } : { name: "article", id };
   }
   /* The address of the page that only showed what sharing would look like. */
   const v = params.get("v") === "family-preview" ? "family" : NAMED.find((x) => x === params.get("v"));
@@ -24,4 +25,4 @@ export function viewOf(params: Pick<URLSearchParams, "get">): View2 {
 }
 
 export const hrefOf = (v: View2): string =>
-  v.name === "index" ? "/journal" : v.name === "article" ? `/journal?s=${encodeURIComponent(v.id)}${v.check ? "&check=1" : v.tab ? "&t=learn" : ""}` : `/journal?v=${v.name}${(v.name === "about" || v.name === "health") && v.part ? `&part=${v.part}` : ""}`;
+  v.name === "index" ? "/journal" : v.name === "article" ? `/journal?s=${encodeURIComponent(v.id)}${v.check ? "&check=1" : v.at ? `&t=${v.at}` : ""}` : `/journal?v=${v.name}${(v.name === "about" || v.name === "health") && v.part ? `&part=${v.part}` : ""}`;
