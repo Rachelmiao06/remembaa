@@ -23,9 +23,9 @@ Remembaa? keeps those two facts separate. You decide how to split the amount acr
 
 ## Quick start
 
-On an iPhone, set up Remembaa? on the phone of the person who’ll use it.
+On an iPhone, set up Remembaa? on the phone of the person who’ll use it. Reminders need iOS 16.4 or later.
 
-1. Open [mie.rachelmiao.com](https://mie.rachelmiao.com) in Safari and choose Share → Add to Home Screen.
+1. Open [mie.rachelmiao.com](https://mie.rachelmiao.com) in Safari and choose Share → Add to Home Screen. Install first: Safari and the Home Screen app keep separate records.
 2. Open the sheep icon, add your bottles, and review your schedule.
 3. In My Journal → Reminders, choose what appears on the lock screen and allow notifications. You can show names and amounts, names alone, or a private reminder.
 
@@ -43,8 +43,9 @@ Want to share how the week went? Choose what to include, preview a summary image
 - **Languages.** Simplified Chinese is available now. English is coming next.
 - **Photos and records stay on your device.** If you enable reminders, the server receives your push subscription and upcoming reminder times. Your phone adds the supplement names and amounts locally.
 - **You can check things off offline.** Once the app has loaded, it can save entries without a connection. Push reminders need internet access.
-- **Back up before switching phones.** Go to My Journal → Backup & Restore before removing the app or clearing browser data.
-- **Check the bottle in your hand.** The NIH label database covers products sold in the US. Formulas change, and similar packages can have different directions. The educational content hasn’t had a full clinical review. Ask a pharmacist or clinician about personal dosing and interactions.
+- **Back up before switching phones.** Removing the Home Screen icon or clearing browser data deletes your records. Go to My Journal → Backup & Restore first.
+- **Check the bottle in your hand.** The NIH label database covers products sold in the US. Formulas change, and similar packages can have different directions.
+- **This is not medical advice.** Remembaa? organizes what the label says. It doesn’t set a dose or tell you what is safe to take together, and its educational content hasn’t had a full clinical review. Ask a pharmacist or clinician about personal dosing and interactions.
 
 ## Run locally
 
