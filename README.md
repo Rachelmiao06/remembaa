@@ -44,7 +44,7 @@ Want to share how the week went? Choose what to include, preview a summary image
 
 ## Good to know
 
-- **Languages.** Simplified Chinese is available now. English is coming next.
+- **Languages.** English and Simplified Chinese. The app follows your browser’s language, and you can switch on the first screen.
 - **Photos and records stay on your device.** If you enable reminders, the server receives your push subscription and upcoming reminder times. Your phone adds the supplement names and amounts locally.
 - **You can check things off offline.** Once the app has loaded, it can save entries without a connection. Push reminders need internet access.
 - **Back up before switching phones.** Removing the Home Screen icon or clearing browser data deletes your records. Go to My Journal → Backup & Restore first.
