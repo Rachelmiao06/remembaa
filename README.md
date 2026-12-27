@@ -8,6 +8,10 @@ Open Today and look for the bottle you recognize. You’ll see when you planned 
 
 **[Try Remembaa?](https://mie.rachelmiao.com)** · [Quick start](#quick-start) · [Run locally](#run-locally)
 
+[![Remembaa? demo: photograph your bottles, review the list, set your day, check them off](docs/demo/remembaa-demo.gif)](docs/demo/remembaa-demo.mp4)
+
+[Watch the 40-second demo with sound](docs/demo/remembaa-demo.mp4)
+
 ## How it works
 
 1. **Start with the bottles on your shelf.** Photograph several together, scan a barcode, or type a name. Remembaa? reads the photo on your device and looks for matching products. If all you know is “fish oil,” start there.
