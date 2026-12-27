@@ -8,9 +8,9 @@ Open Today and look for the bottle you recognize. You’ll see when you planned 
 
 **[Try Remembaa?](https://mie.rachelmiao.com)** · [Quick start](#quick-start) · [Run locally](#run-locally)
 
-[![Remembaa? demo: photograph your bottles, review the list, set your day, check them off](docs/demo/remembaa-demo.gif)](docs/demo/remembaa-demo.mp4)
+https://github.com/user-attachments/assets/dd308ed6-85e1-4a06-8d0b-129f0173420a
 
-[Watch the 40-second demo with sound](docs/demo/remembaa-demo.mp4)
+A 40-second demo with sound: photograph your bottles, review the list, set your day, check them off. If it doesn't play, [open the video file](docs/demo/remembaa-demo.mp4).
 
 ## How it works
 
